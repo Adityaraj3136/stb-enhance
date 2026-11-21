@@ -316,7 +316,10 @@ flowchart TD
     - **Netflix Button (`KEYCODE_F7` / 137 / `scanCode=185`):** Dispatches to **Castle TV** (`com.gxnet.castle.indiatv`).
     - **Hotstar Button (`KEYCODE_F8` / 138 / `scanCode=184` & `KEYCODE_F9` / 139 / `scanCode=186`):** Dispatches to **Disney+ Hotstar** (`in.startv.hotstar`).
     - **Live TV Button (`KEYCODE_TV` / 170 / `scanCode=377`):** Dispatches to **Fenyx JioTV-AndroidTV** (`com.fenyx.jtv`).
-    - **Voice Assistant / Mic Button (`KEYCODE_VOICE_ASSIST` / 231 / `scanCode=217` / `231`):** Dispatches to **Jio Voice Assistant** (`com.android.app.jio.voiceassist`).
+    - **Profile Button (`KEYCODE_F5` / 135 / `scanCode=63`):** During active screen recording, toggles **Microphone Commentary Mode** (Internal Audio vs. Bluetooth Mic + Internal); when idle, launches **Jio Settings / Profile**.
+    - **Record Button (`KEYCODE_MEDIA_RECORD` / 130 / `scanCode=167`):** Starts and stops hardware screen recording.
+    - **Play/Pause Button (`KEYCODE_MEDIA_PLAY_PAUSE` / 85 / `scanCode=164`):** Pauses and resumes active screen recording.
+    - **Voice Assistant / Mic Button (`KEYCODE_VOICE_ASSIST` / 231 / `scanCode=217` / `231`):** Dispatches to **Jio Voice Assistant** (`com.android.app.jio.voiceassist`) or contextual in-app speech typing (Hotstar / Castle TV).
     - **JioTV+ Button (`KEYCODE_F1` / 131, `KEYCODE_F6` / 136):** Dispatches to **Stock JioTV+** (`com.jio.media.jiotvplus`).
     - **SonyLIV Button (`KEYCODE_F11` / 141):** Dispatches to **SonyLIV** (`com.jiotv.sonyliv`) if installed.
     - **Zee5 Button (`KEYCODE_F12` / 142):** Dispatches to **Zee5** (`com.zee5.aosp`) if installed.

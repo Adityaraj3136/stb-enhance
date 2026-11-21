@@ -98,7 +98,8 @@ All operations can be controlled directly using your physical Jio STB remote con
 | :--- | :---: | :--- | :--- | :--- |
 | **RECORD** (or `R` on keyboard) | `167` | `KEYCODE_MEDIA_RECORD` (`130`) | **Start / Stop** recording | Red Dot + Timer starts |
 | **PLAY/PAUSE** | `164` | `KEYCODE_MEDIA_PLAY_PAUSE` (`85`) | **Pause / Resume** recording | **Amber** (`❚❚ PAUSED 00:01:23`) |
-| **MIC / VOICE ASSIST** (or `M` / `248`) | `217` / `231` | `KEYCODE_VOICE_ASSIST` (`231`) | **Toggle Audio Mode** (see below) | **RED** vs **GREEN** HUD |
+| **PROFILE** (or `M` on keyboard / `248`) | `63` | `KEYCODE_F5` (`135`) | **Toggle Audio Mode** (Internal vs BT Mic) | **RED** vs **GREEN** HUD |
+| **VOICE ASSIST** | `217` / `231` | `KEYCODE_VOICE_ASSIST` (`231`) | **Voice Assistant / Search** (Preserved) | In-app search / Voice Assistant |
 
 ---
 
@@ -118,7 +119,7 @@ The recorder defaults to high-fidelity internal audio and allows toggling to com
                   │                 DURING ACTIVE RECORDING                 │
                   └─────────────────────────────────────────────────────────┘
                                                │
-                       Press Remote MIC Button / Key 'M'
+                       Press Remote PROFILE Button / Key 'M'
                                                ▼
          ┌─────────────────────────────────────┬─────────────────────────────────────┐
          ▼                                                                           ▼

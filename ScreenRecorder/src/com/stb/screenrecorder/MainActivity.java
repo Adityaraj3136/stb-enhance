@@ -567,7 +567,7 @@ public class MainActivity extends Activity {
                     }
                     return true;
                 }
-            } else if (keyCode == KeyEvent.KEYCODE_M || keyCode == KeyEvent.KEYCODE_MUTE || keyCode == KeyEvent.KEYCODE_VOICE_ASSIST || keyCode == 248) {
+            } else if (keyCode == KeyEvent.KEYCODE_M || keyCode == KeyEvent.KEYCODE_MUTE || keyCode == KeyEvent.KEYCODE_F5 || keyCode == 135 || keyCode == 248) {
                 if (RecorderService.sIsRecording) {
                     Intent intent = new Intent(RecorderService.ACTION_SWITCH_AUDIO_MODE);
                     intent.setClass(this, RecorderService.class);

@@ -484,24 +484,6 @@ public class RemoteKeyService extends Service {
             return;
         }
 
-        boolean isRecActive = false;
-        try {
-            isRecActive = Settings.Global.getInt(getContentResolver(), "stb_screen_recorder_active", 0) == 1;
-        } catch (Throwable ignored) {}
-
-        if (isRecActive) {
-            lastVoiceSearchTime = now;
-            Log.i(TAG, "Voice Assist key pressed while recording is ACTIVE -> switching audio mode on ScreenRecorder");
-            Intent intent = new Intent("com.stb.screenrecorder.SWITCH_AUDIO_MODE");
-            intent.setComponent(new ComponentName("com.stb.screenrecorder", "com.stb.screenrecorder.RecorderService"));
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                startForegroundService(intent);
-            } else {
-                startService(intent);
-            }
-            return;
-        }
-
         lastVoiceSearchTime = now;
 
         new Thread(new Runnable() {
@@ -754,6 +736,29 @@ public class RemoteKeyService extends Service {
         restoreActiveMediaPlayback();
     }
 
+    private long lastAudioModeToggleTime = 0;
+
+    private synchronized void toggleAudioMode() {
+        long now = SystemClock.uptimeMillis();
+        if (now - lastAudioModeToggleTime < 800) {
+            Log.d(TAG, "Debounce skip (" + (now - lastAudioModeToggleTime) + "ms) for Audio Mode toggle");
+            return;
+        }
+        lastAudioModeToggleTime = now;
+        try {
+            Log.i(TAG, "toggleAudioMode: sending SWITCH_AUDIO_MODE intent to ScreenRecorder");
+            Intent intent = new Intent("com.stb.screenrecorder.SWITCH_AUDIO_MODE");
+            intent.setComponent(new ComponentName("com.stb.screenrecorder", "com.stb.screenrecorder.RecorderService"));
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(intent);
+            } else {
+                startService(intent);
+            }
+        } catch (Throwable t) {
+            Log.e(TAG, "Failed toggling audio mode", t);
+        }
+    }
+
     private void restoreActiveMediaPlayback() {
         mainHandler.postDelayed(new Runnable() {
             @Override
@@ -948,6 +953,20 @@ public class RemoteKeyService extends Service {
                                     } else {
                                         Log.d(TAG, "Pause key pressed while recording is INACTIVE -> native playback control untouched.");
                                     }
+                                } else if (line.contains("KEYCODE_F5") || line.contains("scanCode=63") || line.contains("KEYCODE_PROFILE")) {
+                                    // Physical Profile button (scanCode=63 / KEYCODE_F5)
+                                    boolean isRecActive = false;
+                                    try {
+                                        isRecActive = Settings.Global.getInt(getContentResolver(), "stb_screen_recorder_active", 0) == 1;
+                                    } catch (Throwable ignored) {}
+                                    if (isRecActive) {
+                                        Log.i(TAG, "Profile key pressed while recording is ACTIVE -> switching audio mode on ScreenRecorder");
+                                        toggleAudioMode();
+                                    } else {
+                                        Log.d(TAG, "Matched Profile key (F5/scanCode=63) while not recording: " + line);
+                                        unblockJioKeys();
+                                        launchApp("com.rjil.jiostbsetting", "com.rjil.jiostbsetting.MainActivity", "Jio Settings / Profile");
+                                    }
                                 } else if (line.contains("KEYCODE_M") || line.contains("scanCode=50") || line.contains("KEYCODE_MIC_MUTE") || line.contains("scanCode=248")) {
                                     // M key or Mic Mute key -> toggle audio mode during active recording
                                     boolean isRecActive = false;
@@ -956,13 +975,7 @@ public class RemoteKeyService extends Service {
                                     } catch (Throwable ignored) {}
                                     if (isRecActive) {
                                         Log.i(TAG, "M / Mic Mute key pressed while recording is ACTIVE -> switching audio mode on ScreenRecorder");
-                                        Intent intent = new Intent("com.stb.screenrecorder.SWITCH_AUDIO_MODE");
-                                        intent.setComponent(new ComponentName("com.stb.screenrecorder", "com.stb.screenrecorder.RecorderService"));
-                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                                            startForegroundService(intent);
-                                        } else {
-                                            startService(intent);
-                                        }
+                                        toggleAudioMode();
                                     }
                                 }
                             }
