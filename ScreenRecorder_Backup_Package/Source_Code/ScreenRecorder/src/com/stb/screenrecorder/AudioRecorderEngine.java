@@ -445,9 +445,10 @@ public class AudioRecorderEngine {
                     short internalR = internalStereoBuf[i * 2 + 1];
                     short mic = (i < micSamples) ? micMonoBuf[i] : 0;
 
-                    // Default mic sensitivity (1.0x, no boost), 40% internal ducking, soft-saturation limiter
-                    int mixL = (int) (internalL * 0.40f) + mic;
-                    int mixR = (int) (internalR * 0.40f) + mic;
+                    // 1.3x calibrated speech gain, 40% internal ducking, soft-saturation limiter
+                    int micBoosted = (int) (mic * 1.3f);
+                    int mixL = (int) (internalL * 0.40f) + micBoosted;
+                    int mixR = (int) (internalR * 0.40f) + micBoosted;
 
                     short outL = softSaturate(mixL);
                     short outR = softSaturate(mixR);
@@ -473,7 +474,7 @@ public class AudioRecorderEngine {
                 int micSamples = mMicQueue.read(micMonoBuf, framesRead, true);
                 for (int i = 0; i < framesRead; i++) {
                     short mic = (i < micSamples) ? micMonoBuf[i] : 0;
-                    short m = softSaturate(mic);
+                    short m = softSaturate((int) (mic * 1.3f));
                     if (mStereoEnabled) {
                         outShortBuf[i * 2] = m;
                         outShortBuf[i * 2 + 1] = m;
