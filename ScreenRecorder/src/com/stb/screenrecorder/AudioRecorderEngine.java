@@ -445,11 +445,9 @@ public class AudioRecorderEngine {
                     short internalR = internalStereoBuf[i * 2 + 1];
                     short mic = (i < micSamples) ? micMonoBuf[i] : 0;
 
-                    // Calibrated 2.4x speech boost (+7.6 dB) ensures Bluetooth mic is punchy and audible
-                    int micBoosted = (int) (mic * 2.4f);
-                    // 0.88x slight ducking on internal audio leaves headroom for vocal clarity
-                    int mixL = (int) (internalL * 0.40f) + micBoosted;
-                    int mixR = (int) (internalR * 0.40f) + micBoosted;
+                    // Default mic sensitivity (1.0x, no boost), 40% internal ducking, soft-saturation limiter
+                    int mixL = (int) (internalL * 0.40f) + mic;
+                    int mixR = (int) (internalR * 0.40f) + mic;
 
                     short outL = softSaturate(mixL);
                     short outR = softSaturate(mixR);
@@ -475,8 +473,7 @@ public class AudioRecorderEngine {
                 int micSamples = mMicQueue.read(micMonoBuf, framesRead, true);
                 for (int i = 0; i < framesRead; i++) {
                     short mic = (i < micSamples) ? micMonoBuf[i] : 0;
-                    int micBoosted = (int) (mic * 2.4f);
-                    short m = softSaturate(micBoosted);
+                    short m = softSaturate(mic);
                     if (mStereoEnabled) {
                         outShortBuf[i * 2] = m;
                         outShortBuf[i * 2 + 1] = m;
