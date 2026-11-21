@@ -45,6 +45,8 @@ for base in [gen_dir, src_dir]:
 
 subprocess.run([
     "javac", "-source", "1.8", "-target", "1.8",
+    "-Xlint:-options",
+    "-nowarn",
     "-encoding", "UTF-8",
     "-cp", ANDROID_JAR,
     "-d", obj_dir

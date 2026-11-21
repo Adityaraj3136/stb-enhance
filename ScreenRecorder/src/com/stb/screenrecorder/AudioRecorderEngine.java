@@ -368,15 +368,10 @@ public class AudioRecorderEngine {
         }
     }
 
-    // Soft saturation limiter to prevent digital square-wave clipping
-    private static short softSaturate(int val) {
-        if (val > 28000) {
-            double excess = val - 28000.0;
-            return (short) Math.min(32767, 28000 + (int) (4767.0 * Math.tanh(excess / 4767.0)));
-        } else if (val < -28000) {
-            double excess = -28000.0 - val;
-            return (short) Math.max(-32768, -28000 - (int) (4768.0 * Math.tanh(excess / 4768.0)));
-        }
+    // Default linear 16-bit PCM clamping (no soft-saturation curve)
+    private static short clamp16(int val) {
+        if (val > 32767) return 32767;
+        if (val < -32768) return -32768;
         return (short) val;
     }
 
@@ -445,13 +440,13 @@ public class AudioRecorderEngine {
                     short internalR = internalStereoBuf[i * 2 + 1];
                     short mic = (i < micSamples) ? micMonoBuf[i] : 0;
 
-                    // 1.3x calibrated speech gain, 40% internal ducking, soft-saturation limiter
+                    // 1.3x speech gain, 40% internal ducking, default linear PCM clamping
                     int micBoosted = (int) (mic * 1.3f);
                     int mixL = (int) (internalL * 0.40f) + micBoosted;
                     int mixR = (int) (internalR * 0.40f) + micBoosted;
 
-                    short outL = softSaturate(mixL);
-                    short outR = softSaturate(mixR);
+                    short outL = clamp16(mixL);
+                    short outR = clamp16(mixR);
 
                     if (mStereoEnabled) {
                         outShortBuf[i * 2] = outL;
@@ -474,7 +469,7 @@ public class AudioRecorderEngine {
                 int micSamples = mMicQueue.read(micMonoBuf, framesRead, true);
                 for (int i = 0; i < framesRead; i++) {
                     short mic = (i < micSamples) ? micMonoBuf[i] : 0;
-                    short m = softSaturate((int) (mic * 1.3f));
+                    short m = clamp16((int) (mic * 1.3f));
                     if (mStereoEnabled) {
                         outShortBuf[i * 2] = m;
                         outShortBuf[i * 2 + 1] = m;

@@ -139,11 +139,9 @@ The recorder defaults to high-fidelity internal audio and allows toggling to com
    - **HUD Visual:** **Neon Green** glowing dot & text (`REC 00:01:24 🎙`).
    - **Earbud Sound:** Telephony speaker loopback (`SpeakerBridge`) is completely disabled. Earbuds remain quiet/clean with zero distortion.
    - **Recorded Video:**
-     - Bluetooth earbud microphone captures speech, upsampled from 16 kHz to 48 kHz using Catmull-Rom cubic Hermite spline interpolation with **Adaptive Upward Vocal Compression**:
-       - **Low / Quiet Vocals (Whispers & Soft Speech):** Dynamically boosted up to **4.5× (+13.0 dB)** so low vocals punch through clearly over internal audio.
-       - **Medium to High Vocals:** Preserved at the proven **2.4× (+7.6 dB)** baseline with full warmth and clarity.
-       - **Shouts & Laughs:** Softly saturated via hyperbolic curve with zero digital clipping or crackle.
-       - **Room Silence:** Soft-gated ramp to avoid boosting ambient RF hiss.
+     - Bluetooth earbud microphone captures speech, upsampled from 16 kHz to 48 kHz using Catmull-Rom cubic Hermite spline interpolation with **1.3× Calibrated Speech Gain**:
+       - **Speech Gain:** Linear 1.3× speech boost.
+       - **Limiting:** Default standard linear 16-bit PCM clamping ([-32768, 32767]).
      - Internal game/movie audio is automatically ducked down to **40% (`0.40×`) volume**, allowing your voice commentary to sit clearly on top of the background music.
 
 ---
@@ -304,7 +302,7 @@ During development and tuning on the Jio STB JMSB200A, several low-level Android
 | **Video Resolution** | 1080p FHD (`1920x1080`) | Hardware scaled via SurfaceFlinger |
 | **Video Bitrate** | 20 Mbps (`20,000,000 bps`) | H.264 / AVC Baseline @ 60 FPS |
 | **Audio Format** | AAC-LC @ 48,000 Hz Stereo | 128 kbps constant bitrate |
-| **Microphone Processing** | 16 kHz → 48 kHz Upsampling | Catmull-Rom spline + 1.3× calibrated speech gain + tanh soft-saturation limiter |
+| **Microphone Processing** | 16 kHz → 48 kHz Upsampling | Catmull-Rom spline + 1.3× calibrated speech gain + default linear 16-bit PCM clamping |
 | **Commentary Ducking** | 40% (`0.40×` internal audio volume) | Applied during Mode 1 Bluetooth recording |
 | **Container** | MPEG-4 (`.mp4`) | Fast-start moov atom placed at file head |
 | **Storage Path** | `/sdcard/Recordings/` | Configurable to external USB via StorageHelper |
