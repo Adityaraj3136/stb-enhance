@@ -440,8 +440,8 @@ public class AudioRecorderEngine {
                     short internalR = internalStereoBuf[i * 2 + 1];
                     short mic = (i < micSamples) ? micMonoBuf[i] : 0;
 
-                    // 1.3x speech gain, 40% internal ducking, default linear PCM clamping
-                    int micBoosted = (int) (mic * 1.3f);
+                    // 2.4x calibrated vocal boost (+7.6 dB), 40% internal ducking, default linear PCM clamping
+                    int micBoosted = (int) (mic * 2.4f);
                     int mixL = (int) (internalL * 0.40f) + micBoosted;
                     int mixR = (int) (internalR * 0.40f) + micBoosted;
 
@@ -469,7 +469,7 @@ public class AudioRecorderEngine {
                 int micSamples = mMicQueue.read(micMonoBuf, framesRead, true);
                 for (int i = 0; i < framesRead; i++) {
                     short mic = (i < micSamples) ? micMonoBuf[i] : 0;
-                    short m = clamp16((int) (mic * 1.3f));
+                    short m = clamp16((int) (mic * 2.4f));
                     if (mStereoEnabled) {
                         outShortBuf[i * 2] = m;
                         outShortBuf[i * 2 + 1] = m;
