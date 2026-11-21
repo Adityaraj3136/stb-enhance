@@ -18,8 +18,6 @@ public class FloatingOverlayView {
     private View mRootView;
     private TextView mTimerText;
     private TextView mDotText;
-    private View mPacerView;
-    private boolean mPacerFlip = false;
     private boolean mIsAttached = false;
     private boolean mIsPaused = false;
     private int mOverlayMode = 0; // 0=Red Dot + Timer (Default), 1=Red Dot Only, 2=Disabled
@@ -29,39 +27,6 @@ public class FloatingOverlayView {
     private String mLastTimeStr = "00:00:00";
 
     private static final String TAG = "FloatingOverlayView";
-    private float mDotAlpha = 1.0f;
-    private boolean mDotAlphaDecreasing = true;
-    private int mPacerTickCount = 0;
-
-    private final Runnable mPacerRunnable = new Runnable() {
-        @Override
-        public void run() {
-            if (!mIsAttached) return;
-            if (!mIsPaused) {
-                mPacerTickCount++;
-                if (mPacerTickCount % 90 == 0) {
-                    android.util.Log.d(TAG, "mPacerRunnable active, ticks=" + mPacerTickCount);
-                }
-                if (mDotAlphaDecreasing) {
-                    mDotAlpha -= 0.05f;
-                    if (mDotAlpha <= 0.35f) {
-                        mDotAlpha = 0.35f;
-                        mDotAlphaDecreasing = false;
-                    }
-                } else {
-                    mDotAlpha += 0.05f;
-                    if (mDotAlpha >= 1.0f) {
-                        mDotAlpha = 1.0f;
-                        mDotAlphaDecreasing = true;
-                    }
-                }
-                if (mDotText != null) {
-                    mDotText.setAlpha(mDotAlpha);
-                }
-            }
-            mHandler.postDelayed(this, 33); // ~30 FPS continuous pacing to keep SurfaceFlinger compositing
-        }
-    };
 
     public FloatingOverlayView(Context context) {
         this.mContext = context;
@@ -91,11 +56,6 @@ public class FloatingOverlayView {
         mTimerText.setTextSize(13f);
         mTimerText.setTypeface(Typeface.DEFAULT_BOLD);
         layout.addView(mTimerText);
-
-        // 1x1 subpixel pacer view for constant 30 FPS SurfaceFlinger composition
-        mPacerView = new View(mContext);
-        mPacerView.setBackgroundColor(0x01FFFFFF);
-        layout.addView(mPacerView, new LinearLayout.LayoutParams(1, 1));
 
         mRootView = layout;
     }
@@ -144,7 +104,8 @@ public class FloatingOverlayView {
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | 
                     WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | 
                     WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | 
-                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS |
+                    WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
                     PixelFormat.TRANSLUCENT
                 );
                 params.gravity = Gravity.TOP | Gravity.END;
@@ -155,7 +116,6 @@ public class FloatingOverlayView {
                 mWindowManager.addView(mRootView, params);
                 mIsAttached = true;
                 android.util.Log.i(TAG, "Overlay view attached successfully to WindowManager");
-                mHandler.post(mPacerRunnable);
             } catch (Exception e) {
                 android.util.Log.e(TAG, "Failed to attach overlay view", e);
             }
@@ -204,7 +164,6 @@ public class FloatingOverlayView {
             if (mIsPaused) {
                 mDotText.setText(mOverlayMode == 1 ? "❚❚" : "❚❚ ");
                 mDotText.setTextColor(Color.parseColor("#FFA000"));
-                mDotText.setAlpha(1.0f);
                 if (mOverlayMode == 0) {
                     mTimerText.setVisibility(View.VISIBLE);
                     mTimerText.setTextColor(Color.parseColor("#FFA000"));
@@ -239,7 +198,6 @@ public class FloatingOverlayView {
             if (paused) {
                 mDotText.setText(mOverlayMode == 1 ? "❚❚" : "❚❚ ");
                 mDotText.setTextColor(Color.parseColor("#FFA000"));
-                mDotText.setAlpha(1.0f);
                 if (mOverlayMode == 0) {
                     mTimerText.setVisibility(View.VISIBLE);
                     mTimerText.setTextColor(Color.parseColor("#FFA000"));
@@ -262,7 +220,6 @@ public class FloatingOverlayView {
     }
 
     public void hide() {
-        mHandler.removeCallbacks(mPacerRunnable);
         if (!mIsAttached) return;
         Runnable r = () -> {
             try {
