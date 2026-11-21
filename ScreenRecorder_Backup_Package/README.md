@@ -159,10 +159,10 @@ The floating overlay ([FloatingOverlayView.java](file:///D:/jio%20stb/ScreenReco
 * **Paused State:**
   - Dot: Solid Amber (`#FFA000`) displaying `❚❚`.
   - Timer: Amber (`#FFA000`) displaying `PAUSED 00:01:23`.
-* **On-Screen Confirmation Toasts:**
-  - Toggling audio mode displays an instant toast notification:
-    - `"🎙 Mic + Internal Audio Active"`
-    - `"🔊 Internal Audio Only (A2DP Playback Active)"`
+* **Non-Intrusive Visual State (No Center Text):**
+  - Toggling audio mode seamlessly switches the top-right floating indicator color without distracting center-screen toast text popups:
+    - **Green (`#00E676`) with `🎙` badge:** Mic + Internal Audio Active
+    - **Red (`#FF1744`):** Internal Audio Only (Mic Muted)
 
 ---
 

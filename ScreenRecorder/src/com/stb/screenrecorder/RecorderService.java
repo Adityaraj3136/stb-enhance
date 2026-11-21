@@ -265,7 +265,6 @@ public class RecorderService extends Service {
 
             if (mOverlay != null) {
                 mOverlay.setAudioMode("MIC");
-                mOverlay.showToast("🎙 Mic + Internal Audio Active");
             }
         } else {
             // Mode 0: Mute (Internal audio only, native A2DP playback to earbuds)
@@ -288,7 +287,6 @@ public class RecorderService extends Service {
 
             if (mOverlay != null) {
                 mOverlay.setAudioMode("INT");
-                mOverlay.showToast("🔊 Internal Audio Only (A2DP Playback Active)");
             }
         }
     }
