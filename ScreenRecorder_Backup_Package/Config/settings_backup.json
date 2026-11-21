@@ -41,10 +41,10 @@
       "action": "Pauses video/audio capture without terminating MPEG-4 container"
     },
     "audio_mode_toggle": {
-      "key_name": "MIC / VOICE_ASSIST",
-      "scan_code": 217,
-      "scan_code_alt": 231,
-      "keyboard_key": "M (scanCode 50 / KEYCODE_M / KEYCODE_MUTE)",
+      "key_name": "PROFILE",
+      "scan_code": 63,
+      "keycode": "KEYCODE_F5 (135)",
+      "keyboard_key": "M (scanCode 50 / KEYCODE_M / KEYCODE_MUTE / KEYCODE_MIC_MUTE 248)",
       "broadcast_action": "com.stb.screenrecorder.SWITCH_AUDIO_MODE",
       "action": "Toggles between Mode 0 (Internal Only) and Mode 1 (Bluetooth Mic + Internal)"
     }
