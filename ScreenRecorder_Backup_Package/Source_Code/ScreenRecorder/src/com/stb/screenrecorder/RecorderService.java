@@ -153,6 +153,13 @@ public class RecorderService extends Service {
         createNotificationChannel();
         mOverlay = new FloatingOverlayView(this);
 
+        if (!sIsRecording) {
+            try {
+                Settings.Global.putInt(getContentResolver(), "stb_screen_recorder_active", 0);
+                Settings.Global.putInt(getContentResolver(), "stb_screen_recorder_paused", 0);
+            } catch (Exception ignored) {}
+        }
+
         IntentFilter filter = new IntentFilter();
         filter.addAction(ACTION_START);
         filter.addAction(ACTION_STOP);
@@ -601,6 +608,10 @@ public class RecorderService extends Service {
     private void stopRecording() {
         if (!sIsRecording) {
             Log.w(TAG, "stopRecording: not currently recording, ignoring");
+            try {
+                Settings.Global.putInt(getContentResolver(), "stb_screen_recorder_active", 0);
+                Settings.Global.putInt(getContentResolver(), "stb_screen_recorder_paused", 0);
+            } catch (Exception ignored) {}
             return;
         }
         Log.i(TAG, "Stopping screen recording...");
