@@ -662,7 +662,7 @@ public class RemoteKeyService extends Service {
 
     private void handleHotstarVoiceSearch() {
         try {
-            Log.i(TAG, "Hotstar voice search -> launching VoiceRecognitionActivity with target_app=hotstar");
+            Log.i(TAG, "Hotstar voice search -> activating Hotstar in-app speech");
 
             String res = LocalAdb.execute("dumpsys input_method | grep -E 'mServedView|mInputShown'");
             boolean isSearchActive = res != null && (
@@ -681,7 +681,7 @@ public class RemoteKeyService extends Service {
 
             if (!isSearchActive) {
                 Log.i(TAG, "Hotstar outside search -> navigating to Search view first...");
-                LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.hotstar.com/in/explore' -n in.startv.hotstar/com.hotstar.MainActivity -f 0x4000000");
+                LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.hotstar.com/in/explore' -n in.startv.hotstar/com.hotstar.MainActivity -f 0x4000000 && sleep 0.25");
             }
 
             if (res != null && res.contains("mInputShown=true")) {
@@ -689,12 +689,6 @@ public class RemoteKeyService extends Service {
             } else {
                 LocalAdb.execute("input tap 214 131");
             }
-
-            Intent intent = new Intent(this, VoiceRecognitionActivity.class);
-            intent.putExtra("type_into_input", true);
-            intent.putExtra("target_app", "hotstar");
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            startActivity(intent);
         } catch (Throwable t) {
             Log.w(TAG, "handleHotstarVoiceSearch failed, falling back to voice assist", t);
             launchVoiceAssist();

@@ -129,9 +129,40 @@ public class VoiceRecognitionActivity extends Activity {
                         }).start();
                     }
                 } else if (fg.contains("in.startv.hotstar")) {
-                    targetApp = "hotstar";
-                    typeIntoInput = true;
-                    startScreen = (cmp != null && !cmp.isEmpty()) ? cmp : "in.startv.hotstar";
+                    Log.i(TAG, "Hotstar detected in foreground during WEB_SEARCH -> delegating directly to Hotstar in-app speech");
+                    new Thread(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                String res = LocalAdb.execute("dumpsys input_method | grep -E 'mServedView|mInputShown'");
+                                boolean isSearchActive = res != null && (
+                                    res.contains("search") ||
+                                    res.contains("explore") ||
+                                    res.contains("CustomFocusLayout") ||
+                                    res.contains("poster") ||
+                                    res.contains("tray") ||
+                                    res.contains("vertical") ||
+                                    res.contains("trending") ||
+                                    res.contains("EditText") ||
+                                    res.contains("fake_focus_catcher") ||
+                                    res.contains("hero_img") ||
+                                    res.contains("mInputShown=true")
+                                );
+                                if (!isSearchActive) {
+                                    LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.hotstar.com/in/explore' -n in.startv.hotstar/com.hotstar.MainActivity -f 0x4000000 && sleep 0.25");
+                                }
+                                if (res != null && res.contains("mInputShown=true")) {
+                                    LocalAdb.execute("input keyevent 4 && sleep 0.05 && input tap 214 131");
+                                } else {
+                                    LocalAdb.execute("input tap 214 131");
+                                }
+                            } catch (Throwable t) {
+                                Log.w(TAG, "Failed delegating Hotstar voice search", t);
+                            }
+                        }
+                    }).start();
+                    finish();
+                    return;
                 }
             }
         }
@@ -243,6 +274,11 @@ public class VoiceRecognitionActivity extends Activity {
                     if (waveText != null) {
                         waveText.setVisibility(View.GONE);
                     }
+                    if (error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || error == 8) {
+                        Log.i(TAG, "Recognition service busy (error 8 - host app is already listening) -> dismissing silently without error UI");
+                        exitWithCancel();
+                        return;
+                    }
                     statusText.setText("Voice recognition error (" + error + ")");
                     handler.postDelayed(new Runnable() {
                         @Override
@@ -333,8 +369,7 @@ public class VoiceRecognitionActivity extends Activity {
                                             // 2. Clear old text
                                             // 3. Type recognized query
                                             // 4. Submit search with KEYCODE_ENTER (66)
-                                            // 5. Shift focus back to mic icon (tap 214 131)
-                                            LocalAdb.execute("input tap 450 131 && " + clearCmd + " && input text " + escaped + " && sleep 0.1 && input keyevent 66 && sleep 0.25 && input tap 214 131");
+                                            LocalAdb.execute("input tap 450 131 && " + clearCmd + " && input text " + escaped + " && sleep 0.1 && input keyevent 66");
 
                                             // Auto-dismiss soft keyboard (IME) if still showing
                                             for (int k = 0; k < 4; k++) {
@@ -342,7 +377,7 @@ public class VoiceRecognitionActivity extends Activity {
                                                 String imeCheck = LocalAdb.execute("dumpsys input_method | grep mInputShown");
                                                 if (imeCheck != null && imeCheck.contains("mInputShown=true")) {
                                                     Log.i(TAG, "Soft keyboard still showing in Hotstar after search -> auto-dismissing IME");
-                                                    LocalAdb.execute("input keyevent 4 && input tap 214 131");
+                                                    LocalAdb.execute("input keyevent 4");
                                                     break;
                                                 }
                                             }
