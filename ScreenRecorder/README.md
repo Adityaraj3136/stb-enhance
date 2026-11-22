@@ -282,7 +282,8 @@ During development and tuning on the Jio STB JMSB200A, several low-level Android
 | Parameter | Specification | Implementation Details |
 | :--- | :--- | :--- |
 | **Video Resolution** | 1080p FHD (`1920x1080`) | Hardware scaled via SurfaceFlinger |
-| **Video Bitrate** | 20 Mbps (`20,000,000 bps`) | H.264 / AVC Baseline @ 60 FPS |
+| **Video Frame Rate** | 60, 50, 30, 24 FPS | Configurable in UI; strictly locked during active recording |
+| **Video Bitrate** | 20 Mbps (`20,000,000 bps`) | H.264 / AVC Baseline |
 | **Audio Format** | AAC-LC @ 48,000 Hz Stereo | 128 kbps constant bitrate |
 | **Microphone Processing** | 16 kHz → 48 kHz Upsampling | Catmull-Rom spline + Adaptive Upward Compression (4.5× low vocals, 2.4× med/high) |
 | **Commentary Ducking** | 40% (`0.40×` internal audio volume) | Applied during Mode 1 Bluetooth recording |

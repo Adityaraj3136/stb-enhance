@@ -15,11 +15,19 @@ public class AudioMuxerHelper {
     private static final String TAG = "AudioMuxerHelper";
 
     public static boolean mux(File videoFile, File audioFile, File outputFile) {
+        return mux(videoFile, audioFile, outputFile, 0);
+    }
+
+    public static boolean mux(File videoFile, File audioFile, File outputFile, int targetFps) {
         if (videoFile == null) return false;
-        return mux(Collections.singletonList(videoFile), audioFile, outputFile);
+        return mux(Collections.singletonList(videoFile), audioFile, outputFile, targetFps);
     }
 
     public static boolean mux(List<File> videoFiles, File audioFile, File outputFile) {
+        return mux(videoFiles, audioFile, outputFile, 0);
+    }
+
+    public static boolean mux(List<File> videoFiles, File audioFile, File outputFile, int targetFps) {
         if (videoFiles == null || videoFiles.isEmpty()) {
             Log.e(TAG, "No video files provided for muxing");
             return false;
@@ -82,6 +90,14 @@ public class AudioMuxerHelper {
             if (videoFormat == null) {
                 Log.e(TAG, "No video track found in " + validVideoFiles.get(0).getAbsolutePath());
                 return false;
+            }
+
+            if (targetFps > 0) {
+                videoFormat.setInteger(MediaFormat.KEY_FRAME_RATE, targetFps);
+                try {
+                    videoFormat.setInteger("capture-rate", targetFps);
+                } catch (Exception ignored) {}
+                Log.i(TAG, "Configured video track target frame rate: " + targetFps + " fps");
             }
 
             int videoInMuxer = muxer.addTrack(videoFormat);

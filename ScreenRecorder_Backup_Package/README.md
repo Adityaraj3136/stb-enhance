@@ -98,8 +98,7 @@ All operations can be controlled directly using your physical Jio STB remote con
 | :--- | :---: | :--- | :--- | :--- |
 | **RECORD** (or `R` on keyboard) | `167` | `KEYCODE_MEDIA_RECORD` (`130`) | **Start / Stop** recording | Red Dot + Timer starts |
 | **PLAY/PAUSE** | `164` | `KEYCODE_MEDIA_PLAY_PAUSE` (`85`) | **Pause / Resume** recording | **Amber** (`❚❚ PAUSED 00:01:23`) |
-| **PROFILE** (or `M` on keyboard / `248`) | `63` | `KEYCODE_F5` (`135`) | **Toggle Audio Mode** (Internal vs BT Mic) | **RED** vs **GREEN** HUD |
-| **VOICE ASSIST** | `217` / `231` | `KEYCODE_VOICE_ASSIST` (`231`) | **Voice Assistant / Search** (Preserved) | In-app search / Voice Assistant |
+| **MIC / VOICE ASSIST** (or `M` / `248`) | `217` / `231` | `KEYCODE_VOICE_ASSIST` (`231`) | **Toggle Audio Mode** (see below) | **RED** vs **GREEN** HUD |
 
 ---
 
@@ -119,7 +118,7 @@ The recorder defaults to high-fidelity internal audio and allows toggling to com
                   │                 DURING ACTIVE RECORDING                 │
                   └─────────────────────────────────────────────────────────┘
                                                │
-                       Press Remote PROFILE Button / Key 'M'
+                       Press Remote MIC Button / Key 'M'
                                                ▼
          ┌─────────────────────────────────────┬─────────────────────────────────────┐
          ▼                                                                           ▼
@@ -139,9 +138,11 @@ The recorder defaults to high-fidelity internal audio and allows toggling to com
    - **HUD Visual:** **Neon Green** glowing dot & text (`REC 00:01:24 🎙`).
    - **Earbud Sound:** Telephony speaker loopback (`SpeakerBridge`) is completely disabled. Earbuds remain quiet/clean with zero distortion.
    - **Recorded Video:**
-     - Bluetooth earbud microphone captures speech, upsampled from 16 kHz to 48 kHz using Catmull-Rom cubic Hermite spline interpolation with **2.4× Calibrated Speech Boost**:
-       - **Speech Boost:** Calibrated 2.4× speech boost (+7.6 dB) ensures commentary is clear and punchy over internal audio.
-       - **Limiting:** Default standard linear 16-bit PCM clamping ([-32768, 32767]).
+     - Bluetooth earbud microphone captures speech, upsampled from 16 kHz to 48 kHz using Catmull-Rom cubic Hermite spline interpolation with **Adaptive Upward Vocal Compression**:
+       - **Low / Quiet Vocals (Whispers & Soft Speech):** Dynamically boosted up to **4.5× (+13.0 dB)** so low vocals punch through clearly over internal audio.
+       - **Medium to High Vocals:** Preserved at the proven **2.4× (+7.6 dB)** baseline with full warmth and clarity.
+       - **Shouts & Laughs:** Softly saturated via hyperbolic curve with zero digital clipping or crackle.
+       - **Room Silence:** Soft-gated ramp to avoid boosting ambient RF hiss.
      - Internal game/movie audio is automatically ducked down to **40% (`0.40×`) volume**, allowing your voice commentary to sit clearly on top of the background music.
 
 ---
@@ -159,10 +160,10 @@ The floating overlay ([FloatingOverlayView.java](file:///D:/jio%20stb/ScreenReco
 * **Paused State:**
   - Dot: Solid Amber (`#FFA000`) displaying `❚❚`.
   - Timer: Amber (`#FFA000`) displaying `PAUSED 00:01:23`.
-* **Non-Intrusive Visual State (No Center Text):**
-  - Toggling audio mode seamlessly switches the top-right floating indicator color without distracting center-screen toast text popups:
-    - **Green (`#00E676`) with `🎙` badge:** Mic + Internal Audio Active
-    - **Red (`#FF1744`):** Internal Audio Only (Mic Muted)
+* **On-Screen Confirmation Toasts:**
+  - Toggling audio mode displays an instant toast notification:
+    - `"🎙 Mic + Internal Audio Active"`
+    - `"🔊 Internal Audio Only (A2DP Playback Active)"`
 
 ---
 
@@ -276,33 +277,15 @@ During development and tuning on the Jio STB JMSB200A, several low-level Android
 
 ---
 
-### Issue 9: Distorted Colors, Rainbow Posterization & Horizontal Tearing
-* **Symptom:** Recorded videos showed psychedelic rainbow outlines, posterized gradients, horizontal macroblock shearing, and ghosted duplicate text.
-* **Root Cause:**
-  - Synthetic H.264 P-frame duplication in `AudioMuxerHelper.java`. When attempting to fill timestamp gaps on static screens, repeating `lastVideoBuf` caused compounding motion vector drift and residual error accumulation in the hardware decoder.
-* **Solution:**
-  - Completely removed P-frame duplication loops from `AudioMuxerHelper.java`. All video packets are passed 1:1 from extractor to muxer.
-  - Continuous 30 FPS composition is maintained naturally by `FloatingOverlayView`'s breathing HUD dot (`mPacerRunnable`), guaranteeing SurfaceFlinger generates true newly encoded H.264 frames with pristine color reproduction.
-
----
-
-### Issue 10: DRM Protected Streaming Video (Hotstar, Netflix) Black Screen
-* **Symptom:** In Disney+ Hotstar, Netflix, or JioCinema, the player displays a solid black surface during movie playback, while UI overlays and audio are captured properly.
-* **Root Cause:**
-  - Android Widevine L1 Hardware DRM architecture. The secure hardware video pipeline decrypts video directly inside the Trusted Execution Environment (TEE) and renders to a hardware overlay plane (`SurfaceView`), completely bypassing Android OS SurfaceFlinger capture.
-* **Solution:**
-  - Expected Android TV security behavior. Non-DRM media, YouTube, SmartTube, games, system apps, and UI menus capture with full 1080p video and 48 kHz audio.
-
----
-
 ## ⚙️ Technical Specifications
 
 | Parameter | Specification | Implementation Details |
 | :--- | :--- | :--- |
 | **Video Resolution** | 1080p FHD (`1920x1080`) | Hardware scaled via SurfaceFlinger |
-| **Video Bitrate** | 20 Mbps (`20,000,000 bps`) | H.264 / AVC Baseline @ 60 FPS |
+| **Video Frame Rate** | 60, 50, 30, 24 FPS | Configurable in UI; strictly locked during active recording |
+| **Video Bitrate** | 20 Mbps (`20,000,000 bps`) | H.264 / AVC Baseline |
 | **Audio Format** | AAC-LC @ 48,000 Hz Stereo | 128 kbps constant bitrate |
-| **Microphone Processing** | 16 kHz → 48 kHz Upsampling | Catmull-Rom spline + 2.4× calibrated speech boost + default linear 16-bit PCM clamping |
+| **Microphone Processing** | 16 kHz → 48 kHz Upsampling | Catmull-Rom spline + Adaptive Upward Compression (4.5× low vocals, 2.4× med/high) |
 | **Commentary Ducking** | 40% (`0.40×` internal audio volume) | Applied during Mode 1 Bluetooth recording |
 | **Container** | MPEG-4 (`.mp4`) | Fast-start moov atom placed at file head |
 | **Storage Path** | `/sdcard/Recordings/` | Configurable to external USB via StorageHelper |

@@ -128,7 +128,7 @@
             android:letterSpacing="0.05"
             android:layout_marginBottom="8dp" />
 
-        <!-- Settings Row 1 (Resolution, Bitrate, Stereo Audio) -->
+        <!-- Settings Row 1 (Resolution, Frame Rate, Bitrate) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -168,6 +168,39 @@
                     android:layout_marginTop="2dp" />
             </LinearLayout>
 
+            <!-- Frame Rate Card -->
+            <LinearLayout
+                android:id="@+id/cardFrameRate"
+                android:layout_width="0dp"
+                android:layout_height="72dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_card_selector"
+                android:orientation="vertical"
+                android:gravity="center_vertical"
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp"
+                android:layout_marginRight="8dp"
+                android:focusable="true"
+                android:focusableInTouchMode="true">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Frame Rate"
+                    android:textColor="#90A4AE"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/txtValFrameRate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="60 FPS (Ultra Smooth)"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:layout_marginTop="2dp" />
+            </LinearLayout>
+
             <!-- Bitrate Card -->
             <LinearLayout
                 android:id="@+id/cardBitrate"
@@ -179,7 +212,6 @@
                 android:gravity="center_vertical"
                 android:paddingLeft="16dp"
                 android:paddingRight="16dp"
-                android:layout_marginRight="8dp"
                 android:focusable="true"
                 android:focusableInTouchMode="true">
 
@@ -200,6 +232,14 @@
                     android:textStyle="bold"
                     android:layout_marginTop="2dp" />
             </LinearLayout>
+        </LinearLayout>
+
+        <!-- Settings Row 2 (Stereo Audio, Microphone, Storage, Overlay) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="20dp">
 
             <!-- Stereo Audio Card -->
             <LinearLayout
@@ -212,6 +252,7 @@
                 android:gravity="center_vertical"
                 android:paddingLeft="16dp"
                 android:paddingRight="16dp"
+                android:layout_marginRight="8dp"
                 android:focusable="true"
                 android:focusableInTouchMode="true">
 
@@ -232,14 +273,6 @@
                     android:textStyle="bold"
                     android:layout_marginTop="2dp" />
             </LinearLayout>
-        </LinearLayout>
-
-        <!-- Settings Row 2 (Microphone, Storage, Overlay) -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="20dp">
 
             <!-- Microphone Source Card -->
             <LinearLayout

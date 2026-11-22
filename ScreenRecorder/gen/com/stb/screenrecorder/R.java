@@ -35,31 +35,33 @@ public final class R {
         public static final int pill_status_rec=0x7f020008;
     }
     public static final class id {
-        public static final int btnItemDelete=0x7f080018;
-        public static final int btnItemPlay=0x7f080017;
+        public static final int btnItemDelete=0x7f08001a;
+        public static final int btnItemPlay=0x7f080019;
         public static final int btnRecord=0x7f080002;
-        public static final int btnRefreshGallery=0x7f080012;
+        public static final int btnRefreshGallery=0x7f080014;
         public static final int btnRefreshStorage=0x7f080004;
-        public static final int cardBitrate=0x7f080007;
-        public static final int cardMicSource=0x7f08000b;
-        public static final int cardOverlay=0x7f08000f;
+        public static final int cardBitrate=0x7f080009;
+        public static final int cardFrameRate=0x7f080007;
+        public static final int cardMicSource=0x7f08000d;
+        public static final int cardOverlay=0x7f080011;
         public static final int cardResolution=0x7f080005;
-        public static final int cardStereoAudio=0x7f080009;
-        public static final int cardStorage=0x7f08000d;
-        public static final int itemFileDetails=0x7f080016;
-        public static final int itemFileName=0x7f080015;
-        public static final int layoutRecordingsList=0x7f080013;
-        public static final int txtEmptyGallery=0x7f080014;
-        public static final int txtGalleryTitle=0x7f080011;
+        public static final int cardStereoAudio=0x7f08000b;
+        public static final int cardStorage=0x7f08000f;
+        public static final int itemFileDetails=0x7f080018;
+        public static final int itemFileName=0x7f080017;
+        public static final int layoutRecordingsList=0x7f080015;
+        public static final int txtEmptyGallery=0x7f080016;
+        public static final int txtGalleryTitle=0x7f080013;
         public static final int txtRecordingTimer=0x7f080003;
         public static final int txtStatusPill=0x7f080001;
         public static final int txtStorageSummary=0x7f080000;
-        public static final int txtValBitrate=0x7f080008;
-        public static final int txtValMicSource=0x7f08000c;
-        public static final int txtValOverlay=0x7f080010;
+        public static final int txtValBitrate=0x7f08000a;
+        public static final int txtValFrameRate=0x7f080008;
+        public static final int txtValMicSource=0x7f08000e;
+        public static final int txtValOverlay=0x7f080012;
         public static final int txtValResolution=0x7f080006;
-        public static final int txtValStereoAudio=0x7f08000a;
-        public static final int txtValStorage=0x7f08000e;
+        public static final int txtValStereoAudio=0x7f08000c;
+        public static final int txtValStorage=0x7f080010;
     }
     public static final class layout {
         public static final int activity_main=0x7f040000;

@@ -99,6 +99,7 @@ public class RecorderService extends Service {
     private boolean mRecordAudio = true;
     private boolean mStereoAudio = true;
     private int mMicSourceIndex = 0; // 0=Mute (Internal Only), 1=Bluetooth, 2=Wired
+    private int mFrameRate = 60;
 
     private File mTempVideoFile;
     private File mTempAudioFile;
@@ -320,6 +321,8 @@ public class RecorderService extends Service {
         int width = intent != null && intent.hasExtra("width") ? intent.getIntExtra("width", 1920) : prefs.getInt("width", 1920);
         int height = intent != null && intent.hasExtra("height") ? intent.getIntExtra("height", 1080) : prefs.getInt("height", 1080);
         int bitRate = intent != null && intent.hasExtra("bitRate") ? intent.getIntExtra("bitRate", 12000000) : prefs.getInt("bitRate", 12000000);
+        int frameRate = intent != null && intent.hasExtra("frameRate") ? intent.getIntExtra("frameRate", 60) : prefs.getInt("frameRate", 60);
+        mFrameRate = frameRate;
         mStereoAudio = intent != null && intent.hasExtra("stereoAudio") ? intent.getBooleanExtra("stereoAudio", true) : prefs.getBoolean("stereoAudio", true);
         mMicSourceIndex = intent != null && intent.hasExtra("micSourceIndex") ? intent.getIntExtra("micSourceIndex", 0) : prefs.getInt("micSourceIndex", 0);
         mRecordAudio = true; // Always record audio (internal system/app audio + mic if enabled)
@@ -347,7 +350,7 @@ public class RecorderService extends Service {
         mFinalOutputFile = new File(targetDir, "REC_" + timeStamp + ".mp4");
         sCurrentOutputFile = mFinalOutputFile.getAbsolutePath();
 
-        Log.i(TAG, "Starting Hardware Screen Recording: " + width + "x" + height + " @ " + bitRate + "bps to " + sCurrentOutputFile + " (Mic: " + mMicSourceIndex + ", Stereo: " + mStereoAudio + ")");
+        Log.i(TAG, "Starting Hardware Screen Recording: " + width + "x" + height + " @ " + bitRate + "bps, " + mFrameRate + "fps to " + sCurrentOutputFile + " (Mic: " + mMicSourceIndex + ", Stereo: " + mStereoAudio + ")");
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(NOTIF_ID, buildNotification("Recording active"), 
@@ -716,8 +719,8 @@ public class RecorderService extends Service {
 
                 // 3. Mux video & audio
                 if (hadAudio && audFile != null && audFile.exists() && audFile.length() > 0 && vidFile != null && vidFile.exists()) {
-                    Log.i(TAG, "Muxing audio (" + audFile.length() + "B) & video (" + vidFile.length() + "B) into " + finalFile.getAbsolutePath());
-                    boolean success = AudioMuxerHelper.mux(vidFile, audFile, finalFile);
+                    Log.i(TAG, "Muxing audio (" + audFile.length() + "B) & video (" + vidFile.length() + "B) @ " + mFrameRate + "fps into " + finalFile.getAbsolutePath());
+                    boolean success = AudioMuxerHelper.mux(vidFile, audFile, finalFile, mFrameRate);
                     if (success) {
                         try { vidFile.delete(); } catch (Exception ignored) {}
                         try { audFile.delete(); } catch (Exception ignored) {}
