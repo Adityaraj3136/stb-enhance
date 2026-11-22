@@ -21,6 +21,10 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.util.Xml;
+import org.xmlpull.v1.XmlPullParser;
+import java.io.File;
+import java.io.FileInputStream;
 import java.util.ArrayList;
 
 public class VoiceRecognitionActivity extends Activity {
@@ -37,6 +41,8 @@ public class VoiceRecognitionActivity extends Activity {
     private Handler handler;
     private boolean isFinished = false;
     private boolean typeIntoInput = false;
+    private String targetApp = null;
+    private String startScreen = null;
 
     private int waveFrame = 0;
     private final String[] waveFrames = new String[]{
@@ -65,8 +71,10 @@ public class VoiceRecognitionActivity extends Activity {
         Intent startingIntent = getIntent();
         if (startingIntent != null) {
             typeIntoInput = startingIntent.getBooleanExtra("type_into_input", false);
+            targetApp = startingIntent.getStringExtra("target_app");
+            startScreen = startingIntent.getStringExtra("castle_start_screen");
         }
-        Log.i(TAG, "VoiceRecognitionActivity launched by callingPackage=" + getCallingPackage() + ", typeIntoInput=" + typeIntoInput);
+        Log.i(TAG, "VoiceRecognitionActivity launched by callingPackage=" + getCallingPackage() + ", typeIntoInput=" + typeIntoInput + ", targetApp=" + targetApp);
 
         // Fullscreen semi-transparent dim overlay
         root = new FrameLayout(this);
@@ -209,8 +217,12 @@ public class VoiceRecognitionActivity extends Activity {
                         data.putStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS, matches);
                         data.putExtra(RecognizerIntent.EXTRA_CONFIDENCE_SCORES, new float[]{1.0f});
 
-                        final String targetApp = getIntent() != null ? getIntent().getStringExtra("target_app") : null;
-                        final String startScreen = getIntent() != null ? getIntent().getStringExtra("castle_start_screen") : null;
+                        if (targetApp == null && getIntent() != null) {
+                            targetApp = getIntent().getStringExtra("target_app");
+                        }
+                        if (startScreen == null && getIntent() != null) {
+                            startScreen = getIntent().getStringExtra("castle_start_screen");
+                        }
 
                         // Strict focus guard: check if Castle TV is the focused/target app
                         boolean isCastle = "castle".equals(targetApp) || 
@@ -282,41 +294,64 @@ public class VoiceRecognitionActivity extends Activity {
                         }
 
                         if (isCastle) {
-                            // Castle TV fast path (ONLY runs when user is inside Castle TV):
-                            // 1. Immediately shield the entire screen with an opaque dark background so the user NEVER sees typing/macro navigation.
-                            root.setBackgroundColor(Color.parseColor("#0B0F19"));
                             title.setText("Searching Castle TV");
                             statusText.setText("Finding \"" + recognized + "\"...");
                             resultText.setText("");
-
-                            // 2. Transfer window focus immediately back to Castle TV so injected events go directly to Castle TV
-                            getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
-
-                            final String effectiveStartScreen = (startScreen != null && !startScreen.isEmpty()) ? startScreen : "";
 
                             new Thread(new Runnable() {
                                 @Override
                                 public void run() {
                                     try {
-                                        String apkPath = getPackageCodePath();
-                                        String safeQuery = recognized.replace("\"", "").replace("'", "");
-                                        String cmd = "CLASSPATH=" + apkPath + " app_process / com.stb.smartremote.FastSearchHelper \"" + safeQuery + "\" \"" + effectiveStartScreen + "\"";
-                                        Log.i(TAG, "Running Castle TV FastSearchHelper: " + cmd);
-                                        LocalAdb.execute(cmd);
-                                    } catch (Throwable t) {
-                                        Log.w(TAG, "FastSearchHelper execution failed", t);
-                                    }
+                                        String escaped = sanitizeForInputText(recognized);
+                                        if (!escaped.isEmpty()) {
+                                            Log.i(TAG, "Castle TV voice search: typing query: " + escaped);
 
-                                    // FastSearchHelper finished and Banner 1 is focused in Castle TV.
-                                    // Dismiss voice overlay to reveal the search results screen directly!
-                                    runOnUiThread(new Runnable() {
-                                        @Override
-                                        public void run() {
-                                            isFinished = true;
-                                            setResult(RESULT_OK, data);
-                                            finish();
+                                            // Ensure SearchActivity is open in Castle TV; if on Home screen, tap exact search icon (163, 65)
+                                            String check = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
+                                            if (check != null && !check.contains("SearchActivity")) {
+                                                LocalAdb.execute("input tap 163 65 && sleep 0.05 && input keyevent 23 && sleep 0.35");
+                                            }
+
+                                            String clearCmd = "input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67";
+                                            
+                                            // 1. Tap et_search (265, 80)
+                                            // 2. Clear old text
+                                            // 3. Type recognized query
+                                            // 4. Wait 0.35s for suggestions list to populate
+                                            // 5. Dump UI to extract suggestions
+                                            LocalAdb.execute("input tap 265 80 && sleep 0.08 && " + clearCmd + " && sleep 0.08 && input text " + escaped + " && sleep 0.35 && uiautomator dump --compressed /data/local/tmp/sugg.xml");
+
+                                            // 6. Find best matching suggestion Y coordinate based on spoken query
+                                            int targetY = findBestCastleSuggestionY(recognized);
+
+                                            // 7. Tap best matched suggestion to submit search & replace "Most popular search" with movie results
+                                            // 8. Sleep 0.35s for movie results to render
+                                            // 9. Move focus onto Banner 1 of movie results (DPAD_DOWN to suggestions, DPAD_RIGHT to Banner 1)
+                                            LocalAdb.execute("input tap 265 " + targetY + " && sleep 0.35 && input keyevent 20 && sleep 0.05 && input keyevent 22");
+
+                                            // Auto-dismiss soft keyboard (IME) if still showing
+                                            for (int k = 0; k < 6; k++) {
+                                                Thread.sleep(100);
+                                                String imeCheck = LocalAdb.execute("dumpsys input_method | grep mInputShown");
+                                                if (imeCheck != null && imeCheck.contains("mInputShown=true")) {
+                                                    Log.i(TAG, "Soft keyboard still showing in Castle TV after search -> auto-dismissing IME");
+                                                    LocalAdb.execute("input keyevent 4");
+                                                    break;
+                                                }
+                                            }
                                         }
-                                    });
+                                    } catch (Throwable t) {
+                                        Log.w(TAG, "Failed executing Castle TV voice search", t);
+                                    } finally {
+                                        runOnUiThread(new Runnable() {
+                                            @Override
+                                            public void run() {
+                                                isFinished = true;
+                                                setResult(RESULT_OK, data);
+                                                finish();
+                                            }
+                                        });
+                                    }
                                 }
                             }).start();
                             return;
@@ -471,6 +506,130 @@ public class VoiceRecognitionActivity extends Activity {
             return true;
         }
         return super.onKeyDown(keyCode, event);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent != null) {
+            boolean newType = intent.getBooleanExtra("type_into_input", false);
+            if (newType) typeIntoInput = true;
+            String newApp = intent.getStringExtra("target_app");
+            if (newApp != null && !newApp.isEmpty()) targetApp = newApp;
+            String newScreen = intent.getStringExtra("castle_start_screen");
+            if (newScreen != null && !newScreen.isEmpty()) startScreen = newScreen;
+            Log.i(TAG, "VoiceRecognitionActivity onNewIntent: typeIntoInput=" + typeIntoInput + ", targetApp=" + targetApp);
+        }
+    }
+
+    private int findBestCastleSuggestionY(String query) {
+        int defaultY = 191;
+        try {
+            File f = new File("/data/local/tmp/sugg.xml");
+            if (!f.exists()) {
+                f = new File("/sdcard/sugg.xml");
+            }
+            if (!f.exists()) {
+                Log.w(TAG, "sugg.xml not found, falling back to default Y=" + defaultY);
+                return defaultY;
+            }
+
+            String cleanQ = cleanText(query);
+            String[] qWords = cleanQ.split("\\s+");
+
+            XmlPullParser parser = Xml.newPullParser();
+            FileInputStream fis = new FileInputStream(f);
+            parser.setInput(fis, "UTF-8");
+
+            int eventType = parser.getEventType();
+            double bestScore = -99999.0;
+            String bestText = null;
+            int bestY = defaultY;
+
+            while (eventType != XmlPullParser.END_DOCUMENT) {
+                if (eventType == XmlPullParser.START_TAG && "node".equals(parser.getName())) {
+                    String resId = parser.getAttributeValue(null, "resource-id");
+                    if ("com.gxnet.castle.indiatv:id/search_key".equals(resId)) {
+                        String text = parser.getAttributeValue(null, "text");
+                        String bounds = parser.getAttributeValue(null, "bounds");
+                        if (text != null && !text.isEmpty() && bounds != null) {
+                            int cy = parseCenterY(bounds, defaultY);
+                            String cleanT = cleanText(text);
+
+                            double score;
+                            if (cleanT.equals(cleanQ)) {
+                                score = 10000.0;
+                            } else {
+                                int dist = calcLevenshtein(cleanQ, cleanT);
+                                int maxLen = Math.max(cleanQ.length(), cleanT.length());
+                                if (maxLen < 1) maxLen = 1;
+                                double sim = 1.0 - ((double) dist / maxLen);
+
+                                double prefixBonus = (cleanT.startsWith(cleanQ) || cleanQ.startsWith(cleanT)) ? 0.25 : 0.0;
+
+                                String[] tWords = cleanT.split("\\s+");
+                                double wordPenalty = Math.abs(qWords.length - tWords.length) * 0.20;
+
+                                score = (sim + prefixBonus - wordPenalty) * 1000.0;
+                            }
+
+                            Log.d(TAG, "Castle suggestion candidate: \"" + text + "\" score=" + score + " cy=" + cy);
+                            if (score > bestScore) {
+                                bestScore = score;
+                                bestText = text;
+                                bestY = cy;
+                            }
+                        }
+                    }
+                }
+                eventType = parser.next();
+            }
+            fis.close();
+
+            Log.i(TAG, "Castle TV best matched suggestion for \"" + query + "\" -> \"" + bestText + "\" (score " + bestScore + ") at Y=" + bestY);
+            return bestY;
+        } catch (Throwable t) {
+            Log.w(TAG, "Failed finding best Castle suggestion", t);
+            return defaultY;
+        }
+    }
+
+    private String cleanText(String s) {
+        if (s == null) return "";
+        return s.toLowerCase().replaceAll("[^a-z0-9 ]", "").trim();
+    }
+
+    private int parseCenterY(String bounds, int fallback) {
+        try {
+            int firstComma = bounds.indexOf(',');
+            int firstClose = bounds.indexOf(']');
+            int secondComma = bounds.indexOf(',', firstClose);
+            int secondClose = bounds.indexOf(']', secondComma);
+            if (firstComma > 0 && firstClose > firstComma && secondComma > firstClose && secondClose > secondComma) {
+                int y1 = Integer.parseInt(bounds.substring(firstComma + 1, firstClose).trim());
+                int y2 = Integer.parseInt(bounds.substring(secondComma + 1, secondClose).trim());
+                return (y1 + y2) / 2;
+            }
+        } catch (Throwable ignored) {}
+        return fallback;
+    }
+
+    private int calcLevenshtein(String s1, String s2) {
+        int[] prev = new int[s2.length() + 1];
+        for (int j = 0; j <= s2.length(); j++) prev[j] = j;
+        for (int i = 0; i < s1.length(); i++) {
+            int[] curr = new int[s2.length() + 1];
+            curr[0] = i + 1;
+            char c1 = s1.charAt(i);
+            for (int j = 0; j < s2.length(); j++) {
+                char c2 = s2.charAt(j);
+                int cost = (c1 == c2) ? 0 : 1;
+                curr[j + 1] = Math.min(Math.min(curr[j] + 1, prev[j + 1] + 1), prev[j] + cost);
+            }
+            prev = curr;
+        }
+        return prev[s2.length()];
     }
 
     @Override

@@ -42,7 +42,6 @@ public class RemoteKeyService extends Service {
     private BroadcastReceiver screenStateReceiver;
 
     private volatile String currentForegroundPackage = "";
-    private volatile boolean isHandlingCastleBack = false;
     private Handler mainHandler;
     private volatile boolean isOkHolding = false;
     private final Runnable okLongPressRunnable = new Runnable() {
@@ -508,7 +507,7 @@ public class RemoteKeyService extends Service {
 
     private synchronized void handleVoiceAssistKey() {
         long now = SystemClock.uptimeMillis();
-        if (now - lastVoiceSearchTime < 1000) {
+        if (now - lastVoiceSearchTime < 1500) {
             Log.d(TAG, "Debounce skip for Voice Assist key (" + (now - lastVoiceSearchTime) + "ms)");
             return;
         }
@@ -521,6 +520,10 @@ public class RemoteKeyService extends Service {
                 try {
                     // Fast path: check in-memory tracked foreground package with zero IPC delay
                     String fg = currentForegroundPackage;
+                    if (fg != null && fg.contains("VoiceRecognitionActivity")) {
+                        Log.d(TAG, "VoiceRecognitionActivity already active, ignoring voice key press.");
+                        return;
+                    }
                     if (fg != null && fg.contains("in.startv.hotstar")) {
                         Log.i(TAG, "Voice Assistant key pressed inside Hotstar (in-memory fast path) -> routing to Hotstar voice search handler!");
                         handleHotstarVoiceSearch();
@@ -534,6 +537,10 @@ public class RemoteKeyService extends Service {
 
                     String focusStr = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
                     Log.i(TAG, "Voice Assistant key pressed. Current focus: " + focusStr);
+                    if (focusStr != null && focusStr.contains("VoiceRecognitionActivity")) {
+                        Log.d(TAG, "VoiceRecognitionActivity already focused, ignoring voice key press.");
+                        return;
+                    }
                     boolean isHotstar = focusStr != null && focusStr.contains("in.startv.hotstar");
                     boolean isCastle = focusStr != null && focusStr.contains("com.gxnet.castle.indiatv");
 
@@ -577,7 +584,19 @@ public class RemoteKeyService extends Service {
             if (currentFocus == null || !currentFocus.contains("/")) {
                 currentFocus = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
             }
-            Log.i(TAG, "Castle TV voice search -> launching VoiceRecognitionActivity with start screen: " + currentFocus);
+            Log.i(TAG, "Castle TV voice search -> checking screen state: " + currentFocus);
+
+            // If inside FilmDetailActivity, back out first
+            if (currentFocus != null && currentFocus.contains("FilmDetailActivity")) {
+                LocalAdb.execute("input keyevent 4");
+            }
+
+            // If not in SearchActivity, tap the exact search icon on Castle Home (bounds [70,40][256,90], center 163, 65)
+            if (currentFocus == null || !currentFocus.contains("SearchActivity")) {
+                Log.i(TAG, "Castle TV outside SearchActivity -> tapping exact search icon (163, 65)");
+                LocalAdb.execute("input tap 163 65 && sleep 0.05 && input keyevent 23");
+            }
+
             Intent intent = new Intent(this, VoiceRecognitionActivity.class);
             intent.putExtra("type_into_input", true);
             intent.putExtra("target_app", "castle");
@@ -629,33 +648,6 @@ public class RemoteKeyService extends Service {
             Log.w(TAG, "handleHotstarVoiceSearch failed, falling back to voice assist", t);
             launchVoiceAssist();
         }
-    }
-
-    private void handleCastleBackKey() {
-        if (isHandlingCastleBack) return;
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    isHandlingCastleBack = true;
-                    String focus = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
-                    if (focus != null && focus.contains("SearchActivity")) {
-                        Log.i(TAG, "Physical BACK detected in Castle SearchActivity -> Auto-returning to Home content row");
-                        LocalAdb.execute("sleep 0.12 && input keyevent 4 && sleep 0.10 && input keyevent 4 && sleep 0.30 && input keyevent 20 && sleep 0.08 && input keyevent 20");
-                        Log.i(TAG, "Castle SearchActivity closed, focus transferred to Home content row.");
-                    }
-                } catch (Throwable t) {
-                    Log.w(TAG, "handleCastleBackKey failed", t);
-                } finally {
-                    mainHandler.postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            isHandlingCastleBack = false;
-                        }
-                    }, 800);
-                }
-            }
-        }).start();
     }
 
     private String getActiveCastRemoteIp() {
@@ -947,12 +939,12 @@ public class RemoteKeyService extends Service {
                                     // Physical Live TV button -> Fenyx JioTV-AndroidTV
                                     Log.d(TAG, "Matched KEYCODE_TV (Live TV key): " + line);
                                     launchApp("com.fenyx.jtv", null, "JTV (JioTV-AndroidTV)");
-                                } else if (line.contains("KEYCODE_VOICE_ASSIST") || line.contains("scanCode=217") || line.contains("scanCode=231")) {
-                                    // Physical Mic / Voice Assistant button
+                                } else if ((line.contains("KEYCODE_VOICE_ASSIST") || line.contains("scanCode=217")) && (line.contains("repeatCount=0") || !line.contains("repeatCount="))) {
+                                    // Physical Mic / Voice Assistant button on remote
                                     Log.d(TAG, "Matched Voice Assistant key: " + line);
                                     handleVoiceAssistKey();
-                                } else if (line.contains("KEYCODE_DPAD_CENTER") || line.contains("scanCode=353") || line.contains("scanCode=28")) {
-                                    // Physical OK button held down
+                                } else if (line.contains("KEYCODE_DPAD_CENTER") || line.contains("scanCode=353")) {
+                                    // Physical OK button held down (remote scanCode=353)
                                     if (currentForegroundPackage != null && currentForegroundPackage.contains("hotstar")) {
                                         isOkHolding = false;
                                         mainHandler.removeCallbacks(okLongPressRunnable);
@@ -961,9 +953,7 @@ public class RemoteKeyService extends Service {
                                 } else if ((line.contains("KEYCODE_BACK") || line.contains("scanCode=158")) && line.contains("scanCode=158")) {
                                     // Physical remote BACK button pressed
                                     if (line.contains("repeatCount=0") || !line.contains("repeatCount=")) {
-                                        if (currentForegroundPackage != null && currentForegroundPackage.contains("castle")) {
-                                            handleCastleBackKey();
-                                        } else if (currentForegroundPackage != null && currentForegroundPackage.contains("mediashell")) {
+                                        if (currentForegroundPackage != null && currentForegroundPackage.contains("mediashell")) {
                                             Log.i(TAG, "Physical BACK pressed during Cast / mediashell - returning to Monet Home");
                                             exitCastToHome();
                                         }
@@ -1002,9 +992,9 @@ public class RemoteKeyService extends Service {
                                     // Physical Zee5 button -> Zee5
                                     Log.d(TAG, "Matched F12 (Zee5 key): " + line);
                                     launchApp("com.zee5.aosp", null, "Zee5");
-                                } else if (line.contains("KEYCODE_MEDIA_RECORD") || line.contains("scanCode=167") || line.contains("KEYCODE_R")) {
-                                    // Physical Record button on remote (scanCode=167) or 'R' key on keyboard -> Toggle screen recording
-                                    Log.i(TAG, "Matched Record key (MEDIA_RECORD / 'R'): " + line);
+                                } else if (line.contains("KEYCODE_MEDIA_RECORD") || line.contains("scanCode=167")) {
+                                    // Physical Record button on remote (scanCode=167) -> Toggle screen recording
+                                    Log.i(TAG, "Matched Record key (MEDIA_RECORD / scanCode=167): " + line);
                                     toggleScreenRecording();
                                 } else if (line.contains("KEYCODE_MEDIA_PLAY_PAUSE") || line.contains("KEYCODE_MEDIA_PAUSE") || line.contains("scanCode=164")) {
                                     // Physical Play/Pause button (scanCode=164)
@@ -1032,23 +1022,12 @@ public class RemoteKeyService extends Service {
                                         unblockJioKeys();
                                         launchApp("com.rjil.jiostbsetting", "com.rjil.jiostbsetting.MainActivity", "Jio Settings / Profile");
                                     }
-                                } else if ((line.contains("KEYCODE_M,") || line.contains("KEYCODE_M ") || line.contains("scanCode=50")) && !line.contains("KEYCODE_MEDIA_")) {
-                                    // Physical 'M' key on keyboard (scanCode=50) -> toggle audio mode during active recording
-                                    // Note: Must explicitly guard against KEYCODE_MEDIA_* so KEYCODE_MEDIA_FAST_FORWARD and KEYCODE_MEDIA_REWIND don't trigger substring collision
-                                    boolean isRecActive = false;
-                                    try {
-                                        isRecActive = Settings.Global.getInt(getContentResolver(), "stb_screen_recorder_active", 0) == 1;
-                                    } catch (Throwable ignored) {}
-                                    if (isRecActive) {
-                                        Log.i(TAG, "M key pressed while recording is ACTIVE -> switching audio mode on ScreenRecorder");
-                                        toggleAudioMode();
-                                    }
                                 }
                             }
 
                             // 4. Remote shortcut keys (ACTION_UP)
                             if (line.contains("ACTION_UP")) {
-                                if (line.contains("KEYCODE_DPAD_CENTER") || line.contains("scanCode=353") || line.contains("scanCode=28")) {
+                                if (line.contains("KEYCODE_DPAD_CENTER") || line.contains("scanCode=353")) {
                                     mainHandler.removeCallbacks(okLongPressRunnable);
                                     if (isOkHolding) {
                                         Log.i(TAG, "OK Key released after hold-to-talk");
