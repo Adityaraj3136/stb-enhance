@@ -44,6 +44,7 @@ public class RemoteKeyService extends Service {
     private volatile String currentForegroundPackage = "";
     private volatile boolean isHandlingCastleBack = false;
     private volatile boolean isHotstarVoiceSearchActive = false;
+    private volatile long hotstarVoiceSearchStartTime = 0;
     private Handler mainHandler;
     private volatile boolean isOkHolding = false;
     private final Runnable okLongPressRunnable = new Runnable() {
@@ -592,6 +593,7 @@ public class RemoteKeyService extends Service {
     private void triggerHotstarVoiceSearch() {
         try {
             isHotstarVoiceSearchActive = true;
+            hotstarVoiceSearchStartTime = System.currentTimeMillis();
             startHotstarVoiceWatchdog();
 
             boolean isRecActive = false;
@@ -599,12 +601,36 @@ public class RemoteKeyService extends Service {
                 isRecActive = Settings.Global.getInt(getContentResolver(), "stb_screen_recorder_active", 0) == 1;
             } catch (Throwable ignored) {}
 
-            String res = LocalAdb.execute("dumpsys input_method | grep -E 'mServedView'");
-            Log.i(TAG, "triggerHotstarVoiceSearch current mServedView: " + res + ", isRecActive=" + isRecActive);
+            String res = LocalAdb.execute("dumpsys input_method | grep -E 'mServedView|mInputShown'");
+            Log.i(TAG, "triggerHotstarVoiceSearch current IME: " + res + ", isRecActive=" + isRecActive);
 
-            if (res != null && (res.contains("CustomFocusLayout") || res.contains("search_voice") || res.contains("search_bar") || res.contains("explore_page") || res.contains("EditText"))) {
-                Log.i(TAG, "Hotstar already in search/explore view -> instant mic activation!");
-                LocalAdb.execute("input tap 214 131 && sleep 0.05 && input keyevent 23");
+            boolean isSearchActive = res != null && (
+                res.contains("search") ||
+                res.contains("explore") ||
+                res.contains("CustomFocusLayout") ||
+                res.contains("poster") ||
+                res.contains("tray") ||
+                res.contains("vertical") ||
+                res.contains("trending") ||
+                res.contains("EditText") ||
+                res.contains("fake_focus_catcher") ||
+                res.contains("hero_img") ||
+                res.contains("mInputShown=true")
+            );
+
+            if (isSearchActive) {
+                Log.i(TAG, "Hotstar already in search/explore view -> activating mic!");
+                if (res != null && res.contains("mInputShown=true")) {
+                    // Soft keyboard open: dismiss keyboard first, focus mic, then trigger click
+                    LocalAdb.execute("input keyevent 4 && sleep 0.05 && input tap 214 131 && sleep 0.05 && input keyevent 23");
+                } else if (res != null && res.contains("search_voice")) {
+                    // Mic icon is ALREADY focused: direct DPAD_CENTER triggers instant listening without double-click!
+                    Log.i(TAG, "Hotstar mic icon already focused -> direct DPAD_CENTER instant activation");
+                    LocalAdb.execute("input keyevent 23");
+                } else {
+                    // On search results, trending or category pills: tap mic to focus, then trigger click
+                    LocalAdb.execute("input tap 214 131 && sleep 0.05 && input keyevent 23");
+                }
             } else {
                 Log.i(TAG, "Hotstar outside search -> navigating to Search and activating mic...");
                 String exploreSleep = isRecActive ? "0.65" : "0.55";
@@ -666,8 +692,11 @@ public class RemoteKeyService extends Service {
                             return;
                         }
                     }
-                    Log.i(TAG, "Hotstar keyboard was not active after voice search -> returning focus to mic icon");
-                    LocalAdb.execute("input tap 214 131");
+                    Log.i(TAG, "Hotstar keyboard was not active after voice search -> ensuring focus on mic icon");
+                    String currentServed = LocalAdb.execute("dumpsys input_method | grep mServedView");
+                    if (currentServed == null || !currentServed.contains("search_voice")) {
+                        LocalAdb.execute("input tap 214 131");
+                    }
                 } catch (Throwable t) {
                     Log.w(TAG, "Error in dismissHotstarKeyboardIfActive", t);
                 }
@@ -956,13 +985,16 @@ public class RemoteKeyService extends Service {
                         while (isRunning && (line = reader.readLine()) != null) {
                             // Monitor for speech completion in Hotstar to auto-dismiss soft keyboard if active
                             if (isHotstarVoiceSearchActive) {
-                                if (line.contains("EXEC_SERVICE_FLOW_DONE") ||
-                                    line.contains("SPEECH_FINAL_OUTPUT") ||
-                                    line.contains("TIMER_ID_MIC_CLOSE") ||
-                                    (line.contains("SwaraChakra") && line.contains("in.startv.hotstar"))) {
-                                    isHotstarVoiceSearchActive = false;
-                                    Log.i(TAG, "Hotstar speech recognition finished -> checking if keyboard is active to auto-dismiss: " + line);
-                                    dismissHotstarKeyboardIfActive();
+                                long elapsed = System.currentTimeMillis() - hotstarVoiceSearchStartTime;
+                                if (elapsed > 1200) {
+                                    if (line.contains("EXEC_SERVICE_FLOW_DONE") ||
+                                        line.contains("SPEECH_FINAL_OUTPUT") ||
+                                        line.contains("SPEECH_RECOGNITION_END") ||
+                                        line.contains("TIMER_ID_MIC_CLOSE")) {
+                                        isHotstarVoiceSearchActive = false;
+                                        Log.i(TAG, "Hotstar speech recognition finished (" + elapsed + "ms) -> checking if keyboard is active to auto-dismiss: " + line);
+                                        dismissHotstarKeyboardIfActive();
+                                    }
                                 }
                             }
 
