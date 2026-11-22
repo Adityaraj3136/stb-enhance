@@ -125,6 +125,9 @@ public class RemoteKeyService extends Service {
         // 4. Register Cast Auto-Privacy Guard on screen off / sleep
         registerScreenStateReceiver();
 
+        // 5. Ensure SmartTube background playback and PiP permissions
+        ensureSmartTubePermissions();
+
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 NotificationChannel channel = new NotificationChannel(
@@ -171,6 +174,32 @@ public class RemoteKeyService extends Service {
                         Log.i(TAG, "Initial foreground package detected: " + currentForegroundPackage);
                     }
                 } catch (Throwable ignored) {}
+            }
+        }).start();
+    }
+
+    private void ensureSmartTubePermissions() {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    LocalAdb.execute(
+                        "cmd appops set org.smarttube.stable PICTURE_IN_PICTURE allow; " +
+                        "cmd appops set org.smarttube.stable SYSTEM_ALERT_WINDOW allow; " +
+                        "cmd appops set org.smarttube.stable RUN_IN_BACKGROUND allow; " +
+                        "cmd appops set org.smarttube.stable RUN_ANY_IN_BACKGROUND allow; " +
+                        "cmd appops set org.smarttube.stable START_FOREGROUND allow; " +
+                        "cmd appops set org.smarttube.stable WAKE_LOCK allow; " +
+                        "cmd appops set org.smarttube.stable TAKE_AUDIO_FOCUS allow; " +
+                        "pm grant org.smarttube.stable android.permission.READ_EXTERNAL_STORAGE; " +
+                        "pm grant org.smarttube.stable android.permission.WRITE_EXTERNAL_STORAGE; " +
+                        "pm grant org.smarttube.stable android.permission.RECORD_AUDIO; " +
+                        "dumpsys deviceidle whitelist +org.smarttube.stable"
+                    );
+                    Log.i(TAG, "SmartTube background playback and PiP permissions confirmed.");
+                } catch (Throwable t) {
+                    Log.w(TAG, "Failed ensuring SmartTube permissions", t);
+                }
             }
         }).start();
     }
@@ -546,30 +575,71 @@ public class RemoteKeyService extends Service {
 
     private void triggerHotstarVoiceSearch() {
         try {
+            // 1. Check if search_voice is already focused
             String res = LocalAdb.execute("dumpsys input_method | grep -E 'mServedView'");
-            Log.i(TAG, "triggerHotstarVoiceSearch current mServedView: " + res);
+            Log.i(TAG, "triggerHotstarVoiceSearch initial mServedView: " + res);
 
             if (res != null && res.contains("search_voice")) {
                 Log.i(TAG, "Hotstar search_voice is already focused -> starting voice search!");
                 LocalAdb.execute("input keyevent --longpress DPAD_CENTER");
-            } else if (res != null && (res.contains("CustomFocusLayout") || res.contains("search_bar") || res.contains("explore_page") || res.contains("EditText"))) {
-                Log.i(TAG, "Hotstar in search view -> focusing mic icon and starting voice search!");
-                LocalAdb.execute("input tap 214 131 || input keyevent DPAD_UP");
-                Thread.sleep(150);
-                LocalAdb.execute("input keyevent --longpress DPAD_CENTER");
-            } else {
-                Log.i(TAG, "Hotstar outside search -> navigating to Search and activating mic...");
+                return;
+            }
+
+            // 2. Check if already in search/explore view
+            boolean inSearch = res != null && (res.contains("CustomFocusLayout") || 
+                                               res.contains("search_bar") || 
+                                               res.contains("explore_page") || 
+                                               res.contains("EditText"));
+
+            if (!inSearch) {
+                Log.i(TAG, "Hotstar outside search -> navigating to Search view...");
                 LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.hotstar.com/in/explore' -n in.startv.hotstar/com.hotstar.MainActivity");
-                Thread.sleep(350);
-                String check = LocalAdb.execute("dumpsys input_method | grep -E 'mServedView'");
-                if (check != null && (check.contains("search") || check.contains("CustomFocusLayout"))) {
-                    LocalAdb.execute("input tap 214 131 || input keyevent DPAD_UP");
-                    Thread.sleep(150);
-                    LocalAdb.execute("input keyevent --longpress DPAD_CENTER");
-                } else {
-                    LocalAdb.execute("input keyevent DPAD_LEFT; sleep 0.15; input keyevent DPAD_LEFT; sleep 0.15; input keyevent DPAD_UP; sleep 0.15; input keyevent DPAD_UP; sleep 0.15; input keyevent DPAD_UP; sleep 0.15; input keyevent DPAD_CENTER; sleep 0.35; input tap 214 131 || input keyevent DPAD_UP; sleep 0.15; input keyevent --longpress DPAD_CENTER");
+
+                // Adaptive poll for explore page to be ready (up to 2000ms, checking every 100ms)
+                // Reliable under heavy recording, encoding, and GPU load
+                for (int i = 0; i < 20; i++) {
+                    Thread.sleep(100);
+                    String check = LocalAdb.execute("dumpsys input_method | grep -E 'mServedView'");
+                    if (check != null && (check.contains("search") || check.contains("CustomFocusLayout") || check.contains("EditText") || check.contains("search_voice"))) {
+                        Log.i(TAG, "Hotstar explore view ready after " + ((i + 1) * 100) + "ms: " + check);
+                        inSearch = true;
+                        res = check;
+                        break;
+                    }
                 }
             }
+
+            if (res != null && res.contains("search_voice")) {
+                Log.i(TAG, "Hotstar search_voice focused after explore navigation -> starting voice search!");
+                LocalAdb.execute("input keyevent --longpress DPAD_CENTER");
+                return;
+            }
+
+            // 3. Focus the voice search icon (bounds [163,80][265,182] -> center 214, 131)
+            Log.i(TAG, "Focusing Hotstar voice search icon (214, 131)...");
+            LocalAdb.execute("input tap 214 131");
+
+            // Adaptive poll for search_voice to gain focus (up to 1000ms, checking every 100ms)
+            boolean focusedVoice = false;
+            for (int i = 0; i < 10; i++) {
+                Thread.sleep(100);
+                String check = LocalAdb.execute("dumpsys input_method | grep -E 'mServedView'");
+                if (check != null && check.contains("search_voice")) {
+                    Log.i(TAG, "search_voice confirmed focused after " + ((i + 1) * 100) + "ms");
+                    focusedVoice = true;
+                    break;
+                }
+            }
+
+            if (!focusedVoice) {
+                Log.d(TAG, "search_voice not confirmed focused yet, retrying tap...");
+                LocalAdb.execute("input tap 214 131");
+                Thread.sleep(200);
+            }
+
+            // 4. Trigger voice search via DPAD_CENTER longpress
+            Log.i(TAG, "Triggering Hotstar in-app speech recognition via longpress DPAD_CENTER...");
+            LocalAdb.execute("input keyevent --longpress DPAD_CENTER");
         } catch (Throwable t) {
             Log.w(TAG, "triggerHotstarVoiceSearch failed", t);
         }
@@ -975,8 +1045,9 @@ public class RemoteKeyService extends Service {
                                         unblockJioKeys();
                                         launchApp("com.rjil.jiostbsetting", "com.rjil.jiostbsetting.MainActivity", "Jio Settings / Profile");
                                     }
-                                } else if (line.contains("KEYCODE_M") || line.contains("scanCode=50")) {
-                                    // M key on keyboard (scanCode=50) -> toggle audio mode during active recording (Note: scanCode=248/MIC_MUTE removed to prevent remote mic hijack)
+                                } else if ((line.contains("KEYCODE_M,") || line.contains("KEYCODE_M ") || line.contains("scanCode=50")) && !line.contains("KEYCODE_MEDIA_")) {
+                                    // Physical 'M' key on keyboard (scanCode=50) -> toggle audio mode during active recording
+                                    // Note: Must explicitly guard against KEYCODE_MEDIA_* so KEYCODE_MEDIA_FAST_FORWARD and KEYCODE_MEDIA_REWIND don't trigger substring collision
                                     boolean isRecActive = false;
                                     try {
                                         isRecActive = Settings.Global.getInt(getContentResolver(), "stb_screen_recorder_active", 0) == 1;

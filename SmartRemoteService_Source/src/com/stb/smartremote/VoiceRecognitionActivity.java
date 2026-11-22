@@ -256,6 +256,16 @@ public class VoiceRecognitionActivity extends Activity {
                                                     // Clear field, type text, then submit search with KEYCODE_ENTER (66)
                                                     LocalAdb.execute(clearCmd + " && sleep 0.1 && input text " + escaped + " && sleep 0.2 && input keyevent 66");
                                                 }
+
+                                                // Auto-dismiss soft keyboard (IME) after transcription is typed and submitted
+                                                try {
+                                                    Thread.sleep(300);
+                                                    String imeCheck = LocalAdb.execute("dumpsys input_method | grep mInputShown");
+                                                    if (imeCheck != null && imeCheck.contains("mInputShown=true")) {
+                                                        Log.i(TAG, "Soft keyboard still showing after voice typing -> auto-dismissing IME");
+                                                        LocalAdb.execute("input keyevent 4");
+                                                    }
+                                                } catch (Throwable ignored) {}
                                             }
                                         } catch (Throwable t) {
                                             Log.w(TAG, "Failed typing speech into input field", t);
