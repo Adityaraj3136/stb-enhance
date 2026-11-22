@@ -35,7 +35,9 @@ This document provides a comprehensive summary of all diagnostics, debloating, o
 - [29. Instant Voice Search & Direct Results Screen via FastSearchHelper (v2.19)](#29-instant-voice-search--direct-results-screen-via-fastsearchhelper-v219)
 - [30. Castle TV Seamless Search Exit & Direct Content-Row Return (v2.20)](#30-castle-tv-seamless-search-exit--direct-content-row-return-v220)
 - [31. Google Cast Privacy Enhancements, Anti-Leak Solid Dialog & PC Cast Discovery (v1.6 / v2.21)](#31-google-cast-privacy-enhancements-anti-leak-solid-dialog--pc-cast-discovery-v16--v221)
-- [32. STB Screen Recorder (v1.1): Hardware Screen Recording, USB/Internal Storage & Leanback TV UI](#32-stb-screen-recorder-v11-hardware-screen-recording-usbinternal-storage--leanback-tv-ui)
+- [32. STB Screen Recorder (v1.2): Hardware Screen Recording, USB/Internal Storage, Frame Rate Selection & Physical Remote Controls](#32-stb-screen-recorder-v12-hardware-screen-recording-usbinternal-storage-frame-rate-selection--physical-remote-controls)
+- [33. SmartTube Full-Context Voice Search & Channel Page Optimization (v2.23 - v2.25)](#33-smarttube-full-context-voice-search--channel-page-optimization-v223---v225)
+- [34. Complete System Boot Persistence, Reboot Resilience & Cold Boot Architecture](#34-complete-system-boot-persistence-reboot-resilience--cold-boot-architecture)
 
 ---
 
@@ -94,14 +96,14 @@ All Jio remote management services, auto-update mechanisms, telemetry loggers, a
 | `com.netflix.ninja` | Stock Netflix TV App | **Uninstalled (`installed=false`)** | Kept disabled / uninstalled per user request. |
 | `com.iwedia.ui.rjio.launcher.reliance` | Jio Stock Reliance Launcher | **Uninstalled for User 0 (`installed=false`) & Backed Up** | Uninstalled for User 0 to eliminate both the 30s bootup video ads (`JioPrerollVideoActivity`) and the temporary 1-second default launcher flash on pressing Home. Monet Launcher is now the sole registered Home activity (`priority=0`), opening 100% natively and instantly with zero glitch. Full APK backed up to `D:\jio stb\JioLauncher_base.apk` (33.5 MB) and restorable anytime via `cmd package install-existing com.iwedia.ui.rjio.launcher.reliance`. |
 | `com.jio.yt` | Stock Reliance YouTube TV App | **Disabled (`enabled=3`) & Backed Up** | Disabled in favor of SmartTube (ad-free with SponsorBlock). Original APK backed up to `YouTube_backup_com.jio.yt.apk`. |
-| `com.stb.smartremote` | Smart Remote Service (Multi-Key Dispatch) | **Active & Running (v2.22, `enabled=1`)** | Standalone zero-accessibility background helper intercepting physical remote shortcut buttons (YouTube -> SmartTube, Netflix -> Castle TV, Hotstar -> JioHotstar, TV/LiveTV -> JioTV+), contextual voice search / speech-to-text, seamless Castle TV physical BACK bypass, Google Cast confirmation gate, and Cast remote BACK return. Operates with zero input filters to preserve 100% smooth volume ramping. |
+| `com.stb.smartremote` | Smart Remote Service (Multi-Key Dispatch) | **Active & Running (v2.25, `enabled=1`)** | Standalone zero-accessibility background helper intercepting physical remote shortcut buttons (YouTube -> SmartTube, Netflix -> Castle TV, Hotstar -> JioHotstar, TV/LiveTV -> JioTV+, SonyLIV -> SonyLIV, Zee5 -> Zee5, Help -> Jio Settings, Info -> Android TV Settings), contextual smart voice search (SmartTube Home/Browse/Channels, Castle TV, Hotstar, universal input typing), Screen Recorder controls (Record button toggle, Play/Pause pause/resume, Profile audio switch), seamless Castle TV physical BACK bypass, Google Cast confirmation gate, and Cast remote BACK return. Operates with zero input filters to preserve 100% smooth volume ramping. |
 | `com.jio.media.livetv` | LiveTV app | **Uninstalled (`installed=false`) & Backed Up** | Completely uninstalled per user request to reclaim storage and memory. Full APK backed up to [`JioLiveTV_v1.0.0_backup.apk`](file:///D:/jio%20stb/JioLiveTV_v1.0.0_backup.apk) (6.66 MB). Restorable anytime via `adb install JioLiveTV_v1.0.0_backup.apk`. |
 | `com.jio.stb.catv` | LiveTV+ (CATV) app | **Suspended & Disabled (`enabled=3`)** | Disabled per user request. |
 | `com.rjl.mobileremote.receiver` | Jio Mobile Remote (`jiombr` / `JioMrServer`) | **Audited (Active)** | Listens on local Wi-Fi UDP beacon to allow the *JioHome* phone app to act as a remote. Can be disabled if only physical remote is used. |
 
 > **Note on Remote Control Services:**
 > * `com.jio.remote.btserver`: **Kept active.** This manages the physical Bluetooth Low Energy (BLE) remote connection, pairing, and battery status.
-> * `com.stb.smartremote`: **Kept active.** Intercepts physical remote shortcut keys (`KEYCODE_F10` -> SmartTube, `KEYCODE_F7` -> Castle TV, `KEYCODE_F8`/`F9` -> Hotstar, `KEYCODE_TV`/`F1`/`F6` -> JioTV+) and launches apps directly without requiring accessibility services or the stock Jio launcher.
+> * `com.stb.smartremote`: **Kept active.** Intercepts physical remote shortcut keys (`KEYCODE_F10` -> SmartTube, `KEYCODE_F7` -> Castle TV, `KEYCODE_F8`/`F9` -> Hotstar, `KEYCODE_TV`/`F1`/`F6` -> JioTV+, `KEYCODE_F11` -> SonyLIV, `KEYCODE_F12` -> Zee5, Help -> Jio Settings, Info -> Android TV Settings), contextual voice search (SmartTube channels & global, Castle, Hotstar), and screen recorder hardware triggers (`scanCode=167` Record, `scanCode=164` Play/Pause, `scanCode=63` Profile) without requiring accessibility services or the stock Jio launcher.
 > * `com.rjl.mobileremote.receiver`: **Kept active.** Allows the mobile *JioHome* remote app to control the box over local Wi-Fi if needed.
 
 ### Critical System Component Dependencies Matrix
@@ -111,7 +113,7 @@ Do **NOT** disable or uninstall any of the packages listed below without underst
 | Feature / Hardware Function | Dependent Package(s) | Required State | Why it's a Critical Dependency |
 | :--- | :--- | :--- | :--- |
 | **Physical Bluetooth Remote & Battery** | `com.jio.remote.btserver`<br>`com.jio.stb.remotediagnose`<br>`com.jio.stb.rcuupdate` | **Active (`enabled=1`)** | Provides the Bluetooth Low Energy (BLE) stack, button input handler, `BLEBatteryService`, and HID service bindings. Disabling these breaks the physical remote. |
-| **Physical Shortcut Buttons (YouTube, Hotstar, Netflix, JioTV+)** | `com.stb.smartremote` | **Active (`enabled=1`)** | Replaced the dead Jio Launcher `GlobalKeyReceiver` hooks. Intercepts physical YouTube button (`KEYCODE_F10` -> SmartTube), Netflix button (`KEYCODE_F7` -> Castle TV), Hotstar button (`KEYCODE_F8`/`F9` -> Hotstar), and JioTV+ button (`KEYCODE_TV`/`F1`/`F6` -> JioTV+) via logcat event stream with zero accessibility services, preserving smooth volume ramping. |
+| **Physical Shortcut Buttons (YouTube, Hotstar, Netflix, JioTV+, SonyLIV, Zee5, Record)** | `com.stb.smartremote` | **Active (`enabled=1`)** | Replaced the dead Jio Launcher `GlobalKeyReceiver` hooks. Intercepts physical YouTube button (`KEYCODE_F10` -> SmartTube), Netflix button (`KEYCODE_F7` -> Castle TV), Hotstar button (`KEYCODE_F8`/`F9` -> Hotstar), JioTV+ button (`KEYCODE_TV`/`F1`/`F6` -> JioTV+), SonyLIV (`KEYCODE_F11`), Zee5 (`KEYCODE_F12`), Record key (`scanCode=167`), Play/Pause (`scanCode=164`), Profile (`scanCode=63`), Help, Info, and Voice Assistant via logcat event stream with zero accessibility services, preserving smooth volume ramping. |
 | **Remote Mic / Voice Button Routing** | `com.iwedia.ui.rjio.launcher.reliance` | **Disabled (`enabled=3`)** | Disabled per user request to eliminate unskippable bootup video ads. In ROM `PhoneWindowManager`, `KEYCODE_VOICE_ASSIST` routes to stock voice assistant (which has no offline recognition and connects to cloud `va.jio.com`). |
 | **JioTV+ Playback & Authentication** | `com.media.jio.sso.stb`<br>`com.droidlogic` (media HAL) | **Active (`enabled=1`)** | `com.media.jio.sso.stb` handles token generation, RMN validation, and authentication with Jio subscriber servers. Without it, JioTV+ fails with login errors. |
 | **AdGuard DNS Manager App** | `com.adguard.dnstoggle` | **`WRITE_SECURE_SETTINGS` Granted** | Modifying Android 11's `Settings.Global.private_dns_mode` and `private_dns_specifier` requires this privileged permission granted via ADB. |
@@ -2468,14 +2470,14 @@ When a physical `BACK` press is detected while in Castle TV's `SearchActivity`:
 
 ---
 
-## 32. STB Screen Recorder (v1.1): Hardware Screen Recording, USB/Internal Storage & Leanback TV UI
+## 32. STB Screen Recorder (v1.2): Hardware Screen Recording, USB/Internal Storage, Frame Rate Selection & Physical Remote Controls
 
-A dedicated, lightweight (83 KB) Android TV screen recorder app (`com.stb.screenrecorder`) specifically developed for the Jio 4K OTT STB (JMSB200A) and Android 11 TV.
+A dedicated, lightweight (85 KB) Android TV screen recorder app (`com.stb.screenrecorder`) specifically developed for the Jio 4K OTT STB (JMSB200A) and Android 11 TV.
 
 ### 32.1 Architecture & Capabilities
 1. **Direct Hardware SurfaceFlinger Capture Engine**:
    - Uses native `/system/bin/screenrecord` and hardware Amlogic AVC encoder (`c2.amlogic.avc.encoder`).
-   - Captures at full 60 fps without `MediaProjection` prompt blockers or dialog crashes on Android TV.
+   - Captures at smooth hardware-accelerated frame rates without `MediaProjection` prompt blockers or dialog crashes on Android TV.
 2. **Dynamic Multi-Storage Support**:
    - **Internal Storage**: Records to `/sdcard/Recordings/` (`/storage/emulated/0/Recordings/`).
    - **External Storage**: Automatically queries `StorageManager` and mounted block volumes to discover external USB drives (e.g. `ESD-USB` at `/storage/BA34-ED6E/Recordings/`).
@@ -2483,25 +2485,143 @@ A dedicated, lightweight (83 KB) Android TV screen recorder app (`com.stb.screen
 3. **Audio / Microphone Commentary**:
    - **Remote Mic (Voice ON)**: Records microphone input from the Jio Bluetooth remote control encoded as AAC synchronized into the output.
    - **Mute (No Audio)**: Clean, silent recording for gaming, streaming, and app tutorials.
-4. **Resolution & Bitrate Selection**:
+4. **Resolution, Bitrate & Frame Rate Selection (v1.2)**:
    - Resolutions: `1080p Full HD (1920x1080)`, `720p HD (1280x720)`, `540p SD (960x540)`.
    - Bitrates: `16 Mbps (High Quality)`, `8 Mbps (Standard)`, `4 Mbps (Compact)`.
-5. **100% Leanback D-Pad Remote Navigation**:
+   - Frame Rates: `60 FPS (Ultra Smooth)`, `30 FPS (Standard)`, `24 FPS (Cinematic)`.
+   - **Encoder Stability Guard**: Changing frame rate or resolution during an active recording session is strictly locked/disallowed to prevent video pipeline corruption or encoder buffer overflow.
+5. **Physical Remote Control Integration (via `SmartRemoteService`)**:
+   - **Record Key (`scanCode=167` / `KEYCODE_MEDIA_RECORD`)**: Global hotkey to Start / Stop screen recording from anywhere across the OS.
+   - **Play/Pause Key (`scanCode=164` / `KEYCODE_MEDIA_PLAY_PAUSE`)**: Automatically intercepted when recording is active to toggle Pause / Resume without interfering with media players when recording is inactive.
+   - **Profile Key (`scanCode=63` / `KEYCODE_F5`)**: Intercepted while recording is active to toggle audio modes on the fly (Remote Mic commentary vs. Mute); opens Jio Settings when recording is inactive.
+6. **100% Leanback D-Pad Remote Navigation**:
    - High-contrast TV dark theme (`#0B0E14`) with glowing cyan (`#00E5FF`) focus rings.
    - Settings cards cycle options seamlessly with D-Pad `OK` / Enter.
    - One-click `[ ● START RECORDING ]` / `[ ■ STOP RECORDING ]`.
-6. **Built-in Recording Manager / Gallery**:
+7. **Built-in Recording Manager / Gallery**:
    - Displays all recorded MP4 videos with filename, duration, date, file size, and path.
    - `[ ▶ PLAY ]`: Direct one-click playback via VLC, Just Player, or system player.
    - `[ 🗑 DEL ]`: Confirms and removes file, instantly updating available storage.
-7. **Floating Overlay & Global Toggle**:
+8. **Floating Overlay & Global Toggle**:
    - Unobtrusive pulsing red recording pill (`● REC 00:01:23`) in the top-right corner.
    - Global intent to start/stop from any app:
      ```bash
      adb shell am start-foreground-service -a com.stb.screenrecorder.TOGGLE com.stb.screenrecorder/.RecorderService
      ```
-8. **Automated Zero-Permission Friction**:
+9. **Automated Zero-Permission Friction**:
    - Automatically grants `MANAGE_EXTERNAL_STORAGE`, `SYSTEM_ALERT_WINDOW`, and `RECORD_AUDIO` permissions on startup via local ADB.
+
+---
+
+## 33. SmartTube Full-Context Voice Search & Channel Page Optimization (v2.23 - v2.25)
+
+### 33.1 Problem Statement & Reverse-Engineered Root Cause
+While global voice search from SmartTube Home (`BrowseActivity`) and active video playback (`PlaybackActivity`) worked via `SearchLauncherActivity`, attempting voice search while browsing inside a creator's channel page (`ChannelActivity` or `ChannelUploadsActivity`) failed sporadically or caused erratic behavior:
+1. **`singleInstance` Task Clash**:
+   All core SmartTube activities (`BrowseActivity`, `PlaybackActivity`, `ChannelActivity`, `SearchTagsActivity`) run with `launchMode="singleInstance"`. When `SearchLauncherActivity` was launched while `ChannelActivity` was focused, two `singleInstance` tasks fought for foreground window focus, causing focus loss, backgrounding, or leaving the user stranded.
+2. **Channel-Specific Leanback Search Bar**:
+   `ChannelActivity` natively includes the Leanback search bar header:
+   - Search text editor: `org.smarttube.stable:id/lb_search_text_editor` at `[416,89][1544,138]` (center ~ `500, 105`).
+   - Search submission orb: `org.smarttube.stable:id/lb_search_bar_search_orb` at `[1776,62][1880,166]` (center `1828, 114`).
+   - The editor is pre-filled with the current channel name (e.g. "DW News").
+3. **Destructive IME Dismissal (`input keyevent 4`)**:
+   A post-typing check ran a loop querying `dumpsys input_method | grep mInputShown`. Because Android's IME takes ~200-300 ms to animate away, `mInputShown` remained `true` momentarily. The handler then sent `input keyevent 4` (KEYCODE_BACK), which dispatched directly to the channel activity, frequently cancelling the search query or exiting the channel page.
+
+### 33.2 Architectural Solution (v2.25)
+1. **Intelligent Screen State Detection (`hasSearchBar`)**:
+   Updated both `RemoteKeyService.java` and `VoiceRecognitionActivity.java` to detect `hasSearchBar`:
+   ```java
+   boolean hasSearchBar = cmp != null && (
+       cmp.contains("SearchTagsActivity") ||
+       cmp.contains("ChannelActivity") ||
+       cmp.contains("ChannelUploadsActivity")
+   );
+   ```
+   If `hasSearchBar` is true, the service directly leverages the active search header and never launches `SearchLauncherActivity`.
+2. **Channel Title Pre-Clear**:
+   Expanded the pre-clear backspace sequence (35 DELs) with a 50 ms delay after tapping `(500, 105)`, cleanly wiping out the pre-filled channel title before typing the recognized speech.
+3. **Native Submission & Zero-Keyevent IME Cleanup**:
+   Tapping the Leanback search orb `(1828, 114)` natively triggers query execution and dismisses the soft keyboard automatically. The destructive `input keyevent 4` loop was completely eliminated, ensuring 100% stability.
+
+### 33.3 Live Verification Matrix
+| Context | Input / Voice Query | Action Taken by v2.25 | Result |
+| :--- | :--- | :--- | :--- |
+| **SmartTube Channel Page (`ChannelActivity`)** | "4K song" | Taps channel search header `(500, 105)`, clears pre-fill, types query, taps search orb `(1828, 114)` | Channel search results populate immediately on channel screen; channel is NOT backgrounded. |
+| **SmartTube Home (`BrowseActivity`)** | "4K song" | Launches `SearchLauncherActivity` -> `SearchTagsActivity`, types query, submits via Enter | Global YouTube search results populate cleanly. |
+| **SmartTube Playback (`PlaybackActivity`)** | "Movie trailer" | Launches `SearchLauncherActivity` -> `SearchTagsActivity` | Seamless transition to global search. |
+
+---
+
+## 34. Complete System Boot Persistence, Reboot Resilience & Cold Boot Architecture
+
+To guarantee that all system modifications, custom key bindings, zero-ad launcher behaviors, and background services survive 100% of reboots and power cycles without requiring PC tethering or manual reactivation:
+
+### 34.1 Multi-Tier Cold Boot Sequence
+```
+[ Cold Boot / Power On / Reboot ]
+               │
+               ▼
+   [ Android Framework Init ]
+               │
+               ├─► service.adb.tcp.port=5555 (Adbd TCP/IP permanently listening)
+               ├─► Pre-authorized RSA Shell Keys (LocalAdb 100% autonomous)
+               │
+               ▼
+[ Broadcast: BOOT_COMPLETED / LOCKED_BOOT_COMPLETED / QUICKBOOT_POWERON ]
+               │
+               ▼
+  [ SmartRemote BootReceiver (priority=1000, directBootAware=true) ]
+               │
+               ├─► 1. Carrier Key-Block Neutralizer:
+               │      Immediately clears Settings.Secure.jio_key_block & jio_block_activity
+               │
+               ├─► 2. Instant Monet Home Launch:
+               │      Launches com.klevico.monet/.HomeActivity
+               │
+               ├─► 3. Starts Foreground Service:
+               │      am startforegroundservice -n com.stb.smartremote/.RemoteKeyService (is_boot=true)
+               │
+               ▼
+ [ RemoteKeyService onStartCommand v2.25 ]
+               │
+               ├─► START_STICKY: Automatically respawns if memory pressure occurs
+               ├─► DeviceIdle Whitelist: Exempt from battery optimization & App Standby
+               ├─► ContentObserver: Permanently monitors and kills carrier key-block locks
+               ├─► Logcat Event Thread: Captures hardware remote scancodes with zero latency
+               ├─► Post-Boot Stabilization Sequence:
+               │      Re-enforces Monet Home at 2s, 3s, and 4s post-boot to suppress carrier ad popups
+               │
+               ▼
+ [ Operating State Fully Restored ]
+ (Monet Home active, all physical keys mapped, voice search active, accessibility_enabled=0)
+```
+
+### 34.2 Reboot Resilience Checklist & Verification
+1. **DeviceIdle & Battery Whitelist**:
+   `dumpsys deviceidle whitelist` confirms `user,com.stb.smartremote,10097` is permanently whitelisted.
+2. **AppOps & Privileged Permissions**:
+   - `SYSTEM_ALERT_WINDOW`: `allow`
+   - `android.permission.RECORD_AUDIO`: `granted=true`
+   - `android.permission.READ_LOGS`: `granted=true`
+   - `android.permission.WRITE_SECURE_SETTINGS`: `granted=true`
+3. **Local Loopback ADB Autonomy**:
+   `LocalAdb.java` connects directly to `127.0.0.1:5555` with the STB's permanently authorized RSA key pair. It executes shell commands without root, Shizuku, or PC tethering.
+4. **Zero Accessibility / Smooth Volume Ramping**:
+   `settings get secure accessibility_enabled` returns `0`, and `InputFilterEnabled` is `false`. No accessibility service is ever installed or run, preserving 60 FPS UI responsiveness and continuous volume hold-to-ramp across all reboots.
+5. **Physical Remote Key Mappings Maintained Across Reboot**:
+   - **Home**: Monet Home Launcher (`com.klevico.monet`)
+   - **YouTube (`KEYCODE_F10`)**: SmartTube Stable (`org.smarttube.stable`)
+   - **Netflix (`KEYCODE_F7`)**: Castle TV (`com.gxnet.castle.indiatv`)
+   - **Hotstar (`KEYCODE_F8`/`F9`)**: JioHotstar (`in.startv.hotstar`)
+   - **Live TV (`KEYCODE_TV`/`F1`/`F6`)**: JioTV+ (`com.jio.media.jiotvplus`)
+   - **SonyLIV (`KEYCODE_F11`)**: SonyLIV (`com.jiotv.sonyliv`)
+   - **Zee5 (`KEYCODE_F12`)**: Zee5 (`com.zee5.aosp`)
+   - **Help**: Jio STB Settings (`com.rjil.jiostbsetting`)
+   - **Info ('i')**: Android TV Settings (`com.android.tv.settings`)
+   - **Mic / Voice Assistant (`KEYCODE_VOICE_ASSIST`)**: Context-aware voice search (SmartTube channels & global, Castle TV, Hotstar, universal input typing)
+   - **Record (`scanCode=167`)**: Screen recording global start/stop toggle
+   - **Play/Pause (`scanCode=164`)**: Screen recording pause/resume toggle
+   - **Profile (`scanCode=63`)**: Screen recording audio mode switch / Jio Settings
 
 
 

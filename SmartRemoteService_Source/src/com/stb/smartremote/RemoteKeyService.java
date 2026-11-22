@@ -325,7 +325,7 @@ public class RemoteKeyService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        Log.d(TAG, "RemoteKeyService onStartCommand v2.24");
+        Log.d(TAG, "RemoteKeyService onStartCommand v2.25");
         unblockJioKeys();
         if (intent != null && intent.getBooleanExtra("is_boot", false)) {
             scheduleBootHomeEnforcement();
