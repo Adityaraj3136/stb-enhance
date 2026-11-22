@@ -319,9 +319,10 @@ public class VoiceRecognitionActivity extends Activity {
                                                     }
                                                 }
 
-                                                String escaped = sanitizeForInputText(recognized);
+                                                String titleCased = toTitleCase(recognized);
+                                                String escaped = sanitizeForInputText(titleCased);
                                                 if (!escaped.isEmpty()) {
-                                                    Log.i(TAG, "Castle TV voice search: typing query: " + escaped);
+                                                    Log.i(TAG, "Castle TV voice search: typing query: " + escaped + " (original: " + recognized + ")");
 
                                                     // 2. Ensure SearchActivity is open in Castle TV; if outside, tap exact search icon (163, 65)
                                                     boolean inSearch = false;
@@ -340,15 +341,26 @@ public class VoiceRecognitionActivity extends Activity {
 
                                                     String clearCmd = "input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67";
                                                     
-                                                    // 3. Remove old sugg.xml, tap et_search (265, 80), clear old text, type query, wait 0.35s, dump UI, and cat XML
-                                                    String dumpOut = LocalAdb.execute("rm -f /data/local/tmp/sugg.xml && input tap 265 80 && sleep 0.08 && " + clearCmd + " && sleep 0.08 && input text " + escaped + " && sleep 0.35 && uiautomator dump --compressed /data/local/tmp/sugg.xml && cat /data/local/tmp/sugg.xml");
+                                                    // 3. Remove old sugg.xml, tap et_search (265, 80), wait 0.25s, clear old text, wait 0.20s, and type query
+                                                    LocalAdb.execute("rm -f /data/local/tmp/sugg.xml && input tap 265 80 && sleep 0.25 && " + clearCmd + " && sleep 0.20 && input text " + escaped);
 
-                                                    // 4. Find best matching suggestion Y coordinate based on spoken query and dumped hierarchy
+                                                    // 4. Wait for Castle TV suggestions to populate from network/database (poll up to 3 times)
+                                                    String dumpOut = null;
+                                                    for (int attempt = 0; attempt < 3; attempt++) {
+                                                        Thread.sleep(attempt == 0 ? 800 : 450);
+                                                        dumpOut = LocalAdb.execute("uiautomator dump --compressed /data/local/tmp/sugg.xml && cat /data/local/tmp/sugg.xml");
+                                                        if (dumpOut != null && dumpOut.contains("search_key")) {
+                                                            Log.i(TAG, "Castle TV suggestions loaded on attempt " + (attempt + 1));
+                                                            break;
+                                                        }
+                                                    }
+
+                                                    // 5. Find best matching suggestion Y coordinate based on spoken query and dumped hierarchy
                                                     int targetY = findBestCastleSuggestionY(dumpOut, recognized);
 
-                                                    // 5. Tap best matched suggestion to submit search & replace "Most popular search" with movie results
-                                                    // 6. Sleep 0.35s for movie results to render
-                                                    // 7. Move focus onto Banner 1 of movie results (DPAD_DOWN to suggestions, DPAD_RIGHT to Banner 1)
+                                                    // 6. Tap best matched suggestion to submit search & replace "Most popular search" with movie results
+                                                    // 7. Sleep 0.35s for movie results to render
+                                                    // 8. Move focus onto Banner 1 of movie results (DPAD_DOWN to suggestions, DPAD_RIGHT to Banner 1)
                                                     LocalAdb.execute("input tap 265 " + targetY + " && sleep 0.35 && input keyevent 20 && sleep 0.05 && input keyevent 22");
 
                                                     // 8. Auto-dismiss soft keyboard (IME) if still showing
@@ -558,6 +570,12 @@ public class VoiceRecognitionActivity extends Activity {
                 return defaultY;
             }
 
+            int xmlStart = xmlContent.indexOf("<?xml");
+            if (xmlStart < 0) xmlStart = xmlContent.indexOf("<hierarchy");
+            if (xmlStart >= 0) {
+                xmlContent = xmlContent.substring(xmlStart);
+            }
+
             String cleanQ = cleanText(query);
             String[] qWords = cleanQ.split("\\s+");
 
@@ -614,6 +632,24 @@ public class VoiceRecognitionActivity extends Activity {
             Log.w(TAG, "Failed finding best Castle suggestion", t);
             return defaultY;
         }
+    }
+
+    private String toTitleCase(String text) {
+        if (text == null || text.isEmpty()) return "";
+        StringBuilder sb = new StringBuilder();
+        boolean nextCapital = true;
+        for (char c : text.toCharArray()) {
+            if (Character.isWhitespace(c)) {
+                sb.append(c);
+                nextCapital = true;
+            } else if (nextCapital) {
+                sb.append(Character.toUpperCase(c));
+                nextCapital = false;
+            } else {
+                sb.append(Character.toLowerCase(c));
+            }
+        }
+        return sb.toString();
     }
 
     private String cleanText(String s) {
