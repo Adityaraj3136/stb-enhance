@@ -2550,23 +2550,27 @@ While global voice search from SmartTube Home (`BrowseActivity`) and active vide
 | **SmartTube Home (`BrowseActivity`)** | "4K song" | Launches `SearchLauncherActivity` -> `SearchTagsActivity`, types query, submits via Enter | Global YouTube search results populate cleanly. |
 | **SmartTube Playback (`PlaybackActivity`)** | "Movie trailer" | Launches `SearchLauncherActivity` -> `SearchTagsActivity` | Seamless transition to global search. |
 
-### 33.4 Hotstar Speech Service Collision & Visual Error (8) Resolution
+### 33.4 Hotstar 100% Keyboard-Free Native Voice Search & Error (8) Elimination
 
 #### Root Cause Analysis
-* **Native In-App Engine Collision:** When the user was sitting directly on the mic icon in Hotstar (`in.startv.hotstar:id/search_voice`), clicking the remote's Voice Assistant key triggered Hotstar's internal speech recognition via `VoiceProxyService`.
-* Simultaneously, `RemoteKeyService` or ROM `PhoneWindowManager` dispatched `android.speech.action.WEB_SEARCH`, opening `VoiceRecognitionActivity`.
-* Android allows only one active `SpeechRecognizer` session at a time. Because Hotstar was already streaming audio from the remote mic, `VoiceRecognitionActivity`'s speech client failed with `SpeechRecognizer.ERROR_RECOGNIZER_BUSY` (code `8`).
-* Consequently, `VoiceRecognitionActivity` displayed a visual error popup (`"Voice recognition error (8)"`), even though Hotstar in the background successfully transcribed the speech and performed the search.
+* **Why did the keyboard open previously?** In earlier builds, when voice search was initiated from outside the mic icon (e.g. from a movie poster or Home), `VoiceRecognitionActivity` captured speech and then executed `input tap 450 131` (tapping the `EditText` search bar) followed by synthetic `input text` typing. Tapping an `EditText` on Android TV forces `InputMethodManager` (`SwaraChakra`) to pop up the on-screen keyboard, requiring awkward delay loops and `KEYCODE_BACK` dismissal routines.
+* **Native In-App Engine Collision (Error 8):** When the user was sitting directly on the mic icon in Hotstar (`in.startv.hotstar:id/search_voice`), clicking the remote's Voice Assistant key triggered Hotstar's internal speech recognition via `VoiceProxyService`. Simultaneously, `VoiceRecognitionActivity` opened via system `WEB_SEARCH`. Because Android permits only one active `SpeechRecognizer` session, the secondary client failed with `SpeechRecognizer.ERROR_RECOGNIZER_BUSY` (code `8`), rendering `"Voice recognition error (8)"`.
 
-#### The Fix
-1. **Direct Delegation to Hotstar:** `VoiceRecognitionActivity.onCreate()` detects if `in.startv.hotstar` is the foreground app during `WEB_SEARCH`. Instead of launching a competing speech recognizer, it immediately delegates to Hotstar's native in-app search via `search_voice` and calls `finish()`.
-2. **Silent Busy Handling (`ERROR_RECOGNIZER_BUSY`):** If error `8` is received in `onError()`, `VoiceRecognitionActivity` immediately dismisses itself (`exitWithCancel()`) without rendering any error dialog or delay, allowing the host app's native listening UI to render unobstructed.
-3. **Cleaned Post-Search Injection:** Removed synthetic mic taps at the end of text injection that previously caused redundant microphone re-triggers.
+#### The Fix: Universal Keyboard-Free Native Hotstar Search
+1. **100% Native Delegation (Zero Keyboard Display):** Hotstar natively implements Android's speech recognition framework via `VoiceProxyService`. When Hotstar's mic icon (`search_voice`) is engaged, Hotstar directly listens, streams audio from the remote mic, and **sets the recognized text in-memory directly into the search field without ever engaging or opening the soft keyboard**.
+2. **Unified Remote Voice Key Routing:** `RemoteKeyService` and `VoiceRecognitionActivity` now exclusively route all Hotstar voice requests—regardless of whether the user is on the mic icon, browsing movie posters, or navigating the Home screen—to Hotstar's native mic sequence:
+   ```bash
+   input tap 214 131 && sleep 0.05 && input keyevent 23
+   ```
+   This immediately activates Hotstar's native `Listening..` waveform (`search_lottie`).
+3. **Elimination of Synthetic Text Typing:** Completely removed all `input tap 450 131` and `input text` injection routines for Hotstar in `VoiceRecognitionActivity.java`.
+4. **Silent Busy Handling (`ERROR_RECOGNIZER_BUSY`):** If error `8` is received in `onError()`, `VoiceRecognitionActivity` immediately dismisses itself (`exitWithCancel()`) without rendering any error dialog or delay, allowing the host app's native listening UI to render unobstructed.
 
 | Hotstar State | Voice Key Trigger | Action Taken | Result |
 | :--- | :--- | :--- | :--- |
-| **Focused on Mic Icon (`search_voice`)** | Press Voice Key | Delegated natively to Hotstar; `VoiceRecognitionActivity` exits cleanly | Hotstar displays native `"Listening.."` wave; zero error (8) popup; speech transcribed and searched. |
-| **Browsing Content / Home Screen** | Press Voice Key | Navigates to Explore view, clicks `search_voice` | Opens search and activates native speech capture seamlessly. |
+| **Focused on Mic Icon (`search_voice`)** | Press Voice Key | Delegated natively to Hotstar; `VoiceRecognitionActivity` exits cleanly | Hotstar displays native `"Listening.."` wave; zero error (8) popup; **keyboard never opens**; results display instantly. |
+| **Browsing Movie Cards / Posters** | Press Voice Key | Executes `tap 214 131 && sleep 0.05 && keyevent 23` | Immediately engages native `"Listening.."` state; **zero keyboard popup**; results render smoothly. |
+| **Browsing Content / Home Screen** | Press Voice Key | Navigates to Explore view, clicks `search_voice` | Opens search and activates native speech capture seamlessly with **no keyboard shown**. |
 
 ---
 

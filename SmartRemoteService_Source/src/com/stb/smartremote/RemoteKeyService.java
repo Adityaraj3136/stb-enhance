@@ -685,9 +685,9 @@ public class RemoteKeyService extends Service {
             }
 
             if (res != null && res.contains("mInputShown=true")) {
-                LocalAdb.execute("input keyevent 4 && sleep 0.05 && input tap 214 131");
+                LocalAdb.execute("input keyevent 4 && sleep 0.05 && input tap 214 131 && sleep 0.05 && input keyevent 23");
             } else {
-                LocalAdb.execute("input tap 214 131");
+                LocalAdb.execute("input tap 214 131 && sleep 0.05 && input keyevent 23");
             }
         } catch (Throwable t) {
             Log.w(TAG, "handleHotstarVoiceSearch failed, falling back to voice assist", t);

@@ -79,6 +79,43 @@ public class VoiceRecognitionActivity extends Activity {
             }
         }
 
+        if ("hotstar".equals(targetApp)) {
+            Log.i(TAG, "target_app=hotstar in intent -> delegating directly to Hotstar in-app speech");
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        String res = LocalAdb.execute("dumpsys input_method | grep -E 'mServedView|mInputShown'");
+                        boolean isSearchActive = res != null && (
+                            res.contains("search") ||
+                            res.contains("explore") ||
+                            res.contains("CustomFocusLayout") ||
+                            res.contains("poster") ||
+                            res.contains("tray") ||
+                            res.contains("vertical") ||
+                            res.contains("trending") ||
+                            res.contains("EditText") ||
+                            res.contains("fake_focus_catcher") ||
+                            res.contains("hero_img") ||
+                            res.contains("mInputShown=true")
+                        );
+                        if (!isSearchActive) {
+                            LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.hotstar.com/in/explore' -n in.startv.hotstar/com.hotstar.MainActivity -f 0x4000000 && sleep 0.25");
+                        }
+                        if (res != null && res.contains("mInputShown=true")) {
+                            LocalAdb.execute("input keyevent 4 && sleep 0.05 && input tap 214 131 && sleep 0.05 && input keyevent 23");
+                        } else {
+                            LocalAdb.execute("input tap 214 131 && sleep 0.05 && input keyevent 23");
+                        }
+                    } catch (Throwable t) {
+                        Log.w(TAG, "Failed delegating Hotstar voice search", t);
+                    }
+                }
+            }).start();
+            finish();
+            return;
+        }
+
         // Auto-detect target app if launched via system WEB_SEARCH / voice assist intent without explicit targetApp:
         if (targetApp == null || targetApp.isEmpty()) {
             String fg = RemoteKeyService.currentForegroundPackage;
@@ -152,9 +189,9 @@ public class VoiceRecognitionActivity extends Activity {
                                     LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.hotstar.com/in/explore' -n in.startv.hotstar/com.hotstar.MainActivity -f 0x4000000 && sleep 0.25");
                                 }
                                 if (res != null && res.contains("mInputShown=true")) {
-                                    LocalAdb.execute("input keyevent 4 && sleep 0.05 && input tap 214 131");
+                                    LocalAdb.execute("input keyevent 4 && sleep 0.05 && input tap 214 131 && sleep 0.05 && input keyevent 23");
                                 } else {
-                                    LocalAdb.execute("input tap 214 131");
+                                    LocalAdb.execute("input tap 214 131 && sleep 0.05 && input keyevent 23");
                                 }
                             } catch (Throwable t) {
                                 Log.w(TAG, "Failed delegating Hotstar voice search", t);
@@ -335,60 +372,8 @@ public class VoiceRecognitionActivity extends Activity {
                         // Strict focus guard: check if Castle TV is the focused/target app
                         boolean isCastle = "castle".equals(targetApp) || 
                                           (startScreen != null && startScreen.contains("com.gxnet.castle.indiatv"));
-                        boolean isHotstar = "hotstar".equals(targetApp);
                         boolean isSmartTube = "smarttube".equals(targetApp) ||
                                               (startScreen != null && startScreen.contains("org.smarttube.stable"));
-
-                        if (isHotstar) {
-                            title.setText("Searching Disney+ Hotstar");
-                            statusText.setText("Finding \"" + recognized + "\"...");
-                            resultText.setText("");
-
-                            isFinished = true;
-                            setResult(RESULT_OK, data);
-                            finish();
-                            overridePendingTransition(0, 0);
-
-                            new Thread(new Runnable() {
-                                @Override
-                                public void run() {
-                                    try {
-                                        Thread.sleep(80);
-                                        String escaped = sanitizeForInputText(recognized);
-                                        if (!escaped.isEmpty()) {
-                                            Log.i(TAG, "Hotstar voice search: injecting text and submitting: " + escaped);
-                                            String clearCmd = "input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67";
-
-                                            // Ensure search/explore screen is active in Hotstar
-                                            String check = LocalAdb.execute("dumpsys input_method | grep -E 'mServedView|mInputShown'");
-                                            if (check == null || (!check.contains("search") && !check.contains("explore") && !check.contains("CustomFocusLayout") && !check.contains("EditText") && !check.contains("hero_img"))) {
-                                                LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.hotstar.com/in/explore' -n in.startv.hotstar/com.hotstar.MainActivity -f 0x4000000 && sleep 0.25");
-                                            }
-
-                                            // 1. Tap search bar to focus TextInputEditText
-                                            // 2. Clear old text
-                                            // 3. Type recognized query
-                                            // 4. Submit search with KEYCODE_ENTER (66)
-                                            LocalAdb.execute("input tap 450 131 && " + clearCmd + " && input text " + escaped + " && sleep 0.1 && input keyevent 66");
-
-                                            // Auto-dismiss soft keyboard (IME) if still showing
-                                            for (int k = 0; k < 4; k++) {
-                                                Thread.sleep(100);
-                                                String imeCheck = LocalAdb.execute("dumpsys input_method | grep mInputShown");
-                                                if (imeCheck != null && imeCheck.contains("mInputShown=true")) {
-                                                    Log.i(TAG, "Soft keyboard still showing in Hotstar after search -> auto-dismissing IME");
-                                                    LocalAdb.execute("input keyevent 4");
-                                                    break;
-                                                }
-                                            }
-                                        }
-                                    } catch (Throwable t) {
-                                        Log.w(TAG, "Failed executing Hotstar voice search", t);
-                                    }
-                                }
-                            }).start();
-                            return;
-                        }
 
                         if (isCastle) {
                             title.setText("Searching Castle TV");
