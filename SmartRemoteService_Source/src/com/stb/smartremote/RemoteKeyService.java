@@ -43,8 +43,6 @@ public class RemoteKeyService extends Service {
 
     private volatile String currentForegroundPackage = "";
     private volatile boolean isHandlingCastleBack = false;
-    private volatile boolean isHotstarVoiceSearchActive = false;
-    private volatile long hotstarVoiceSearchStartTime = 0;
     private Handler mainHandler;
     private volatile boolean isOkHolding = false;
     private final Runnable okLongPressRunnable = new Runnable() {
@@ -61,10 +59,8 @@ public class RemoteKeyService extends Service {
                             return;
                         }
                         if (isInputFieldActive()) {
-                            Log.i(TAG, "Input/Search field is in focus in Hotstar -> Triggering hold-to-talk!");
-                            isHotstarVoiceSearchActive = true;
-                            startHotstarVoiceWatchdog();
-                            LocalAdb.execute("input keyevent --longpress DPAD_CENTER");
+                            Log.i(TAG, "Input/Search field is in focus in Hotstar -> Triggering voice search!");
+                            handleHotstarVoiceSearch();
                         } else {
                             Log.i(TAG, "OK Key held outside of search in Hotstar -> Preserving normal interaction.");
                         }
@@ -113,7 +109,7 @@ public class RemoteKeyService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        Log.d(TAG, "RemoteKeyService onCreate v2.21");
+        Log.d(TAG, "RemoteKeyService onCreate v2.22");
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         mainHandler = new Handler(Looper.getMainLooper());
 
@@ -319,7 +315,7 @@ public class RemoteKeyService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        Log.d(TAG, "RemoteKeyService onStartCommand v2.21");
+        Log.d(TAG, "RemoteKeyService onStartCommand v2.22");
         unblockJioKeys();
         if (intent != null && intent.getBooleanExtra("is_boot", false)) {
             scheduleBootHomeEnforcement();
@@ -526,8 +522,8 @@ public class RemoteKeyService extends Service {
                     // Fast path: check in-memory tracked foreground package with zero IPC delay
                     String fg = currentForegroundPackage;
                     if (fg != null && fg.contains("in.startv.hotstar")) {
-                        Log.i(TAG, "Voice Assistant key pressed inside Hotstar (in-memory fast path) -> triggering in-app speech recognition!");
-                        triggerHotstarVoiceSearch();
+                        Log.i(TAG, "Voice Assistant key pressed inside Hotstar (in-memory fast path) -> routing to Hotstar voice search handler!");
+                        handleHotstarVoiceSearch();
                         return;
                     }
                     if (fg != null && fg.contains("com.gxnet.castle.indiatv")) {
@@ -542,8 +538,8 @@ public class RemoteKeyService extends Service {
                     boolean isCastle = focusStr != null && focusStr.contains("com.gxnet.castle.indiatv");
 
                     if (isHotstar) {
-                        Log.i(TAG, "Voice Assistant key pressed inside Hotstar -> triggering in-app speech recognition!");
-                        triggerHotstarVoiceSearch();
+                        Log.i(TAG, "Voice Assistant key pressed inside Hotstar -> routing to Hotstar voice search handler!");
+                        handleHotstarVoiceSearch();
                     } else if (isCastle) {
                         Log.i(TAG, "Voice Assistant key pressed inside Castle TV -> routing to Castle TV voice search handler!");
                         handleCastleVoiceSearch(focusStr);
@@ -590,20 +586,11 @@ public class RemoteKeyService extends Service {
         }
     }
 
-    private void triggerHotstarVoiceSearch() {
+    private void handleHotstarVoiceSearch() {
         try {
-            isHotstarVoiceSearchActive = true;
-            hotstarVoiceSearchStartTime = System.currentTimeMillis();
-            startHotstarVoiceWatchdog();
-
-            boolean isRecActive = false;
-            try {
-                isRecActive = Settings.Global.getInt(getContentResolver(), "stb_screen_recorder_active", 0) == 1;
-            } catch (Throwable ignored) {}
+            Log.i(TAG, "Hotstar voice search -> launching VoiceRecognitionActivity with target_app=hotstar");
 
             String res = LocalAdb.execute("dumpsys input_method | grep -E 'mServedView|mInputShown'");
-            Log.i(TAG, "triggerHotstarVoiceSearch current IME: " + res + ", isRecActive=" + isRecActive);
-
             boolean isSearchActive = res != null && (
                 res.contains("search") ||
                 res.contains("explore") ||
@@ -618,90 +605,26 @@ public class RemoteKeyService extends Service {
                 res.contains("mInputShown=true")
             );
 
-            if (isSearchActive) {
-                Log.i(TAG, "Hotstar already in search/explore view -> activating mic!");
-                if (res != null && res.contains("mInputShown=true")) {
-                    // Soft keyboard open: dismiss keyboard first, focus mic, then trigger click
-                    LocalAdb.execute("input keyevent 4 && sleep 0.05 && input tap 214 131 && sleep 0.05 && input keyevent 23");
-                } else if (res != null && res.contains("search_voice")) {
-                    // Mic icon already focused: direct DPAD_CENTER instant activation
-                    Log.i(TAG, "Hotstar mic icon already focused -> direct DPAD_CENTER instant activation");
-                    LocalAdb.execute("input keyevent 23");
-                } else {
-                    // For all cards and explore views: tap mic to focus, then trigger click with visible waveform
-                    LocalAdb.execute("input tap 214 131 && sleep 0.05 && input keyevent 23");
-                }
+            if (!isSearchActive) {
+                Log.i(TAG, "Hotstar outside search -> navigating to Search view first...");
+                LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.hotstar.com/in/explore' -n in.startv.hotstar/com.hotstar.MainActivity -f 0x4000000");
+            }
+
+            if (res != null && res.contains("mInputShown=true")) {
+                LocalAdb.execute("input keyevent 4 && sleep 0.05 && input tap 214 131");
             } else {
-                Log.i(TAG, "Hotstar outside search -> navigating to Search and activating mic...");
-                String exploreSleep = isRecActive ? "0.65" : "0.55";
-                LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.hotstar.com/in/explore' -n in.startv.hotstar/com.hotstar.MainActivity -f 0x4000000 && sleep " + exploreSleep + " && input tap 214 131 && sleep 0.05 && input keyevent 23");
+                LocalAdb.execute("input tap 214 131");
             }
+
+            Intent intent = new Intent(this, VoiceRecognitionActivity.class);
+            intent.putExtra("type_into_input", true);
+            intent.putExtra("target_app", "hotstar");
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            startActivity(intent);
         } catch (Throwable t) {
-            Log.w(TAG, "triggerHotstarVoiceSearch failed", t);
-            isHotstarVoiceSearchActive = false;
+            Log.w(TAG, "handleHotstarVoiceSearch failed, falling back to voice assist", t);
+            launchVoiceAssist();
         }
-    }
-
-    private void startHotstarVoiceWatchdog() {
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    // Grace period for speech recognition to start
-                    Thread.sleep(1200);
-                    long start = System.currentTimeMillis();
-                    boolean sawListening = false;
-
-                    while (isHotstarVoiceSearchActive && (System.currentTimeMillis() - start < 14000)) {
-                        Thread.sleep(300);
-                        String served = LocalAdb.execute("dumpsys input_method | grep -E 'mServedView'");
-                        if (served != null) {
-                            if (served.contains("search_lottie")) {
-                                sawListening = true;
-                            } else if (sawListening) {
-                                // Listening animation ended -> Hotstar is now submitting transcription!
-                                Log.i(TAG, "Hotstar listening animation ended (watchdog detected) -> checking soft keyboard dismissal");
-                                isHotstarVoiceSearchActive = false;
-                                dismissHotstarKeyboardIfActive();
-                                return;
-                            }
-                        }
-                    }
-                } catch (Throwable t) {
-                    Log.w(TAG, "Error in startHotstarVoiceWatchdog", t);
-                } finally {
-                    isHotstarVoiceSearchActive = false;
-                }
-            }
-        }).start();
-    }
-
-    private void dismissHotstarKeyboardIfActive() {
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    // Check if soft keyboard is open after voice search completes.
-                    // Strictly only dismiss keyboard if it remains active!
-                    for (int k = 0; k < 8; k++) {
-                        Thread.sleep(100);
-                        String ime = LocalAdb.execute("dumpsys input_method | grep mInputShown");
-                        if (ime != null && ime.contains("mInputShown=true")) {
-                            Log.i(TAG, "Hotstar soft keyboard is active (mInputShown=true) after voice search -> auto-dismissing with KEYCODE_BACK & returning focus to mic icon");
-                            LocalAdb.execute("input keyevent 4 && input tap 214 131");
-                            return;
-                        }
-                    }
-                    Log.i(TAG, "Hotstar keyboard was not active after voice search -> ensuring focus on mic icon");
-                    String currentServed = LocalAdb.execute("dumpsys input_method | grep mServedView");
-                    if (currentServed == null || !currentServed.contains("search_voice")) {
-                        LocalAdb.execute("input tap 214 131");
-                    }
-                } catch (Throwable t) {
-                    Log.w(TAG, "Error in dismissHotstarKeyboardIfActive", t);
-                }
-            }
-        }).start();
     }
 
     private void handleCastleBackKey() {
@@ -969,7 +892,7 @@ public class RemoteKeyService extends Service {
         workerThread = new Thread(new Runnable() {
             @Override
             public void run() {
-                Log.i(TAG, "RemoteKeyService monitor thread started v2.21");
+                Log.i(TAG, "RemoteKeyService monitor thread started v2.22");
                 while (isRunning) {
                     Process process = null;
                     BufferedReader reader = null;
@@ -983,21 +906,6 @@ public class RemoteKeyService extends Service {
                         String line;
 
                         while (isRunning && (line = reader.readLine()) != null) {
-                            // Monitor for speech completion in Hotstar to auto-dismiss soft keyboard if active
-                            if (isHotstarVoiceSearchActive) {
-                                long elapsed = System.currentTimeMillis() - hotstarVoiceSearchStartTime;
-                                if (elapsed > 1200) {
-                                    if (line.contains("EXEC_SERVICE_FLOW_DONE") ||
-                                        line.contains("SPEECH_FINAL_OUTPUT") ||
-                                        line.contains("SPEECH_RECOGNITION_END") ||
-                                        line.contains("TIMER_ID_MIC_CLOSE")) {
-                                        isHotstarVoiceSearchActive = false;
-                                        Log.i(TAG, "Hotstar speech recognition finished (" + elapsed + "ms) -> checking if keyboard is active to auto-dismiss: " + line);
-                                        dismissHotstarKeyboardIfActive();
-                                    }
-                                }
-                            }
-
                             // Track active foreground application:
                             if (line.contains("ActivityTaskManager") && line.contains("START")) {
                                 int cmpIdx = line.indexOf("cmp=");
