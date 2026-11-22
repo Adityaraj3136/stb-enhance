@@ -339,40 +339,26 @@ public class VoiceRecognitionActivity extends Activity {
                                                         LocalAdb.execute("input tap 163 65 && sleep 0.05 && input keyevent 23 && sleep 0.35");
                                                     }
 
-                                                    String clearCmd = "input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67";
+                                                    String clearCmd = "input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 112 112 112 112 112 112 112 112 112 112 112 112 112 112 112 112 112 112 112 112";
                                                     
-                                                    // 3. Remove old sugg.xml, tap et_search (265, 80), wait 0.25s, clear old text, wait 0.20s, and type query
-                                                    LocalAdb.execute("rm -f /data/local/tmp/sugg.xml && input tap 265 80 && sleep 0.25 && " + clearCmd + " && sleep 0.20 && input text " + escaped);
+                                                    // 3. Focus search field, thoroughly clear any prior search text in both directions, and type Title-Cased query
+                                                    LocalAdb.execute("input tap 265 80 && sleep 0.15 && " + clearCmd + " && sleep 0.10 && input text " + escaped);
 
-                                                    // 4. Wait for Castle TV suggestions to populate from network/database (poll up to 3 times)
-                                                    String dumpOut = null;
-                                                    for (int attempt = 0; attempt < 3; attempt++) {
-                                                        Thread.sleep(attempt == 0 ? 800 : 450);
+                                                    // 4. Quick wait (300ms) for Castle TV suggestions to populate, then dump hierarchy
+                                                    Thread.sleep(300);
+                                                    String dumpOut = LocalAdb.execute("uiautomator dump --compressed /data/local/tmp/sugg.xml && cat /data/local/tmp/sugg.xml");
+
+                                                    // If suggestions haven't populated yet, retry once after 250ms
+                                                    if (dumpOut == null || !dumpOut.contains("search_key")) {
+                                                        Thread.sleep(250);
                                                         dumpOut = LocalAdb.execute("uiautomator dump --compressed /data/local/tmp/sugg.xml && cat /data/local/tmp/sugg.xml");
-                                                        if (dumpOut != null && dumpOut.contains("search_key")) {
-                                                            Log.i(TAG, "Castle TV suggestions loaded on attempt " + (attempt + 1));
-                                                            break;
-                                                        }
                                                     }
 
                                                     // 5. Find best matching suggestion Y coordinate based on spoken query and dumped hierarchy
                                                     int targetY = findBestCastleSuggestionY(dumpOut, recognized);
 
-                                                    // 6. Tap best matched suggestion to submit search & replace "Most popular search" with movie results
-                                                    // 7. Sleep 0.35s for movie results to render
-                                                    // 8. Move focus onto Banner 1 of movie results (DPAD_DOWN to suggestions, DPAD_RIGHT to Banner 1)
-                                                    LocalAdb.execute("input tap 265 " + targetY + " && sleep 0.35 && input keyevent 20 && sleep 0.05 && input keyevent 22");
-
-                                                    // 8. Auto-dismiss soft keyboard (IME) if still showing
-                                                    for (int k = 0; k < 6; k++) {
-                                                        Thread.sleep(100);
-                                                        String imeCheck = LocalAdb.execute("dumpsys input_method | grep mInputShown");
-                                                        if (imeCheck != null && imeCheck.contains("mInputShown=true")) {
-                                                            Log.i(TAG, "Soft keyboard still showing in Castle TV after search -> auto-dismissing IME");
-                                                            LocalAdb.execute("input keyevent 4");
-                                                            break;
-                                                        }
-                                                    }
+                                                    // 6. Tap best matched suggestion, wait 0.20s for movie cards, and shift focus to Banner 1
+                                                    LocalAdb.execute("input tap 265 " + targetY + " && sleep 0.20 && input keyevent 20 22");
                                                 }
                                             } catch (Throwable t) {
                                                 Log.w(TAG, "Failed executing Castle TV voice search", t);
