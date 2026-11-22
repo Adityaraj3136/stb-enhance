@@ -604,11 +604,11 @@ public class RemoteKeyService extends Service {
 
             if (res != null && (res.contains("CustomFocusLayout") || res.contains("search_voice") || res.contains("search_bar") || res.contains("explore_page") || res.contains("EditText"))) {
                 Log.i(TAG, "Hotstar already in search/explore view -> instant mic activation!");
-                LocalAdb.execute("input tap 214 131 && sleep 0.08 && input keyevent 23");
+                LocalAdb.execute("input tap 214 131 && sleep 0.05 && input keyevent 23");
             } else {
                 Log.i(TAG, "Hotstar outside search -> navigating to Search and activating mic...");
                 String exploreSleep = isRecActive ? "0.65" : "0.55";
-                LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.hotstar.com/in/explore' -n in.startv.hotstar/com.hotstar.MainActivity -f 0x4000000 && sleep " + exploreSleep + " && input tap 214 131 && sleep 0.08 && input keyevent 23");
+                LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.hotstar.com/in/explore' -n in.startv.hotstar/com.hotstar.MainActivity -f 0x4000000 && sleep " + exploreSleep + " && input tap 214 131 && sleep 0.05 && input keyevent 23");
             }
         } catch (Throwable t) {
             Log.w(TAG, "triggerHotstarVoiceSearch failed", t);
@@ -658,16 +658,15 @@ public class RemoteKeyService extends Service {
                     // Check if soft keyboard is open after voice search completes.
                     // Strictly only dismiss keyboard if it remains active!
                     for (int k = 0; k < 8; k++) {
-                        Thread.sleep(120);
+                        Thread.sleep(100);
                         String ime = LocalAdb.execute("dumpsys input_method | grep mInputShown");
                         if (ime != null && ime.contains("mInputShown=true")) {
                             Log.i(TAG, "Hotstar soft keyboard is active (mInputShown=true) after voice search -> auto-dismissing with KEYCODE_BACK & returning focus to mic icon");
-                            LocalAdb.execute("input keyevent 4 && sleep 0.18 && input tap 214 131");
+                            LocalAdb.execute("input keyevent 4 && input tap 214 131");
                             return;
                         }
                     }
                     Log.i(TAG, "Hotstar keyboard was not active after voice search -> returning focus to mic icon");
-                    Thread.sleep(150);
                     LocalAdb.execute("input tap 214 131");
                 } catch (Throwable t) {
                     Log.w(TAG, "Error in dismissHotstarKeyboardIfActive", t);
