@@ -661,12 +661,14 @@ public class RemoteKeyService extends Service {
                         Thread.sleep(120);
                         String ime = LocalAdb.execute("dumpsys input_method | grep mInputShown");
                         if (ime != null && ime.contains("mInputShown=true")) {
-                            Log.i(TAG, "Hotstar soft keyboard is active (mInputShown=true) after voice search -> auto-dismissing with KEYCODE_BACK");
-                            LocalAdb.execute("input keyevent 4");
+                            Log.i(TAG, "Hotstar soft keyboard is active (mInputShown=true) after voice search -> auto-dismissing with KEYCODE_BACK & returning focus to mic icon");
+                            LocalAdb.execute("input keyevent 4 && sleep 0.18 && input tap 214 131");
                             return;
                         }
                     }
-                    Log.i(TAG, "Hotstar keyboard was not active after voice search -> preserving search screen unchanged.");
+                    Log.i(TAG, "Hotstar keyboard was not active after voice search -> returning focus to mic icon");
+                    Thread.sleep(150);
+                    LocalAdb.execute("input tap 214 131");
                 } catch (Throwable t) {
                     Log.w(TAG, "Error in dismissHotstarKeyboardIfActive", t);
                 }
