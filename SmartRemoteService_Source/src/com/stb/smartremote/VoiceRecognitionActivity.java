@@ -25,6 +25,7 @@ import android.util.Xml;
 import org.xmlpull.v1.XmlPullParser;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.StringReader;
 import java.util.ArrayList;
 
 public class VoiceRecognitionActivity extends Activity {
@@ -295,65 +296,79 @@ public class VoiceRecognitionActivity extends Activity {
 
                         if (isCastle) {
                             title.setText("Searching Castle TV");
-                            statusText.setText("Finding \"" + recognized + "\"...");
+                            statusText.setText("Searching for \"" + recognized + "\"...");
                             resultText.setText("");
 
-                            new Thread(new Runnable() {
+                            handler.postDelayed(new Runnable() {
                                 @Override
                                 public void run() {
-                                    try {
-                                        String escaped = sanitizeForInputText(recognized);
-                                        if (!escaped.isEmpty()) {
-                                            Log.i(TAG, "Castle TV voice search: typing query: " + escaped);
+                                    isFinished = true;
+                                    setResult(RESULT_OK, data);
+                                    finish();
 
-                                            // Ensure SearchActivity is open in Castle TV; if on Home screen, tap exact search icon (163, 65)
-                                            String check = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
-                                            if (check != null && !check.contains("SearchActivity")) {
-                                                LocalAdb.execute("input tap 163 65 && sleep 0.05 && input keyevent 23 && sleep 0.35");
-                                            }
-
-                                            String clearCmd = "input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67";
-                                            
-                                            // 1. Tap et_search (265, 80)
-                                            // 2. Clear old text
-                                            // 3. Type recognized query
-                                            // 4. Wait 0.35s for suggestions list to populate
-                                            // 5. Dump UI to extract suggestions
-                                            LocalAdb.execute("input tap 265 80 && sleep 0.08 && " + clearCmd + " && sleep 0.08 && input text " + escaped + " && sleep 0.35 && uiautomator dump --compressed /data/local/tmp/sugg.xml");
-
-                                            // 6. Find best matching suggestion Y coordinate based on spoken query
-                                            int targetY = findBestCastleSuggestionY(recognized);
-
-                                            // 7. Tap best matched suggestion to submit search & replace "Most popular search" with movie results
-                                            // 8. Sleep 0.35s for movie results to render
-                                            // 9. Move focus onto Banner 1 of movie results (DPAD_DOWN to suggestions, DPAD_RIGHT to Banner 1)
-                                            LocalAdb.execute("input tap 265 " + targetY + " && sleep 0.35 && input keyevent 20 && sleep 0.05 && input keyevent 22");
-
-                                            // Auto-dismiss soft keyboard (IME) if still showing
-                                            for (int k = 0; k < 6; k++) {
-                                                Thread.sleep(100);
-                                                String imeCheck = LocalAdb.execute("dumpsys input_method | grep mInputShown");
-                                                if (imeCheck != null && imeCheck.contains("mInputShown=true")) {
-                                                    Log.i(TAG, "Soft keyboard still showing in Castle TV after search -> auto-dismissing IME");
-                                                    LocalAdb.execute("input keyevent 4");
-                                                    break;
+                                    new Thread(new Runnable() {
+                                        @Override
+                                        public void run() {
+                                            try {
+                                                // 1. Wait for VoiceRecognitionActivity overlay to fully dismiss and return focus to Castle TV
+                                                for (int i = 0; i < 10; i++) {
+                                                    Thread.sleep(80);
+                                                    String cur = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
+                                                    if (cur != null && !cur.contains("VoiceRecognitionActivity")) {
+                                                        break;
+                                                    }
                                                 }
+
+                                                String escaped = sanitizeForInputText(recognized);
+                                                if (!escaped.isEmpty()) {
+                                                    Log.i(TAG, "Castle TV voice search: typing query: " + escaped);
+
+                                                    // 2. Ensure SearchActivity is open in Castle TV; if outside, tap exact search icon (163, 65)
+                                                    boolean inSearch = false;
+                                                    for (int w = 0; w < 5; w++) {
+                                                        String check = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
+                                                        if (check != null && check.contains("SearchActivity")) {
+                                                            inSearch = true;
+                                                            break;
+                                                        }
+                                                        Thread.sleep(100);
+                                                    }
+                                                    if (!inSearch) {
+                                                        Log.i(TAG, "Castle TV outside SearchActivity -> tapping search icon (163, 65)");
+                                                        LocalAdb.execute("input tap 163 65 && sleep 0.05 && input keyevent 23 && sleep 0.35");
+                                                    }
+
+                                                    String clearCmd = "input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67";
+                                                    
+                                                    // 3. Remove old sugg.xml, tap et_search (265, 80), clear old text, type query, wait 0.35s, dump UI, and cat XML
+                                                    String dumpOut = LocalAdb.execute("rm -f /data/local/tmp/sugg.xml && input tap 265 80 && sleep 0.08 && " + clearCmd + " && sleep 0.08 && input text " + escaped + " && sleep 0.35 && uiautomator dump --compressed /data/local/tmp/sugg.xml && cat /data/local/tmp/sugg.xml");
+
+                                                    // 4. Find best matching suggestion Y coordinate based on spoken query and dumped hierarchy
+                                                    int targetY = findBestCastleSuggestionY(dumpOut, recognized);
+
+                                                    // 5. Tap best matched suggestion to submit search & replace "Most popular search" with movie results
+                                                    // 6. Sleep 0.35s for movie results to render
+                                                    // 7. Move focus onto Banner 1 of movie results (DPAD_DOWN to suggestions, DPAD_RIGHT to Banner 1)
+                                                    LocalAdb.execute("input tap 265 " + targetY + " && sleep 0.35 && input keyevent 20 && sleep 0.05 && input keyevent 22");
+
+                                                    // 8. Auto-dismiss soft keyboard (IME) if still showing
+                                                    for (int k = 0; k < 6; k++) {
+                                                        Thread.sleep(100);
+                                                        String imeCheck = LocalAdb.execute("dumpsys input_method | grep mInputShown");
+                                                        if (imeCheck != null && imeCheck.contains("mInputShown=true")) {
+                                                            Log.i(TAG, "Soft keyboard still showing in Castle TV after search -> auto-dismissing IME");
+                                                            LocalAdb.execute("input keyevent 4");
+                                                            break;
+                                                        }
+                                                    }
+                                                }
+                                            } catch (Throwable t) {
+                                                Log.w(TAG, "Failed executing Castle TV voice search", t);
                                             }
                                         }
-                                    } catch (Throwable t) {
-                                        Log.w(TAG, "Failed executing Castle TV voice search", t);
-                                    } finally {
-                                        runOnUiThread(new Runnable() {
-                                            @Override
-                                            public void run() {
-                                                isFinished = true;
-                                                setResult(RESULT_OK, data);
-                                                finish();
-                                            }
-                                        });
-                                    }
+                                    }).start();
                                 }
-                            }).start();
+                            }, 300);
                             return;
                         }
 
@@ -523,15 +538,23 @@ public class VoiceRecognitionActivity extends Activity {
         }
     }
 
-    private int findBestCastleSuggestionY(String query) {
+    private int findBestCastleSuggestionY(String xml, String query) {
         int defaultY = 191;
         try {
-            File f = new File("/data/local/tmp/sugg.xml");
-            if (!f.exists()) {
-                f = new File("/sdcard/sugg.xml");
+            String xmlContent = xml;
+            if (xmlContent == null || !xmlContent.contains("search_key")) {
+                File f = new File("/data/local/tmp/sugg.xml");
+                if (f.exists()) {
+                    FileInputStream fis = new FileInputStream(f);
+                    byte[] b = new byte[(int) f.length()];
+                    fis.read(b);
+                    fis.close();
+                    xmlContent = new String(b, "UTF-8");
+                }
             }
-            if (!f.exists()) {
-                Log.w(TAG, "sugg.xml not found, falling back to default Y=" + defaultY);
+
+            if (xmlContent == null || !xmlContent.contains("search_key")) {
+                Log.w(TAG, "No search_key suggestions found in UI dump, returning default Y=" + defaultY);
                 return defaultY;
             }
 
@@ -539,8 +562,7 @@ public class VoiceRecognitionActivity extends Activity {
             String[] qWords = cleanQ.split("\\s+");
 
             XmlPullParser parser = Xml.newPullParser();
-            FileInputStream fis = new FileInputStream(f);
-            parser.setInput(fis, "UTF-8");
+            parser.setInput(new StringReader(xmlContent));
 
             int eventType = parser.getEventType();
             double bestScore = -99999.0;
@@ -585,7 +607,6 @@ public class VoiceRecognitionActivity extends Activity {
                 }
                 eventType = parser.next();
             }
-            fis.close();
 
             Log.i(TAG, "Castle TV best matched suggestion for \"" + query + "\" -> \"" + bestText + "\" (score " + bestScore + ") at Y=" + bestY);
             return bestY;
