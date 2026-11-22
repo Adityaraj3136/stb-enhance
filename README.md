@@ -2550,6 +2550,24 @@ While global voice search from SmartTube Home (`BrowseActivity`) and active vide
 | **SmartTube Home (`BrowseActivity`)** | "4K song" | Launches `SearchLauncherActivity` -> `SearchTagsActivity`, types query, submits via Enter | Global YouTube search results populate cleanly. |
 | **SmartTube Playback (`PlaybackActivity`)** | "Movie trailer" | Launches `SearchLauncherActivity` -> `SearchTagsActivity` | Seamless transition to global search. |
 
+### 33.4 Hotstar Speech Service Collision & Visual Error (8) Resolution
+
+#### Root Cause Analysis
+* **Native In-App Engine Collision:** When the user was sitting directly on the mic icon in Hotstar (`in.startv.hotstar:id/search_voice`), clicking the remote's Voice Assistant key triggered Hotstar's internal speech recognition via `VoiceProxyService`.
+* Simultaneously, `RemoteKeyService` or ROM `PhoneWindowManager` dispatched `android.speech.action.WEB_SEARCH`, opening `VoiceRecognitionActivity`.
+* Android allows only one active `SpeechRecognizer` session at a time. Because Hotstar was already streaming audio from the remote mic, `VoiceRecognitionActivity`'s speech client failed with `SpeechRecognizer.ERROR_RECOGNIZER_BUSY` (code `8`).
+* Consequently, `VoiceRecognitionActivity` displayed a visual error popup (`"Voice recognition error (8)"`), even though Hotstar in the background successfully transcribed the speech and performed the search.
+
+#### The Fix
+1. **Direct Delegation to Hotstar:** `VoiceRecognitionActivity.onCreate()` detects if `in.startv.hotstar` is the foreground app during `WEB_SEARCH`. Instead of launching a competing speech recognizer, it immediately delegates to Hotstar's native in-app search via `search_voice` and calls `finish()`.
+2. **Silent Busy Handling (`ERROR_RECOGNIZER_BUSY`):** If error `8` is received in `onError()`, `VoiceRecognitionActivity` immediately dismisses itself (`exitWithCancel()`) without rendering any error dialog or delay, allowing the host app's native listening UI to render unobstructed.
+3. **Cleaned Post-Search Injection:** Removed synthetic mic taps at the end of text injection that previously caused redundant microphone re-triggers.
+
+| Hotstar State | Voice Key Trigger | Action Taken | Result |
+| :--- | :--- | :--- | :--- |
+| **Focused on Mic Icon (`search_voice`)** | Press Voice Key | Delegated natively to Hotstar; `VoiceRecognitionActivity` exits cleanly | Hotstar displays native `"Listening.."` wave; zero error (8) popup; speech transcribed and searched. |
+| **Browsing Content / Home Screen** | Press Voice Key | Navigates to Explore view, clicks `search_voice` | Opens search and activates native speech capture seamlessly. |
+
 ---
 
 ## 34. Complete System Boot Persistence, Reboot Resilience & Cold Boot Architecture
