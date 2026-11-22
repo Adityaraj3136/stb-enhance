@@ -90,8 +90,13 @@ public class VoiceRecognitionActivity extends Activity {
                     targetApp = "smarttube";
                     typeIntoInput = true;
                     startScreen = (cmp != null && !cmp.isEmpty()) ? cmp : "org.smarttube.stable";
-                    if (cmp == null || !cmp.contains("SearchTagsActivity")) {
-                        Log.i(TAG, "SmartTube detected outside SearchTagsActivity in onCreate -> launching SearchLauncherActivity");
+                    boolean hasSearchBar = cmp != null && (
+                        cmp.contains("SearchTagsActivity") ||
+                        cmp.contains("ChannelActivity") ||
+                        cmp.contains("ChannelUploadsActivity")
+                    );
+                    if (!hasSearchBar) {
+                        Log.i(TAG, "SmartTube detected outside search/channel in onCreate -> launching SearchLauncherActivity");
                         new Thread(new Runnable() {
                             @Override
                             public void run() {
@@ -407,20 +412,13 @@ public class VoiceRecognitionActivity extends Activity {
                                         if (!escaped.isEmpty()) {
                                             Log.i(TAG, "SmartTube voice search (ultra-fast): typing query: " + escaped + " (original: " + recognized + ")");
 
-                                            String clearCmd = "input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67";
+                                            // 35 DEL keys to reliably wipe any long pre-filled channel names or prior queries
+                                            String clearCmd = "input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67";
                                             // Focus search input (500, 105), clear prior text, type query, and tap search submission orb (1828, 114)
-                                            LocalAdb.execute("input tap 500 105 && " + clearCmd + " && input text " + escaped + " && sleep 0.15 && input tap 1828 114");
+                                            LocalAdb.execute("input tap 500 105 && sleep 0.05 && " + clearCmd + " && input text " + escaped + " && sleep 0.15 && input tap 1828 114");
 
-                                            // Auto-dismiss soft keyboard (IME) if still showing
-                                            for (int k = 0; k < 4; k++) {
-                                                Thread.sleep(100);
-                                                String imeCheck = LocalAdb.execute("dumpsys input_method | grep mInputShown");
-                                                if (imeCheck != null && imeCheck.contains("mInputShown=true")) {
-                                                    Log.i(TAG, "Soft keyboard still showing in SmartTube after search -> auto-dismissing IME");
-                                                    LocalAdb.execute("input keyevent 4");
-                                                    break;
-                                                }
-                                            }
+                                            // Note: Leanback search orb tap automatically submits and dismisses IME natively.
+                                            // We do NOT send keyevent 4 (BACK) which risks canceling search or exiting the channel/activity.
                                         }
                                     } catch (Throwable t) {
                                         Log.w(TAG, "Failed executing SmartTube voice search", t);

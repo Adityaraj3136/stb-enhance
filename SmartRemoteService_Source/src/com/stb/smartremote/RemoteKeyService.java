@@ -637,8 +637,14 @@ public class RemoteKeyService extends Service {
             }
             Log.i(TAG, "SmartTube voice search -> checking screen state: " + currentFocus);
 
-            if (currentFocus == null || !currentFocus.contains("SearchTagsActivity")) {
-                Log.i(TAG, "SmartTube outside SearchTagsActivity -> opening SearchLauncherActivity");
+            boolean hasSearchBar = currentFocus != null && (
+                currentFocus.contains("SearchTagsActivity") ||
+                currentFocus.contains("ChannelActivity") ||
+                currentFocus.contains("ChannelUploadsActivity")
+            );
+
+            if (!hasSearchBar) {
+                Log.i(TAG, "SmartTube outside search/channel screen -> opening SearchLauncherActivity");
                 LocalAdb.execute("am start -n org.smarttube.stable/com.liskovsoft.smartyoutubetv2.tv.launchers.SearchLauncherActivity");
             }
 
