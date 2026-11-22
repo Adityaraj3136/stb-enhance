@@ -620,19 +620,21 @@ public class RemoteKeyService extends Service {
 
             if (isSearchActive) {
                 Log.i(TAG, "Hotstar already in search/explore view -> activating mic!");
-                if (res != null && res.contains("search_voice") && !res.contains("mInputShown=true")) {
-                    // Mic icon already focused and keyboard closed: instant DPAD_CENTER
+                if (res != null && res.contains("mInputShown=true")) {
+                    // Soft keyboard open: dismiss keyboard first, focus mic, then trigger click
+                    LocalAdb.execute("input keyevent 4 && sleep 0.05 && input tap 214 131 && sleep 0.05 && input keyevent 23");
+                } else if (res != null && res.contains("search_voice")) {
+                    // Mic icon already focused: direct DPAD_CENTER instant activation
                     Log.i(TAG, "Hotstar mic icon already focused -> direct DPAD_CENTER instant activation");
                     LocalAdb.execute("input keyevent 23");
                 } else {
-                    // Any other explore view, search bar, or when soft keyboard is open:
-                    // keyevent 4 dismisses keyboard/clears input lock, tap focuses mic, and keyevent 23 starts voice listening visual
-                    LocalAdb.execute("input keyevent 4 && sleep 0.05 && input tap 214 131 && sleep 0.05 && input keyevent 23");
+                    // For all cards and explore views: tap mic to focus, then trigger click with visible waveform
+                    LocalAdb.execute("input tap 214 131 && sleep 0.05 && input keyevent 23");
                 }
             } else {
                 Log.i(TAG, "Hotstar outside search -> navigating to Search and activating mic...");
                 String exploreSleep = isRecActive ? "0.65" : "0.55";
-                LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.hotstar.com/in/explore' -n in.startv.hotstar/com.hotstar.MainActivity -f 0x4000000 && sleep " + exploreSleep + " && input keyevent 4 && sleep 0.05 && input tap 214 131 && sleep 0.05 && input keyevent 23");
+                LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.hotstar.com/in/explore' -n in.startv.hotstar/com.hotstar.MainActivity -f 0x4000000 && sleep " + exploreSleep + " && input tap 214 131 && sleep 0.05 && input keyevent 23");
             }
         } catch (Throwable t) {
             Log.w(TAG, "triggerHotstarVoiceSearch failed", t);
