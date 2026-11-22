@@ -341,24 +341,8 @@ public class VoiceRecognitionActivity extends Activity {
 
                                                     String clearCmd = "input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 112 112 112 112 112 112 112 112 112 112 112 112 112 112 112 112 112 112 112 112";
                                                     
-                                                    // 3. Focus search field, thoroughly clear any prior search text in both directions, and type Title-Cased query
-                                                    LocalAdb.execute("input tap 265 80 && sleep 0.15 && " + clearCmd + " && sleep 0.10 && input text " + escaped);
-
-                                                    // 4. Quick wait (300ms) for Castle TV suggestions to populate, then dump hierarchy
-                                                    Thread.sleep(300);
-                                                    String dumpOut = LocalAdb.execute("uiautomator dump --compressed /data/local/tmp/sugg.xml && cat /data/local/tmp/sugg.xml");
-
-                                                    // If suggestions haven't populated yet, retry once after 250ms
-                                                    if (dumpOut == null || !dumpOut.contains("search_key")) {
-                                                        Thread.sleep(250);
-                                                        dumpOut = LocalAdb.execute("uiautomator dump --compressed /data/local/tmp/sugg.xml && cat /data/local/tmp/sugg.xml");
-                                                    }
-
-                                                    // 5. Find best matching suggestion Y coordinate based on spoken query and dumped hierarchy
-                                                    int targetY = findBestCastleSuggestionY(dumpOut, recognized);
-
-                                                    // 6. Tap best matched suggestion, wait 0.20s for movie cards, and shift focus to Banner 1
-                                                    LocalAdb.execute("input tap 265 " + targetY + " && sleep 0.20 && input keyevent 20 22");
+                                                    // 3. Fast atomic execution: tap search field, thoroughly clear any prior text in both directions, type Title-Cased query, wait 50ms for suggestion, tap suggestion (Y=191), and shift focus to Banner 1
+                                                    LocalAdb.execute("input tap 265 80 && sleep 0.12 && " + clearCmd + " && sleep 0.08 && input text " + escaped + " && sleep 0.05 && input tap 265 191 && sleep 0.20 && input keyevent 20 22");
                                                 }
                                             } catch (Throwable t) {
                                                 Log.w(TAG, "Failed executing Castle TV voice search", t);
