@@ -494,7 +494,6 @@ public class RemoteKeyService extends Service {
                     Log.i(TAG, "Voice Assistant key pressed. Current focus: " + focusStr);
                     boolean isHotstar = focusStr != null && focusStr.contains("in.startv.hotstar");
                     boolean isCastle = focusStr != null && focusStr.contains("com.gxnet.castle.indiatv");
-                    boolean isSmartTube = focusStr != null && focusStr.contains("org.smarttube.stable");
 
                     if (isHotstar) {
                         Log.i(TAG, "Voice Assistant key pressed inside Hotstar -> triggering in-app speech recognition!");
@@ -502,9 +501,6 @@ public class RemoteKeyService extends Service {
                     } else if (isCastle) {
                         Log.i(TAG, "Voice Assistant key pressed inside Castle TV -> routing to Castle TV voice search handler!");
                         handleCastleVoiceSearch(focusStr);
-                    } else if (isSmartTube) {
-                        Log.i(TAG, "Voice Assistant key pressed inside SmartTube -> dispatching search key for in-app voice search");
-                        LocalAdb.execute("input keyevent KEYCODE_SEARCH");
                     } else if (isInputFieldActive()) {
                         Log.i(TAG, "Input/Search field is active in foreground app -> starting in-app voice typing!");
                         startVoiceTypingIntoInput();
