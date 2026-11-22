@@ -528,7 +528,7 @@ public class RemoteKeyService extends Service {
                     }
                     if (fg != null && fg.contains("com.gxnet.castle.indiatv")) {
                         Log.i(TAG, "Voice Assistant key pressed inside Castle TV (in-memory fast path) -> routing to Castle TV voice search handler!");
-                        handleCastleVoiceSearch(fg);
+                        handleCastleVoiceSearch(null);
                         return;
                     }
 
@@ -573,11 +573,15 @@ public class RemoteKeyService extends Service {
 
     private void handleCastleVoiceSearch(String focusStr) {
         try {
-            Log.i(TAG, "Castle TV voice search -> launching VoiceRecognitionActivity with start screen: " + focusStr);
+            String currentFocus = focusStr;
+            if (currentFocus == null || !currentFocus.contains("/")) {
+                currentFocus = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
+            }
+            Log.i(TAG, "Castle TV voice search -> launching VoiceRecognitionActivity with start screen: " + currentFocus);
             Intent intent = new Intent(this, VoiceRecognitionActivity.class);
             intent.putExtra("type_into_input", true);
             intent.putExtra("target_app", "castle");
-            intent.putExtra("castle_start_screen", focusStr != null ? focusStr : "");
+            intent.putExtra("castle_start_screen", currentFocus != null ? currentFocus : "");
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             startActivity(intent);
         } catch (Throwable t) {

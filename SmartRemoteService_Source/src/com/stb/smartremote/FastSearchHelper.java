@@ -74,28 +74,45 @@ public class FastSearchHelper {
         try {
             init();
 
+            // If state does not identify an Activity, inspect current focused window
+            if (!state.contains("Activity")) {
+                try {
+                    Process p = Runtime.getRuntime().exec(new String[]{"dumpsys", "window"});
+                    BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()));
+                    String line;
+                    while ((line = r.readLine()) != null) {
+                        if (line.contains("mCurrentFocus")) {
+                            state = line;
+                            break;
+                        }
+                    }
+                    p.destroy();
+                } catch (Throwable ignored) {}
+            }
+
             // 1. If currently inside FilmDetailActivity, back out to MainActivity first
             if (state.contains("FilmDetailActivity")) {
                 sendKey(KeyEvent.KEYCODE_BACK);
                 Thread.sleep(250);
             }
 
-            // 2. If in MainActivity (or backed out to it), open SearchActivity via D-pad navigation
-            if (state.contains("MainActivity") || state.contains("FilmDetailActivity")) {
-                sendKey(KeyEvent.KEYCODE_DPAD_UP);
-                sendKey(KeyEvent.KEYCODE_DPAD_UP);
-                sendKey(KeyEvent.KEYCODE_DPAD_LEFT);
-                sendKey(KeyEvent.KEYCODE_DPAD_LEFT);
-                sendKey(KeyEvent.KEYCODE_DPAD_LEFT);
-                sendKey(KeyEvent.KEYCODE_DPAD_CENTER);
-                Thread.sleep(250);
-            } else if (state.contains("SearchActivity")) {
+            // 2. Open SearchActivity or ensure search bar focused
+            if (state.contains("SearchActivity")) {
                 // If already in SearchActivity, ensure focus is on search bar
                 sendKey(KeyEvent.KEYCODE_DPAD_UP);
                 sendKey(KeyEvent.KEYCODE_DPAD_UP);
                 sendKey(KeyEvent.KEYCODE_DPAD_LEFT);
                 sendKey(KeyEvent.KEYCODE_DPAD_LEFT);
                 Thread.sleep(50);
+            } else {
+                // In MainActivity or any other screen in Castle: navigate to Search icon and open SearchActivity
+                sendKey(KeyEvent.KEYCODE_DPAD_UP);
+                sendKey(KeyEvent.KEYCODE_DPAD_UP);
+                sendKey(KeyEvent.KEYCODE_DPAD_LEFT);
+                sendKey(KeyEvent.KEYCODE_DPAD_LEFT);
+                sendKey(KeyEvent.KEYCODE_DPAD_LEFT);
+                sendKey(KeyEvent.KEYCODE_DPAD_CENTER);
+                Thread.sleep(300);
             }
 
             // 3. Fast clear search box without tapping (never tap to avoid virtual keyboard popup)
