@@ -74,6 +74,61 @@ public class VoiceRecognitionActivity extends Activity {
             typeIntoInput = startingIntent.getBooleanExtra("type_into_input", false);
             targetApp = startingIntent.getStringExtra("target_app");
             startScreen = startingIntent.getStringExtra("castle_start_screen");
+            if (startScreen == null) {
+                startScreen = startingIntent.getStringExtra("smarttube_start_screen");
+            }
+        }
+
+        // Auto-detect target app if launched via system WEB_SEARCH / voice assist intent without explicit targetApp:
+        if (targetApp == null || targetApp.isEmpty()) {
+            String fg = RemoteKeyService.currentForegroundPackage;
+            final String cmp = RemoteKeyService.currentForegroundComponent;
+            Log.i(TAG, "No targetApp in intent extras. Inspecting RemoteKeyService state: fg=" + fg + ", cmp=" + cmp);
+
+            if (fg != null) {
+                if (fg.contains("org.smarttube.stable")) {
+                    targetApp = "smarttube";
+                    typeIntoInput = true;
+                    startScreen = (cmp != null && !cmp.isEmpty()) ? cmp : "org.smarttube.stable";
+                    if (cmp == null || !cmp.contains("SearchTagsActivity")) {
+                        Log.i(TAG, "SmartTube detected outside SearchTagsActivity in onCreate -> launching SearchLauncherActivity");
+                        new Thread(new Runnable() {
+                            @Override
+                            public void run() {
+                                try {
+                                    LocalAdb.execute("am start -n org.smarttube.stable/com.liskovsoft.smartyoutubetv2.tv.launchers.SearchLauncherActivity");
+                                } catch (Throwable t) {
+                                    Log.w(TAG, "Failed launching SearchLauncherActivity in background", t);
+                                }
+                            }
+                        }).start();
+                    }
+                } else if (fg.contains("com.gxnet.castle.indiatv")) {
+                    targetApp = "castle";
+                    typeIntoInput = true;
+                    startScreen = (cmp != null && !cmp.isEmpty()) ? cmp : "com.gxnet.castle.indiatv";
+                    if (cmp == null || !cmp.contains("SearchActivity")) {
+                        Log.i(TAG, "Castle TV detected outside SearchActivity in onCreate -> tapping search icon");
+                        new Thread(new Runnable() {
+                            @Override
+                            public void run() {
+                                try {
+                                    if (cmp != null && cmp.contains("FilmDetailActivity")) {
+                                        LocalAdb.execute("input keyevent 4");
+                                    }
+                                    LocalAdb.execute("input tap 163 65 && sleep 0.05 && input keyevent 23");
+                                } catch (Throwable t) {
+                                    Log.w(TAG, "Failed opening Castle search in background", t);
+                                }
+                            }
+                        }).start();
+                    }
+                } else if (fg.contains("in.startv.hotstar")) {
+                    targetApp = "hotstar";
+                    typeIntoInput = true;
+                    startScreen = (cmp != null && !cmp.isEmpty()) ? cmp : "in.startv.hotstar";
+                }
+            }
         }
         Log.i(TAG, "VoiceRecognitionActivity launched by callingPackage=" + getCallingPackage() + ", typeIntoInput=" + typeIntoInput + ", targetApp=" + targetApp);
 
@@ -221,14 +276,27 @@ public class VoiceRecognitionActivity extends Activity {
                         if (targetApp == null && getIntent() != null) {
                             targetApp = getIntent().getStringExtra("target_app");
                         }
+                        if (targetApp == null || targetApp.isEmpty()) {
+                            String fg = RemoteKeyService.currentForegroundPackage;
+                            if (fg != null) {
+                                if (fg.contains("org.smarttube.stable")) targetApp = "smarttube";
+                                else if (fg.contains("com.gxnet.castle.indiatv")) targetApp = "castle";
+                                else if (fg.contains("in.startv.hotstar")) targetApp = "hotstar";
+                            }
+                        }
                         if (startScreen == null && getIntent() != null) {
                             startScreen = getIntent().getStringExtra("castle_start_screen");
+                            if (startScreen == null) {
+                                startScreen = getIntent().getStringExtra("smarttube_start_screen");
+                            }
                         }
 
                         // Strict focus guard: check if Castle TV is the focused/target app
                         boolean isCastle = "castle".equals(targetApp) || 
                                           (startScreen != null && startScreen.contains("com.gxnet.castle.indiatv"));
                         boolean isHotstar = "hotstar".equals(targetApp);
+                        boolean isSmartTube = "smarttube".equals(targetApp) ||
+                                              (startScreen != null && startScreen.contains("org.smarttube.stable"));
 
                         if (isHotstar) {
                             title.setText("Searching Disney+ Hotstar");
@@ -311,6 +379,51 @@ public class VoiceRecognitionActivity extends Activity {
                                         }
                                     } catch (Throwable t) {
                                         Log.w(TAG, "Failed executing Castle TV voice search", t);
+                                    }
+                                }
+                            }).start();
+                            return;
+                        }
+
+                        if (isSmartTube) {
+                            title.setText("Searching SmartTube");
+                            statusText.setText("Searching for \"" + recognized + "\"...");
+                            resultText.setText("");
+
+                            isFinished = true;
+                            setResult(RESULT_OK, data);
+                            finish();
+                            overridePendingTransition(0, 0);
+
+                            final String escaped = sanitizeForInputText(recognized);
+
+                            new Thread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    try {
+                                        // Brief 80ms sleep for WindowManager to restore focus cleanly to SmartTube
+                                        Thread.sleep(80);
+
+                                        if (!escaped.isEmpty()) {
+                                            Log.i(TAG, "SmartTube voice search (ultra-fast): typing query: " + escaped + " (original: " + recognized + ")");
+
+                                            String clearCmd = "input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67";
+                                            // Focus search input (500, 105), clear prior text, type query, and tap search submission orb (1828, 114)
+                                            LocalAdb.execute("input tap 500 105 && " + clearCmd + " && input text " + escaped + " && sleep 0.15 && input tap 1828 114");
+
+                                            // Auto-dismiss soft keyboard (IME) if still showing
+                                            for (int k = 0; k < 4; k++) {
+                                                Thread.sleep(100);
+                                                String imeCheck = LocalAdb.execute("dumpsys input_method | grep mInputShown");
+                                                if (imeCheck != null && imeCheck.contains("mInputShown=true")) {
+                                                    Log.i(TAG, "Soft keyboard still showing in SmartTube after search -> auto-dismissing IME");
+                                                    LocalAdb.execute("input keyevent 4");
+                                                    break;
+                                                }
+                                            }
+                                        }
+                                    } catch (Throwable t) {
+                                        Log.w(TAG, "Failed executing SmartTube voice search", t);
                                     }
                                 }
                             }).start();
@@ -474,6 +587,9 @@ public class VoiceRecognitionActivity extends Activity {
             String newApp = intent.getStringExtra("target_app");
             if (newApp != null && !newApp.isEmpty()) targetApp = newApp;
             String newScreen = intent.getStringExtra("castle_start_screen");
+            if (newScreen == null) {
+                newScreen = intent.getStringExtra("smarttube_start_screen");
+            }
             if (newScreen != null && !newScreen.isEmpty()) startScreen = newScreen;
             Log.i(TAG, "VoiceRecognitionActivity onNewIntent: typeIntoInput=" + typeIntoInput + ", targetApp=" + targetApp);
         }

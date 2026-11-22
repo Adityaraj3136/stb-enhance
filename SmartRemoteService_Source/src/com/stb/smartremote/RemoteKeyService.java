@@ -41,7 +41,8 @@ public class RemoteKeyService extends Service {
     private boolean wasCastEnabledBeforeSleep = false;
     private BroadcastReceiver screenStateReceiver;
 
-    private volatile String currentForegroundPackage = "";
+    public static volatile String currentForegroundPackage = "";
+    public static volatile String currentForegroundComponent = "";
     private Handler mainHandler;
     private volatile boolean isOkHolding = false;
     private final Runnable okLongPressRunnable = new Runnable() {
@@ -163,14 +164,24 @@ public class RemoteKeyService extends Service {
                 try {
                     String res = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
                     if (res != null) {
+                        int slash = res.indexOf('/');
+                        if (slash > 0) {
+                            int spaceBefore = res.lastIndexOf(' ', slash);
+                            int closeBrace = res.indexOf('}', slash);
+                            if (spaceBefore > 0 && closeBrace > slash) {
+                                currentForegroundComponent = res.substring(spaceBefore + 1, closeBrace).trim();
+                            }
+                        }
                         if (res.contains("in.startv.hotstar")) {
                             currentForegroundPackage = "in.startv.hotstar";
                         } else if (res.contains("org.smarttube.stable")) {
                             currentForegroundPackage = "org.smarttube.stable";
                         } else if (res.contains("com.gxnet.castle.indiatv")) {
                             currentForegroundPackage = "com.gxnet.castle.indiatv";
+                        } else if (res.contains("com.klevico.monet")) {
+                            currentForegroundPackage = "com.klevico.monet";
                         }
-                        Log.i(TAG, "Initial foreground package detected: " + currentForegroundPackage);
+                        Log.i(TAG, "Initial foreground package detected: " + currentForegroundPackage + " (" + currentForegroundComponent + ")");
                     }
                 } catch (Throwable ignored) {}
             }
@@ -314,7 +325,7 @@ public class RemoteKeyService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        Log.d(TAG, "RemoteKeyService onStartCommand v2.23");
+        Log.d(TAG, "RemoteKeyService onStartCommand v2.24");
         unblockJioKeys();
         if (intent != null && intent.getBooleanExtra("is_boot", false)) {
             scheduleBootHomeEnforcement();
@@ -534,6 +545,11 @@ public class RemoteKeyService extends Service {
                         handleCastleVoiceSearch(null);
                         return;
                     }
+                    if (fg != null && fg.contains("org.smarttube.stable")) {
+                        Log.i(TAG, "Voice Assistant key pressed inside SmartTube (in-memory fast path) -> routing to SmartTube voice search handler!");
+                        handleSmartTubeVoiceSearch(null);
+                        return;
+                    }
 
                     String focusStr = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
                     Log.i(TAG, "Voice Assistant key pressed. Current focus: " + focusStr);
@@ -543,6 +559,7 @@ public class RemoteKeyService extends Service {
                     }
                     boolean isHotstar = focusStr != null && focusStr.contains("in.startv.hotstar");
                     boolean isCastle = focusStr != null && focusStr.contains("com.gxnet.castle.indiatv");
+                    boolean isSmartTube = focusStr != null && focusStr.contains("org.smarttube.stable");
 
                     if (isHotstar) {
                         Log.i(TAG, "Voice Assistant key pressed inside Hotstar -> routing to Hotstar voice search handler!");
@@ -550,6 +567,9 @@ public class RemoteKeyService extends Service {
                     } else if (isCastle) {
                         Log.i(TAG, "Voice Assistant key pressed inside Castle TV -> routing to Castle TV voice search handler!");
                         handleCastleVoiceSearch(focusStr);
+                    } else if (isSmartTube) {
+                        Log.i(TAG, "Voice Assistant key pressed inside SmartTube -> routing to SmartTube voice search handler!");
+                        handleSmartTubeVoiceSearch(focusStr);
                     } else if (isInputFieldActive()) {
                         Log.i(TAG, "Input/Search field is active in foreground app -> starting in-app voice typing!");
                         startVoiceTypingIntoInput();
@@ -605,6 +625,31 @@ public class RemoteKeyService extends Service {
             startActivity(intent);
         } catch (Throwable t) {
             Log.w(TAG, "handleCastleVoiceSearch failed, falling back to voice assist", t);
+            launchVoiceAssist();
+        }
+    }
+
+    private void handleSmartTubeVoiceSearch(String focusStr) {
+        try {
+            String currentFocus = focusStr;
+            if (currentFocus == null || !currentFocus.contains("/")) {
+                currentFocus = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
+            }
+            Log.i(TAG, "SmartTube voice search -> checking screen state: " + currentFocus);
+
+            if (currentFocus == null || !currentFocus.contains("SearchTagsActivity")) {
+                Log.i(TAG, "SmartTube outside SearchTagsActivity -> opening SearchLauncherActivity");
+                LocalAdb.execute("am start -n org.smarttube.stable/com.liskovsoft.smartyoutubetv2.tv.launchers.SearchLauncherActivity");
+            }
+
+            Intent intent = new Intent(this, VoiceRecognitionActivity.class);
+            intent.putExtra("type_into_input", true);
+            intent.putExtra("target_app", "smarttube");
+            intent.putExtra("smarttube_start_screen", currentFocus != null ? currentFocus : "");
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            startActivity(intent);
+        } catch (Throwable t) {
+            Log.w(TAG, "handleSmartTubeVoiceSearch failed, falling back to voice assist", t);
             launchVoiceAssist();
         }
     }
@@ -888,7 +933,7 @@ public class RemoteKeyService extends Service {
         workerThread = new Thread(new Runnable() {
             @Override
             public void run() {
-                Log.i(TAG, "RemoteKeyService monitor thread started v2.23");
+                Log.i(TAG, "RemoteKeyService monitor thread started v2.24");
                 while (isRunning) {
                     Process process = null;
                     BufferedReader reader = null;
@@ -908,8 +953,20 @@ public class RemoteKeyService extends Service {
                                 if (cmpIdx > 0) {
                                     int slashIdx = line.indexOf('/', cmpIdx);
                                     if (slashIdx > cmpIdx) {
-                                        currentForegroundPackage = line.substring(cmpIdx + 4, slashIdx).trim();
-                                        Log.d(TAG, "Tracked top package: " + currentForegroundPackage);
+                                        String pkg = line.substring(cmpIdx + 4, slashIdx).trim();
+                                        if (!pkg.equals("com.stb.smartremote") && !pkg.equals("com.android.app.jio.voiceassist")) {
+                                            currentForegroundPackage = pkg;
+                                            int endIdx = line.indexOf(' ', cmpIdx);
+                                            int braceIdx = line.indexOf('}', cmpIdx);
+                                            if (endIdx < 0 || (braceIdx > 0 && braceIdx < endIdx)) {
+                                                endIdx = braceIdx;
+                                            }
+                                            if (endIdx < 0) {
+                                                endIdx = line.length();
+                                            }
+                                            currentForegroundComponent = line.substring(cmpIdx + 4, endIdx).trim();
+                                            Log.d(TAG, "Tracked top package: " + currentForegroundPackage + " (" + currentForegroundComponent + ")");
+                                        }
                                     }
                                 }
                             }
