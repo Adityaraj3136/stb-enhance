@@ -277,6 +277,18 @@ During development and tuning on the Jio STB JMSB200A, several low-level Android
 
 ---
 
+### Issue 9: Distorted / Frozen Video Playback When Recording SmartTube / Media Players
+* **Symptom:** Video playback inside SmartTube is recorded as a single frozen frame, black screen, or distorted/corrupted pixels from the moment a video starts playing.
+* **Root Cause:**
+  - On Amlogic hardware (S905X2/X3), video decoders output directly to the hardware Video Post-Processor plane (`HwcVideo`), bypassing the standard SurfaceFlinger GPU composition.
+  - When player controls auto-hide, the UI plane is static, starving SurfaceFlinger's Virtual Display of video buffer updates.
+* **Solution:**
+  - In SmartTube, navigate to: **Settings → Player → Developer options**.
+  - Enable **`Ambilight/Aspect ratio/Video scale/Screenshots fix`**.
+  - This switches ExoPlayer rendering from `SurfaceView` to `TextureView`, routing video frames into the standard OpenGL framebuffer (`OSD-primary`). SurfaceFlinger can then capture video frames and UI overlays simultaneously at full frame rate without distortion.
+
+---
+
 ## ⚙️ Technical Specifications
 
 | Parameter | Specification | Implementation Details |
