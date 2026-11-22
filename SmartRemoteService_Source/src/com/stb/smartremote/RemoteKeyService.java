@@ -494,6 +494,7 @@ public class RemoteKeyService extends Service {
                     Log.i(TAG, "Voice Assistant key pressed. Current focus: " + focusStr);
                     boolean isHotstar = focusStr != null && focusStr.contains("in.startv.hotstar");
                     boolean isCastle = focusStr != null && focusStr.contains("com.gxnet.castle.indiatv");
+                    boolean isSmartTube = focusStr != null && focusStr.contains("org.smarttube.stable");
 
                     if (isHotstar) {
                         Log.i(TAG, "Voice Assistant key pressed inside Hotstar -> triggering in-app speech recognition!");
@@ -501,6 +502,9 @@ public class RemoteKeyService extends Service {
                     } else if (isCastle) {
                         Log.i(TAG, "Voice Assistant key pressed inside Castle TV -> routing to Castle TV voice search handler!");
                         handleCastleVoiceSearch(focusStr);
+                    } else if (isSmartTube) {
+                        Log.i(TAG, "Voice Assistant key pressed inside SmartTube -> dispatching search key for in-app voice search");
+                        LocalAdb.execute("input keyevent KEYCODE_SEARCH");
                     } else if (isInputFieldActive()) {
                         Log.i(TAG, "Input/Search field is active in foreground app -> starting in-app voice typing!");
                         startVoiceTypingIntoInput();
@@ -680,7 +684,7 @@ public class RemoteKeyService extends Service {
 
     private synchronized void toggleScreenRecording() {
         long now = SystemClock.uptimeMillis();
-        if (now - lastRecordKeyTime < 1000) {
+        if (now - lastRecordKeyTime < 600) {
             Log.d(TAG, "Debounce skip (" + (now - lastRecordKeyTime) + "ms) for Record key");
             return;
         }
@@ -693,6 +697,10 @@ public class RemoteKeyService extends Service {
 
             if (isRecActive) {
                 Log.i(TAG, "toggleScreenRecording: recording is ACTIVE -> sending STOP intent to ScreenRecorder");
+                try {
+                    Settings.Global.putInt(getContentResolver(), "stb_screen_recorder_active", 0);
+                } catch (Throwable ignored) {}
+
                 Intent intent = new Intent("com.stb.screenrecorder.STOP");
                 intent.setComponent(new ComponentName("com.stb.screenrecorder", "com.stb.screenrecorder.RecorderService"));
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -702,6 +710,10 @@ public class RemoteKeyService extends Service {
                 }
             } else {
                 Log.i(TAG, "toggleScreenRecording: recording is INACTIVE -> starting recording via ProjectionTrampolineActivity (TOP FGS)");
+                try {
+                    Settings.Global.putInt(getContentResolver(), "stb_screen_recorder_active", 1);
+                } catch (Throwable ignored) {}
+
                 Intent intent = new Intent("com.stb.screenrecorder.START");
                 intent.setComponent(new ComponentName("com.stb.screenrecorder", "com.stb.screenrecorder.ProjectionTrampolineActivity"));
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
@@ -967,14 +979,14 @@ public class RemoteKeyService extends Service {
                                         unblockJioKeys();
                                         launchApp("com.rjil.jiostbsetting", "com.rjil.jiostbsetting.MainActivity", "Jio Settings / Profile");
                                     }
-                                } else if (line.contains("KEYCODE_M") || line.contains("scanCode=50") || line.contains("KEYCODE_MIC_MUTE") || line.contains("scanCode=248")) {
-                                    // M key or Mic Mute key -> toggle audio mode during active recording
+                                } else if (line.contains("KEYCODE_M") || line.contains("scanCode=50")) {
+                                    // M key on keyboard (scanCode=50) -> toggle audio mode during active recording (Note: scanCode=248/MIC_MUTE removed to prevent remote mic hijack)
                                     boolean isRecActive = false;
                                     try {
                                         isRecActive = Settings.Global.getInt(getContentResolver(), "stb_screen_recorder_active", 0) == 1;
                                     } catch (Throwable ignored) {}
                                     if (isRecActive) {
-                                        Log.i(TAG, "M / Mic Mute key pressed while recording is ACTIVE -> switching audio mode on ScreenRecorder");
+                                        Log.i(TAG, "M key pressed while recording is ACTIVE -> switching audio mode on ScreenRecorder");
                                         toggleAudioMode();
                                     }
                                 }

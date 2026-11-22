@@ -49,6 +49,7 @@ public class RecorderService extends Service {
     public static volatile boolean sIsRecording = false;
     public static volatile boolean sIsPaused = false;
     public static volatile boolean sIsFinalizing = false;
+    public static volatile boolean sIsStarting = false;
     public static volatile long sLastActionTime = 0;
     public static volatile long sRecordingStartTime = 0;
     public static volatile long sPausedTotalMs = 0;
@@ -299,8 +300,8 @@ public class RecorderService extends Service {
     }
 
     private void startRecordingFromIntent(Intent intent) {
-        if (sIsRecording) {
-            Log.w(TAG, "startRecordingFromIntent: already recording, ignoring");
+        if (sIsRecording || sIsStarting) {
+            Log.w(TAG, "startRecordingFromIntent: already recording or starting, ignoring");
             return;
         }
         if (sIsFinalizing) {
@@ -308,10 +309,17 @@ public class RecorderService extends Service {
             return;
         }
 
+        sIsStarting = true;
+        // Publish global active state immediately to eliminate remote key race condition
+        try {
+            Settings.Global.putInt(getContentResolver(), "stb_screen_recorder_active", 1);
+            Settings.Global.putInt(getContentResolver(), "stb_screen_recorder_paused", 0);
+        } catch (Exception ignored) {}
+
         SharedPreferences prefs = getSharedPreferences("recorder_prefs", MODE_PRIVATE);
         int width = intent != null && intent.hasExtra("width") ? intent.getIntExtra("width", 1920) : prefs.getInt("width", 1920);
         int height = intent != null && intent.hasExtra("height") ? intent.getIntExtra("height", 1080) : prefs.getInt("height", 1080);
-        int bitRate = intent != null && intent.hasExtra("bitRate") ? intent.getIntExtra("bitRate", 20000000) : prefs.getInt("bitRate", 20000000);
+        int bitRate = intent != null && intent.hasExtra("bitRate") ? intent.getIntExtra("bitRate", 12000000) : prefs.getInt("bitRate", 12000000);
         mStereoAudio = intent != null && intent.hasExtra("stereoAudio") ? intent.getBooleanExtra("stereoAudio", true) : prefs.getBoolean("stereoAudio", true);
         mMicSourceIndex = intent != null && intent.hasExtra("micSourceIndex") ? intent.getIntExtra("micSourceIndex", 0) : prefs.getInt("micSourceIndex", 0);
         mRecordAudio = true; // Always record audio (internal system/app audio + mic if enabled)
@@ -373,9 +381,33 @@ public class RecorderService extends Service {
             // Settle delay (350ms) to ensure transition to desktop/Home finishes cleanly before video capture starts
             try { Thread.sleep(350); } catch (InterruptedException ignored) {}
 
+            if (!sIsStarting && !sIsRecording) {
+                Log.i(TAG, "Recording was cancelled before screenrecord launched");
+                try {
+                    Settings.Global.putInt(getContentResolver(), "stb_screen_recorder_active", 0);
+                } catch (Exception ignored) {}
+                stopForeground(true);
+                stopSelf();
+                return;
+            }
+
             int pid = LocalAdb.startShellScreenrecord(videoPath, w, h, br);
 
             mHandler.post(() -> {
+                if (!sIsStarting && pid > 0) {
+                    Log.i(TAG, "Stop was requested while screenrecord was launching, stopping PID: " + pid);
+                    new Thread(() -> LocalAdb.stopShellScreenrecord(pid)).start();
+                    sIsStarting = false;
+                    sIsRecording = false;
+                    try {
+                        Settings.Global.putInt(getContentResolver(), "stb_screen_recorder_active", 0);
+                    } catch (Exception ignored) {}
+                    stopForeground(true);
+                    stopSelf();
+                    return;
+                }
+
+                sIsStarting = false;
                 if (pid > 0) {
                     sScreenrecordPid = pid;
                     sIsRecording = true;
@@ -405,6 +437,10 @@ public class RecorderService extends Service {
                     mHandler.post(mTimerRunnable);
                     Log.i(TAG, "Hardware Screen Recording and Audio Engine started concurrently with PID: " + pid);
                 } else {
+                    sIsStarting = false;
+                    try {
+                        Settings.Global.putInt(getContentResolver(), "stb_screen_recorder_active", 0);
+                    } catch (Exception ignored) {}
                     Log.e(TAG, "Hardware Screen Recording failed to start");
                     Toast.makeText(RecorderService.this, "Failed to start screen recording", Toast.LENGTH_SHORT).show();
                     if (!sIsFinalizing) {
@@ -606,8 +642,8 @@ public class RecorderService extends Service {
     }
 
     private void stopRecording() {
-        if (!sIsRecording) {
-            Log.w(TAG, "stopRecording: not currently recording, ignoring");
+        if (!sIsRecording && !sIsStarting) {
+            Log.w(TAG, "stopRecording: not currently recording or starting, ignoring");
             try {
                 Settings.Global.putInt(getContentResolver(), "stb_screen_recorder_active", 0);
                 Settings.Global.putInt(getContentResolver(), "stb_screen_recorder_paused", 0);
@@ -615,6 +651,7 @@ public class RecorderService extends Service {
             return;
         }
         Log.i(TAG, "Stopping screen recording...");
+        sIsStarting = false;
         sIsRecording = false;
         sIsPaused = false;
         sIsFinalizing = true;

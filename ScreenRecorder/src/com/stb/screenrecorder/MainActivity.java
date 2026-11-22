@@ -76,12 +76,12 @@ public class MainActivity extends Activity {
     };
 
     private int mBitrateIndex = 1;
-    private final int[] BITRATES = {30000000, 20000000, 12000000, 6000000};
+    private final int[] BITRATES = {24000000, 12000000, 8000000, 4000000};
     private final String[] BITRATE_NAMES = {
-        "30 Mbps (Ultra Crystal Clear)",
-        "20 Mbps (High Quality - Recommended)",
-        "12 Mbps (Standard)",
-        "6 Mbps (Compact)"
+        "24 Mbps (Ultra Crystal Clear)",
+        "12 Mbps (High Quality - Recommended)",
+        "8 Mbps (Standard)",
+        "4 Mbps (Compact)"
     };
 
     private boolean mStereoAudioEnabled = true;
