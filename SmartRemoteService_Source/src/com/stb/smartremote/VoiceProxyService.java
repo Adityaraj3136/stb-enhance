@@ -172,6 +172,19 @@ public class VoiceProxyService extends RecognitionService {
                         forwardIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-IN");
                     }
 
+                    // Low-latency silence detection: end speech capture swiftly when user stops speaking
+                    if (!forwardIntent.hasExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS)) {
+                        forwardIntent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 600L);
+                    }
+                    if (!forwardIntent.hasExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS)) {
+                        forwardIntent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 600L);
+                    }
+                    if (!forwardIntent.hasExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS)) {
+                        forwardIntent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 800L);
+                    }
+                    forwardIntent.putExtra("complete_silence_length_millis", 600L);
+                    forwardIntent.putExtra("possibly_complete_silence_length_millis", 600L);
+
                     Log.i(TAG, "Forwarding speech recognition intent to JioVoice with isGB=true...");
                     jioRecognizer.startListening(forwardIntent);
 

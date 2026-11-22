@@ -235,62 +235,50 @@ public class VoiceRecognitionActivity extends Activity {
                             statusText.setText("Finding \"" + recognized + "\"...");
                             resultText.setText("");
 
-                            handler.postDelayed(new Runnable() {
+                            isFinished = true;
+                            setResult(RESULT_OK, data);
+                            finish();
+                            overridePendingTransition(0, 0);
+
+                            new Thread(new Runnable() {
                                 @Override
                                 public void run() {
-                                    isFinished = true;
-                                    setResult(RESULT_OK, data);
-                                    finish();
+                                    try {
+                                        Thread.sleep(80);
+                                        String escaped = sanitizeForInputText(recognized);
+                                        if (!escaped.isEmpty()) {
+                                            Log.i(TAG, "Hotstar voice search: injecting text and submitting: " + escaped);
+                                            String clearCmd = "input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67";
 
-                                    new Thread(new Runnable() {
-                                        @Override
-                                        public void run() {
-                                            try {
-                                                // Wait for VoiceRecognitionActivity overlay to fully dismiss and return focus to Hotstar
-                                                for (int i = 0; i < 10; i++) {
-                                                    Thread.sleep(80);
-                                                    String cur = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
-                                                    if (cur != null && !cur.contains("VoiceRecognitionActivity")) {
-                                                        break;
-                                                    }
+                                            // Ensure search/explore screen is active in Hotstar
+                                            String check = LocalAdb.execute("dumpsys input_method | grep -E 'mServedView|mInputShown'");
+                                            if (check == null || (!check.contains("search") && !check.contains("explore") && !check.contains("CustomFocusLayout") && !check.contains("EditText") && !check.contains("hero_img"))) {
+                                                LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.hotstar.com/in/explore' -n in.startv.hotstar/com.hotstar.MainActivity -f 0x4000000 && sleep 0.25");
+                                            }
+
+                                            // 1. Tap search bar to focus TextInputEditText
+                                            // 2. Clear old text
+                                            // 3. Type recognized query
+                                            // 4. Submit search with KEYCODE_ENTER (66)
+                                            // 5. Shift focus back to mic icon (tap 214 131)
+                                            LocalAdb.execute("input tap 450 131 && " + clearCmd + " && input text " + escaped + " && sleep 0.1 && input keyevent 66 && sleep 0.25 && input tap 214 131");
+
+                                            // Auto-dismiss soft keyboard (IME) if still showing
+                                            for (int k = 0; k < 4; k++) {
+                                                Thread.sleep(100);
+                                                String imeCheck = LocalAdb.execute("dumpsys input_method | grep mInputShown");
+                                                if (imeCheck != null && imeCheck.contains("mInputShown=true")) {
+                                                    Log.i(TAG, "Soft keyboard still showing in Hotstar after search -> auto-dismissing IME");
+                                                    LocalAdb.execute("input keyevent 4 && input tap 214 131");
+                                                    break;
                                                 }
-
-                                                String escaped = sanitizeForInputText(recognized);
-                                                if (!escaped.isEmpty()) {
-                                                    Log.i(TAG, "Hotstar voice search: injecting text and submitting: " + escaped);
-                                                    String clearCmd = "input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67";
-
-                                                    // Ensure search/explore screen is active in Hotstar
-                                                    String check = LocalAdb.execute("dumpsys input_method | grep -E 'mServedView|mInputShown'");
-                                                    if (check == null || (!check.contains("search") && !check.contains("explore") && !check.contains("CustomFocusLayout") && !check.contains("EditText") && !check.contains("hero_img"))) {
-                                                        LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.hotstar.com/in/explore' -n in.startv.hotstar/com.hotstar.MainActivity -f 0x4000000 && sleep 0.35");
-                                                    }
-
-                                                    // 1. Tap search bar to focus TextInputEditText
-                                                    // 2. Clear old text
-                                                    // 3. Type recognized query
-                                                    // 4. Submit search with KEYCODE_ENTER (66)
-                                                    // 5. Shift focus back to mic icon (tap 214 131)
-                                                    LocalAdb.execute("input tap 450 131 && sleep 0.1 && " + clearCmd + " && sleep 0.05 && input text " + escaped + " && sleep 0.2 && input keyevent 66 && sleep 0.35 && input tap 214 131");
-
-                                                    // Auto-dismiss soft keyboard (IME) if still showing
-                                                    for (int k = 0; k < 6; k++) {
-                                                        Thread.sleep(120);
-                                                        String imeCheck = LocalAdb.execute("dumpsys input_method | grep mInputShown");
-                                                        if (imeCheck != null && imeCheck.contains("mInputShown=true")) {
-                                                            Log.i(TAG, "Soft keyboard still showing in Hotstar after search -> auto-dismissing IME");
-                                                            LocalAdb.execute("input keyevent 4 && sleep 0.1 && input tap 214 131");
-                                                            break;
-                                                        }
-                                                    }
-                                                }
-                                            } catch (Throwable t) {
-                                                Log.w(TAG, "Failed executing Hotstar voice search", t);
                                             }
                                         }
-                                    }).start();
+                                    } catch (Throwable t) {
+                                        Log.w(TAG, "Failed executing Hotstar voice search", t);
+                                    }
                                 }
-                            }, 350);
+                            }).start();
                             return;
                         }
 
@@ -299,133 +287,96 @@ public class VoiceRecognitionActivity extends Activity {
                             statusText.setText("Searching for \"" + recognized + "\"...");
                             resultText.setText("");
 
-                            handler.postDelayed(new Runnable() {
+                            isFinished = true;
+                            setResult(RESULT_OK, data);
+                            finish();
+                            overridePendingTransition(0, 0);
+
+                            final String titleCased = toTitleCase(recognized);
+                            final String escaped = sanitizeForInputText(titleCased);
+
+                            new Thread(new Runnable() {
                                 @Override
                                 public void run() {
-                                    isFinished = true;
-                                    setResult(RESULT_OK, data);
-                                    finish();
+                                    try {
+                                        // Brief 80ms sleep for WindowManager to restore focus cleanly to Castle
+                                        Thread.sleep(80);
 
-                                    new Thread(new Runnable() {
-                                        @Override
-                                        public void run() {
-                                            try {
-                                                // 1. Wait for VoiceRecognitionActivity overlay to fully dismiss and return focus to Castle TV
-                                                for (int i = 0; i < 10; i++) {
-                                                    Thread.sleep(80);
-                                                    String cur = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
-                                                    if (cur != null && !cur.contains("VoiceRecognitionActivity")) {
-                                                        break;
-                                                    }
-                                                }
+                                        if (!escaped.isEmpty()) {
+                                            Log.i(TAG, "Castle TV voice search (ultra-fast): typing query: " + escaped + " (original: " + recognized + ")");
 
-                                                String titleCased = toTitleCase(recognized);
-                                                String escaped = sanitizeForInputText(titleCased);
-                                                if (!escaped.isEmpty()) {
-                                                    Log.i(TAG, "Castle TV voice search: typing query: " + escaped + " (original: " + recognized + ")");
-
-                                                    // 2. Ensure SearchActivity is open in Castle TV; if outside, tap exact search icon (163, 65)
-                                                    boolean inSearch = false;
-                                                    for (int w = 0; w < 5; w++) {
-                                                        String check = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
-                                                        if (check != null && check.contains("SearchActivity")) {
-                                                            inSearch = true;
-                                                            break;
-                                                        }
-                                                        Thread.sleep(100);
-                                                    }
-                                                    if (!inSearch) {
-                                                        Log.i(TAG, "Castle TV outside SearchActivity -> tapping search icon (163, 65)");
-                                                        LocalAdb.execute("input tap 163 65 && sleep 0.05 && input keyevent 23 && sleep 0.35");
-                                                    }
-
-                                                    String clearCmd = "input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 112 112 112 112 112 112 112 112 112 112 112 112 112 112 112 112 112 112 112 112";
-                                                    
-                                                    // 3. Fast atomic execution: tap search field, thoroughly clear any prior text in both directions, type Title-Cased query, wait 50ms for suggestion, tap suggestion (Y=191), and shift focus to Banner 1
-                                                    LocalAdb.execute("input tap 265 80 && sleep 0.12 && " + clearCmd + " && sleep 0.08 && input text " + escaped + " && sleep 0.05 && input tap 265 191 && sleep 0.20 && input keyevent 20 22");
-                                                }
-                                            } catch (Throwable t) {
-                                                Log.w(TAG, "Failed executing Castle TV voice search", t);
-                                            }
+                                            String clearCmd = "input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67";
+                                            // Focus search input, clear prior text, type title-cased query, tap suggestion at Y=191, and focus first poster
+                                            LocalAdb.execute("input tap 265 80 && " + clearCmd + " && input text " + escaped + " && sleep 0.05 && input tap 265 191 && sleep 0.15 && input keyevent 20 22");
                                         }
-                                    }).start();
+                                    } catch (Throwable t) {
+                                        Log.w(TAG, "Failed executing Castle TV voice search", t);
+                                    }
                                 }
-                            }, 300);
+                            }).start();
                             return;
                         }
 
-                        handler.postDelayed(new Runnable() {
+                        isFinished = true;
+                        setResult(RESULT_OK, data);
+                        finish();
+                        overridePendingTransition(0, 0);
+
+                        new Thread(new Runnable() {
                             @Override
                             public void run() {
-                                isFinished = true;
-                                setResult(RESULT_OK, data);
-                                finish();
+                                try {
+                                    Thread.sleep(80);
 
-                                new Thread(new Runnable() {
-                                    @Override
-                                    public void run() {
+                                    boolean shouldType = typeIntoInput;
+                                    String focus = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
+                                    if (!shouldType && focus != null) {
+                                        if (focus.contains("org.smarttube.stable")) {
+                                            shouldType = true;
+                                        } else {
+                                            String ime = LocalAdb.execute("dumpsys input_method | grep -E 'mServedInputConnectionWrapper|mServedView'");
+                                            if (ime != null && (ime.contains("ControlledInputConnectionWrapper") || ime.contains("EditText"))) {
+                                                shouldType = true;
+                                            }
+                                        }
+                                    }
+
+                                    if (!shouldType) {
+                                        return;
+                                    }
+
+                                    String escaped = sanitizeForInputText(recognized);
+                                    if (!escaped.isEmpty()) {
+                                        Log.i(TAG, "Injecting transcribed text into active input field: " + escaped);
+                                        // Compact clear command: moves cursor to end and sends 20 DEL key events
+                                        String clearCmd = "input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67";
+                                        if (focus != null && focus.contains("org.smarttube.stable")) {
+                                            // SmartTube Leanback search: clear field, write text and click search orb to display results
+                                            LocalAdb.execute(clearCmd + " && input text " + escaped + " && sleep 0.15 && input tap 1828 114");
+                                        } else {
+                                            // Standard Android TV apps (Hotstar, Play Store, JioTV+, Settings, etc.):
+                                            // Clear field, type text, then submit search with KEYCODE_ENTER (66)
+                                            LocalAdb.execute(clearCmd + " && input text " + escaped + " && sleep 0.1 && input keyevent 66");
+                                        }
+
+                                        // Auto-dismiss soft keyboard (IME) after transcription is typed and submitted
                                         try {
-                                            // Wait for VoiceRecognitionActivity overlay to fully dismiss and return focus
-                                            for (int i = 0; i < 10; i++) {
+                                            for (int k = 0; k < 4; k++) {
                                                 Thread.sleep(100);
-                                                String cur = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
-                                                if (cur != null && !cur.contains("VoiceRecognitionActivity")) {
+                                                String imeCheck = LocalAdb.execute("dumpsys input_method | grep mInputShown");
+                                                if (imeCheck != null && imeCheck.contains("mInputShown=true")) {
+                                                    Log.i(TAG, "Soft keyboard still showing after voice typing -> auto-dismissing IME");
+                                                    LocalAdb.execute("input keyevent 4");
                                                     break;
                                                 }
                                             }
-
-                                            boolean shouldType = typeIntoInput;
-                                            String focus = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
-                                            if (!shouldType && focus != null) {
-                                                if (focus.contains("org.smarttube.stable")) {
-                                                    shouldType = true;
-                                                } else {
-                                                    String ime = LocalAdb.execute("dumpsys input_method | grep -E 'mServedInputConnectionWrapper|mServedView'");
-                                                    if (ime != null && (ime.contains("ControlledInputConnectionWrapper") || ime.contains("EditText"))) {
-                                                        shouldType = true;
-                                                    }
-                                                }
-                                            }
-
-                                            if (!shouldType) {
-                                                return;
-                                            }
-
-                                            String escaped = sanitizeForInputText(recognized);
-                                            if (!escaped.isEmpty()) {
-                                                Log.i(TAG, "Injecting transcribed text into active input field: " + escaped);
-                                                // Universal clear command: moves cursor to end and sends 50 DEL key events
-                                                String clearCmd = "input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67";
-                                                if (focus != null && focus.contains("org.smarttube.stable")) {
-                                                    // SmartTube Leanback search: clear field, write text and click search orb to display results
-                                                    LocalAdb.execute(clearCmd + " && sleep 0.1 && input text " + escaped + " && sleep 0.25 && input tap 1828 114");
-                                                } else {
-                                                    // Standard Android TV apps (Hotstar, Play Store, JioTV+, Settings, etc.):
-                                                    // Clear field, type text, then submit search with KEYCODE_ENTER (66)
-                                                    LocalAdb.execute(clearCmd + " && sleep 0.1 && input text " + escaped + " && sleep 0.2 && input keyevent 66");
-                                                }
-
-                                                // Auto-dismiss soft keyboard (IME) after transcription is typed and submitted
-                                                // Strictly only dismiss if keyboard remains active
-                                                try {
-                                                    for (int k = 0; k < 6; k++) {
-                                                        Thread.sleep(120);
-                                                        String imeCheck = LocalAdb.execute("dumpsys input_method | grep mInputShown");
-                                                        if (imeCheck != null && imeCheck.contains("mInputShown=true")) {
-                                                            Log.i(TAG, "Soft keyboard still showing after voice typing -> auto-dismissing IME");
-                                                            LocalAdb.execute("input keyevent 4");
-                                                            break;
-                                                        }
-                                                    }
-                                                } catch (Throwable ignored) {}
-                                            }
-                                        } catch (Throwable t) {
-                                            Log.w(TAG, "Failed typing speech into input field", t);
-                                        }
+                                        } catch (Throwable ignored) {}
                                     }
-                                }).start();
+                                } catch (Throwable t) {
+                                    Log.w(TAG, "Failed typing speech into input field", t);
+                                }
                             }
-                        }, 500);
+                        }).start();
                     } else {
                         exitWithCancel();
                     }
@@ -459,6 +410,13 @@ public class VoiceRecognitionActivity extends Activity {
                 intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-IN");
             }
 
+            // Low-latency silence detection: end speech capture swiftly when user stops speaking
+            intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 600L);
+            intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 600L);
+            intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 800L);
+            intent.putExtra("complete_silence_length_millis", 600L);
+            intent.putExtra("possibly_complete_silence_length_millis", 600L);
+
             Log.i(TAG, "Starting Jio SpeechRecognizer listening from Activity...");
             speechRecognizer.startListening(intent);
 
@@ -489,6 +447,7 @@ public class VoiceRecognitionActivity extends Activity {
             handler.removeCallbacks(waveAnimationRunnable);
             setResult(RESULT_CANCELED);
             finish();
+            overridePendingTransition(0, 0);
         }
     }
 

@@ -314,7 +314,7 @@ public class RemoteKeyService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        Log.d(TAG, "RemoteKeyService onStartCommand v2.22");
+        Log.d(TAG, "RemoteKeyService onStartCommand v2.23");
         unblockJioKeys();
         if (intent != null && intent.getBooleanExtra("is_boot", false)) {
             scheduleBootHomeEnforcement();
@@ -888,7 +888,7 @@ public class RemoteKeyService extends Service {
         workerThread = new Thread(new Runnable() {
             @Override
             public void run() {
-                Log.i(TAG, "RemoteKeyService monitor thread started v2.22");
+                Log.i(TAG, "RemoteKeyService monitor thread started v2.23");
                 while (isRunning) {
                     Process process = null;
                     BufferedReader reader = null;
