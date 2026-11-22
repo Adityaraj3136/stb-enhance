@@ -258,12 +258,16 @@ public class VoiceRecognitionActivity extends Activity {
                                                 }
 
                                                 // Auto-dismiss soft keyboard (IME) after transcription is typed and submitted
+                                                // Strictly only dismiss if keyboard remains active
                                                 try {
-                                                    Thread.sleep(300);
-                                                    String imeCheck = LocalAdb.execute("dumpsys input_method | grep mInputShown");
-                                                    if (imeCheck != null && imeCheck.contains("mInputShown=true")) {
-                                                        Log.i(TAG, "Soft keyboard still showing after voice typing -> auto-dismissing IME");
-                                                        LocalAdb.execute("input keyevent 4");
+                                                    for (int k = 0; k < 6; k++) {
+                                                        Thread.sleep(120);
+                                                        String imeCheck = LocalAdb.execute("dumpsys input_method | grep mInputShown");
+                                                        if (imeCheck != null && imeCheck.contains("mInputShown=true")) {
+                                                            Log.i(TAG, "Soft keyboard still showing after voice typing -> auto-dismissing IME");
+                                                            LocalAdb.execute("input keyevent 4");
+                                                            break;
+                                                        }
                                                     }
                                                 } catch (Throwable ignored) {}
                                             }
