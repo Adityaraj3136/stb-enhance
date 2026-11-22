@@ -575,71 +575,49 @@ public class RemoteKeyService extends Service {
 
     private void triggerHotstarVoiceSearch() {
         try {
-            // 1. Check if search_voice is already focused
+            boolean isRecActive = false;
+            try {
+                isRecActive = Settings.Global.getInt(getContentResolver(), "stb_screen_recorder_active", 0) == 1;
+            } catch (Throwable ignored) {}
+
+            int tapDelay = isRecActive ? 280 : 150;
+            int exploreDelay = isRecActive ? 700 : 350;
+
             String res = LocalAdb.execute("dumpsys input_method | grep -E 'mServedView'");
-            Log.i(TAG, "triggerHotstarVoiceSearch initial mServedView: " + res);
+            Log.i(TAG, "triggerHotstarVoiceSearch current mServedView: " + res + ", isRecActive=" + isRecActive);
 
             if (res != null && res.contains("search_voice")) {
                 Log.i(TAG, "Hotstar search_voice is already focused -> starting voice search!");
                 LocalAdb.execute("input keyevent --longpress DPAD_CENTER");
-                return;
-            }
-
-            // 2. Check if already in search/explore view
-            boolean inSearch = res != null && (res.contains("CustomFocusLayout") || 
-                                               res.contains("search_bar") || 
-                                               res.contains("explore_page") || 
-                                               res.contains("EditText"));
-
-            if (!inSearch) {
-                Log.i(TAG, "Hotstar outside search -> navigating to Search view...");
-                LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.hotstar.com/in/explore' -n in.startv.hotstar/com.hotstar.MainActivity");
-
-                // Adaptive poll for explore page to be ready (up to 2000ms, checking every 100ms)
-                // Reliable under heavy recording, encoding, and GPU load
-                for (int i = 0; i < 20; i++) {
-                    Thread.sleep(100);
-                    String check = LocalAdb.execute("dumpsys input_method | grep -E 'mServedView'");
-                    if (check != null && (check.contains("search") || check.contains("CustomFocusLayout") || check.contains("EditText") || check.contains("search_voice"))) {
-                        Log.i(TAG, "Hotstar explore view ready after " + ((i + 1) * 100) + "ms: " + check);
-                        inSearch = true;
-                        res = check;
-                        break;
-                    }
-                }
-            }
-
-            if (res != null && res.contains("search_voice")) {
-                Log.i(TAG, "Hotstar search_voice focused after explore navigation -> starting voice search!");
+            } else if (res != null && (res.contains("CustomFocusLayout") || res.contains("search_bar") || res.contains("explore_page") || res.contains("EditText"))) {
+                Log.i(TAG, "Hotstar in search view -> focusing mic icon and starting voice search!");
+                LocalAdb.execute("input tap 214 131 || input keyevent DPAD_UP");
+                Thread.sleep(tapDelay);
                 LocalAdb.execute("input keyevent --longpress DPAD_CENTER");
-                return;
-            }
-
-            // 3. Focus the voice search icon (bounds [163,80][265,182] -> center 214, 131)
-            Log.i(TAG, "Focusing Hotstar voice search icon (214, 131)...");
-            LocalAdb.execute("input tap 214 131");
-
-            // Adaptive poll for search_voice to gain focus (up to 1000ms, checking every 100ms)
-            boolean focusedVoice = false;
-            for (int i = 0; i < 10; i++) {
-                Thread.sleep(100);
+            } else {
+                Log.i(TAG, "Hotstar outside search -> navigating to Search and activating mic...");
+                LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.hotstar.com/in/explore' -n in.startv.hotstar/com.hotstar.MainActivity");
+                Thread.sleep(exploreDelay);
                 String check = LocalAdb.execute("dumpsys input_method | grep -E 'mServedView'");
-                if (check != null && check.contains("search_voice")) {
-                    Log.i(TAG, "search_voice confirmed focused after " + ((i + 1) * 100) + "ms");
-                    focusedVoice = true;
-                    break;
+                if (check != null && (check.contains("search") || check.contains("CustomFocusLayout") || check.contains("EditText"))) {
+                    LocalAdb.execute("input tap 214 131 || input keyevent DPAD_UP");
+                    Thread.sleep(tapDelay);
+                    LocalAdb.execute("input keyevent --longpress DPAD_CENTER");
+                } else if (isRecActive) {
+                    // Under recording load, allow an extra grace interval before fallback
+                    Thread.sleep(300);
+                    check = LocalAdb.execute("dumpsys input_method | grep -E 'mServedView'");
+                    if (check != null && (check.contains("search") || check.contains("CustomFocusLayout") || check.contains("EditText") || check.contains("search_voice"))) {
+                        LocalAdb.execute("input tap 214 131 || input keyevent DPAD_UP");
+                        Thread.sleep(tapDelay);
+                        LocalAdb.execute("input keyevent --longpress DPAD_CENTER");
+                    } else {
+                        LocalAdb.execute("input keyevent DPAD_LEFT; sleep 0.15; input keyevent DPAD_LEFT; sleep 0.15; input keyevent DPAD_UP; sleep 0.15; input keyevent DPAD_UP; sleep 0.15; input keyevent DPAD_UP; sleep 0.15; input keyevent DPAD_CENTER; sleep 0.35; input tap 214 131 || input keyevent DPAD_UP; sleep 0.15; input keyevent --longpress DPAD_CENTER");
+                    }
+                } else {
+                    LocalAdb.execute("input keyevent DPAD_LEFT; sleep 0.15; input keyevent DPAD_LEFT; sleep 0.15; input keyevent DPAD_UP; sleep 0.15; input keyevent DPAD_UP; sleep 0.15; input keyevent DPAD_UP; sleep 0.15; input keyevent DPAD_CENTER; sleep 0.35; input tap 214 131 || input keyevent DPAD_UP; sleep 0.15; input keyevent --longpress DPAD_CENTER");
                 }
             }
-
-            if (!focusedVoice) {
-                Log.d(TAG, "search_voice not confirmed focused yet, retrying tap...");
-                LocalAdb.execute("input tap 214 131");
-                Thread.sleep(200);
-            }
-
-            // 4. Trigger voice search via DPAD_CENTER longpress
-            Log.i(TAG, "Triggering Hotstar in-app speech recognition via longpress DPAD_CENTER...");
-            LocalAdb.execute("input keyevent --longpress DPAD_CENTER");
         } catch (Throwable t) {
             Log.w(TAG, "triggerHotstarVoiceSearch failed", t);
         }
