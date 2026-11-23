@@ -4,6 +4,8 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.hardware.input.InputManager;
 import android.os.SystemClock;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import java.lang.reflect.Method;
 
 public class InputHelper {
@@ -36,11 +38,27 @@ public class InputHelper {
         up.recycle();
     }
 
+    private static boolean isImeShown() {
+        try {
+            Process p = Runtime.getRuntime().exec(new String[]{"dumpsys", "input_method"});
+            BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()));
+            String line;
+            while ((line = r.readLine()) != null) {
+                if (line.contains("mInputShown=true")) {
+                    p.destroy();
+                    return true;
+                }
+            }
+            p.waitFor();
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
     public static void main(String[] args) {
         try {
             init();
             if (args.length == 0 || "clear".equals(args[0])) {
-                // Select all + DEL on active focused input (works for ANY app)
+                // Select all + DEL on active focused input (instant native wipe)
                 injectKey(KeyEvent.KEYCODE_A, KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON);
                 injectKey(KeyEvent.KEYCODE_DEL, 0);
                 System.out.println("SELECT_ALL_DEL_OK");
@@ -52,26 +70,22 @@ public class InputHelper {
                 String query = args[1];
                 // 1. Focus Castle search bar at (265, 80)
                 injectTap(265, 80);
-                Thread.sleep(60);
+                Thread.sleep(80);
 
                 // 2. Select All + DEL
                 injectKey(KeyEvent.KEYCODE_A, KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON);
                 injectKey(KeyEvent.KEYCODE_DEL, 0);
-                Thread.sleep(40);
+                Thread.sleep(50);
 
                 // 3. Type query via input text
                 Process p = Runtime.getRuntime().exec(new String[]{"input", "text", query});
                 p.waitFor();
 
-                // 4. Tap suggestion at Y=191
-                Thread.sleep(80);
-                injectTap(265, 191);
-
-                // 5. Navigate to first poster (DPAD_DOWN, DPAD_RIGHT)
-                Thread.sleep(150);
-                injectKey(KeyEvent.KEYCODE_DPAD_DOWN, 0);
-                Thread.sleep(40);
-                injectKey(KeyEvent.KEYCODE_DPAD_RIGHT, 0);
+                // 4. Dismiss soft keyboard so suggestions are fully visible and remote can navigate immediately
+                Thread.sleep(120);
+                if (isImeShown()) {
+                    injectKey(KeyEvent.KEYCODE_BACK, 0);
+                }
 
                 System.out.println("CASTLE_SEARCH_OK");
             }
