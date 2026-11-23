@@ -796,7 +796,8 @@ public class RemoteKeyService extends Service {
                             if (resumed != null && !resumed.isEmpty()) {
                                 if (!resumed.contains("com.google.android.apps.mediashell") && 
                                     !resumed.contains("com.stb.casttoggle") &&
-                                    !resumed.contains("com.stb.smartremote")) {
+                                    !resumed.contains("com.stb.smartremote") &&
+                                    !resumed.contains("com.stb.screenrecorder")) {
                                     long duration = SystemClock.uptimeMillis() - castSessionStartTime;
                                     Log.i(TAG, ">>> Cast session ended detected by CastSessionWatcher! Active screen: " + resumed.trim() + " (duration: " + (duration / 1000) + "s) -> Auto-restarting Cast service! <<<");
                                     isCastSessionActive = false;
@@ -843,15 +844,18 @@ public class RemoteKeyService extends Service {
                     startService(intent);
                 }
             } else {
-                Log.i(TAG, "toggleScreenRecording: recording is INACTIVE -> starting recording via ProjectionTrampolineActivity (TOP FGS)");
+                Log.i(TAG, "toggleScreenRecording: recording is INACTIVE -> starting recording directly via RecorderService (zero activity interruption)");
                 try {
                     Settings.Global.putInt(getContentResolver(), "stb_screen_recorder_active", 1);
                 } catch (Throwable ignored) {}
 
                 Intent intent = new Intent("com.stb.screenrecorder.START");
-                intent.setComponent(new ComponentName("com.stb.screenrecorder", "com.stb.screenrecorder.ProjectionTrampolineActivity"));
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
-                startActivity(intent);
+                intent.setComponent(new ComponentName("com.stb.screenrecorder", "com.stb.screenrecorder.RecorderService"));
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    startForegroundService(intent);
+                } else {
+                    startService(intent);
+                }
             }
         } catch (Throwable t) {
             Log.e(TAG, "Failed toggling screen recording", t);
@@ -961,7 +965,7 @@ public class RemoteKeyService extends Service {
         workerThread = new Thread(new Runnable() {
             @Override
             public void run() {
-                Log.i(TAG, "RemoteKeyService monitor thread started v2.40");
+                Log.i(TAG, "RemoteKeyService monitor thread started v2.41");
                 while (isRunning) {
                     Process process = null;
                     BufferedReader reader = null;
