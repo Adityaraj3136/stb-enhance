@@ -118,7 +118,7 @@ public class RemoteKeyService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        Log.d(TAG, "RemoteKeyService onCreate v2.36");
+        Log.d(TAG, "RemoteKeyService onCreate v2.37");
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         mainHandler = new Handler(Looper.getMainLooper());
 
@@ -351,7 +351,7 @@ public class RemoteKeyService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        Log.d(TAG, "RemoteKeyService onStartCommand v2.36");
+        Log.d(TAG, "RemoteKeyService onStartCommand v2.37");
         unblockJioKeys();
         if (intent != null) {
             if (intent.getBooleanExtra("is_boot", false)) {
@@ -559,49 +559,39 @@ public class RemoteKeyService extends Service {
             @Override
             public void run() {
                 try {
-                    // Fast path: check in-memory tracked foreground package with zero IPC delay
-                    String fg = currentForegroundPackage;
-                    if (fg != null && fg.contains("VoiceRecognitionActivity")) {
-                        Log.d(TAG, "VoiceRecognitionActivity already active, ignoring voice key press.");
-                        return;
-                    }
-                    if (fg != null && fg.contains("com.klevico.monet")) {
-                        Log.i(TAG, "Voice Assistant key pressed on Home screen (in-memory fast path) -> launching Voice Assistant overlay!");
-                        launchVoiceAssist();
-                        return;
-                    }
-                    if (fg != null && fg.contains("in.startv.hotstar")) {
-                        Log.i(TAG, "Voice Assistant key pressed inside Hotstar (in-memory fast path) -> routing to Hotstar voice search handler!");
-                        handleHotstarVoiceSearch();
-                        return;
-                    }
-                    if (fg != null && fg.contains("com.gxnet.castle.indiatv")) {
-                        Log.i(TAG, "Voice Assistant key pressed inside Castle TV (in-memory fast path) -> routing to Castle TV voice search handler!");
-                        handleCastleVoiceSearch();
-                        return;
-                    }
-                    if (fg != null && fg.contains("org.smarttube.stable")) {
-                        Log.i(TAG, "Voice Assistant key pressed inside SmartTube (in-memory fast path) -> routing to SmartTube voice search handler!");
-                        handleSmartTubeVoiceSearch(currentForegroundComponent);
-                        return;
-                    }
-                    if (fg != null && fg.contains("com.fenyx.jtv")) {
-                        Log.i(TAG, "Voice Assistant key pressed inside JTV (in-memory fast path) -> routing to JTV voice search handler!");
-                        handleJtvVoiceSearch();
-                        return;
-                    }
-
+                    // Always query live window focus directly to prevent stale cached package states after Back/Home navigation
                     String focusStr = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
                     Log.i(TAG, "Voice Assistant key pressed. Current focus: " + focusStr);
                     if (focusStr != null && focusStr.contains("VoiceRecognitionActivity")) {
                         Log.d(TAG, "VoiceRecognitionActivity already focused, ignoring voice key press.");
                         return;
                     }
-                    boolean isHome = focusStr != null && focusStr.contains("com.klevico.monet");
-                    boolean isHotstar = focusStr != null && focusStr.contains("in.startv.hotstar");
-                    boolean isCastle = focusStr != null && focusStr.contains("com.gxnet.castle.indiatv");
-                    boolean isSmartTube = focusStr != null && focusStr.contains("org.smarttube.stable");
-                    boolean isJtv = focusStr != null && focusStr.contains("com.fenyx.jtv");
+
+                    // Synchronize in-memory cache with live window focus
+                    if (focusStr != null) {
+                        if (focusStr.contains("com.klevico.monet")) {
+                            currentForegroundPackage = "com.klevico.monet";
+                        } else if (focusStr.contains("in.startv.hotstar")) {
+                            currentForegroundPackage = "in.startv.hotstar";
+                        } else if (focusStr.contains("com.gxnet.castle.indiatv")) {
+                            currentForegroundPackage = "com.gxnet.castle.indiatv";
+                        } else if (focusStr.contains("org.smarttube.stable")) {
+                            currentForegroundPackage = "org.smarttube.stable";
+                        } else if (focusStr.contains("com.fenyx.jtv")) {
+                            currentForegroundPackage = "com.fenyx.jtv";
+                        }
+                    }
+
+                    boolean isHome = (focusStr != null && focusStr.contains("com.klevico.monet")) ||
+                                     (focusStr == null && currentForegroundPackage != null && currentForegroundPackage.contains("com.klevico.monet"));
+                    boolean isHotstar = (focusStr != null && focusStr.contains("in.startv.hotstar")) ||
+                                        (focusStr == null && currentForegroundPackage != null && currentForegroundPackage.contains("in.startv.hotstar"));
+                    boolean isCastle = (focusStr != null && focusStr.contains("com.gxnet.castle.indiatv")) ||
+                                       (focusStr == null && currentForegroundPackage != null && currentForegroundPackage.contains("com.gxnet.castle.indiatv"));
+                    boolean isSmartTube = (focusStr != null && focusStr.contains("org.smarttube.stable")) ||
+                                          (focusStr == null && currentForegroundPackage != null && currentForegroundPackage.contains("org.smarttube.stable"));
+                    boolean isJtv = (focusStr != null && focusStr.contains("com.fenyx.jtv")) ||
+                                    (focusStr == null && currentForegroundPackage != null && currentForegroundPackage.contains("com.fenyx.jtv"));
 
                     if (isHome) {
                         Log.i(TAG, "Voice Assistant key pressed on Home screen -> launching Voice Assistant overlay!");
