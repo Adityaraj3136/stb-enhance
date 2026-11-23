@@ -1168,6 +1168,96 @@
         grid-template-columns: 1fr;
       }
     }
+
+    /* Live Video Recordings Section */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(clamp(300px, 46vw, 620px), 1fr));
+      gap: clamp(18px, 2.5vw, 26px);
+      margin-top: 20px;
+      margin-bottom: 40px;
+    }
+
+    .video-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      transition: all var(--transition-fast);
+      position: relative;
+    }
+    .video-card:hover {
+      border-color: var(--accent-sky);
+      box-shadow: 0 16px 36px rgba(56, 189, 248, 0.2);
+      transform: translateY(-3px);
+    }
+
+    .video-player-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000000;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .showcase-video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000000;
+      outline: none;
+    }
+
+    .video-card-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(7, 11, 18, 0.9);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 12px;
+      border-radius: 50px;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      color: #38bdf8;
+      font-weight: 700;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .video-card-body {
+      padding: clamp(16px, 2vw, 22px);
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .video-card-title {
+      font-size: clamp(15.5px, 2vw, 18px);
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 8px;
+      line-height: 1.35;
+    }
+
+    .video-card-desc {
+      font-size: clamp(12.5px, 1.6vw, 13.5px);
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .video-card-footer {
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+    }
   </style>
 </head>
 <body>
@@ -1188,7 +1278,8 @@
         <span class="pill pill-green">● Zero Accessibility Services</span>
         <span class="pill pill-blue">100% Volume Hold-to-Ramp</span>
         <span class="pill pill-purple">Official Cast v1.68 Restored</span>
-        <span class="pill" style="border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;">📸 23 Live STB Captures</span>
+        <span class="pill" style="border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;">🎬 4 Live Video Demos</span>
+        <span class="pill">📸 23 Live STB Captures</span>
         <span class="pill">Cold Boot Persistent</span>
       </div>
     </header>
@@ -1202,8 +1293,9 @@
       </p>
 
       <div class="cta-bar">
-        <a href="#showcase" class="cta-btn cta-primary"><span>📺 Interactive Interface Showcase</span></a>
-        <a href="#gallery" class="cta-btn cta-secondary"><span>🖼️ Visual Screenshot Gallery (23)</span></a>
+        <a href="#showcase" class="cta-btn cta-primary"><span>📺 Interactive Showcase</span></a>
+        <a href="#recordings" class="cta-btn cta-secondary"><span>🎬 Live Video Demos (4)</span></a>
+        <a href="#gallery" class="cta-btn cta-secondary"><span>🖼️ Screenshot Gallery (23)</span></a>
         <a href="#commands" class="cta-btn cta-secondary"><span>🗣️ Spoken Voice Commands</span></a>
       </div>
 
@@ -1215,14 +1307,14 @@
           <div class="metric-sub">InputFilterEnabled: false (Zero latency)</div>
         </div>
         <div class="metric-card">
-          <div class="metric-value">23 Screens</div>
-          <div class="metric-label">Showcased Interfaces</div>
-          <div class="metric-sub">Monet Home, SmartTube, JTV, Hotstar & Castle TV</div>
+          <div class="metric-value">4 Demos</div>
+          <div class="metric-label">Live Video Recordings</div>
+          <div class="metric-sub">Home, Hotstar, Castle TV & AdGuard</div>
         </div>
         <div class="metric-card">
-          <div class="metric-value">6 Players</div>
-          <div class="metric-label">Content Fallback Chain</div>
-          <div class="metric-sub">SmartTube → YT TV → Spotify → JioSaavn</div>
+          <div class="metric-value">23 Screens</div>
+          <div class="metric-label">Showcased Interfaces</div>
+          <div class="metric-sub">Monet Home, SmartTube, JTV, Hotstar & Castle</div>
         </div>
         <div class="metric-card">
           <div class="metric-value">0.0 sec</div>
@@ -1290,6 +1382,116 @@
 
         <div id="display-tags" class="tech-pill-row">
           <!-- Dynamically populated tech tags -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Video Recordings Section -->
+    <div id="recordings" class="section-header">
+      <div>
+        <h2 class="section-title">🎬 Live Hardware Screen Recordings (Real-Time Voice Demos)</h2>
+        <p class="section-desc">Authentic on-device captures demonstrating real-time voice recognition, smooth Monet Home navigation, third-party app mic routing, and network ad-blocking.</p>
+      </div>
+    </div>
+
+    <div class="video-grid">
+      <!-- Video 1: Home & Hotstar -->
+      <div class="video-card">
+        <div class="video-player-wrap">
+          <video class="showcase-video" controls preload="metadata" poster="./showcase_images/hotstar_listening.png">
+            <source src="./showcase_videos/rec_20261123_153629.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <span class="video-card-badge">Home + Hotstar</span>
+        </div>
+        <div class="video-card-body">
+          <div>
+            <div class="video-card-title">Monet Home & Hotstar In-App Voice Bridge</div>
+            <div class="video-card-desc">Full screen recording capturing smooth Monet Launcher cold boot navigation, jumping into Disney+ Hotstar, and activating the custom Hold-to-Talk speech recognition bridge with live audio waveforms.</div>
+          </div>
+          <div class="video-card-footer">
+            <div class="tech-pill-row" style="margin-top: 0;">
+              <span class="tech-tag">Monet Launcher</span>
+              <span class="tech-tag">Disney+ Hotstar</span>
+              <span class="tech-tag">Hold-to-Talk Mic</span>
+              <span class="tech-tag">Live Waveform</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video 2: Castle TV -->
+      <div class="video-card">
+        <div class="video-player-wrap">
+          <video class="showcase-video" controls preload="metadata" poster="./showcase_images/castle_va_active.png">
+            <source src="./showcase_videos/rec_20261123_154227.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <span class="video-card-badge">Castle TV Voice</span>
+        </div>
+        <div class="video-card-body">
+          <div>
+            <div class="video-card-title">Castle TV Cinema Automated Voice Search</div>
+            <div class="video-card-desc">Real-time recording showing context-aware voice search automation: detecting the search activity, typing the recognized movie query without typing lag, dismissing the soft keyboard, and focusing content banners.</div>
+          </div>
+          <div class="video-card-footer">
+            <div class="tech-pill-row" style="margin-top: 0;">
+              <span class="tech-tag">Castle TV</span>
+              <span class="tech-tag">Automated Search</span>
+              <span class="tech-tag">UTF-8 Type Injection</span>
+              <span class="tech-tag">Banner Landing</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video 3: Live TV JTV -->
+      <div class="video-card">
+        <div class="video-player-wrap">
+          <video class="showcase-video" controls preload="metadata" poster="./showcase_images/jtv_screen_current.png">
+            <source src="./showcase_videos/rec_20261123_154655.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <span class="video-card-badge">Live TV (JTV)</span>
+        </div>
+        <div class="video-card-body">
+          <div>
+            <div class="video-card-title">Live TV (Fenyx JTV) In-App Voice Bridge</div>
+            <div class="video-card-desc">Live capture verifying the speech recognition contract in Fenyx JTV. Spoken channel queries return directly without trailing synthetic Enter strokes, preventing infinite listening loops and filtering 551+ channels instantly.</div>
+          </div>
+          <div class="video-card-footer">
+            <div class="tech-pill-row" style="margin-top: 0;">
+              <span class="tech-tag">Fenyx JTV</span>
+              <span class="tech-tag">startActivityForResult</span>
+              <span class="tech-tag">Zero-Enter Filter</span>
+              <span class="tech-tag">Instant Tuning</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video 4: AdGuard DNS -->
+      <div class="video-card">
+        <div class="video-player-wrap">
+          <video class="showcase-video" controls preload="metadata" poster="./showcase_images/adguard_dns_ui.png">
+            <source src="./showcase_videos/rec_20261123_155521.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <span class="video-card-badge">AdGuard DNS</span>
+        </div>
+        <div class="video-card-body">
+          <div>
+            <div class="video-card-title">AdGuard DNS TV Toggle & Network Shield</div>
+            <div class="video-card-desc">Hardware capture demonstrating the custom AdGuard DNS Leanback application. Toggles system-wide encrypted private DNS to block carrier boot ads, tracker telemetry, and in-app banner advertisements across the STB.</div>
+          </div>
+          <div class="video-card-footer">
+            <div class="tech-pill-row" style="margin-top: 0;">
+              <span class="tech-tag">com.adguard.dnstoggle</span>
+              <span class="tech-tag">Encrypted DNS</span>
+              <span class="tech-tag">Zero Boot Ads</span>
+              <span class="tech-tag">System-Wide Shield</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -2237,6 +2439,16 @@
       renderGallery();
       switchTab(0);
       setupHorizontalWheelScroll();
+      // Exclusive video playback: pause other videos when one starts
+      document.querySelectorAll('.showcase-video').forEach(video => {
+        video.addEventListener('play', () => {
+          document.querySelectorAll('.showcase-video').forEach(other => {
+            if (other !== video && !other.paused) {
+              other.pause();
+            }
+          });
+        });
+      });
     });
 
     // Tab Scrolling Controls
