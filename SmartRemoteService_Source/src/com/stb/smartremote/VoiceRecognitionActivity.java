@@ -27,6 +27,8 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import java.io.File;
+import java.io.FileOutputStream;
+import android.util.Base64;
 import java.io.FileInputStream;
 import java.io.StringReader;
 import java.util.ArrayList;
@@ -50,6 +52,86 @@ public class VoiceRecognitionActivity extends Activity {
     private String callingPackage = null;
     private String targetApp = null;
     private String startScreen = null;
+
+    private static final String INPUT_HELPER_DEX_BASE64 = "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AQAAAAIAAAAGAAAAAgACAAEAAQABAAEAAQAAABEAAAABAAAADgAGPGluaXQ+ABBDQVNUTEVfU0VBUkNIX09LAAFGAAFJABBJbnB1dEhlbHBlci5qYXZhAAFKAAFMAAJMSQANTElucHV0SGVscGVyOwAHTEpKSUZGSQACTEwAA0xMTAAlTGFuZHJvaWQvaGFyZHdhcmUvaW5wdXQvSW5wdXRNYW5hZ2VyOwAYTGFuZHJvaWQvb3MvU3lzdGVtQ2xvY2s7ABlMYW5kcm9pZC92aWV3L0lucHV0RXZlbnQ7ABdMYW5kcm9pZC92aWV3L0tleUV2ZW50OwAaTGFuZHJvaWQvdmlldy9Nb3Rpb25FdmVudDsAGkxkYWx2aWsvYW5ub3RhdGlvbi9UaHJvd3M7ABVMamF2YS9pby9QcmludFN0cmVhbTsAEUxqYXZhL2xhbmcvQ2xhc3M7ABVMamF2YS9sYW5nL0V4Y2VwdGlvbjsAE0xqYXZhL2xhbmcvSW50ZWdlcjsAEkxqYXZhL2xhbmcvT2JqZWN0OwATTGphdmEvbGFuZy9Qcm9jZXNzOwATTGphdmEvbGFuZy9SdW50aW1lOwASTGphdmEvbGFuZy9TdHJpbmc7ABJMamF2YS9sYW5nL1N5c3RlbTsAEkxqYXZhL2xhbmcvVGhyZWFkOwAVTGphdmEvbGFuZy9UaHJvd2FibGU7ABpMamF2YS9sYW5nL3JlZmxlY3QvTWV0aG9kOwARU0VMRUNUX0FMTF9ERUxfT0sABFRZUEUAAVYAA1ZGRgADVklJAAJWSgAHVkpKSUlJSQACVkwAAVoAAlpMABJbTGphdmEvbGFuZy9DbGFzczsAE1tMamF2YS9sYW5nL09iamVjdDsAE1tMamF2YS9sYW5nL1N0cmluZzsADWNhc3RsZV9zZWFyY2gABWNsZWFyAAZlcXVhbHMABGV4ZWMAC2dldEluc3RhbmNlAAlnZXRNZXRob2QACmdldFJ1bnRpbWUAAmltAARpbml0ABBpbmplY3RJbnB1dEV2ZW50AAlpbmplY3RLZXkADGluamVjdE1ldGhvZAAJaW5qZWN0VGFwAAVpbnB1dAAGaW52b2tlAARtYWluAAZvYnRhaW4AA291dAAPcHJpbnRTdGFja1RyYWNlAAdwcmludGxuAAdyZWN5Y2xlAAVzbGVlcAAEdGV4dAAMdXB0aW1lTWlsbGlzAAV2YWx1ZQAHdmFsdWVPZgAHd2FpdEZvcgCbAX5+RDh7ImJhY2tlbmQiOiJkZXgiLCJjb21waWxhdGlvbi1tb2RlIjoiZGVidWciLCJoYXMtY2hlY2tzdW1zIjpmYWxzZSwibWluLWFwaSI6MSwic2hhLTEiOiJmYWNlZGY0MWJiZDI4YjU2M2QxZTllMDljNWY3MmQ3YzVjYTU5OGQ1IiwidmVyc2lvbiI6IjguMi4yLWRldiJ9AAIJAUMcARgMAgAFAAAKAQoAgYAEmAcBCrAHAQqkCAEKqAkBCbgKAAAAAAEAAABWCwAAfAsAAAAAAAADAAAAAAAAAAEAAACACwAAAgAAAIALAAADAAAAgAsAABAAAAAAAAAAAQAAAAAAAAABAAAARwAAAHAAAAACAAAAGwAAAIwBAAADAAAAEAAAAPgBAAAEAAAABAAAALgCAAAFAAAAFAAAANgCAAAGAAAAAQAAAHgDAAABIAAABQAAAJgDAAADIAAABQAAAHQGAAABEAAACwAAAMgGAAACIAAARwAAAC4HAAAEIAAAAQAAAFYLAAAAIAAAAQAAAF4LAAADEAAAAgAAAHwLAAAGIAAAAQAAAIgLAAAAEAAAAQAAALALAAA=";
+    private volatile String lastRecognizedQuery = null;
+    private volatile boolean isEndOfSpeech = false;
+
+    private final Runnable fastTriggerRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (isFinished) return;
+            if (lastRecognizedQuery != null && !lastRecognizedQuery.trim().isEmpty()) {
+                Log.i(TAG, "Fast-triggering search immediately upon speech completion (bypassing Jio NLU delay): " + lastRecognizedQuery);
+                ArrayList<String> matches = new ArrayList<>();
+                matches.add(lastRecognizedQuery);
+                try {
+                    if (speechRecognizer != null) {
+                        speechRecognizer.cancel();
+                    }
+                } catch (Throwable ignored) {}
+                dispatchResults(matches, null);
+            }
+        }
+    };
+
+    private static void ensureInputHelperDex() {
+        try {
+            File f = new File("/data/local/tmp/input_helper.dex");
+            if (!f.exists() || f.length() < 1000) {
+                byte[] bytes = Base64.decode(INPUT_HELPER_DEX_BASE64, Base64.DEFAULT);
+                FileOutputStream fos = new FileOutputStream(f);
+                fos.write(bytes);
+                fos.flush();
+                fos.close();
+                f.setReadable(true, false);
+                f.setWritable(true, false);
+                f.setExecutable(true, false);
+                Log.i(TAG, "Deployed /data/local/tmp/input_helper.dex (" + bytes.length + " bytes)");
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "Failed ensuring /data/local/tmp/input_helper.dex", t);
+        }
+    }
+
+    private String extractQueryFromBundle(Bundle b) {
+        if (b == null) return null;
+        try {
+            ArrayList<String> list = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+            if (list != null && !list.isEmpty() && list.get(0) != null && !list.get(0).isEmpty()) {
+                return list.get(0);
+            }
+            String[] arr = b.getStringArray(SpeechRecognizer.RESULTS_RECOGNITION);
+            if (arr != null && arr.length > 0 && arr[0] != null && !arr[0].isEmpty()) {
+                return arr[0];
+            }
+            String[] msgArr = b.getStringArray("msg");
+            if (msgArr != null && msgArr.length > 0 && msgArr[0] != null && !msgArr[0].isEmpty()) {
+                return msgArr[0];
+            }
+            String msgStr = b.getString("msg");
+            if (msgStr != null && !msgStr.trim().isEmpty()) {
+                return msgStr.trim();
+            }
+            for (String key : b.keySet()) {
+                Object val = b.get(key);
+                if (val instanceof ArrayList) {
+                    ArrayList<?> al = (ArrayList<?>) val;
+                    if (!al.isEmpty() && al.get(0) instanceof String) {
+                        return (String) al.get(0);
+                    }
+                } else if (val instanceof String[]) {
+                    String[] sa = (String[]) val;
+                    if (sa.length > 0 && sa[0] != null) return sa[0];
+                } else if (val instanceof String) {
+                    String s = (String) val;
+                    if (!s.isEmpty()) return s;
+                }
+            }
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
 
     private int waveFrame = 0;
     private final String[] waveFrames = new String[]{
@@ -208,11 +290,19 @@ public class VoiceRecognitionActivity extends Activity {
                 @Override
                 public void onEndOfSpeech() {
                     Log.d(TAG, "Jio: onEndOfSpeech");
-                    statusText.setText("Processing speech...");
+                    isEndOfSpeech = true;
                     handler.removeCallbacks(waveAnimationRunnable);
                     handler.removeCallbacks(watchdogTimeoutRunnable);
                     if (waveText != null) {
                         waveText.setText("••••••");
+                    }
+                    if (lastRecognizedQuery != null && !lastRecognizedQuery.trim().isEmpty()) {
+                        statusText.setText("Recognized!");
+                        handler.removeCallbacks(fastTriggerRunnable);
+                        handler.postDelayed(fastTriggerRunnable, 200);
+                    } else {
+                        statusText.setText("Processing speech...");
+                        handler.postDelayed(fastTriggerRunnable, 750);
                     }
                 }
 
@@ -242,196 +332,18 @@ public class VoiceRecognitionActivity extends Activity {
                 @Override
                 public void onResults(Bundle results) {
                     if (isFinished) return;
+                    handler.removeCallbacks(fastTriggerRunnable);
                     handler.removeCallbacks(waveAnimationRunnable);
                     handler.removeCallbacks(watchdogTimeoutRunnable);
                     if (waveText != null) {
                         waveText.setVisibility(View.GONE);
                     }
                     ArrayList<String> matches = results != null ? results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION) : null;
-                    Log.i(TAG, "VoiceRecognitionActivity SUCCESS: " + matches);
-                    if (matches != null && !matches.isEmpty()) {
-                        final String recognized = matches.get(0);
-                        resultText.setText("\"" + recognized + "\"");
-                        statusText.setText("Done!");
-
-                        // Copy to system clipboard as convenience:
-                        try {
-                            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                            if (cm != null) {
-                                cm.setPrimaryClip(ClipData.newPlainText("voice", recognized));
-                            }
-                        } catch (Throwable ignored) {}
-
-                        final Intent data = new Intent();
-                        data.putStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS, matches);
-                        data.putExtra(RecognizerIntent.EXTRA_CONFIDENCE_SCORES, new float[]{1.0f});
-
-                        if (callingPackage != null && !callingPackage.equals(getPackageName())) {
-                            Log.i(TAG, "Delivering speech recognition results to calling app (" + callingPackage + ") via setResult(RESULT_OK) and exiting cleanly");
-                            isFinished = true;
-                            setResult(RESULT_OK, data);
-                            finish();
-                            overridePendingTransition(0, 0);
-                            return;
-                        }
-
-                        // Universal Voice Command Execution (Open apps, Media controls, Volume, System navigation):
-                        if (executeVoiceCommand(recognized)) {
-                            return;
-                        }
-
-                        if (!isAssistantMode && targetApp == null && getIntent() != null) {
-                            targetApp = getIntent().getStringExtra("target_app");
-                        }
-                        if (startScreen == null && getIntent() != null) {
-                            startScreen = getIntent().getStringExtra("castle_start_screen");
-                            if (startScreen == null) {
-                                startScreen = getIntent().getStringExtra("smarttube_start_screen");
-                            }
-                        }
-
-                        // Strict focus guard: check if Castle TV is the focused/target app
-                        boolean isCastle = "castle".equals(targetApp) || 
-                                          (startScreen != null && startScreen.contains("com.gxnet.castle.indiatv"));
-                        boolean isSmartTube = "smarttube".equals(targetApp) ||
-                                              (startScreen != null && startScreen.contains("org.smarttube.stable"));
-
-                        if (isCastle) {
-                            title.setText("Searching Castle TV");
-                            statusText.setText("Searching for \"" + recognized + "\"...");
-                            resultText.setText("");
-
-                            isFinished = true;
-                            setResult(RESULT_OK, data);
-                            finish();
-                            overridePendingTransition(0, 0);
-
-                            final String titleCased = toTitleCase(recognized);
-                            final String escaped = sanitizeForInputText(titleCased);
-
-                            new Thread(new Runnable() {
-                                @Override
-                                public void run() {
-                                    try {
-                                        // Brief 80ms sleep for WindowManager to restore focus cleanly to Castle
-                                        Thread.sleep(80);
-
-                                        if (!escaped.isEmpty()) {
-                                            Log.i(TAG, "Castle TV voice search (ultra-fast): typing query: " + escaped + " (original: " + recognized + ")");
-
-                                            String clearCmd = "input keyevent 123 67 67";
-                                            // Focus search input, clear prior text, type title-cased query, tap suggestion at Y=191, and focus first poster
-                                            LocalAdb.execute("input tap 265 80 && " + clearCmd + " && input text " + escaped + " && sleep 0.05 && input tap 265 191 && sleep 0.15 && input keyevent 20 22");
-                                        }
-                                    } catch (Throwable t) {
-                                        Log.w(TAG, "Failed executing Castle TV voice search", t);
-                                    }
-                                }
-                            }).start();
-                            return;
-                        }
-
-                        if (isSmartTube) {
-                            title.setText("Searching SmartTube");
-                            statusText.setText("Searching for \"" + recognized + "\"...");
-                            resultText.setText("");
-
-                            isFinished = true;
-                            setResult(RESULT_OK, data);
-                            finish();
-                            overridePendingTransition(0, 0);
-
-                            new Thread(new Runnable() {
-                                @Override
-                                public void run() {
-                                    try {
-                                        Thread.sleep(80);
-                                        Log.i(TAG, "SmartTube voice search: activating native Leanback speech flow");
-                                        LocalAdb.execute("am start -n org.smarttube.stable/com.liskovsoft.smartyoutubetv2.tv.launchers.SearchLauncherActivity && sleep 0.25 && input keyevent 4 && sleep 0.05 && input keyevent 122 && sleep 0.05 && input keyevent 21 && sleep 0.05 && input keyevent 23");
-                                    } catch (Throwable t) {
-                                        Log.w(TAG, "Failed executing SmartTube voice search", t);
-                                    }
-                                }
-                            }).start();
-                            return;
-                        }
-
-                        isFinished = true;
-                        setResult(RESULT_OK, data);
-                        finish();
-                        overridePendingTransition(0, 0);
-
-                        new Thread(new Runnable() {
-                            @Override
-                            public void run() {
-                                try {
-                                    Thread.sleep(80);
-
-                                    boolean shouldType = typeIntoInput;
-                                    String focus = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
-                                    boolean isMonetHome = focus == null || focus.contains("com.klevico.monet") || focus.contains("HomeActivity");
-
-                                    if (isAssistantMode || isMonetHome) {
-                                        shouldType = false;
-                                    } else if (!shouldType && focus != null) {
-                                        if (focus.contains("org.smarttube.stable")) {
-                                            shouldType = true;
-                                        } else {
-                                            String ime = LocalAdb.execute("dumpsys input_method | grep -E 'mServedInputConnectionWrapper|mServedView'");
-                                            if (ime != null && (ime.contains("ControlledInputConnectionWrapper") || ime.contains("EditText"))) {
-                                                shouldType = true;
-                                            }
-                                        }
-                                    }
-
-                                    if (!shouldType) {
-                                        if (isAssistantMode || isMonetHome) {
-                                            Log.i(TAG, "Assistant mode fallback: searching content for: " + recognized);
-                                            launchContentSearch(recognized);
-                                        }
-                                        return;
-                                    }
-
-                                    String escaped = sanitizeForInputText(recognized);
-                                    if (!escaped.isEmpty()) {
-                                        Log.i(TAG, "Injecting transcribed text into active input field: " + escaped);
-                                        // Compact clear command: moves cursor to end and sends 20 DEL key events
-                                        String clearCmd = "input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67";
-                                        if (focus != null && focus.contains("org.smarttube.stable")) {
-                                            // SmartTube Leanback search: clear field, write text and click search orb to display results
-                                            LocalAdb.execute(clearCmd + " && input text " + escaped + " && sleep 0.15 && input tap 1828 114");
-                                        } else if (focus != null && focus.contains("com.fenyx.jtv")) {
-                                            // In JTV Live TV, the channel list filters dynamically as text is typed into the search bar.
-                                            // We clear and type text, but DO NOT send KEYCODE_ENTER (66) because if the on-screen "Speak" button is focused,
-                                            // keyevent 66 would click "Speak" and trigger an infinite listening loop!
-                                            LocalAdb.execute(clearCmd + " && input text " + escaped);
-                                        } else {
-                                            // Standard Android TV apps (Hotstar, Play Store, JioTV+, Settings, etc.):
-                                            // Clear field, type text, then submit search with KEYCODE_ENTER (66)
-                                            LocalAdb.execute(clearCmd + " && input text " + escaped + " && sleep 0.1 && input keyevent 66");
-                                        }
-
-                                        // Auto-dismiss soft keyboard (IME) after transcription is typed and submitted
-                                        try {
-                                            for (int k = 0; k < 4; k++) {
-                                                Thread.sleep(100);
-                                                String imeCheck = LocalAdb.execute("dumpsys input_method | grep mInputShown");
-                                                if (imeCheck != null && imeCheck.contains("mInputShown=true")) {
-                                                    Log.i(TAG, "Soft keyboard still showing after voice typing -> auto-dismissing IME");
-                                                    LocalAdb.execute("input keyevent 4");
-                                                    break;
-                                                }
-                                            }
-                                        } catch (Throwable ignored) {}
-                                    }
-                                } catch (Throwable t) {
-                                    Log.w(TAG, "Failed typing speech into input field", t);
-                                }
-                            }
-                        }).start();
-                    } else {
-                        exitWithCancel();
+                    if ((matches == null || matches.isEmpty()) && lastRecognizedQuery != null) {
+                        matches = new ArrayList<>();
+                        matches.add(lastRecognizedQuery);
                     }
+                    dispatchResults(matches, results);
                 }
 
                 @Override
@@ -736,7 +648,7 @@ public class VoiceRecognitionActivity extends Activity {
                 public void run() {
                     try {
                         String esc = sanitizeForInputText(query);
-                        LocalAdb.execute("am start -n org.smarttube.stable/com.liskovsoft.smartyoutubetv2.tv.launchers.SearchLauncherActivity && sleep 0.35 && input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 && input text " + esc + " && sleep 0.15 && input tap 1828 114");
+                        LocalAdb.execute("am start -n org.smarttube.stable/com.liskovsoft.smartyoutubetv2.tv.launchers.SearchLauncherActivity && sleep 0.35 && " + "export CLASSPATH=/data/local/tmp/input_helper.dex && app_process /data/local/tmp InputHelper clear && input text " + esc + " && sleep 0.15 && input tap 1828 114");
                     } catch (Throwable t) {
                         Log.w(TAG, "Failed launching SmartTube search", t);
                     }
@@ -1218,4 +1130,200 @@ public class VoiceRecognitionActivity extends Activity {
             speechRecognizer = null;
         }
     }
+
+    private void dispatchResults(final ArrayList<String> matches, final Bundle dataBundle) {
+        if (isFinished) return;
+        handler.removeCallbacks(fastTriggerRunnable);
+        handler.removeCallbacks(waveAnimationRunnable);
+        handler.removeCallbacks(watchdogTimeoutRunnable);
+        if (waveText != null) {
+            waveText.setVisibility(View.GONE);
+        }
+        Log.i(TAG, "VoiceRecognitionActivity dispatchResults: " + matches);
+        if (matches != null && !matches.isEmpty()) {
+                        final String recognized = matches.get(0);
+                        resultText.setText("\"" + recognized + "\"");
+                        statusText.setText("Done!");
+
+                        // Copy to system clipboard as convenience:
+                        try {
+                            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                            if (cm != null) {
+                                cm.setPrimaryClip(ClipData.newPlainText("voice", recognized));
+                            }
+                        } catch (Throwable ignored) {}
+
+                        final Intent data = new Intent();
+                        data.putStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS, matches);
+                        data.putExtra(RecognizerIntent.EXTRA_CONFIDENCE_SCORES, new float[]{1.0f});
+
+                        if (callingPackage != null && !callingPackage.equals(getPackageName())) {
+                            Log.i(TAG, "Delivering speech recognition results to calling app (" + callingPackage + ") via setResult(RESULT_OK) and exiting cleanly");
+                            isFinished = true;
+                            setResult(RESULT_OK, data);
+                            finish();
+                            overridePendingTransition(0, 0);
+                            return;
+                        }
+
+                        // Universal Voice Command Execution (Open apps, Media controls, Volume, System navigation):
+                        if (executeVoiceCommand(recognized)) {
+                            return;
+                        }
+
+                        if (!isAssistantMode && targetApp == null && getIntent() != null) {
+                            targetApp = getIntent().getStringExtra("target_app");
+                        }
+                        if (startScreen == null && getIntent() != null) {
+                            startScreen = getIntent().getStringExtra("castle_start_screen");
+                            if (startScreen == null) {
+                                startScreen = getIntent().getStringExtra("smarttube_start_screen");
+                            }
+                        }
+
+                        // Strict focus guard: check if Castle TV is the focused/target app
+                        boolean isCastle = "castle".equals(targetApp) || 
+                                          (startScreen != null && startScreen.contains("com.gxnet.castle.indiatv"));
+                        boolean isSmartTube = "smarttube".equals(targetApp) ||
+                                              (startScreen != null && startScreen.contains("org.smarttube.stable"));
+
+                        if (isCastle) {
+                            title.setText("Searching Castle TV");
+                            statusText.setText("Searching for \"" + recognized + "\"...");
+                            resultText.setText("");
+
+                            isFinished = true;
+                            setResult(RESULT_OK, data);
+                            finish();
+                            overridePendingTransition(0, 0);
+
+                            final String titleCased = toTitleCase(recognized);
+                            final String escaped = sanitizeForInputText(titleCased);
+
+                            new Thread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    try {
+                                        // Brief 80ms sleep for WindowManager to restore focus cleanly to Castle
+                                        Thread.sleep(80);
+
+                                        if (!escaped.isEmpty()) {
+                                            Log.i(TAG, "Castle TV voice search (ultra-fast): typing query: " + escaped + " (original: " + recognized + ")");
+
+                                            ensureInputHelperDex();
+                                            LocalAdb.execute("export CLASSPATH=/data/local/tmp/input_helper.dex && exec app_process /data/local/tmp InputHelper castle_search " + escaped);
+                                        }
+                                    } catch (Throwable t) {
+                                        Log.w(TAG, "Failed executing Castle TV voice search", t);
+                                    }
+                                }
+                            }).start();
+                            return;
+                        }
+
+                        if (isSmartTube) {
+                            title.setText("Searching SmartTube");
+                            statusText.setText("Searching for \"" + recognized + "\"...");
+                            resultText.setText("");
+
+                            isFinished = true;
+                            setResult(RESULT_OK, data);
+                            finish();
+                            overridePendingTransition(0, 0);
+
+                            new Thread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    try {
+                                        Thread.sleep(80);
+                                        Log.i(TAG, "SmartTube voice search: activating native Leanback speech flow");
+                                        LocalAdb.execute("am start -n org.smarttube.stable/com.liskovsoft.smartyoutubetv2.tv.launchers.SearchLauncherActivity && sleep 0.25 && input keyevent 4 && sleep 0.05 && input keyevent 122 && sleep 0.05 && input keyevent 21 && sleep 0.05 && input keyevent 23");
+                                    } catch (Throwable t) {
+                                        Log.w(TAG, "Failed executing SmartTube voice search", t);
+                                    }
+                                }
+                            }).start();
+                            return;
+                        }
+
+                        isFinished = true;
+                        setResult(RESULT_OK, data);
+                        finish();
+                        overridePendingTransition(0, 0);
+
+                        new Thread(new Runnable() {
+                            @Override
+                            public void run() {
+                                try {
+                                    Thread.sleep(80);
+
+                                    boolean shouldType = typeIntoInput;
+                                    String focus = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
+                                    boolean isMonetHome = focus == null || focus.contains("com.klevico.monet") || focus.contains("HomeActivity");
+
+                                    if (isAssistantMode || isMonetHome) {
+                                        shouldType = false;
+                                    } else if (!shouldType && focus != null) {
+                                        if (focus.contains("org.smarttube.stable")) {
+                                            shouldType = true;
+                                        } else {
+                                            String ime = LocalAdb.execute("dumpsys input_method | grep -E 'mServedInputConnectionWrapper|mServedView'");
+                                            if (ime != null && (ime.contains("ControlledInputConnectionWrapper") || ime.contains("EditText"))) {
+                                                shouldType = true;
+                                            }
+                                        }
+                                    }
+
+                                    if (!shouldType) {
+                                        if (isAssistantMode || isMonetHome) {
+                                            Log.i(TAG, "Assistant mode fallback: searching content for: " + recognized);
+                                            launchContentSearch(recognized);
+                                        }
+                                        return;
+                                    }
+
+                                    String escaped = sanitizeForInputText(recognized);
+                                    if (!escaped.isEmpty()) {
+                                        Log.i(TAG, "Injecting transcribed text into active input field: " + escaped);
+                                        // Compact clear command: moves cursor to end and sends 20 DEL key events
+                                        ensureInputHelperDex();
+                                        String clearCmd = "export CLASSPATH=/data/local/tmp/input_helper.dex && exec app_process /data/local/tmp InputHelper clear";
+                                        if (focus != null && focus.contains("org.smarttube.stable")) {
+                                            // SmartTube Leanback search: clear field, write text and click search orb to display results
+                                            LocalAdb.execute(clearCmd + " && input text " + escaped + " && sleep 0.15 && input tap 1828 114");
+                                        } else if (focus != null && focus.contains("com.fenyx.jtv")) {
+                                            // In JTV Live TV, the channel list filters dynamically as text is typed into the search bar.
+                                            // We clear and type text, but DO NOT send KEYCODE_ENTER (66) because if the on-screen "Speak" button is focused,
+                                            // keyevent 66 would click "Speak" and trigger an infinite listening loop!
+                                            LocalAdb.execute(clearCmd + " && input text " + escaped);
+                                        } else {
+                                            // Standard Android TV apps (Hotstar, Play Store, JioTV+, Settings, etc.):
+                                            // Clear field, type text, then submit search with KEYCODE_ENTER (66)
+                                            LocalAdb.execute(clearCmd + " && input text " + escaped + " && sleep 0.1 && input keyevent 66");
+                                        }
+
+                                        // Auto-dismiss soft keyboard (IME) after transcription is typed and submitted
+                                        try {
+                                            for (int k = 0; k < 4; k++) {
+                                                Thread.sleep(100);
+                                                String imeCheck = LocalAdb.execute("dumpsys input_method | grep mInputShown");
+                                                if (imeCheck != null && imeCheck.contains("mInputShown=true")) {
+                                                    Log.i(TAG, "Soft keyboard still showing after voice typing -> auto-dismissing IME");
+                                                    LocalAdb.execute("input keyevent 4");
+                                                    break;
+                                                }
+                                            }
+                                        } catch (Throwable ignored) {}
+                                    }
+                                } catch (Throwable t) {
+                                    Log.w(TAG, "Failed typing speech into input field", t);
+                                }
+                            }
+                        }).start();
+                    } else {
+                        exitWithCancel();
+                    }
+                
+    }
+
 }
