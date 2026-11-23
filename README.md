@@ -36,7 +36,7 @@ This document provides a comprehensive summary of all diagnostics, debloating, o
 - [30. Castle TV Seamless Search Exit & Direct Content-Row Return (v2.20)](#30-castle-tv-seamless-search-exit--direct-content-row-return-v220)
 - [31. Google Cast Privacy Enhancements, Anti-Leak Solid Dialog & PC Cast Discovery (v1.6 / v2.21)](#31-google-cast-privacy-enhancements-anti-leak-solid-dialog--pc-cast-discovery-v16--v221)
 - [32. STB Screen Recorder (v1.2): Hardware Screen Recording, USB/Internal Storage, Frame Rate Selection & Physical Remote Controls](#32-stb-screen-recorder-v12-hardware-screen-recording-usbinternal-storage-frame-rate-selection--physical-remote-controls)
-- [33. SmartTube Full-Context Voice Search & Channel Page Optimization (v2.23 - v2.25)](#33-smarttube-full-context-voice-search--channel-page-optimization-v223---v225)
+- [33. SmartTube & Hotstar 100% Keyboard-Free Native Voice Search (v2.26)](#33-smarttube--hotstar-100-keyboard-free-native-voice-search-v226)
 - [34. Complete System Boot Persistence, Reboot Resilience & Cold Boot Architecture](#34-complete-system-boot-persistence-reboot-resilience--cold-boot-architecture)
 
 ---
@@ -2513,7 +2513,7 @@ A dedicated, lightweight (85 KB) Android TV screen recorder app (`com.stb.screen
 
 ---
 
-## 33. SmartTube Full-Context Voice Search & Channel Page Optimization (v2.23 - v2.25)
+## 33. SmartTube & Hotstar 100% Keyboard-Free Native Voice Search (v2.26)
 
 ### 33.1 Problem Statement & Reverse-Engineered Root Cause
 While global voice search from SmartTube Home (`BrowseActivity`) and active video playback (`PlaybackActivity`) worked via `SearchLauncherActivity`, attempting voice search while browsing inside a creator's channel page (`ChannelActivity` or `ChannelUploadsActivity`) failed sporadically or caused erratic behavior:
@@ -2572,6 +2572,72 @@ While global voice search from SmartTube Home (`BrowseActivity`) and active vide
 | **Browsing Movie Cards / Posters** | Press Voice Key | Executes `tap 214 131 && sleep 0.05 && keyevent 23` | Immediately engages native `"Listening.."` state; **zero keyboard popup**; results render smoothly. |
 | **Browsing Content / Home Screen** | Press Voice Key | Navigates to Explore view, clicks `search_voice` | Opens search and activates native speech capture seamlessly with **no keyboard shown**. |
 
+### 33.5 SmartTube 100% Keyboard-Free Native Voice Search (Path 1 Architecture - v2.26)
+
+#### 1. Background & Bytecode Reverse Engineering
+In previous iterations (v2.23–v2.25), voice search in SmartTube used an external fallback overlay (`VoiceRecognitionActivity`) that recorded speech and then typed the transcribed query using synthetic ADB `input text <query>` commands after tapping the search text editor `(500, 105)`. While functional, this approach had notable drawbacks:
+* Required opening and focusing `SearchEditText` (`lb_search_text_editor`), triggering SwaraChakra soft keyboard popup (`mInputShown=true`).
+* Required long backspace loops (35 DEL keyevents) to wipe previous text.
+* Suffered from synthetic character typing latency (~500–800 ms).
+* Was prone to focus clashes when invoked from inside channel pages or active video playback.
+
+Disassembly of `classes.dex` and `classes3.dex` from `smarttube.apk` revealed that SmartTube natively implements a 100% in-memory voice search architecture via `net.gotev.speech.Speech`:
+```java
+// Lcom/liskovsoft/smartyoutubetv2/tv/ui/search/tags/vineyard/SearchTagsFragmentBase:
+SearchData data = getSearchData();
+int type = data.getSpeechRecognizerType();
+if (type == 0) { // SPEECH_RECOGNIZER_GOTEV (0) - "System (preferred)"
+    Speech.init(getContext());
+    setSpeechRecognitionCallback(this.mSpeechRecognitionCallback);
+}
+
+// mSpeechRecognitionCallback:
+Speech speech = Speech.getInstance();
+speech.startListening(new SearchTagsFragmentBase$1(this));
+
+// SearchTagsFragmentBase$1:
+onSpeechPartialResults(List<String> partials) -> setSearchQuery(partials.get(0), false);
+onSpeechResult(String result) -> {
+    setSearchQuery(result, false);
+    performTagSearch(); // 100% in-memory query rendering!
+}
+```
+
+#### 2. The Root Cause of SmartTube's Voice Search Failure on Stock Jio STB
+When configured to `System (preferred)` (the default), SmartTube binds to `Settings.Secure.voice_recognition_service`. On stock Jio firmware, this setting pointed to `com.android.app.jio.voiceassist/.voice.VoiceService.VoiceServiceWrapper`.
+When SmartTube attempted speech recognition, Jio Voice Assist examined the calling package (`org.smarttube.stable`). Because SmartTube is not in Jio's private cloud whitelist, Jio summarily rejected the request with:
+```text
+com.android.app.jio.voiceassist: No allowed app found. Access of Recognition service denied.
+```
+
+#### 3. The Path 1 Solution: VoiceProxyService + Leanback Focus Sequence
+1. **Permanent System Voice Proxy Anchor**:
+   `RemoteKeyService` and `BootReceiver` permanently anchor `Settings.Secure.voice_recognition_service` to `com.stb.smartremote/.VoiceProxyService`. When SmartTube calls `Speech.startListening()`:
+   * Android routes the binding to `VoiceProxyService`.
+   * `VoiceProxyService` injects `isGB=true`, `calling_package="com.jio.media.ondemand"`, and `farField="false"`.
+   * Jio Voice Assist authorizes the session (`AUTH_OUTPUT: 200 SUCCESS`), opens the remote's BLE microphone (`START_AUDIO`), and records speech directly.
+   * `VoiceProxyService` receives the transcribed string and relays it back to SmartTube's `SearchTagsFragmentBase$1`.
+   * SmartTube updates its search query in real-time and renders video search results instantly in-memory!
+
+2. **Leanback Focus & Keyboard Elimination Sequence**:
+   To trigger SmartTube's speech recognizer without ever opening the soft keyboard:
+   * **Step A (Screen Launch)**: If not on search, invoke `SearchLauncherActivity`. (If already in `SearchTagsActivity`, re-launching `SearchLauncherActivity` cleanly re-focuses the search bar at the top).
+   * **Step B (IME Dismissal Guard)**: Query `dumpsys input_method | grep mInputShown`. If `true`, immediately dispatch `input keyevent 4` to dismiss `SwaraChakra` before it takes over the screen.
+   * **Step C (Cursor Reset & Speech Orb Navigation)**:
+     * Send `input keyevent 122` (`KEYCODE_MOVE_HOME`): Moves cursor to text offset 0, preventing cursor entrapment inside long existing queries.
+     * Send `input keyevent 21` (`KEYCODE_DPAD_LEFT`): Moves focus directly to `lb_search_bar_speech_orb` (`SpeechOrbView`). Hint updates to `"Speak to search"`.
+     * Send `input keyevent 23` (`KEYCODE_DPAD_CENTER`): Clicks `SpeechOrbView`, executing `startRecognition()` -> `Speech.startListening()`.
+   * **Result**: `mInputShown` remains `false` throughout the entire transaction.
+
+#### 4. Live Verification Matrix (v2.26)
+| Context | User Action | RemoteKeyService v2.26 Sequence | Result |
+| :--- | :--- | :--- | :--- |
+| **SmartTube Home (`BrowseActivity`)** | Press Voice Key | Launches `SearchLauncherActivity` -> dismisses IME -> `MOVE_HOME + DPAD_LEFT + DPAD_CENTER` | Speech orb pulses immediately; remote mic records; **keyboard never shown**; results render instantly. |
+| **Inside Channel Page (`ChannelActivity`)** | Press Voice Key | Launches `SearchLauncherActivity` -> dismisses IME -> `MOVE_HOME + DPAD_LEFT + DPAD_CENTER` | Opens search seamlessly; **no keyboard**; pressing BACK returns to channel. |
+| **Video Playback (`PlaybackActivity`)** | Press Voice Key | Launches `SearchLauncherActivity` -> dismisses IME -> `MOVE_HOME + DPAD_LEFT + DPAD_CENTER` | Opens search over playback without crashing; results display in-memory. |
+| **Search Results (`SearchTagsActivity`)** | Press Voice Key | Re-focuses search bar -> dismisses IME -> `MOVE_HOME + DPAD_LEFT + DPAD_CENTER` | Starts listening for new query immediately; replaces previous query smoothly. |
+| **After Device Reboot** | Press Voice Key | `BootReceiver` and `unblockJioKeys()` auto-restore `VoiceProxyService` | 100% persistent across reboot; zero setup needed. |
+
 ---
 
 ## 34. Complete System Boot Persistence, Reboot Resilience & Cold Boot Architecture
@@ -2597,16 +2663,20 @@ To guarantee that all system modifications, custom key bindings, zero-ad launche
                ├─► 1. Carrier Key-Block Neutralizer:
                │      Immediately clears Settings.Secure.jio_key_block & jio_block_activity
                │
-               ├─► 2. Instant Monet Home Launch:
+               ├─► 2. Voice Recognition Engine Anchor:
+               │      Anchors Settings.Secure.voice_recognition_service to com.stb.smartremote/.VoiceProxyService
+               │
+               ├─► 3. Instant Monet Home Launch:
                │      Launches com.klevico.monet/.HomeActivity
                │
-               ├─► 3. Starts Foreground Service:
+               ├─► 4. Starts Foreground Service:
                │      am startforegroundservice -n com.stb.smartremote/.RemoteKeyService (is_boot=true)
                │
                ▼
- [ RemoteKeyService onStartCommand v2.25 ]
+ [ RemoteKeyService onStartCommand v2.26 ]
                │
                ├─► START_STICKY: Automatically respawns if memory pressure occurs
+               ├─► Voice Recognition Engine Anchor: unblockJioKeys() permanently anchors VoiceProxyService
                ├─► DeviceIdle Whitelist: Exempt from battery optimization & App Standby
                ├─► ContentObserver: Permanently monitors and kills carrier key-block locks
                ├─► Logcat Event Thread: Captures hardware remote scancodes with zero latency
@@ -2644,6 +2714,8 @@ To guarantee that all system modifications, custom key bindings, zero-ad launche
    - **Record (`scanCode=167`)**: Screen recording global start/stop toggle
    - **Play/Pause (`scanCode=164`)**: Screen recording pause/resume toggle
    - **Profile (`scanCode=63`)**: Screen recording audio mode switch / Jio Settings
+6. **Voice Recognition Service Anchor Across Reboot**:
+   `settings get secure voice_recognition_service` permanently returns `com.stb.smartremote/.VoiceProxyService`. Both `BootReceiver` and `unblockJioKeys()` guarantee this setting is restored on every boot, ensuring third-party apps (SmartTube, Hotstar, browsers, keyboards) always have full access to Jio's cloud voice recognition engine and the physical BLE remote microphone.
 
 
 

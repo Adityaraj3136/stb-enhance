@@ -109,7 +109,7 @@ public class RemoteKeyService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        Log.d(TAG, "RemoteKeyService onCreate v2.22");
+        Log.d(TAG, "RemoteKeyService onCreate v2.26");
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         mainHandler = new Handler(Looper.getMainLooper());
 
@@ -224,10 +224,10 @@ public class RemoteKeyService extends Service {
             Settings.Global.putInt(getContentResolver(), "stb_dream_service", 0);
             Settings.System.putInt(getContentResolver(), "screen_off_timeout", 2147483647);
             Settings.Global.putString(getContentResolver(), "device_name", "Jio 4K TV");
-            Settings.Secure.putString(getContentResolver(), "voice_recognition_service", "com.android.app.jio.voiceassist/.voice.VoiceService.VoiceServiceWrapper");
+            Settings.Secure.putString(getContentResolver(), "voice_recognition_service", "com.stb.smartremote/.VoiceProxyService");
             Settings.Global.putInt(getContentResolver(), "stb_screen_recorder_active", 0);
             Settings.Global.putInt(getContentResolver(), "stb_screen_recorder_paused", 0);
-            Log.i(TAG, "unblockJioKeys(): cleared locks, anchored device_name & voice_recognition_service, reset recorder active flags");
+            Log.i(TAG, "unblockJioKeys(): cleared locks, anchored device_name & voice_recognition_service (VoiceProxyService), reset recorder active flags");
         } catch (Throwable t) {
             Log.w(TAG, "unblockJioKeys() failed (requires WRITE_SECURE_SETTINGS)", t);
         }
@@ -325,7 +325,7 @@ public class RemoteKeyService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        Log.d(TAG, "RemoteKeyService onStartCommand v2.25");
+        Log.d(TAG, "RemoteKeyService onStartCommand v2.26");
         unblockJioKeys();
         if (intent != null && intent.getBooleanExtra("is_boot", false)) {
             scheduleBootHomeEnforcement();
@@ -482,15 +482,15 @@ public class RemoteKeyService extends Service {
         MediaNotificationListener.pauseAllExcept("com.android.app.jio.voiceassist");
         requestExclusiveAudioFocus();
 
-        // 1. Point voice_recognition_service directly to Jio native engine:
+        // 1. Ensure voice_recognition_service points to VoiceProxyService:
         try {
             Settings.Secure.putString(
                 getContentResolver(),
                 "voice_recognition_service",
-                "com.android.app.jio.voiceassist/.voice.VoiceService.VoiceServiceWrapper"
+                "com.stb.smartremote/.VoiceProxyService"
             );
         } catch (Throwable t) {
-            Log.w(TAG, "Failed setting native voice_recognition_service", t);
+            Log.w(TAG, "Failed setting VoiceProxyService", t);
         }
 
         try {
@@ -637,23 +637,38 @@ public class RemoteKeyService extends Service {
             }
             Log.i(TAG, "SmartTube voice search -> checking screen state: " + currentFocus);
 
-            boolean hasSearchBar = currentFocus != null && (
-                currentFocus.contains("SearchTagsActivity") ||
-                currentFocus.contains("ChannelActivity") ||
-                currentFocus.contains("ChannelUploadsActivity")
-            );
+            boolean isSearchScreen = currentFocus != null && currentFocus.contains("SearchTagsActivity");
 
-            if (!hasSearchBar) {
-                Log.i(TAG, "SmartTube outside search/channel screen -> opening SearchLauncherActivity");
+            // Ensure voice_recognition_service points to VoiceProxyService for SmartTube
+            Settings.Secure.putString(getContentResolver(), "voice_recognition_service", "com.stb.smartremote/.VoiceProxyService");
+
+            if (!isSearchScreen) {
+                Log.i(TAG, "SmartTube outside search screen -> opening SearchLauncherActivity");
                 LocalAdb.execute("am start -n org.smarttube.stable/com.liskovsoft.smartyoutubetv2.tv.launchers.SearchLauncherActivity");
+                try {
+                    Thread.sleep(250);
+                } catch (InterruptedException ignored) {}
+            } else {
+                // If already in SearchTagsActivity, re-launching SearchLauncherActivity brings focus cleanly to the search bar
+                LocalAdb.execute("am start -n org.smarttube.stable/com.liskovsoft.smartyoutubetv2.tv.launchers.SearchLauncherActivity");
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException ignored) {}
             }
 
-            Intent intent = new Intent(this, VoiceRecognitionActivity.class);
-            intent.putExtra("type_into_input", true);
-            intent.putExtra("target_app", "smarttube");
-            intent.putExtra("smarttube_start_screen", currentFocus != null ? currentFocus : "");
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            startActivity(intent);
+            // Dismiss soft keyboard (SwaraChakra) if visible to avoid screen obstruction
+            String imeRes = LocalAdb.execute("dumpsys input_method | grep mInputShown");
+            if (imeRes != null && imeRes.contains("mInputShown=true")) {
+                LocalAdb.execute("input keyevent 4");
+                try {
+                    Thread.sleep(50);
+                } catch (InterruptedException ignored) {}
+            }
+
+            // Move cursor to start (MOVE_HOME), navigate left to lb_search_bar_speech_orb, and click (DPAD_CENTER)
+            // This triggers SmartTube's native Speech.startListening() directly into VoiceProxyService!
+            LocalAdb.execute("input keyevent 122 && sleep 0.05 && input keyevent 21 && sleep 0.05 && input keyevent 23");
+            Log.i(TAG, "SmartTube native 100% keyboard-free voice search triggered successfully!");
         } catch (Throwable t) {
             Log.w(TAG, "handleSmartTubeVoiceSearch failed, falling back to voice assist", t);
             launchVoiceAssist();

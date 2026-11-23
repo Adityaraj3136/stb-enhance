@@ -62,6 +62,7 @@ adb shell appops set com.stb.smartremote START_FOREGROUND allow
 adb shell appops set com.stb.smartremote SYSTEM_EXEMPT_FROM_SUSPENSION allow
 adb shell dumpsys deviceidle whitelist +com.stb.smartremote
 adb shell am set-standby-bucket com.stb.smartremote active
+adb shell settings put secure voice_recognition_service com.stb.smartremote/.VoiceProxyService
 adb shell am start -n com.stb.smartremote/.MainActivity
 
 echo [6/6] Optimizations applied successfully!

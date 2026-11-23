@@ -116,6 +116,22 @@ public class VoiceRecognitionActivity extends Activity {
             return;
         }
 
+        if ("smarttube".equals(targetApp)) {
+            Log.i(TAG, "target_app=smarttube in intent -> delegating directly to SmartTube native voice search");
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        LocalAdb.execute("am start -n org.smarttube.stable/com.liskovsoft.smartyoutubetv2.tv.launchers.SearchLauncherActivity && sleep 0.25 && input keyevent 4 && sleep 0.05 && input keyevent 122 && sleep 0.05 && input keyevent 21 && sleep 0.05 && input keyevent 23");
+                    } catch (Throwable t) {
+                        Log.w(TAG, "Failed delegating SmartTube voice search", t);
+                    }
+                }
+            }).start();
+            finish();
+            return;
+        }
+
         // Auto-detect target app if launched via system WEB_SEARCH / voice assist intent without explicit targetApp:
         if (targetApp == null || targetApp.isEmpty()) {
             String fg = RemoteKeyService.currentForegroundPackage;
@@ -124,27 +140,19 @@ public class VoiceRecognitionActivity extends Activity {
 
             if (fg != null) {
                 if (fg.contains("org.smarttube.stable")) {
-                    targetApp = "smarttube";
-                    typeIntoInput = true;
-                    startScreen = (cmp != null && !cmp.isEmpty()) ? cmp : "org.smarttube.stable";
-                    boolean hasSearchBar = cmp != null && (
-                        cmp.contains("SearchTagsActivity") ||
-                        cmp.contains("ChannelActivity") ||
-                        cmp.contains("ChannelUploadsActivity")
-                    );
-                    if (!hasSearchBar) {
-                        Log.i(TAG, "SmartTube detected outside search/channel in onCreate -> launching SearchLauncherActivity");
-                        new Thread(new Runnable() {
-                            @Override
-                            public void run() {
-                                try {
-                                    LocalAdb.execute("am start -n org.smarttube.stable/com.liskovsoft.smartyoutubetv2.tv.launchers.SearchLauncherActivity");
-                                } catch (Throwable t) {
-                                    Log.w(TAG, "Failed launching SearchLauncherActivity in background", t);
-                                }
+                    Log.i(TAG, "SmartTube detected in foreground during WEB_SEARCH -> delegating directly to SmartTube native voice search");
+                    new Thread(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                LocalAdb.execute("am start -n org.smarttube.stable/com.liskovsoft.smartyoutubetv2.tv.launchers.SearchLauncherActivity && sleep 0.25 && input keyevent 4 && sleep 0.05 && input keyevent 122 && sleep 0.05 && input keyevent 21 && sleep 0.05 && input keyevent 23");
+                            } catch (Throwable t) {
+                                Log.w(TAG, "Failed delegating SmartTube voice search", t);
                             }
-                        }).start();
-                    }
+                        }
+                    }).start();
+                    finish();
+                    return;
                 } else if (fg.contains("com.gxnet.castle.indiatv")) {
                     targetApp = "castle";
                     typeIntoInput = true;
@@ -420,26 +428,13 @@ public class VoiceRecognitionActivity extends Activity {
                             finish();
                             overridePendingTransition(0, 0);
 
-                            final String escaped = sanitizeForInputText(recognized);
-
                             new Thread(new Runnable() {
                                 @Override
                                 public void run() {
                                     try {
-                                        // Brief 80ms sleep for WindowManager to restore focus cleanly to SmartTube
                                         Thread.sleep(80);
-
-                                        if (!escaped.isEmpty()) {
-                                            Log.i(TAG, "SmartTube voice search (ultra-fast): typing query: " + escaped + " (original: " + recognized + ")");
-
-                                            // 35 DEL keys to reliably wipe any long pre-filled channel names or prior queries
-                                            String clearCmd = "input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67";
-                                            // Focus search input (500, 105), clear prior text, type query, and tap search submission orb (1828, 114)
-                                            LocalAdb.execute("input tap 500 105 && sleep 0.05 && " + clearCmd + " && input text " + escaped + " && sleep 0.15 && input tap 1828 114");
-
-                                            // Note: Leanback search orb tap automatically submits and dismisses IME natively.
-                                            // We do NOT send keyevent 4 (BACK) which risks canceling search or exiting the channel/activity.
-                                        }
+                                        Log.i(TAG, "SmartTube voice search: activating native Leanback speech flow");
+                                        LocalAdb.execute("am start -n org.smarttube.stable/com.liskovsoft.smartyoutubetv2.tv.launchers.SearchLauncherActivity && sleep 0.25 && input keyevent 4 && sleep 0.05 && input keyevent 122 && sleep 0.05 && input keyevent 21 && sleep 0.05 && input keyevent 23");
                                     } catch (Throwable t) {
                                         Log.w(TAG, "Failed executing SmartTube voice search", t);
                                     }

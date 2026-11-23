@@ -16,11 +16,12 @@ public class BootReceiver extends BroadcastReceiver {
         String action = (intent != null ? intent.getAction() : "null");
         Log.i(TAG, "BootReceiver received action: " + action);
 
-        // 1. Immediately clear carrier key blocking locks
+        // 1. Immediately clear carrier key blocking locks & set voice proxy
         try {
             Settings.Secure.putString(context.getContentResolver(), "jio_key_block", "");
             Settings.Secure.putString(context.getContentResolver(), "jio_block_activity", "");
-            Log.i(TAG, "BootReceiver: cleared jio_key_block locks");
+            Settings.Secure.putString(context.getContentResolver(), "voice_recognition_service", "com.stb.smartremote/.VoiceProxyService");
+            Log.i(TAG, "BootReceiver: cleared jio_key_block locks & anchored VoiceProxyService");
         } catch (Throwable t) {
             Log.w(TAG, "BootReceiver: could not clear jio_key_block directly", t);
         }
