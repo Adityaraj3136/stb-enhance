@@ -11,7 +11,7 @@ The Reliance Jio Set-Top Box (**JMSB200A**, Amlogic S905X3, 2GB RAM, Android 11 
 - ❌ **Carrier button locks** (`Settings.Secure.jio_key_block`) redirecting remote buttons to bloated or dead services.
 - ❌ **The "Button Mapper" trap:** Remapping keys via standard Accessibility Services breaks Android's input pipeline—introducing lag and completely destroying continuous volume hold-to-ramp.
 
-Over the past few weeks, I reverse-engineered the box's input pipeline and built an autonomous, zero-accessibility background framework (**`SmartRemoteService` v2.32**). 
+Over the past few weeks, I reverse-engineered the box's input pipeline and built an autonomous, zero-accessibility background framework (**`SmartRemoteService` v2.36**). 
 
 Here is what this box can do now:
 1. **0.0-Second Boot to Home:** Cold boots directly into clean, ad-free **Monet Launcher** (`com.klevico.monet`) with zero carrier ads.
@@ -23,7 +23,8 @@ Here is what this box can do now:
    - **Castle TV:** Auto-types voice queries, submits search, dismisses keyboard, and snaps focus to Banner 1.
    - **Disney+ Hotstar:** Direct hold-to-talk speech orb trigger.
 5. **Hardware Screen Recording:** Dedicated STB screen recorder triggered by remote mic voice commands or physical buttons (Record = `scancode 167`, Play/Pause = `scancode 164`).
-6. **100% Cold Boot Persistence:** Runs with `BootReceiver` (Priority 1000, `directBootAware`), surviving cold boots, power cuts, and quickboot wakeups without PC tethering.
+6. **Restored Official Google Cast v1.68:** Restored official `com.google.android.apps.mediashell` v1.68 + `CastDiscoverySwitch` v1.7 with clean physical BACK teardown and zero reconnect black screens.
+7. **100% Cold Boot Persistence:** Runs with `BootReceiver` (Priority 1000, `directBootAware`), surviving cold boots, power cuts, and quickboot wakeups without PC tethering.
 
 ---
 
