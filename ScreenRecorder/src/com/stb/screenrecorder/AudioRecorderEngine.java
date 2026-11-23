@@ -37,6 +37,11 @@ public class AudioRecorderEngine {
 
     private volatile int mActiveAudioMode = MODE_INTERNAL_ONLY;
 
+    // Hardware Bluetooth SCO link negotiation grace period & de-click ramp
+    private volatile int mMicDiscardSamplesRemaining = 0; // Samples to drop during hardware SCO link setup (~1.2s)
+    private volatile int mMicRampSamplesRemaining = 0;    // Samples for smooth linear fade-in (~150ms)
+    private volatile int mMicTotalRampSamples = 1;
+
     private AudioRecord mInternalRecord;
     private AudioRecord mMicRecord;
     private int mMicSampleRate = 16000;
@@ -94,10 +99,23 @@ public class AudioRecorderEngine {
         Log.i(TAG, "setAudioMode: transitioning from " + mActiveAudioMode + " to " + mode);
         mActiveAudioMode = mode;
         if (mode == MODE_BLUETOOTH_MIC_AND_INTERNAL) {
+            resetMicWarmup();
             ensureMicStarted();
         } else {
             pauseMic();
         }
+    }
+
+    private void resetMicWarmup() {
+        // Discard 1.200s of Bluetooth SCO link negotiation noise / uninitialized HAL DMA buffers
+        int rate = (mMicSampleRate > 0) ? mMicSampleRate : 16000;
+        mMicDiscardSamplesRemaining = (int) (rate * 1.2f); // ~19200 samples @ 16kHz
+        mMicTotalRampSamples = Math.max(1, (int) (rate * 0.15f)); // 150ms smooth fade-in ramp
+        mMicRampSamplesRemaining = mMicTotalRampSamples;
+        if (mMicQueue != null) {
+            mMicQueue.clear();
+        }
+        Log.i(TAG, "resetMicWarmup: configured " + mMicDiscardSamplesRemaining + " discard samples + " + mMicTotalRampSamples + " ramp samples");
     }
 
     public synchronized void ensureMicStarted() {
@@ -279,6 +297,7 @@ public class AudioRecorderEngine {
             }
 
             if (mActiveAudioMode == MODE_BLUETOOTH_MIC_AND_INTERNAL && mMicRecord != null) {
+                resetMicWarmup();
                 mMicRecord.startRecording();
                 mMicCaptureThread = new Thread(this::micCaptureLoop, "MicCaptureThread");
                 mMicCaptureThread.start();
@@ -320,26 +339,54 @@ public class AudioRecorderEngine {
             if (mMicRecord == null) break;
             int read = mMicRecord.read(rawBuf, 0, rawBuf.length);
             if (read > 0) {
-                totalSamplesRead += read;
+                // 1. Hardware Bluetooth SCO warmup: drop initial 1.2s of dirty PCM noise
+                int offset = 0;
+                int validSamples = read;
+
+                if (mMicDiscardSamplesRemaining > 0) {
+                    int toDiscard = Math.min(validSamples, mMicDiscardSamplesRemaining);
+                    mMicDiscardSamplesRemaining -= toDiscard;
+                    offset += toDiscard;
+                    validSamples -= toDiscard;
+                    if (mMicDiscardSamplesRemaining == 0) {
+                        Log.i(TAG, "Bluetooth SCO hardware warmup complete: discarded dirty handshake samples cleanly");
+                    }
+                    if (validSamples <= 0) {
+                        continue;
+                    }
+                }
+
+                // 2. Smooth volume fade-in ramp (150ms de-click / de-pop)
+                if (mMicRampSamplesRemaining > 0) {
+                    for (int i = 0; i < validSamples; i++) {
+                        if (mMicRampSamplesRemaining > 0) {
+                            float factor = 1.0f - ((float) mMicRampSamplesRemaining / mMicTotalRampSamples);
+                            rawBuf[offset + i] = (short) (rawBuf[offset + i] * factor);
+                            mMicRampSamplesRemaining--;
+                        }
+                    }
+                }
+
+                totalSamplesRead += validSamples;
                 long now = System.currentTimeMillis();
                 if (now - lastLogTime >= 4000) {
                     short maxAmp = 0;
-                    for (int i = 0; i < read; i++) {
-                        short a = (short) Math.abs(rawBuf[i]);
+                    for (int i = 0; i < validSamples; i++) {
+                        short a = (short) Math.abs(rawBuf[offset + i]);
                         if (a > maxAmp) maxAmp = a;
                     }
-                    Log.i(TAG, "Mic actively capturing: total=" + totalSamplesRead + ", chunk=" + read + ", maxAmp=" + maxAmp);
+                    Log.i(TAG, "Mic actively capturing: total=" + totalSamplesRead + ", chunk=" + validSamples + ", maxAmp=" + maxAmp);
                     lastLogTime = now;
                 }
 
                 if (needsUpsample) {
                     // 16kHz -> 48kHz 3x high-fidelity Catmull-Rom cubic interpolation
                     int upIdx = 0;
-                    for (int i = 0; i < read; i++) {
+                    for (int i = 0; i < validSamples; i++) {
                         p0 = p1;
                         p1 = p2;
                         p2 = p3;
-                        p3 = rawBuf[i];
+                        p3 = rawBuf[offset + i];
 
                         // Catmull-Rom cubic spline interpolation at t = 1/3 and t = 2/3
                         int y1 = (-2 * p0 + 23 * p1 + 7 * p2 - 2 * p3) / 26;
@@ -358,7 +405,13 @@ public class AudioRecorderEngine {
                     }
                 } else {
                     if (mMicQueue != null) {
-                        mMicQueue.write(rawBuf, read);
+                        if (offset == 0) {
+                            mMicQueue.write(rawBuf, validSamples);
+                        } else {
+                            short[] slice = new short[validSamples];
+                            System.arraycopy(rawBuf, offset, slice, 0, validSamples);
+                            mMicQueue.write(slice, validSamples);
+                        }
                     }
                 }
             } else if (read < 0) {
@@ -429,7 +482,7 @@ public class AudioRecorderEngine {
             if (framesRead <= 0) continue;
 
             // Audio Mixing Logic:
-            boolean isMicActive = (mActiveAudioMode == MODE_BLUETOOTH_MIC_AND_INTERNAL && mMicQueue != null);
+            boolean isMicActive = (mActiveAudioMode == MODE_BLUETOOTH_MIC_AND_INTERNAL && mMicQueue != null && mMicDiscardSamplesRemaining <= 0);
 
             if (hasInternal && isMicActive) {
                 // Bluetooth mode: capture mic AND internal audio into video recording!

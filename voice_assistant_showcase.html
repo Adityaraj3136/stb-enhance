@@ -396,7 +396,7 @@
       display: flex;
       gap: 10px;
       overflow-x: auto;
-      padding: 10px 48px 14px 48px;
+      padding: 8px 48px 8px 48px;
       scroll-behavior: smooth;
       width: 100%;
       cursor: grab;
@@ -411,24 +411,27 @@
       cursor: grabbing;
     }
 
-    /* Modern Sleek Scrollbar */
+    /* Clean, Modern Invisible Scrollbar: No native browser arrows or tracks */
+    .tab-bar {
+      scrollbar-width: none !important; /* Firefox */
+      -ms-overflow-style: none !important; /* IE/Edge */
+      -webkit-overflow-scrolling: touch;
+    }
     .tab-bar::-webkit-scrollbar {
-      height: 6px;
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+    .tab-bar::-webkit-scrollbar-button {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
     }
     .tab-bar::-webkit-scrollbar-track {
-      background: rgba(255, 255, 255, 0.04);
-      border-radius: 10px;
-      margin: 0 48px;
+      display: none !important;
     }
     .tab-bar::-webkit-scrollbar-thumb {
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.45), rgba(59, 130, 246, 0.55));
-      border-radius: 10px;
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      transition: background 0.2s ease, box-shadow 0.2s ease;
-    }
-    .tab-bar::-webkit-scrollbar-thumb:hover {
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.85), rgba(59, 130, 246, 0.95));
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+      display: none !important;
     }
 
     .tab-nav-btn {
@@ -1754,7 +1757,7 @@
     {
         "id": "home-launcher",
         "category": "system",
-        "tabLabel": "Monet Home",
+        "tabLabel": "Monet Launcher",
         "img": "./showcase_images/home_launcher.png",
         "tag": "MODE: MONET_HOME_CLEAN",
         "badge": "Clean Home",
@@ -1785,7 +1788,7 @@
     {
         "id": "assistant-overlay",
         "category": "system",
-        "tabLabel": "Voice Overlay",
+        "tabLabel": "Monet Assistant",
         "img": "./showcase_images/assistant_overlay.png",
         "tag": "MODE: DEFAULT_HOME_ASSISTANT",
         "badge": "Voice Overlay",
@@ -1816,7 +1819,7 @@
     {
         "id": "system-home-grid",
         "category": "system",
-        "tabLabel": "App Drawer",
+        "tabLabel": "System App Grid",
         "img": "./showcase_images/home.png",
         "tag": "MODE: LEANBACK_APP_DRAWER",
         "badge": "App Grid",
@@ -1847,7 +1850,7 @@
     {
         "id": "cast-switch-ui",
         "category": "system",
-        "tabLabel": "Cast Switch",
+        "tabLabel": "Google Cast",
         "img": "./showcase_images/cast_toggle_screen.png",
         "tag": "MODE: GOOGLE_CAST_DISCOVERY_SWITCH",
         "badge": "Cast Switch",
@@ -1909,7 +1912,7 @@
     {
         "id": "st-listening",
         "category": "smarttube",
-        "tabLabel": "Speech Orb",
+        "tabLabel": "SmartTube Voice",
         "img": "./showcase_images/st_listening_live.png",
         "tag": "MODE: SMARTTUBE_NATIVE_ORB",
         "badge": "Speech Orb",
@@ -1940,7 +1943,7 @@
     {
         "id": "st-results",
         "category": "smarttube",
-        "tabLabel": "Search Grid",
+        "tabLabel": "SmartTube Search",
         "img": "./showcase_images/st_search_results.png",
         "tag": "MODE: SMARTTUBE_RESULTS_GRID",
         "badge": "Search Grid",
@@ -1971,7 +1974,7 @@
     {
         "id": "st-player",
         "category": "smarttube",
-        "tabLabel": "4K Player",
+        "tabLabel": "SmartTube 4K Player",
         "img": "./showcase_images/st_video_player.png",
         "tag": "MODE: SMARTTUBE_4K_PLAYER",
         "badge": "4K Player",
@@ -2002,7 +2005,7 @@
     {
         "id": "st-music-query",
         "category": "smarttube",
-        "tabLabel": "Voice Grid",
+        "tabLabel": "SmartTube Music Grid",
         "img": "./showcase_images/st_oppenheimer.png",
         "tag": "MODE: SMARTTUBE_VOICE_QUERY_GRID",
         "badge": "Voice Grid",
@@ -2033,7 +2036,7 @@
     {
         "id": "st-player-menu",
         "category": "smarttube",
-        "tabLabel": "Player Controls",
+        "tabLabel": "SmartTube Controls",
         "img": "./showcase_images/st_player_menu.png",
         "tag": "MODE: SMARTTUBE_IN_PLAYER_CONTROLS",
         "badge": "Controls OSD",
@@ -2064,7 +2067,7 @@
     {
         "id": "st-sidebar",
         "category": "smarttube",
-        "tabLabel": "Channel Sidebar",
+        "tabLabel": "SmartTube Sidebar",
         "img": "./showcase_images/st_sidebar.png",
         "tag": "MODE: SMARTTUBE_NAV_DRAWER",
         "badge": "Navigation Rail",
@@ -2095,7 +2098,7 @@
     {
         "id": "jtv-guide",
         "category": "livetv",
-        "tabLabel": "551 Ch. Guide",
+        "tabLabel": "Live TV Guide",
         "img": "./showcase_images/jtv_guide.png",
         "tag": "MODE: LIVE_TV_GUIDE_NAV",
         "badge": "Channel Guide",
@@ -2126,7 +2129,7 @@
     {
         "id": "jtv-speak",
         "category": "livetv",
-        "tabLabel": "Mic Bridge",
+        "tabLabel": "Live TV Voice Search",
         "img": "./showcase_images/jtv_screen_speak.png",
         "tag": "MODE: IN_APP_SPEAK_INTENT_GUARD",
         "badge": "Speak Intent",
@@ -2157,7 +2160,7 @@
     {
         "id": "jtv-voice-results",
         "category": "livetv",
-        "tabLabel": "Voice Results",
+        "tabLabel": "Live TV Results",
         "img": "./showcase_images/jtv_screen_current.png",
         "tag": "MODE: LIVE_TV_VOICE_SEARCH_RESULTS",
         "badge": "Search Results",
@@ -2188,7 +2191,7 @@
     {
         "id": "hotstar-browse",
         "category": "hotstar",
-        "tabLabel": "Hotstar Browse",
+        "tabLabel": "Hotstar Catalog",
         "img": "./showcase_images/hotstar_browse.png",
         "tag": "MODE: HOTSTAR_CATALOG_BROWSE",
         "badge": "OTT Catalog",
@@ -2219,7 +2222,7 @@
     {
         "id": "hotstar-listen",
         "category": "hotstar",
-        "tabLabel": "Mic Bridge",
+        "tabLabel": "Hotstar Voice Bridge",
         "img": "./showcase_images/hotstar_listening.png",
         "tag": "MODE: HOTSTAR_HOLD_TO_TALK",
         "badge": "Hold-to-Talk",
@@ -2250,7 +2253,7 @@
     {
         "id": "hotstar-results",
         "category": "hotstar",
-        "tabLabel": "Voice Posters",
+        "tabLabel": "Hotstar Results",
         "img": "./showcase_images/hotstar_after_voice.png",
         "tag": "MODE: HOTSTAR_SEARCH_RESULTS",
         "badge": "Search Results",
@@ -2281,7 +2284,7 @@
     {
         "id": "hotstar-combo",
         "category": "hotstar",
-        "tabLabel": "Carousel Nav",
+        "tabLabel": "Hotstar Multi-Row",
         "img": "./showcase_images/hotstar_combo_test.png",
         "tag": "MODE: HOTSTAR_COMBO_NAVIGATION",
         "badge": "Multi-Row Nav",
@@ -2312,7 +2315,7 @@
     {
         "id": "castle-va",
         "category": "castle",
-        "tabLabel": "Castle Voice",
+        "tabLabel": "Castle TV Search",
         "img": "./showcase_images/castle_va_active.png",
         "tag": "MODE: CASTLE_TV_AUTO_SEARCH",
         "badge": "Auto Search",
@@ -2343,7 +2346,7 @@
     {
         "id": "castle-movie",
         "category": "castle",
-        "tabLabel": "Movie Details",
+        "tabLabel": "Castle TV Details",
         "img": "./showcase_images/castle_movie_page.png",
         "tag": "MODE: CASTLE_TV_MOVIE_DETAILS",
         "badge": "Stream Details",
@@ -2374,7 +2377,7 @@
     {
         "id": "castle-vikram",
         "category": "castle",
-        "tabLabel": "Vikram Movie",
+        "tabLabel": "Castle TV Vikram",
         "img": "./showcase_images/castle_vikram.png",
         "tag": "MODE: CASTLE_TV_TITLE_VIKRAM",
         "badge": "Multi-Server",
@@ -2522,7 +2525,7 @@
         const btn = document.createElement('button');
         btn.className = `tab-btn ${index === 0 ? 'active' : ''}`;
         btn.setAttribute('onclick', `switchTab(${index})`);
-        const labelText = item.tabLabel || item.title.split(' ').slice(0, 2).join(' ');
+        const labelText = item.tabLabel || item.title;
         btn.innerHTML = `
           <span>${labelText}</span>
           <span class="tab-badge">${item.badge}</span>

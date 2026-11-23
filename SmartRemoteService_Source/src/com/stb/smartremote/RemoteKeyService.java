@@ -713,108 +713,32 @@ public class RemoteKeyService extends Service {
         }
     }
 
+    private boolean isScreenRecordingActive() {
+        try {
+            return Settings.Global.getInt(getContentResolver(), "stb_screen_recorder_active", 0) == 1;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     private void showCastStatusPopup(final String title, final String subtitle, final boolean isConnecting) {
+        // Never show popups or overlays when Cast starts: allows zero-distortion hardware video decoding
+        // and crystal-clear screen recording without WindowManager surface conflicts.
+        if (isConnecting) return;
+
+        // Suppress toasts/popups during active screen recordings to preserve 100% clean video
+        if (isScreenRecordingActive()) return;
+
         mainHandler.post(new Runnable() {
             @Override
             public void run() {
                 try {
-                    // 1. Toast fallback for universal display
                     Toast.makeText(getApplicationContext(), title + (subtitle != null ? " - " + subtitle : ""), Toast.LENGTH_SHORT).show();
-
-                    // 2. High-definition TV HUD Overlay via WindowManager
-                    final WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE);
-                    if (wm == null) return;
-
-                    final LinearLayout container = new LinearLayout(RemoteKeyService.this);
-                    container.setOrientation(LinearLayout.HORIZONTAL);
-                    container.setGravity(Gravity.CENTER_VERTICAL);
-
-                    int padH = dpToPx(24);
-                    int padV = dpToPx(12);
-                    container.setPadding(padH, padV, padH, padV);
-
-                    GradientDrawable gd = new GradientDrawable();
-                    gd.setColor(0xE60A101D); // Translucent obsidian navy
-                    gd.setCornerRadius(dpToPx(30));
-                    int strokeColor = isConnecting ? 0xFF38BDF8 : 0xFF10B981; // Cyan when connected, Emerald when ended
-                    gd.setStroke(dpToPx(2), strokeColor);
-                    container.setBackground(gd);
-                    container.setElevation(dpToPx(12));
-
-                    // Icon view
-                    TextView iconView = new TextView(RemoteKeyService.this);
-                    iconView.setText(isConnecting ? "📺" : "🔄");
-                    iconView.setTextSize(22);
-                    iconView.setPadding(0, 0, dpToPx(12), 0);
-                    container.addView(iconView);
-
-                    // Text column
-                    LinearLayout textCol = new LinearLayout(RemoteKeyService.this);
-                    textCol.setOrientation(LinearLayout.VERTICAL);
-
-                    TextView titleView = new TextView(RemoteKeyService.this);
-                    titleView.setText(title);
-                    titleView.setTextColor(0xFFFFFFFF);
-                    titleView.setTextSize(15);
-                    titleView.setTypeface(Typeface.DEFAULT_BOLD);
-                    textCol.addView(titleView);
-
-                    if (subtitle != null && !subtitle.isEmpty()) {
-                        TextView subView = new TextView(RemoteKeyService.this);
-                        subView.setText(subtitle);
-                        subView.setTextColor(0xFF94A3B8); // Slate text
-                        subView.setTextSize(12);
-                        textCol.addView(subView);
-                    }
-                    container.addView(textCol);
-
-                    int layoutType = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ?
-                            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY :
-                            WindowManager.LayoutParams.TYPE_SYSTEM_ALERT;
-
-                    final WindowManager.LayoutParams params = new WindowManager.LayoutParams(
-                            WindowManager.LayoutParams.WRAP_CONTENT,
-                            WindowManager.LayoutParams.WRAP_CONTENT,
-                            layoutType,
-                            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
-                            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE |
-                            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-                            PixelFormat.TRANSLUCENT
-                    );
-
-                    params.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-                    params.y = dpToPx(44); // 44dp from top of TV screen
-
-                    container.setAlpha(0f);
-                    wm.addView(container, params);
-                    container.animate().alpha(1f).setDuration(220).start();
-
-                    mainHandler.postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            try {
-                                container.animate().alpha(0f).setDuration(280).withEndAction(new Runnable() {
-                                    @Override
-                                    public void run() {
-                                        try {
-                                            wm.removeView(container);
-                                        } catch (Throwable ignored) {}
-                                    }
-                                }).start();
-                            } catch (Throwable t) {
-                                try { wm.removeView(container); } catch (Throwable ignored) {}
-                            }
-                        }
-                    }, 2800);
                 } catch (Throwable t) {
-                    Log.w(TAG, "Failed showing cast status popup", t);
+                    Log.w(TAG, "Failed showing cast status toast", t);
                 }
             }
         });
-    }
-
-    private int dpToPx(int dp) {
-        return (int) (dp * getResources().getDisplayMetrics().density + 0.5f);
     }
 
     private void exitCastToHome() {
@@ -1037,7 +961,7 @@ public class RemoteKeyService extends Service {
         workerThread = new Thread(new Runnable() {
             @Override
             public void run() {
-                Log.i(TAG, "RemoteKeyService monitor thread started v2.39");
+                Log.i(TAG, "RemoteKeyService monitor thread started v2.40");
                 while (isRunning) {
                     Process process = null;
                     BufferedReader reader = null;
@@ -1213,7 +1137,6 @@ public class RemoteKeyService extends Service {
                                 isCastSessionActive = true;
                                 castSessionStartTime = SystemClock.uptimeMillis();
                                 Log.i(TAG, ">>> Incoming Cast session started! Launching CastSessionWatcher... <<<");
-                                showCastStatusPopup("Google Cast Connected", "Streaming screen to TV", true);
                                 handleIncomingCastAttempt();
                                 startCastSessionWatcher();
                             }
