@@ -23,10 +23,14 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.util.Xml;
 import org.xmlpull.v1.XmlPullParser;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.StringReader;
 import java.util.ArrayList;
+import java.util.List;
 
 public class VoiceRecognitionActivity extends Activity {
     private static final String TAG = "VoiceActivity";
@@ -42,6 +46,7 @@ public class VoiceRecognitionActivity extends Activity {
     private Handler handler;
     private boolean isFinished = false;
     private boolean typeIntoInput = false;
+    private boolean isAssistantMode = false;
     private String callingPackage = null;
     private String targetApp = null;
     private String startScreen = null;
@@ -74,6 +79,7 @@ public class VoiceRecognitionActivity extends Activity {
         callingPackage = getCallingPackage();
         if (startingIntent != null) {
             typeIntoInput = startingIntent.getBooleanExtra("type_into_input", false);
+            isAssistantMode = startingIntent.getBooleanExtra("is_assistant_mode", false);
             targetApp = startingIntent.getStringExtra("target_app");
             startScreen = startingIntent.getStringExtra("castle_start_screen");
             if (startScreen == null) {
@@ -82,6 +88,7 @@ public class VoiceRecognitionActivity extends Activity {
         }
         if (callingPackage != null && !callingPackage.equals(getPackageName())) {
             typeIntoInput = false;
+            isAssistantMode = false;
             Log.i(TAG, "VoiceRecognitionActivity invoked by callingPackage=" + callingPackage + " via startActivityForResult -> typeIntoInput forced to false");
         }
 
@@ -237,14 +244,22 @@ public class VoiceRecognitionActivity extends Activity {
         dialog.setBackground(bg);
 
         title = new TextView(this);
-        title.setText("Listening from Remote Mic...");
+        if (isAssistantMode) {
+            title.setText("Smart Voice Assistant");
+        } else {
+            title.setText("Listening from Remote Mic...");
+        }
         title.setTextSize(22);
         title.setTextColor(Color.WHITE);
         title.setGravity(Gravity.CENTER);
         dialog.addView(title);
 
         statusText = new TextView(this);
-        statusText.setText("Speak now into your remote control");
+        if (isAssistantMode) {
+            statusText.setText("Speak: 'Open Hotstar', 'Pause', 'Next', 'Home'...");
+        } else {
+            statusText.setText("Speak now into your remote control");
+        }
         statusText.setTextSize(16);
         statusText.setTextColor(Color.parseColor("#94A3B8"));
         statusText.setGravity(Gravity.CENTER);
@@ -374,6 +389,11 @@ public class VoiceRecognitionActivity extends Activity {
                             return;
                         }
 
+                        // Universal Voice Command Execution (Open apps, Media controls, Volume, System navigation):
+                        if (executeVoiceCommand(recognized)) {
+                            return;
+                        }
+
                         if (targetApp == null && getIntent() != null) {
                             targetApp = getIntent().getStringExtra("target_app");
                         }
@@ -483,6 +503,10 @@ public class VoiceRecognitionActivity extends Activity {
                                     }
 
                                     if (!shouldType) {
+                                        if (isAssistantMode || (focus == null || focus.contains("com.klevico.monet"))) {
+                                            Log.i(TAG, "Assistant mode fallback: searching SmartTube for: " + recognized);
+                                            launchSmartTubeSearch(recognized);
+                                        }
                                         return;
                                     }
 
@@ -765,6 +789,307 @@ public class VoiceRecognitionActivity extends Activity {
             prev = curr;
         }
         return prev[s2.length()];
+    }
+
+    private void showActionFeedback(final String status, final String titleText) {
+        handler.post(new Runnable() {
+            @Override
+            public void run() {
+                if (title != null && titleText != null) title.setText(titleText);
+                if (statusText != null && status != null) statusText.setText(status);
+                if (waveText != null) waveText.setVisibility(View.GONE);
+            }
+        });
+    }
+
+    private void runShell(final String cmd) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    LocalAdb.execute(cmd);
+                } catch (Throwable t) {
+                    Log.w(TAG, "Failed running shell cmd: " + cmd, t);
+                }
+            }
+        }).start();
+    }
+
+    private void dismissAfterDelay(long delayMs) {
+        isFinished = true;
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                finish();
+                overridePendingTransition(0, 0);
+            }
+        }, delayMs);
+    }
+
+    private void launchSmartTubeSearch(final String query) {
+        showActionFeedback("Searching SmartTube for \"" + query + "\"...", "SmartTube Search");
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    String esc = sanitizeForInputText(query);
+                    LocalAdb.execute("am start -n org.smarttube.stable/com.liskovsoft.smartyoutubetv2.tv.launchers.SearchLauncherActivity && sleep 0.35 && input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 && input text " + esc + " && sleep 0.15 && input tap 1828 114");
+                } catch (Throwable t) {
+                    Log.w(TAG, "Failed launching SmartTube search", t);
+                }
+            }
+        }).start();
+        dismissAfterDelay(1200);
+    }
+
+    private void launchAppFeedback(String name, final String pkg, final String cls) {
+        showActionFeedback("Opening " + name + "...", name);
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    if (cls != null && !cls.isEmpty()) {
+                        LocalAdb.execute("am start -n " + pkg + "/" + cls);
+                    } else {
+                        Intent launchIntent = getPackageManager().getLaunchIntentForPackage(pkg);
+                        if (launchIntent != null) {
+                            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                            startActivity(launchIntent);
+                        } else {
+                            LocalAdb.execute("monkey -p " + pkg + " -c android.intent.category.LAUNCHER 1");
+                        }
+                    }
+                } catch (Throwable t) {
+                    Log.w(TAG, "Failed launching app " + pkg, t);
+                }
+            }
+        }).start();
+        dismissAfterDelay(800);
+    }
+
+    private String findInstalledAppPackage(String target) {
+        if (target == null || target.trim().isEmpty()) return null;
+        String cleanTarget = target.trim().toLowerCase().replaceAll("[^a-z0-9]", "");
+        try {
+            PackageManager pm = getPackageManager();
+            Intent mainIntent = new Intent(Intent.ACTION_MAIN, null);
+            mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
+            List<ResolveInfo> apps = pm.queryIntentActivities(mainIntent, 0);
+
+            Intent leanbackIntent = new Intent(Intent.ACTION_MAIN, null);
+            leanbackIntent.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
+            List<ResolveInfo> lbApps = pm.queryIntentActivities(leanbackIntent, 0);
+            if (lbApps != null) {
+                apps.addAll(lbApps);
+            }
+
+            for (ResolveInfo ri : apps) {
+                if (ri.activityInfo == null || ri.activityInfo.packageName == null) continue;
+                CharSequence labelSeq = ri.loadLabel(pm);
+                if (labelSeq != null) {
+                    String label = labelSeq.toString().toLowerCase().replaceAll("[^a-z0-9]", "");
+                    if (label.equals(cleanTarget) || label.contains(cleanTarget) || cleanTarget.contains(label)) {
+                        return ri.activityInfo.packageName;
+                    }
+                }
+                String pkg = ri.activityInfo.packageName.toLowerCase().replaceAll("[^a-z0-9]", "");
+                if (pkg.contains(cleanTarget)) {
+                    return ri.activityInfo.packageName;
+                }
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "Error querying installed apps", t);
+        }
+        return null;
+    }
+
+    private String getAppLabel(String pkg) {
+        try {
+            PackageManager pm = getPackageManager();
+            ApplicationInfo ai = pm.getApplicationInfo(pkg, 0);
+            CharSequence label = pm.getApplicationLabel(ai);
+            if (label != null) return label.toString();
+        } catch (Throwable ignored) {}
+        return pkg;
+    }
+
+    private boolean executeVoiceCommand(String rawQuery) {
+        if (rawQuery == null || rawQuery.trim().isEmpty()) return false;
+        String q = rawQuery.trim().toLowerCase();
+
+        // Strip polite prefixes:
+        if (q.startsWith("please ")) q = q.substring(7).trim();
+        if (q.startsWith("can you ")) q = q.substring(8).trim();
+        if (q.startsWith("could you ")) q = q.substring(10).trim();
+
+        // 1. MEDIA CONTROLS
+        if (q.equals("pause") || q.equals("stop") || q.startsWith("pause ") || q.startsWith("stop ") ||
+            q.equals("pause music") || q.equals("pause video") || q.equals("pause playback") || q.equals("freeze")) {
+            showActionFeedback("Pausing playback...", "Media Paused");
+            runShell("input keyevent 127 || input keyevent 85");
+            dismissAfterDelay(900);
+            return true;
+        }
+
+        if (q.equals("play") || q.equals("resume") || q.startsWith("resume ") || q.equals("continue") ||
+            q.equals("unpause") || q.equals("play music") || q.equals("play video") || q.equals("start playback")) {
+            showActionFeedback("Resuming playback...", "Media Playing");
+            runShell("input keyevent 126 || input keyevent 85");
+            dismissAfterDelay(900);
+            return true;
+        }
+
+        // Special case: "play <content>" (e.g. "play Arijit Singh" or "play latest news"):
+        if (q.startsWith("play ") && q.length() > 5) {
+            String sub = q.substring(5).trim();
+            if (!sub.equals("music") && !sub.equals("video") && !sub.equals("song") && !sub.equals("playback")) {
+                launchSmartTubeSearch(sub);
+                return true;
+            }
+        }
+
+        if (q.contains("next") || q.equals("skip") || q.equals("next track") || q.equals("next song") ||
+            q.equals("next video") || q.equals("next music") || q.equals("play next") || q.equals("play next music") || q.equals("play next song")) {
+            showActionFeedback("Playing next...", "Next Track");
+            runShell("input keyevent 87");
+            dismissAfterDelay(900);
+            return true;
+        }
+
+        if (q.contains("previous") || q.equals("prev") || q.equals("previous track") || q.equals("previous song") ||
+            q.equals("play previous") || q.equals("replay") || q.equals("previous music")) {
+            showActionFeedback("Playing previous...", "Previous Track");
+            runShell("input keyevent 88");
+            dismissAfterDelay(900);
+            return true;
+        }
+
+        if (q.equals("mute") || q.equals("unmute") || q.contains("mute volume") || q.contains("mute audio") ||
+            q.contains("mute sound") || q.equals("silence")) {
+            showActionFeedback("Toggling mute...", "Audio Mute");
+            runShell("input keyevent 164");
+            dismissAfterDelay(900);
+            return true;
+        }
+
+        if (q.contains("volume up") || q.contains("increase volume") || q.contains("sound up") || q.contains("louder")) {
+            showActionFeedback("Increasing volume...", "Volume Up");
+            runShell("input keyevent 24 24 24");
+            dismissAfterDelay(900);
+            return true;
+        }
+
+        if (q.contains("volume down") || q.contains("decrease volume") || q.contains("sound down") ||
+            q.contains("lower volume") || q.contains("quieter")) {
+            showActionFeedback("Decreasing volume...", "Volume Down");
+            runShell("input keyevent 25 25 25");
+            dismissAfterDelay(900);
+            return true;
+        }
+
+        // 2. SYSTEM NAVIGATION
+        if (q.equals("home") || q.equals("go home") || q.equals("open home") || q.equals("launcher") ||
+            q.equals("main screen") || q.equals("exit to home") || q.equals("monet")) {
+            showActionFeedback("Going Home...", "Monet Home");
+            runShell("am start -n com.klevico.monet/.HomeActivity");
+            dismissAfterDelay(700);
+            return true;
+        }
+
+        if (q.equals("back") || q.equals("go back")) {
+            showActionFeedback("Going back...", "Back");
+            runShell("input keyevent 4");
+            dismissAfterDelay(600);
+            return true;
+        }
+
+        if (q.contains("record") || q.contains("recording")) {
+            showActionFeedback("Toggling screen recorder...", "Screen Recorder");
+            runShell("am startforegroundservice -a com.stb.screenrecorder.TOGGLE_RECORD -n com.stb.screenrecorder/.ScreenRecordService");
+            dismissAfterDelay(900);
+            return true;
+        }
+
+        // 3. LAUNCH APPS
+        String appTarget = q;
+        if (appTarget.startsWith("open ")) appTarget = appTarget.substring(5).trim();
+        else if (appTarget.startsWith("launch ")) appTarget = appTarget.substring(7).trim();
+        else if (appTarget.startsWith("start ")) appTarget = appTarget.substring(6).trim();
+
+        if (appTarget.equals("youtube") || appTarget.equals("smarttube") || appTarget.contains("smart tube") || appTarget.contains("you tube")) {
+            launchAppFeedback("SmartTube", "org.smarttube.stable", null);
+            return true;
+        }
+        if (appTarget.equals("netflix") || appTarget.equals("castle") || appTarget.contains("castle tv") || appTarget.contains("movie") || appTarget.contains("movies")) {
+            launchAppFeedback("Castle TV", "com.gxnet.castle.indiatv", null);
+            return true;
+        }
+        if (appTarget.equals("hotstar") || appTarget.contains("disney") || appTarget.contains("jio hotstar") || appTarget.contains("hot star")) {
+            launchAppFeedback("Disney+ Hotstar", "in.startv.hotstar", null);
+            return true;
+        }
+        if (appTarget.equals("live tv") || appTarget.equals("livetv") || appTarget.equals("fenyx") || appTarget.equals("jtv") || appTarget.contains("fenyx jtv") || appTarget.equals("tv")) {
+            launchAppFeedback("Live TV (Fenyx JTV)", "com.fenyx.jtv", null);
+            return true;
+        }
+        if (appTarget.contains("jiotv") || appTarget.contains("jio tv") || appTarget.contains("guide")) {
+            launchAppFeedback("JioTV+", "com.jio.media.jiotvplus", null);
+            return true;
+        }
+        if (appTarget.contains("sonyliv") || appTarget.contains("sony liv") || appTarget.contains("sony")) {
+            launchAppFeedback("SonyLIV", "com.jiotv.sonyliv", null);
+            return true;
+        }
+        if (appTarget.contains("zee5") || appTarget.contains("zee 5") || appTarget.contains("zee")) {
+            launchAppFeedback("Zee5", "com.zee5.aosp", null);
+            return true;
+        }
+        if (appTarget.contains("jio setting") || appTarget.contains("jio settings") || appTarget.equals("profile")) {
+            launchAppFeedback("Jio Settings", "com.rjil.jiostbsetting", "com.rjil.jiostbsetting.MainActivity");
+            return true;
+        }
+        if (appTarget.contains("setting") || appTarget.contains("settings") || appTarget.contains("android settings") || appTarget.contains("tv settings")) {
+            launchAppFeedback("Android TV Settings", "com.android.tv.settings", "com.android.tv.settings.MainSettings");
+            return true;
+        }
+        if (appTarget.contains("gallery") || appTarget.contains("photos") || appTarget.contains("photo") || appTarget.contains("fossify")) {
+            launchAppFeedback("Fossify Gallery", "org.fossify.gallery", null);
+            return true;
+        }
+        if (appTarget.contains("file") || appTarget.contains("files") || appTarget.contains("explorer") || appTarget.contains("anexplorer") || appTarget.contains("manager")) {
+            launchAppFeedback("AnExplorer", "dev.dworks.apps.anexplorer.pro", null);
+            return true;
+        }
+        if (appTarget.contains("dns") || appTarget.contains("adguard")) {
+            launchAppFeedback("Private DNS Manager", "com.adguard.dnstoggle", null);
+            return true;
+        }
+        if (appTarget.contains("recorder") || appTarget.contains("screen recorder")) {
+            launchAppFeedback("Screen Recorder", "com.stb.screenrecorder", null);
+            return true;
+        }
+
+        // Dynamic installed app matching:
+        if (q.startsWith("open ") || q.startsWith("launch ") || q.startsWith("start ")) {
+            String dynPkg = findInstalledAppPackage(appTarget);
+            if (dynPkg != null) {
+                String label = getAppLabel(dynPkg);
+                launchAppFeedback(label != null ? label : appTarget, dynPkg, null);
+                return true;
+            }
+        }
+
+        // 4. SEARCH INTENTS: "search <query>", "find <query>"
+        if (q.startsWith("search ") || q.startsWith("find ") || q.startsWith("look for ")) {
+            String query = q;
+            if (q.startsWith("search ")) query = q.substring(7).trim();
+            else if (q.startsWith("find ")) query = q.substring(5).trim();
+            else if (q.startsWith("look for ")) query = q.substring(9).trim();
+            launchSmartTubeSearch(query);
+            return true;
+        }
+
+        return false;
     }
 
     @Override

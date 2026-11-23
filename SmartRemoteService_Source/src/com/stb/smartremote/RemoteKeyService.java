@@ -105,7 +105,7 @@ public class RemoteKeyService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        Log.d(TAG, "RemoteKeyService onCreate v2.28");
+        Log.d(TAG, "RemoteKeyService onCreate v2.29");
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         mainHandler = new Handler(Looper.getMainLooper());
 
@@ -490,25 +490,13 @@ public class RemoteKeyService extends Service {
         }
 
         try {
-            Intent intent = new Intent("com.jio.va.LAUNCHER");
-            intent.setComponent(new ComponentName(
-                "com.android.app.jio.voiceassist",
-                "com.android.app.jio.voiceassist.search.modified.ui.MainActivity"
-            ));
+            Intent intent = new Intent(this, VoiceRecognitionActivity.class);
+            intent.putExtra("is_assistant_mode", true);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             startActivity(intent);
-            Log.i(TAG, "Voice Assistant launched successfully!");
+            Log.i(TAG, "SmartRemote Voice Assistant launched successfully!");
         } catch (Throwable t) {
-            Log.e(TAG, "Failed to launch Voice Assistant by explicit intent", t);
-            try {
-                Intent fallback = getPackageManager().getLaunchIntentForPackage("com.android.app.jio.voiceassist");
-                if (fallback != null) {
-                    fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                    startActivity(fallback);
-                }
-            } catch (Throwable t2) {
-                Log.e(TAG, "Voice Assistant fallback also failed", t2);
-            }
+            Log.e(TAG, "Failed to launch SmartRemote Voice Assistant", t);
         }
     }
 

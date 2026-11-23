@@ -39,6 +39,7 @@ This document provides a comprehensive summary of all diagnostics, debloating, o
 - [33. SmartTube & Hotstar 100% Keyboard-Free Native Voice Search (v2.26)](#33-smarttube--hotstar-100-keyboard-free-native-voice-search-v226)
 - [34. Complete System Boot Persistence, Reboot Resilience & Cold Boot Architecture](#34-complete-system-boot-persistence-reboot-resilience--cold-boot-architecture)
 - [35. Universal In-App Voice Assistant & Speech Recognition Architecture (v2.27)](#35-universal-in-app-voice-assistant--speech-recognition-architecture-v227)
+- [36. Default Home Voice Assistant & Universal Task Execution Engine (v2.29)](#36-default-home-voice-assistant--universal-task-execution-engine-v229)
 
 ---
 
@@ -97,7 +98,7 @@ All Jio remote management services, auto-update mechanisms, telemetry loggers, a
 | `com.netflix.ninja` | Stock Netflix TV App | **Uninstalled (`installed=false`)** | Kept disabled / uninstalled per user request. |
 | `com.iwedia.ui.rjio.launcher.reliance` | Jio Stock Reliance Launcher | **Uninstalled for User 0 (`installed=false`) & Backed Up** | Uninstalled for User 0 to eliminate both the 30s bootup video ads (`JioPrerollVideoActivity`) and the temporary 1-second default launcher flash on pressing Home. Monet Launcher is now the sole registered Home activity (`priority=0`), opening 100% natively and instantly with zero glitch. Full APK backed up to `D:\jio stb\JioLauncher_base.apk` (33.5 MB) and restorable anytime via `cmd package install-existing com.iwedia.ui.rjio.launcher.reliance`. |
 | `com.jio.yt` | Stock Reliance YouTube TV App | **Disabled (`enabled=3`) & Backed Up** | Disabled in favor of SmartTube (ad-free with SponsorBlock). Original APK backed up to `YouTube_backup_com.jio.yt.apk`. |
-| `com.stb.smartremote` | Smart Remote Service (Multi-Key Dispatch) | **Active & Running (v2.28, `enabled=1`)** | Standalone zero-accessibility background helper intercepting physical remote shortcut buttons (YouTube -> SmartTube, Netflix -> Castle TV, Hotstar -> JioHotstar, TV/LiveTV -> JioTV+, SonyLIV -> SonyLIV, Zee5 -> Zee5, Help -> Jio Settings, Info -> Android TV Settings), contextual smart voice search (SmartTube Home/Browse/Channels, Castle TV, Hotstar, universal input typing across all apps), Screen Recorder controls (Record button toggle, Play/Pause pause/resume, Profile audio switch), seamless Castle TV physical BACK bypass, Google Cast confirmation gate, and Cast remote BACK return. Operates with zero input filters to preserve 100% smooth volume ramping. |
+| `com.stb.smartremote` | Smart Remote Service (Multi-Key Dispatch) | **Active & Running (v2.29, `enabled=1`)** | Standalone zero-accessibility background helper intercepting physical remote shortcut buttons (YouTube -> SmartTube, Netflix -> Castle TV, Hotstar -> JioHotstar, TV/LiveTV -> JioTV+, SonyLIV -> SonyLIV, Zee5 -> Zee5, Help -> Jio Settings, Info -> Android TV Settings), default Home voice assistant with task execution (app launch, media pause/play/next/prev, volume, mute, navigation, SmartTube search fallback), contextual in-app voice typing across all apps, Screen Recorder controls (Record button toggle, Play/Pause pause/resume, Profile audio switch), seamless Castle TV physical BACK bypass, Google Cast confirmation gate, and Cast remote BACK return. Operates with zero input filters to preserve 100% smooth volume ramping. |
 | `com.jio.media.livetv` | LiveTV app | **Uninstalled (`installed=false`) & Backed Up** | Completely uninstalled per user request to reclaim storage and memory. Full APK backed up to [`JioLiveTV_v1.0.0_backup.apk`](file:///D:/jio%20stb/JioLiveTV_v1.0.0_backup.apk) (6.66 MB). Restorable anytime via `adb install JioLiveTV_v1.0.0_backup.apk`. |
 | `com.jio.stb.catv` | LiveTV+ (CATV) app | **Suspended & Disabled (`enabled=3`)** | Disabled per user request. |
 | `com.rjl.mobileremote.receiver` | Jio Mobile Remote (`jiombr` / `JioMrServer`) | **Audited (Active)** | Listens on local Wi-Fi UDP beacon to allow the *JioHome* phone app to act as a remote. Can be disabled if only physical remote is used. |
@@ -380,12 +381,12 @@ The following critical system, app, and configuration backups were dumped direct
 * **Private DNS Manager Previous Version Backups:** [`AdGuardDNS_v2.1_backup.apk`](file:///D:/jio%20stb/AdGuardDNS_v2.1_backup.apk) (124.4 KB), [`AdGuardDNS_v2.1_device_backup.apk`](file:///D:/jio%20stb/AdGuardDNS_v2.1_device_backup.apk), [`AdGuardDNS_v2.0_backup.apk`](file:///D:/jio%20stb/AdGuardDNS_v2.0_backup.apk), [`AdGuardDNS_v1.1_backup.apk`](file:///D:/jio%20stb/AdGuardDNS_v1.1_backup.apk), and [`AdGuardDNS_v1.1_device_backup.apk`](file:///D:/jio%20stb/AdGuardDNS_v1.1_device_backup.apk) (25.4 KB).
 * **Private DNS Manager Full Source Code Tree:** [`AdGuardToggleApp\`](file:///D:/jio%20stb/AdGuardToggleApp/) (v2.2) and preserved backup [`AdGuardToggleApp_v1.1_backup\`](file:///D:/jio%20stb/AdGuardToggleApp_v1.1_backup/).
 * **Private DNS Manager Build Script:** [`build_adguard_dns.py`](file:///D:/jio%20stb/build_adguard_dns.py) - Standalone 1-click Python build automation & asset generation script.
-* **Smart Remote Service APK (Active v2.28):** [`SmartRemoteService.apk`](file:///D:/jio%20stb/SmartRemoteService.apk) (45.5 KB) - Custom zero-accessibility background helper for remote shortcut mapping, carrier key-unblocking, persistent Monet Home, dual settings mapping (Help & 'i' keys), broken screensaver loop neutralization, dual-audio auto-pause, universal in-app voice typing across all apps, keyboard-free SmartTube & Hotstar native speech recognition, third-party `startActivityForResult` loop protection (JTV Speak button fix), instant Castle TV voice search, and seamless physical BACK bypass.
-* **Smart Remote Service Versioned Backup APK (v2.28):** [`SmartRemoteService_v2.28_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.28_backup.apk) (45.5 KB) - Signed release backup copy.
-* **Smart Remote Service Device-Extracted Backup APK (v2.28):** [`SmartRemoteService_v2.28_device_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.28_device_backup.apk) (45.5 KB) - Direct binary extraction pulled via ADB from `/data/app/.../base.apk` on live STB.
-* **Smart Remote Service Preserved Source Tree Backup (v2.28):** [`SmartRemoteService_Source_v2.28_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.28_backup/) - Full source snapshot matching current STB deployment.
-* **Smart Remote Service Previous Version Backups:** [`SmartRemoteService_v2.27_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.27_backup.apk), [`SmartRemoteService_v2.26_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.26_backup.apk), [`SmartRemoteService_v2.23_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.23_backup.apk), [`SmartRemoteService_v2.22_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.22_backup.apk), [`SmartRemoteService_v2.21_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.21_backup.apk), [`SmartRemoteService_v2.20_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.20_backup.apk), [`SmartRemoteService_v2.14_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.14_backup.apk), [`SmartRemoteService_v2.13_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.13_backup.apk), [`SmartRemoteService_v2.12_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.12_backup.apk), [`SmartRemoteService_v2.11_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.11_backup.apk), [`SmartRemoteService_v2.10_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.10_backup.apk), [`SmartRemoteService_v2.4_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.4_backup.apk), [`SmartRemoteService_v2.3_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.3_backup.apk), [`SmartRemoteService_v2.2_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.2_backup.apk), and [`SmartRemoteService_v2.1_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.1_backup.apk).
-* **Smart Remote Service Previous Source Tree Backups:** [`SmartRemoteService_Source_v2.27_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.27_backup/), [`SmartRemoteService_Source_v2.26_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.26_backup/), [`SmartRemoteService_Source_v2.25_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.25_backup/), [`SmartRemoteService_Source_v2.24_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.24_backup/), [`SmartRemoteService_Source_v2.23_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.23_backup/), [`SmartRemoteService_Source_v2.20_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.20_backup/), [`SmartRemoteService_Source_v2.14_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.14_backup/), [`SmartRemoteService_Source_v2.13_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.13_backup/), [`SmartRemoteService_Source_v2.12_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.12_backup/), [`SmartRemoteService_Source_v2.11_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.11_backup/), and [`SmartRemoteService_Source_v2.10_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.10_backup/).
+* **Smart Remote Service APK (Active v2.29):** [`SmartRemoteService.apk`](file:///D:/jio%20stb/SmartRemoteService.apk) (49.6 KB) - Custom zero-accessibility background helper for remote shortcut mapping, carrier key-unblocking, persistent Monet Home, dual settings mapping (Help & 'i' keys), broken screensaver loop neutralization, dual-audio auto-pause, universal in-app voice typing across all apps, keyboard-free SmartTube & Hotstar native speech recognition, third-party `startActivityForResult` loop protection (JTV Speak button fix), default Home voice assistant with task execution (app launches, media pause/play/next/prev, volume, mute, navigation, SmartTube search fallback), instant Castle TV voice search, and seamless physical BACK bypass.
+* **Smart Remote Service Versioned Backup APK (v2.29):** [`SmartRemoteService_v2.29_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.29_backup.apk) (49.6 KB) - Signed release backup copy.
+* **Smart Remote Service Device-Extracted Backup APK (v2.29):** [`SmartRemoteService_v2.29_device_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.29_device_backup.apk) (49.6 KB) - Direct binary extraction pulled via ADB from `/data/app/.../base.apk` on live STB.
+* **Smart Remote Service Preserved Source Tree Backup (v2.29):** [`SmartRemoteService_Source_v2.29_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.29_backup/) - Full source snapshot matching current STB deployment.
+* **Smart Remote Service Previous Version Backups:** [`SmartRemoteService_v2.28_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.28_backup.apk), [`SmartRemoteService_v2.27_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.27_backup.apk), [`SmartRemoteService_v2.26_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.26_backup.apk), [`SmartRemoteService_v2.23_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.23_backup.apk), [`SmartRemoteService_v2.22_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.22_backup.apk), [`SmartRemoteService_v2.21_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.21_backup.apk), [`SmartRemoteService_v2.20_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.20_backup.apk), [`SmartRemoteService_v2.14_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.14_backup.apk), [`SmartRemoteService_v2.13_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.13_backup.apk), [`SmartRemoteService_v2.12_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.12_backup.apk), [`SmartRemoteService_v2.11_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.11_backup.apk), [`SmartRemoteService_v2.10_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.10_backup.apk), [`SmartRemoteService_v2.4_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.4_backup.apk), [`SmartRemoteService_v2.3_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.3_backup.apk), [`SmartRemoteService_v2.2_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.2_backup.apk), and [`SmartRemoteService_v2.1_backup.apk`](file:///D:/jio%20stb/SmartRemoteService_v2.1_backup.apk).
+* **Smart Remote Service Previous Source Tree Backups:** [`SmartRemoteService_Source_v2.28_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.28_backup/), [`SmartRemoteService_Source_v2.27_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.27_backup/), [`SmartRemoteService_Source_v2.26_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.26_backup/), [`SmartRemoteService_Source_v2.25_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.25_backup/), [`SmartRemoteService_Source_v2.24_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.24_backup/), [`SmartRemoteService_Source_v2.23_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.23_backup/), [`SmartRemoteService_Source_v2.20_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.20_backup/), [`SmartRemoteService_Source_v2.14_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.14_backup/), [`SmartRemoteService_Source_v2.13_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.13_backup/), [`SmartRemoteService_Source_v2.12_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.12_backup/), [`SmartRemoteService_Source_v2.11_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.11_backup/), and [`SmartRemoteService_Source_v2.10_backup\`](file:///D:/jio%20stb/SmartRemoteService_Source_v2.10_backup/).
 * **Smart Remote Service Active Full Source Code Tree:** [`SmartRemoteService_Source\`](file:///D:/jio%20stb/SmartRemoteService_Source/) - Contains complete AndroidManifest.xml, resources, and all Java source files (`BootReceiver.java`, `MediaNotificationListener.java`, `RemoteKeyService.java`, `VoiceRecognitionActivity.java`, `VoiceProxyService.java`, `FastSearchHelper.java`, `LocalAdb.java`, `MainActivity.java`).
 * **Smart Remote Service Build Script:** [`build_smart_remote_service.py`](file:///D:/jio%20stb/build_smart_remote_service.py) - Standalone 1-click Python build automation script (aapt, javac, d8, zipalign, apksigner).
 * **SmartTube Stable TV APK:** [`smarttube_stable.apk`](file:///D:/jio%20stb/smarttube_stable.apk) (24.3 MB) and [`SmartTube_stable_32.80_armeabi-v7a.apk`](file:///D:/jio%20stb/SmartTube_stable_32.80_armeabi-v7a.apk) (24.38 MB).
@@ -2867,4 +2868,99 @@ Two coordinated safeguards were implemented in `VoiceRecognitionActivity.java`:
    - It **strictly returns** without spawning the synthetic input thread or executing any ADB commands.
 2. **JTV Zero-Enter Live Filtering Guard:**
    Even when speech typing is triggered directly via the physical remote mic button in JTV (`com.fenyx.jtv`), the trailing `input keyevent 66` is omitted because JTV dynamically filters channels on text change. This eliminates any accidental triggering of focused buttons while instantly updating channel search results.
+
+---
+
+## 36. Default Home Voice Assistant & Universal Task Execution Engine (v2.29)
+
+### 36.1 Overview & Objective
+In previous builds (v2.20–v2.28), pressing the physical remote **Voice Assistant** button while on the Monet Home screen or outside active input fields launched the stock carrier voice assistant (`com.android.app.jio.voiceassist`). The carrier assistant suffered from multiple severe limitations:
+1. It only recognized Jio-proprietary streaming services and couldn't interact with sideloaded or open-source apps.
+2. It couldn't perform basic hardware or system actions (pause, play, next track, volume adjustment, mute, or going home).
+3. It required carrier cloud accounts and frequently showed promotional suggestions or dead search results.
+
+In **`SmartRemoteService` v2.29 (`versionCode=40`)**, our custom **`VoiceRecognitionActivity`** completely replaced the carrier assistant as the **default system voice helper on the Home screen and across the entire OS**. It features a built-in **Task Execution Engine** that parses voice commands in real time to launch apps, manage media playback, adjust audio, navigate the OS, or search content with zero accessibility overhead.
+
+---
+
+### 36.2 Architecture & Command Dispatch Flow
+
+```
+                     [ Physical Remote Mic Key Pressed on Home / Idle ]
+                                             │
+                                             ▼
+                        [ RemoteKeyService.launchVoiceAssist() ]
+                                             │
+                                             ▼
+                    [ VoiceRecognitionActivity (is_assistant_mode=true) ]
+                                             │
+                                             ├─► UI Dialog: "Smart Voice Assistant"
+                                             ├─► Status: "Speak: 'Open Hotstar', 'Pause', 'Next', 'Home'..."
+                                             │
+                                             ▼
+                          [ Jio Cloud Speech Recognizer Bridge ]
+                                             │
+                                             ▼
+                           [ executeVoiceCommand(recognized) ]
+                                             │
+         ┌───────────────────┬───────────────┴───────────────┬───────────────────┐
+         ▼                   ▼                               ▼                   ▼
+  [ Media Controls ]  [ App Launching ]             [ Navigation/System ] [ Content Search ]
+         │                   │                               │                   │
+  ├─► Pause / Stop    ├─► SmartTube                   ├─► Monet Home      ├─► Spoken query
+  ├─► Play / Resume   ├─► Castle TV                   ├─► Back            │   (e.g. "Arijit Singh")
+  ├─► Next / Skip     ├─► Disney+ Hotstar             ├─► Screen Record   │   auto-searched in
+  ├─► Previous        ├─► Live TV (Fenyx JTV)         │   Toggle          │   SmartTube!
+  ├─► Mute / Unmute   ├─► JioTV+, SonyLIV, Zee5       │                   │
+  └─► Volume Up/Down  ├─► Settings, Files, Gallery    │                   │
+                      └─► Any Installed App (Dynamic) │                   │
+```
+
+---
+
+### 36.3 Universal Voice Command Reference
+
+| Command Category | Spoken Triggers | Action Executed | On-Screen Visual Feedback |
+| :--- | :--- | :--- | :--- |
+| **Media Pause** | `"pause"`, `"stop"`, `"pause video"`, `"pause music"`, `"freeze"` | Sends `KEYCODE_MEDIA_PAUSE` (127) / `PLAY_PAUSE` (85) | *"Pausing playback..."* (Media Paused) |
+| **Media Play / Resume** | `"play"`, `"resume"`, `"continue"`, `"unpause"`, `"start playback"` | Sends `KEYCODE_MEDIA_PLAY` (126) / `PLAY_PAUSE` (85) | *"Resuming playback..."* (Media Playing) |
+| **Next Track / Skip** | `"next"`, `"play next"`, `"next song"`, `"next video"`, `"skip"` | Sends `KEYCODE_MEDIA_NEXT` (87) | *"Playing next..."* (Next Track) |
+| **Previous Track** | `"previous"`, `"play previous"`, `"previous song"`, `"replay"` | Sends `KEYCODE_MEDIA_PREVIOUS` (88) | *"Playing previous..."* (Previous Track) |
+| **Mute / Unmute** | `"mute"`, `"unmute"`, `"silence"`, `"mute sound"` | Sends `KEYCODE_VOLUME_MUTE` (164) | *"Toggling mute..."* (Audio Mute) |
+| **Volume Up** | `"volume up"`, `"increase volume"`, `"louder"`, `"sound up"` | Sends `KEYCODE_VOLUME_UP` (24) x3 | *"Increasing volume..."* (Volume Up) |
+| **Volume Down** | `"volume down"`, `"decrease volume"`, `"quieter"`, `"lower volume"` | Sends `KEYCODE_VOLUME_DOWN` (25) x3 | *"Decreasing volume..."* (Volume Down) |
+| **Go Home** | `"home"`, `"go home"`, `"main screen"`, `"launcher"`, `"monet"` | Launches `com.klevico.monet/.HomeActivity` | *"Going Home..."* (Monet Home) |
+| **Go Back** | `"back"`, `"go back"` | Sends `KEYCODE_BACK` (4) | *"Going back..."* (Back) |
+| **Screen Record** | `"record"`, `"screen record"`, `"start recording"`, `"stop recording"` | Toggles `com.stb.screenrecorder` | *"Toggling screen recorder..."* |
+| **Open SmartTube** | `"open youtube"`, `"youtube"`, `"smarttube"`, `"open smarttube"` | Launches `org.smarttube.stable` | *"Opening SmartTube..."* |
+| **Open Castle TV** | `"open netflix"`, `"netflix"`, `"castle"`, `"open castle"`, `"movies"` | Launches `com.gxnet.castle.indiatv` | *"Opening Castle TV..."* |
+| **Open Disney+ Hotstar** | `"open hotstar"`, `"hotstar"`, `"disney"`, `"jio hotstar"` | Launches `in.startv.hotstar` | *"Opening Disney+ Hotstar..."* |
+| **Open Live TV** | `"open live tv"`, `"live tv"`, `"fenyx"`, `"jtv"`, `"open jtv"`, `"tv"` | Launches `com.fenyx.jtv` | *"Opening Live TV (Fenyx JTV)..."* |
+| **Open Settings** | `"open settings"`, `"settings"`, `"android settings"`, `"tv settings"` | Launches `com.android.tv.settings` | *"Opening Android TV Settings..."* |
+| **Open Jio Settings** | `"open jio settings"`, `"jio settings"`, `"profile"` | Launches `com.rjil.jiostbsetting` | *"Opening Jio Settings..."* |
+| **Open File Manager** | `"open file manager"`, `"files"`, `"anexplorer"`, `"explorer"` | Launches `dev.dworks.apps.anexplorer.pro` | *"Opening AnExplorer..."* |
+| **Open Gallery** | `"open gallery"`, `"gallery"`, `"photos"`, `"fossify"` | Launches `org.fossify.gallery` | *"Opening Fossify Gallery..."* |
+| **Open DNS Manager** | `"open dns"`, `"dns"`, `"adguard"`, `"adguard dns"` | Launches `com.adguard.dnstoggle` | *"Opening Private DNS Manager..."* |
+| **Dynamic App Launch** | `"open <any installed app>"` (e.g. `"open vlc"`, `"open spotify"`) | Resolves package label via `PackageManager` | *"Opening [App Name]..."* |
+| **Content Video Search** | Spoken artist / title (e.g. `"Arijit Singh"`, `"Cricket highlights"`) | Opens `org.smarttube.stable` search & executes query | *"Searching SmartTube for [Query]..."* |
+
+---
+
+### 36.4 Live Verification & Testing
+1. **Physical Remote Key Interception:**
+   ```text
+   I SmartRemote: Voice Assistant key pressed. Current focus: ...com.klevico.monet.HomeActivity
+   I SmartRemote: Voice Assistant key pressed outside input field -> launching normal Voice Assistant overlay.
+   I SmartRemote: >>> Launching SmartRemote Voice Assistant... <<<
+   I VoiceActivity: VoiceRecognitionActivity launched by callingPackage=null, typeIntoInput=false
+   D VoiceActivity: Jio: onReadyForSpeech
+   ```
+2. **Command Recognition & Execution:**
+   - Spoken: *"Open Hotstar"* &rarr; Status displays *"Opening Disney+ Hotstar..."* &rarr; Disney+ Hotstar launches immediately.
+   - Spoken: *"Pause"* &rarr; Status displays *"Pausing playback..."* &rarr; `KEYCODE_MEDIA_PAUSE` sent.
+   - Spoken: *"Next song"* &rarr; Status displays *"Playing next..."* &rarr; `KEYCODE_MEDIA_NEXT` sent.
+   - Spoken: *"Volume up"* &rarr; Status displays *"Increasing volume..."* &rarr; Volume rises smoothly.
+   - Spoken: *"Arijit Singh"* &rarr; Status displays *"Searching SmartTube for 'Arijit Singh'..."* &rarr; SmartTube search opens and displays results directly.
+3. **Smooth Volume Preservation:**
+   `accessibility_enabled: 0` and `InputFilterEnabled: false` remain strictly intact.
 
