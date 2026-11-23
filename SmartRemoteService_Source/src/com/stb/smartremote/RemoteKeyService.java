@@ -120,6 +120,13 @@ public class RemoteKeyService extends Service {
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         mainHandler = new Handler(Looper.getMainLooper());
 
+        // Pre-warm Jio Voice Recognition service so SpeechRecognizer starts with zero cold-start IPC delay
+        try {
+            Intent jioPrewarm = new Intent();
+            jioPrewarm.setComponent(new ComponentName("com.android.app.jio.voiceassist", "com.android.app.jio.voiceassist.voice.VoiceService.VoiceServiceWrapper"));
+            startService(jioPrewarm);
+        } catch (Throwable ignored) {}
+
         // 1. Immediately clear carrier key blocking locks & anchor device name
         unblockJioKeys();
 
@@ -545,12 +552,12 @@ public class RemoteKeyService extends Service {
                     }
                     if (fg != null && fg.contains("com.gxnet.castle.indiatv")) {
                         Log.i(TAG, "Voice Assistant key pressed inside Castle TV (in-memory fast path) -> routing to Castle TV voice search handler!");
-                        handleCastleVoiceSearch(null);
+                        handleCastleVoiceSearch(currentForegroundComponent);
                         return;
                     }
                     if (fg != null && fg.contains("org.smarttube.stable")) {
                         Log.i(TAG, "Voice Assistant key pressed inside SmartTube (in-memory fast path) -> routing to SmartTube voice search handler!");
-                        handleSmartTubeVoiceSearch(null);
+                        handleSmartTubeVoiceSearch(currentForegroundComponent);
                         return;
                     }
 
@@ -603,7 +610,8 @@ public class RemoteKeyService extends Service {
 
     private void handleCastleVoiceSearch(String focusStr) {
         try {
-            String currentFocus = focusStr;
+            String currentFocus = (currentForegroundComponent != null && !currentForegroundComponent.isEmpty()) ?
+                    currentForegroundComponent : focusStr;
             if (currentFocus == null || !currentFocus.contains("/")) {
                 currentFocus = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
             }

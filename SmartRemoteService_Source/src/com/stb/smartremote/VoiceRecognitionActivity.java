@@ -78,6 +78,9 @@ public class VoiceRecognitionActivity extends Activity {
     private static void ensureInputHelperDex() {
         try {
             File f = new File("/data/local/tmp/input_helper.dex");
+            if (f.exists() && f.length() > 1000) {
+                return;
+            }
             byte[] bytes = Base64.decode(INPUT_HELPER_DEX_BASE64, Base64.DEFAULT);
             if (!f.exists() || f.length() != bytes.length) {
                 FileOutputStream fos = new FileOutputStream(f);
@@ -252,6 +255,9 @@ public class VoiceRecognitionActivity extends Activity {
 
         setContentView(root);
 
+        // Immediate visual wave animation so user has instant responsive feedback
+        handler.post(waveAnimationRunnable);
+
         startVoiceCapture();
     }
 
@@ -264,8 +270,6 @@ public class VoiceRecognitionActivity extends Activity {
                 public void onReadyForSpeech(Bundle params) {
                     Log.d(TAG, "Jio: onReadyForSpeech");
                     statusText.setText("Listening... (Speak into remote mic)");
-                    handler.removeCallbacks(waveAnimationRunnable);
-                    handler.post(waveAnimationRunnable);
                 }
 
                 @Override
@@ -299,10 +303,10 @@ public class VoiceRecognitionActivity extends Activity {
                     if (lastRecognizedQuery != null && !lastRecognizedQuery.trim().isEmpty()) {
                         statusText.setText("Recognized!");
                         handler.removeCallbacks(fastTriggerRunnable);
-                        handler.postDelayed(fastTriggerRunnable, 200);
+                        handler.postDelayed(fastTriggerRunnable, 80);
                     } else {
                         statusText.setText("Processing speech...");
-                        handler.postDelayed(fastTriggerRunnable, 750);
+                        handler.postDelayed(fastTriggerRunnable, 400);
                     }
                 }
 
@@ -349,9 +353,15 @@ public class VoiceRecognitionActivity extends Activity {
                 @Override
                 public void onPartialResults(Bundle partialResults) {
                     if (partialResults != null) {
-                        ArrayList<String> p = partialResults.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-                        if (p != null && !p.isEmpty()) {
-                            resultText.setText("\"" + p.get(0) + "\"");
+                        String query = extractQueryFromBundle(partialResults);
+                        if (query != null && !query.trim().isEmpty()) {
+                            lastRecognizedQuery = query.trim();
+                            resultText.setText("\"" + lastRecognizedQuery + "\"");
+                            Log.d(TAG, "Jio: onPartialResults -> " + lastRecognizedQuery);
+                            if (isEndOfSpeech) {
+                                handler.removeCallbacks(fastTriggerRunnable);
+                                handler.post(fastTriggerRunnable);
+                            }
                         }
                     }
                 }
@@ -375,11 +385,11 @@ public class VoiceRecognitionActivity extends Activity {
             }
 
             // Low-latency silence detection: end speech capture swiftly when user stops speaking
-            intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 600L);
-            intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 600L);
-            intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 800L);
-            intent.putExtra("complete_silence_length_millis", 600L);
-            intent.putExtra("possibly_complete_silence_length_millis", 600L);
+            intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 450L);
+            intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 450L);
+            intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 600L);
+            intent.putExtra("complete_silence_length_millis", 450L);
+            intent.putExtra("possibly_complete_silence_length_millis", 450L);
 
             Log.i(TAG, "Starting Jio SpeechRecognizer listening from Activity...");
             speechRecognizer.startListening(intent);
