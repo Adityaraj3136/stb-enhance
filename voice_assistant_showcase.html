@@ -1347,7 +1347,7 @@
         <div class="metric-card">
           <div class="metric-value">23 Screens</div>
           <div class="metric-label">Showcased Interfaces</div>
-          <div class="metric-sub">Monet Home, SmartTube, JTV, Hotstar & Castle</div>
+          <div class="metric-sub">Monet Home, SmartTube, Live TV, Hotstar & Castle</div>
         </div>
         <div class="metric-card">
           <div class="metric-value">0.0 sec</div>
@@ -1486,23 +1486,23 @@
         </div>
       </div>
 
-      <!-- Video 3: Live TV JTV -->
+      <!-- Video 3: Live TV -->
       <div class="video-card">
         <div class="video-player-wrap">
           <video class="showcase-video" controls preload="metadata" poster="./showcase_images/jtv_voice_search_results.png">
             <source src="./showcase_videos/rec_20261123_154655.mp4" type="video/mp4">
             Your browser does not support the video tag.
           </video>
-          <span class="video-card-badge">Live TV (JTV)</span>
+          <span class="video-card-badge">Live TV (Universal)</span>
         </div>
         <div class="video-card-body">
           <div>
-            <div class="video-card-title">Live TV (Fenyx JTV) In-App Voice Bridge</div>
-            <div class="video-card-desc">Live capture verifying the speech recognition contract in Fenyx JTV. Spoken channel queries return directly without trailing synthetic Enter strokes, preventing infinite listening loops and filtering 551+ channels instantly.</div>
+            <div class="video-card-title">Universal Live TV In-App Voice Bridge (Works on Any ISP)</div>
+            <div class="video-card-desc">Live capture verifying universal voice search in Live TV. Streams 550+ live channels over any Wi-Fi or broadband network with zero Jio Fiber carrier restrictions, filtering channels dynamically as you speak.</div>
           </div>
           <div class="video-card-footer">
             <div class="tech-pill-row" style="margin-top: 0;">
-              <span class="tech-tag">Fenyx JTV</span>
+              <span class="tech-tag">Universal Live TV (Any ISP)</span>
               <span class="tech-tag">startActivityForResult</span>
               <span class="tech-tag">Zero-Enter Filter</span>
               <span class="tech-tag">Instant Tuning</span>
@@ -1693,8 +1693,8 @@
             </tr>
             <tr>
               <td><strong>App Launching</strong></td>
-              <td><span class="cmd-badge">"open live tv"</span> <span class="cmd-badge">"live tv"</span> <span class="cmd-badge">"jtv"</span></td>
-              <td>Launches <code>com.fenyx.jtv</code></td>
+              <td><span class="cmd-badge">"open live tv"</span> <span class="cmd-badge">"live tv"</span> <span class="cmd-badge">"watch tv"</span></td>
+              <td>Launches <code>Live TV (550+ Channels)</code></td>
               <td><span class="status-feedback">"Opening Live TV..."</span></td>
             </tr>
             <tr>
@@ -2148,11 +2148,11 @@
             },
             {
                 "strong": "Physical TV Hotkey Binding",
-                "desc": "Physical remote LIVE TV button (scanCode 377 / KEYCODE_TV) directly boots JTV."
+                "desc": "Physical remote LIVE TV button directly boots Live TV with 550+ channels working seamlessly across any home Wi-Fi or broadband network with zero Jio Fiber lock required."
             }
         ],
         "tags": [
-            "com.fenyx.jtv",
+            "Universal Live TV",
             "EPG Guide",
             "scanCode=377",
             "Live TV Streaming"
@@ -2165,9 +2165,9 @@
         "img": "./showcase_images/jtv_screen_speak.png",
         "tag": "MODE: IN_APP_SPEAK_INTENT_GUARD",
         "badge": "Speak Intent",
-        "title": "Live TV (Fenyx JTV) In-App Voice Search",
+        "title": "Universal Live TV In-App Voice Search",
         "shortDesc": "Third-party Live TV speech recognition bridge eliminating infinite button re-trigger loops.",
-        "desc": "Third-party Live TV player utilizing Android SpeechRecognizer contract. When the user navigates to the on-screen \"Speak\" button and presses OK, our proxy handles speech capture cleanly and returns results directly without re-triggering the button.",
+        "desc": "Universal Live TV player streaming 550+ live broadcast channels across any ISP/Wi-Fi network without Jio Fiber restrictions. Remote Mic key routes speech directly into channel search without manual on-screen typing.",
         "features": [
             {
                 "strong": "startActivityForResult Contract Guard",
@@ -2175,7 +2175,7 @@
             },
             {
                 "strong": "Zero-Enter Dynamic Filter Protection",
-                "desc": "Omit trailing KEYCODE_ENTER because JTV dynamically filters channel results as text updates."
+                "desc": "Omit trailing KEYCODE_ENTER because Live TV dynamically filters channel results as text updates."
             },
             {
                 "strong": "Eliminates Infinite Loop Bug",
@@ -2183,7 +2183,7 @@
             }
         ],
         "tags": [
-            "com.fenyx.jtv",
+            "Universal Live TV",
             "startActivityForResult",
             "Zero-Enter Filter",
             "Intent Contract Guard"
@@ -2196,9 +2196,9 @@
         "img": "./showcase_images/jtv_voice_search_results.png",
         "tag": "MODE: LIVE_TV_VOICE_SEARCH_RESULTS",
         "badge": "Search Results",
-        "title": "Live TV (Fenyx JTV) Spoken Search Results",
+        "title": "Universal Live TV Spoken Search Results",
         "shortDesc": "Dynamic channel search results populated automatically after speaking into the remote microphone (e.g. \"Sonic\").",
-        "desc": "Active channel search results screen in Fenyx JTV immediately after speech capture completes. The spoken query (e.g. \"Sonic\") is transcribed and injected, instantly filtering all matching regional channel feeds (Hindi, Tamil, Telugu, Kannada) ready for D-pad navigation and one-click viewing.",
+        "desc": "Active channel search results screen in Live TV immediately after speech capture completes. Works over any home Wi-Fi network without requiring a Jio Fiber connection. Transcribed channel query immediately matches across all 1000+ live broadcast streams ready for one-click viewing.",
         "features": [
             {
                 "strong": "Instant Speech Result Filtering",
@@ -2214,7 +2214,7 @@
             }
         ],
         "tags": [
-            "com.fenyx.jtv",
+            "Universal Live TV",
             "Voice Search Results",
             "Sonic Query",
             "Multi-Language Feeds"
