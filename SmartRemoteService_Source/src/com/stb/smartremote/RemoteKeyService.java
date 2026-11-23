@@ -723,7 +723,7 @@ public class RemoteKeyService extends Service {
 
     private void restartCastReceiverService() {
         long now = SystemClock.uptimeMillis();
-        if (now - lastCastEndRestartTime < 4000) {
+        if (now - lastCastEndRestartTime < 2000) {
             return;
         }
         lastCastEndRestartTime = now;
@@ -731,7 +731,7 @@ public class RemoteKeyService extends Service {
             @Override
             public void run() {
                 try {
-                    Log.i(TAG, "Auto-restarting Google Cast receiver service after cast end (prevent black screen)");
+                    Log.i(TAG, ">>> Auto-restarting Google Cast receiver service after cast end (prevent black screen) <<<");
                     isCastSessionActive = false;
                     LocalAdb.execute("am force-stop com.google.android.apps.mediashell && sleep 0.5 && am startservice com.google.android.apps.mediashell/com.google.android.apps.cast.CastReceiverProxyService");
                     Log.i(TAG, "Google Cast receiver service restarted and ready for next incoming cast!");
@@ -740,6 +740,42 @@ public class RemoteKeyService extends Service {
                 }
             }
         }).start();
+    }
+
+    private void startCastSessionWatcher() {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                Log.i(TAG, "CastSessionWatcher started. Monitoring active cast session...");
+                try {
+                    // Grace period for MirroringActivity or CastWebContentsActivity to settle
+                    Thread.sleep(3000);
+                    while (isCastSessionActive && isRunning) {
+                        Thread.sleep(1200);
+                        if (!isCastSessionActive) break;
+
+                        try {
+                            String resumed = LocalAdb.execute("dumpsys activity activities | grep mResumedActivity");
+                            if (resumed != null && !resumed.isEmpty()) {
+                                if (!resumed.contains("com.google.android.apps.mediashell") && 
+                                    !resumed.contains("com.stb.casttoggle") &&
+                                    !resumed.contains("com.stb.smartremote")) {
+                                    long duration = SystemClock.uptimeMillis() - castSessionStartTime;
+                                    Log.i(TAG, ">>> Cast session ended detected by CastSessionWatcher! Active screen: " + resumed.trim() + " (duration: " + (duration / 1000) + "s) -> Auto-restarting Cast service! <<<");
+                                    isCastSessionActive = false;
+                                    restartCastReceiverService();
+                                    break;
+                                }
+                            }
+                        } catch (Throwable t) {
+                            Log.w(TAG, "Error in CastSessionWatcher check", t);
+                        }
+                    }
+                } catch (InterruptedException ignored) {
+                }
+                Log.i(TAG, "CastSessionWatcher exited cleanly.");
+            }
+        }, "CastSessionWatcherThread").start();
     }
 
     private synchronized void toggleScreenRecording() {
@@ -887,7 +923,7 @@ public class RemoteKeyService extends Service {
         workerThread = new Thread(new Runnable() {
             @Override
             public void run() {
-                Log.i(TAG, "RemoteKeyService monitor thread started v2.37");
+                Log.i(TAG, "RemoteKeyService monitor thread started v2.38");
                 while (isRunning) {
                     Process process = null;
                     BufferedReader reader = null;
@@ -974,7 +1010,7 @@ public class RemoteKeyService extends Service {
                                 } else if (line.contains("KEYCODE_BACK") || line.contains("scanCode=158")) {
                                     // Physical remote BACK button pressed
                                     if (line.contains("repeatCount=0") || !line.contains("repeatCount=")) {
-                                        if (currentForegroundPackage != null && currentForegroundPackage.contains("mediashell")) {
+                                        if (isCastSessionActive || (currentForegroundPackage != null && currentForegroundPackage.contains("mediashell"))) {
                                             Log.i(TAG, "Physical BACK pressed during Cast / mediashell - returning to Monet Home");
                                             exitCastToHome();
                                         }
@@ -1062,7 +1098,9 @@ public class RemoteKeyService extends Service {
                                 (line.contains("CastWebContentsActivity") || line.contains("MirroringActivity"))) {
                                 isCastSessionActive = true;
                                 castSessionStartTime = SystemClock.uptimeMillis();
+                                Log.i(TAG, ">>> Incoming Cast session started! Launching CastSessionWatcher... <<<");
                                 handleIncomingCastAttempt();
+                                startCastSessionWatcher();
                             }
 
                             // 6. Detect mediashell activity destroy after an active cast session has ended
