@@ -619,13 +619,11 @@ public class RemoteKeyService extends Service {
 
             // If inside FilmDetailActivity, back out first
             if (currentFocus != null && currentFocus.contains("FilmDetailActivity")) {
-                LocalAdb.execute("input keyevent 4");
-            }
-
-            // If not in SearchActivity, tap the exact search icon on Castle Home (bounds [70,40][256,90], center 163, 65)
-            if (currentFocus == null || !currentFocus.contains("SearchActivity")) {
-                Log.i(TAG, "Castle TV outside SearchActivity -> tapping exact search icon (163, 65)");
-                LocalAdb.execute("input tap 163 65 && sleep 0.05 && input keyevent 23");
+                LocalAdb.execute("input keyevent 4 && sleep 0.15 && input tap 163 65 && input tap 163 65");
+            } else if (currentFocus == null || !currentFocus.contains("SearchActivity")) {
+                // Double tap (163, 65) directly activates SearchActivity on Castle Home without sending keyevent 23 to focused movie cards
+                Log.i(TAG, "Castle TV outside SearchActivity -> opening SearchActivity via double tap (163, 65)");
+                LocalAdb.execute("input tap 163 65 && input tap 163 65");
             }
 
             Intent intent = new Intent(this, VoiceRecognitionActivity.class);
