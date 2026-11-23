@@ -77,7 +77,7 @@ public class RemoteKeyService extends Service {
             String res = LocalAdb.execute("dumpsys input_method | grep -E 'mServedInputConnectionWrapper|mServedView|mInputShown'");
             if (res != null) {
                 // 1. If an actual InputConnection is active (any focused EditText / TextInput / SearchView):
-                if (res.contains("mServedInputConnectionWrapper=ControlledInputConnectionWrapper") && !res.contains("mServedInputConnectionWrapper=null")) {
+                if (res.contains("mServedInputConnectionWrapper=") && !res.contains("mServedInputConnectionWrapper=null")) {
                     return true;
                 }
                 // 2. If the on-screen keyboard is visible:
@@ -85,18 +85,14 @@ public class RemoteKeyService extends Service {
                     return true;
                 }
                 // 3. If a search view / mic view / search orb is focused:
-                if (res.contains("SearchEditText") ||
-                    res.contains("SearchView") ||
-                    res.contains("search_bar") ||
-                    res.contains("EditText") ||
-                    res.contains("SpeechOrbView") ||
-                    res.contains("SearchOrbView") ||
-                    res.contains("search_voice") ||
-                    res.contains("cl_search") ||
-                    res.contains("et_search") ||
-                    res.contains("search_button") ||
-                    res.contains("btn_search") ||
-                    res.contains("action_search")) {
+                String lower = res.toLowerCase();
+                if (lower.contains("search") ||
+                    lower.contains("edittext") ||
+                    lower.contains("input") ||
+                    lower.contains("mic") ||
+                    lower.contains("voice") ||
+                    lower.contains("speech") ||
+                    lower.contains("query")) {
                     return true;
                 }
             }
@@ -109,7 +105,7 @@ public class RemoteKeyService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        Log.d(TAG, "RemoteKeyService onCreate v2.26");
+        Log.d(TAG, "RemoteKeyService onCreate v2.27");
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         mainHandler = new Handler(Looper.getMainLooper());
 
@@ -570,8 +566,8 @@ public class RemoteKeyService extends Service {
                     } else if (isSmartTube) {
                         Log.i(TAG, "Voice Assistant key pressed inside SmartTube -> routing to SmartTube voice search handler!");
                         handleSmartTubeVoiceSearch(focusStr);
-                    } else if (isInputFieldActive()) {
-                        Log.i(TAG, "Input/Search field is active in foreground app -> starting in-app voice typing!");
+                    } else if (isInputFieldActive() || (focusStr != null && (focusStr.toLowerCase().contains("search") || focusStr.toLowerCase().contains("query")))) {
+                        Log.i(TAG, "Input/Search field or search screen active in foreground app -> starting in-app voice typing!");
                         startVoiceTypingIntoInput();
                     } else {
                         Log.i(TAG, "Voice Assistant key pressed outside input field -> launching normal Voice Assistant overlay.");
