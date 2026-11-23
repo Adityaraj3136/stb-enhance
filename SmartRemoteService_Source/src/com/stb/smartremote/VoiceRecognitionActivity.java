@@ -319,7 +319,7 @@ public class VoiceRecognitionActivity extends Activity {
                                         if (!escaped.isEmpty()) {
                                             Log.i(TAG, "Castle TV voice search (ultra-fast): typing query: " + escaped + " (original: " + recognized + ")");
 
-                                            String clearCmd = "input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67";
+                                            String clearCmd = "input keyevent 123 67 67";
                                             // Focus search input, clear prior text, type title-cased query, tap suggestion at Y=191, and focus first poster
                                             LocalAdb.execute("input tap 265 80 && " + clearCmd + " && input text " + escaped + " && sleep 0.05 && input tap 265 191 && sleep 0.15 && input keyevent 20 22");
                                         }
