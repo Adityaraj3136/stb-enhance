@@ -97,16 +97,16 @@ public class RemoteKeyService extends Service {
                 if (res.contains("mInputShown=true")) {
                     return true;
                 }
-                // 3. If a search view / mic view / search orb is focused:
-                String lower = res.toLowerCase();
-                if (lower.contains("search") ||
-                    lower.contains("edittext") ||
-                    lower.contains("input") ||
-                    lower.contains("mic") ||
-                    lower.contains("voice") ||
-                    lower.contains("speech") ||
-                    lower.contains("query")) {
-                    return true;
+                // 3. If a search view / edit text is focused in mServedView:
+                for (String line : res.split("\n")) {
+                    if (line.contains("mServedView=")) {
+                        String lower = line.toLowerCase();
+                        if (lower.contains("search") ||
+                            lower.contains("edittext") ||
+                            lower.contains("query")) {
+                            return true;
+                        }
+                    }
                 }
             }
         } catch (Throwable t) {
@@ -539,11 +539,8 @@ public class RemoteKeyService extends Service {
         }
 
         try {
-            Intent intent = new Intent(this, VoiceRecognitionActivity.class);
-            intent.putExtra("is_assistant_mode", true);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            startActivity(intent);
-            Log.i(TAG, "SmartRemote Voice Assistant launched successfully!");
+            Log.i(TAG, "Launching SmartRemote Voice Assistant via LocalAdb am start...");
+            LocalAdb.execute("am start -n com.stb.smartremote/.VoiceRecognitionActivity --ez is_assistant_mode true");
         } catch (Throwable t) {
             Log.e(TAG, "Failed to launch SmartRemote Voice Assistant", t);
         }
@@ -566,6 +563,11 @@ public class RemoteKeyService extends Service {
                     String fg = currentForegroundPackage;
                     if (fg != null && fg.contains("VoiceRecognitionActivity")) {
                         Log.d(TAG, "VoiceRecognitionActivity already active, ignoring voice key press.");
+                        return;
+                    }
+                    if (fg != null && fg.contains("com.klevico.monet")) {
+                        Log.i(TAG, "Voice Assistant key pressed on Home screen (in-memory fast path) -> launching Voice Assistant overlay!");
+                        launchVoiceAssist();
                         return;
                     }
                     if (fg != null && fg.contains("in.startv.hotstar")) {
@@ -595,12 +597,16 @@ public class RemoteKeyService extends Service {
                         Log.d(TAG, "VoiceRecognitionActivity already focused, ignoring voice key press.");
                         return;
                     }
+                    boolean isHome = focusStr != null && focusStr.contains("com.klevico.monet");
                     boolean isHotstar = focusStr != null && focusStr.contains("in.startv.hotstar");
                     boolean isCastle = focusStr != null && focusStr.contains("com.gxnet.castle.indiatv");
                     boolean isSmartTube = focusStr != null && focusStr.contains("org.smarttube.stable");
                     boolean isJtv = focusStr != null && focusStr.contains("com.fenyx.jtv");
 
-                    if (isHotstar) {
+                    if (isHome) {
+                        Log.i(TAG, "Voice Assistant key pressed on Home screen -> launching Voice Assistant overlay!");
+                        launchVoiceAssist();
+                    } else if (isHotstar) {
                         Log.i(TAG, "Voice Assistant key pressed inside Hotstar -> routing to Hotstar voice search handler!");
                         handleHotstarVoiceSearch();
                     } else if (isCastle) {
@@ -629,11 +635,8 @@ public class RemoteKeyService extends Service {
 
     private void startVoiceTypingIntoInput() {
         try {
-            Log.i(TAG, "Starting VoiceRecognitionActivity for active input typing...");
-            Intent intent = new Intent(this, VoiceRecognitionActivity.class);
-            intent.putExtra("type_into_input", true);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            startActivity(intent);
+            Log.i(TAG, "Starting VoiceRecognitionActivity for active input typing via LocalAdb...");
+            LocalAdb.execute("am start -n com.stb.smartremote/.VoiceRecognitionActivity --ez type_into_input true");
         } catch (Throwable t) {
             Log.e(TAG, "Failed starting VoiceRecognitionActivity", t);
             launchVoiceAssist();
