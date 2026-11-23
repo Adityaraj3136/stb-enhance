@@ -482,7 +482,7 @@ public class AudioRecorderEngine {
             if (framesRead <= 0) continue;
 
             // Audio Mixing Logic:
-            boolean isMicActive = (mActiveAudioMode == MODE_BLUETOOTH_MIC_AND_INTERNAL && mMicQueue != null && mMicDiscardSamplesRemaining <= 0);
+            boolean isMicActive = (mActiveAudioMode == MODE_BLUETOOTH_MIC_AND_INTERNAL && mMicQueue != null);
 
             if (hasInternal && isMicActive) {
                 // Bluetooth mode: capture mic AND internal audio into video recording!
