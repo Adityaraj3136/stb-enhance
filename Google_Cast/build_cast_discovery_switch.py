@@ -483,7 +483,7 @@ with open(os.path.join(layout_dir, "activity_cast_confirm.xml"), "w", encoding="
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FF090D14"
+    android:background="#B3090D14"
     android:gravity="center">
 
     <LinearLayout
@@ -1231,15 +1231,23 @@ public class CastConfirmActivity extends Activity {
         isHandled = true;
         if (timer != null) timer.cancel();
 
-        // No persistent whitelist saving: user must approve every cast session
-        mainHandler.post(new Runnable() {
+        new Thread(new Runnable() {
             @Override
             public void run() {
-                Toast.makeText(CastConfirmActivity.this, "Cast Stream Accepted", Toast.LENGTH_SHORT).show();
-                finish();
-                overridePendingTransition(0, 0);
+                try {
+                    // Bring mediashell mirroring/streaming to top so surface view renders cleanly
+                    LocalAdb.execute("am start -n com.google.android.apps.mediashell/com.google.android.apps.cast.MirroringActivity");
+                } catch (Throwable ignored) {}
+                mainHandler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        Toast.makeText(CastConfirmActivity.this, "Cast Stream Accepted", Toast.LENGTH_SHORT).show();
+                        finish();
+                        overridePendingTransition(0, 0);
+                    }
+                });
             }
-        });
+        }).start();
     }
 
     private synchronized void rejectCast() {

@@ -40,6 +40,9 @@ public class RemoteKeyService extends Service {
     private ContentObserver keyBlockObserver;
     private boolean wasCastEnabledBeforeSleep = false;
     private BroadcastReceiver screenStateReceiver;
+    private volatile boolean isCastSessionActive = false;
+    private long castSessionStartTime = 0;
+    private long lastCastEndRestartTime = 0;
 
     public static volatile String currentForegroundPackage = "";
     public static volatile String currentForegroundComponent = "";
@@ -702,77 +705,38 @@ public class RemoteKeyService extends Service {
         }
     }
 
-    private String getActiveCastRemoteIp() {
-        String ip = parseCastTcpFile("/proc/net/tcp6");
-        if (ip == null) {
-            ip = parseCastTcpFile("/proc/net/tcp");
-        }
-        return ip;
-    }
-
-    private String parseCastTcpFile(String path) {
-        try {
-            java.io.BufferedReader br = new java.io.BufferedReader(new java.io.FileReader(path));
-            String l;
-            br.readLine(); // skip header
-            while ((l = br.readLine()) != null) {
-                l = l.trim();
-                String[] parts = l.split("\\s+");
-                if (parts.length >= 8) {
-                    String local = parts[1];
-                    String remote = parts[2];
-                    String state = parts[3];
-
-                    int localColon = local.indexOf(':');
-                    int remoteColon = remote.indexOf(':');
-                    if (localColon > 0 && remoteColon > 0) {
-                        try {
-                            int localPort = Integer.parseInt(local.substring(localColon + 1), 16);
-                            if ((localPort == 8009 || localPort == 8008 || localPort == 8443) && "01".equals(state)) {
-                                String remoteHex = remote.substring(0, remoteColon);
-                                if (remoteHex.startsWith("0000000000000000FFFF0000") && remoteHex.length() >= 32) {
-                                    String v4 = remoteHex.substring(24);
-                                    int b0 = Integer.parseInt(v4.substring(6, 8), 16);
-                                    int b1 = Integer.parseInt(v4.substring(4, 6), 16);
-                                    int b2 = Integer.parseInt(v4.substring(2, 4), 16);
-                                    int b3 = Integer.parseInt(v4.substring(0, 2), 16);
-                                    String ip = b0 + "." + b1 + "." + b2 + "." + b3;
-                                    if (!ip.startsWith("127.") && !ip.equals("0.0.0.0")) {
-                                        br.close();
-                                        return ip;
-                                    }
-                                } else if (remoteHex.length() == 8) {
-                                    int b0 = Integer.parseInt(remoteHex.substring(6, 8), 16);
-                                    int b1 = Integer.parseInt(remoteHex.substring(4, 6), 16);
-                                    int b2 = Integer.parseInt(remoteHex.substring(2, 4), 16);
-                                    int b3 = Integer.parseInt(remoteHex.substring(0, 2), 16);
-                                    String ip = b0 + "." + b1 + "." + b2 + "." + b3;
-                                    if (!ip.startsWith("127.") && !ip.equals("0.0.0.0")) {
-                                        br.close();
-                                        return ip;
-                                    }
-                                }
-                            }
-                        } catch (Throwable ignored) {}
-                    }
-                }
-            }
-            br.close();
-        } catch (Throwable t) {
-            Log.w(TAG, "Cast tcp parse failed: " + path, t);
-        }
-        return null;
-    }
-
     private void exitCastToHome() {
         new Thread(new Runnable() {
             @Override
             public void run() {
                 try {
-                    Log.i(TAG, "Terminating Cast receiver and returning to Monet Home...");
-                    LocalAdb.execute("am force-stop com.google.android.apps.mediashell && am startservice com.google.android.apps.mediashell/com.google.android.apps.cast.CastReceiverProxyService && am start -n com.klevico.monet/.HomeActivity");
+                    Log.i(TAG, "Terminating Cast receiver, restarting service, and returning to Monet Home...");
+                    isCastSessionActive = false;
+                    LocalAdb.execute("am force-stop com.google.android.apps.mediashell && sleep 0.4 && am startservice com.google.android.apps.mediashell/com.google.android.apps.cast.CastReceiverProxyService && am start -n com.klevico.monet/.HomeActivity");
+                    Log.i(TAG, "Cast receiver service restarted cleanly on exit to Home!");
                 } catch (Throwable t) {
                     Log.e(TAG, "Error in exitCastToHome", t);
+                }
+            }
+        }).start();
+    }
+
+    private void restartCastReceiverService() {
+        long now = SystemClock.uptimeMillis();
+        if (now - lastCastEndRestartTime < 4000) {
+            return;
+        }
+        lastCastEndRestartTime = now;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Log.i(TAG, "Auto-restarting Google Cast receiver service after cast end (prevent black screen)");
+                    isCastSessionActive = false;
+                    LocalAdb.execute("am force-stop com.google.android.apps.mediashell && sleep 0.5 && am startservice com.google.android.apps.mediashell/com.google.android.apps.cast.CastReceiverProxyService");
+                    Log.i(TAG, "Google Cast receiver service restarted and ready for next incoming cast!");
+                } catch (Throwable t) {
+                    Log.e(TAG, "Error in restartCastReceiverService", t);
                 }
             }
         }).start();
@@ -892,43 +856,26 @@ public class RemoteKeyService extends Service {
     }
 
     private void handleIncomingCastAttempt() {
-        long now = SystemClock.uptimeMillis();
-        if (now - lastCastInterceptTime < 3000) {
-            return;
-        }
-        lastCastInterceptTime = now;
-
         new Thread(new Runnable() {
             @Override
             public void run() {
                 try {
-                    String clientIp = getActiveCastRemoteIp();
-                    if (clientIp == null || clientIp.isEmpty()) {
-                        clientIp = "Wi-Fi Device";
-                    }
-                    Log.i(TAG, "Incoming Cast request detected from IP: " + clientIp);
+                    Log.i(TAG, "Incoming Cast request detected. Allowing direct zero-latency connection.");
+                    int requireConfirm = 0;
+                    try {
+                        requireConfirm = Settings.Global.getInt(getContentResolver(), "cast_require_confirm", 0);
+                    } catch (Throwable ignored) {}
 
-                    // 1. Check if client is in BLOCKED list
-                    String blockedStr = Settings.Global.getString(getContentResolver(), "cast_blocked_ips");
-                    if (blockedStr != null && !blockedStr.isEmpty()) {
-                        String[] blockedList = blockedStr.split(",");
-                        for (String b : blockedList) {
-                            if (b.trim().equals(clientIp)) {
-                                Log.w(TAG, ">>> SILENTLY DROPPING CAST FROM BLOCKED SPAMMER: " + clientIp + " <<<");
-                                LocalAdb.execute("am force-stop com.google.android.apps.mediashell && am startservice com.google.android.apps.mediashell/com.google.android.apps.cast.CastReceiverProxyService");
-                                return;
-                            }
-                        }
+                    if (requireConfirm == 1) {
+                        Log.i(TAG, "Launching Cast Confirmation Dialog");
+                        Intent confirmIntent = new Intent();
+                        confirmIntent.setComponent(new ComponentName("com.stb.casttoggle", "com.stb.casttoggle.CastConfirmActivity"));
+                        confirmIntent.putExtra("client_ip", "Wi-Fi Device");
+                        confirmIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+                        startActivity(confirmIntent);
+                    } else {
+                        Log.i(TAG, "Direct Cast stream allowed (seamless streaming without activity disruption)");
                     }
-
-                    // 2. Launch Confirmation Dialog Activity IMMEDIATELY (0ms delay, solid opaque)
-                    // Note: No session caching bypass. Every cast attempt requires user confirmation.
-                    Log.i(TAG, "Launching Cast Confirmation Dialog immediately for " + clientIp);
-                    Intent confirmIntent = new Intent();
-                    confirmIntent.setComponent(new ComponentName("com.stb.casttoggle", "com.stb.casttoggle.CastConfirmActivity"));
-                    confirmIntent.putExtra("client_ip", clientIp);
-                    confirmIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NO_ANIMATION);
-                    startActivity(confirmIntent);
                 } catch (Throwable t) {
                     Log.e(TAG, "Error in handleIncomingCastAttempt", t);
                 }
@@ -940,7 +887,7 @@ public class RemoteKeyService extends Service {
         workerThread = new Thread(new Runnable() {
             @Override
             public void run() {
-                Log.i(TAG, "RemoteKeyService monitor thread started v2.36");
+                Log.i(TAG, "RemoteKeyService monitor thread started v2.37");
                 while (isRunning) {
                     Process process = null;
                     BufferedReader reader = null;
@@ -973,6 +920,16 @@ public class RemoteKeyService extends Service {
                                             }
                                             currentForegroundComponent = line.substring(cmpIdx + 4, endIdx).trim();
                                             Log.d(TAG, "Tracked top package: " + currentForegroundPackage + " (" + currentForegroundComponent + ")");
+
+                                            // If previous package was mediashell and new package is not mediashell/helper:
+                                            if (isCastSessionActive && !currentForegroundPackage.contains("mediashell") && !currentForegroundPackage.contains("casttoggle")) {
+                                                long duration = SystemClock.uptimeMillis() - castSessionStartTime;
+                                                if (duration > 4000) {
+                                                    Log.i(TAG, "Cast session ended: foreground transitioned to " + currentForegroundPackage + " (duration " + (duration / 1000) + "s)");
+                                                    isCastSessionActive = false;
+                                                    restartCastReceiverService();
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -1103,7 +1060,20 @@ public class RemoteKeyService extends Service {
                             // 5. Intercept incoming Cast attempt (CastWebContentsActivity or MirroringActivity)
                             if (line.contains("ActivityTaskManager") && line.contains("START") &&
                                 (line.contains("CastWebContentsActivity") || line.contains("MirroringActivity"))) {
+                                isCastSessionActive = true;
+                                castSessionStartTime = SystemClock.uptimeMillis();
                                 handleIncomingCastAttempt();
+                            }
+
+                            // 6. Detect mediashell activity destroy after an active cast session has ended
+                            if (isCastSessionActive && (SystemClock.uptimeMillis() - castSessionStartTime > 4000)) {
+                                if (line.contains("ActivityTaskManager") &&
+                                    (line.contains("destroyActivity") || line.contains("finishActivity") || line.contains("Activity destroyed")) &&
+                                    (line.contains("CastWebContentsActivity") || line.contains("MirroringActivity"))) {
+                                    Log.i(TAG, "Cast ended: mediashell activity finished/destroyed after active session");
+                                    isCastSessionActive = false;
+                                    restartCastReceiverService();
+                                }
                             }
                         }
                     } catch (Throwable t) {

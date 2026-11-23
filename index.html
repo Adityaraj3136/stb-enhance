@@ -382,6 +382,7 @@
     .tab-bar-container {
       position: relative;
       margin-bottom: 24px;
+      padding: 0 4px;
     }
 
     .tab-bar-wrapper {
@@ -395,41 +396,59 @@
       display: flex;
       gap: 10px;
       overflow-x: auto;
-      padding: 10px 42px;
-      scrollbar-width: none; /* Hide default scrollbar Firefox */
-      -ms-overflow-style: none; /* IE/Edge */
-      -webkit-overflow-scrolling: touch;
-      scroll-snap-type: x mandatory;
+      padding: 10px 48px 14px 48px;
       scroll-behavior: smooth;
       width: 100%;
-      mask-image: linear-gradient(to right, transparent 0, black 36px, black calc(100% - 36px), transparent 100%);
-      -webkit-mask-image: linear-gradient(to right, transparent 0, black 36px, black calc(100% - 36px), transparent 100%);
+      cursor: grab;
+      user-select: none;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56, 189, 248, 0.45) rgba(255, 255, 255, 0.04);
+      mask-image: linear-gradient(to right, transparent 0, black 44px, black calc(100% - 44px), transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0, black 44px, black calc(100% - 44px), transparent 100%);
     }
 
+    .tab-bar:active {
+      cursor: grabbing;
+    }
+
+    /* Modern Sleek Scrollbar */
     .tab-bar::-webkit-scrollbar {
-      display: none; /* Hide default scrollbar Chrome/Safari/Edge */
-      width: 0;
-      height: 0;
+      height: 6px;
+    }
+    .tab-bar::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 10px;
+      margin: 0 48px;
+    }
+    .tab-bar::-webkit-scrollbar-thumb {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.45), rgba(59, 130, 246, 0.55));
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .tab-bar::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.85), rgba(59, 130, 246, 0.95));
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
     }
 
     .tab-nav-btn {
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
-      width: 36px;
-      height: 36px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
-      background: rgba(13, 19, 31, 0.94);
-      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(13, 19, 31, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.45);
       color: #38bdf8;
-      font-size: 20px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       z-index: 10;
-      backdrop-filter: blur(10px);
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7), 0 0 12px rgba(56, 189, 248, 0.2);
       transition: all var(--transition-fast);
       user-select: none;
       line-height: 1;
@@ -438,10 +457,18 @@
       background: var(--accent-sky);
       color: #04101e;
       transform: translateY(-50%) scale(1.12);
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.6);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.65);
+      border-color: #ffffff;
     }
     .tab-nav-btn:active {
-      transform: translateY(-50%) scale(0.94);
+      transform: translateY(-50%) scale(0.92);
+    }
+    .tab-nav-btn.disabled,
+    .tab-nav-btn[disabled] {
+      opacity: 0.25;
+      cursor: not-allowed;
+      pointer-events: none;
+      box-shadow: none;
     }
     .tab-nav-prev {
       left: 0;
@@ -452,9 +479,12 @@
 
     @media (max-width: 640px) {
       .tab-bar {
-        padding: 8px 12px;
+        padding: 8px 16px 12px 16px;
         mask-image: none;
         -webkit-mask-image: none;
+      }
+      .tab-bar::-webkit-scrollbar-track {
+        margin: 0 16px;
       }
       .tab-nav-btn {
         display: none; /* Native touch swiping on mobile */
@@ -1279,7 +1309,7 @@
         <span class="pill pill-blue">100% Volume Hold-to-Ramp</span>
         <span class="pill pill-purple">Official Cast v1.68 Restored</span>
         <span class="pill" style="border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;">🎬 4 Live Video Demos</span>
-        <span class="pill">📸 23 Live STB Captures</span>
+        <span class="pill">📸 21 Live STB Captures</span>
         <span class="pill">Cold Boot Persistent</span>
       </div>
     </header>
@@ -1295,7 +1325,7 @@
       <div class="cta-bar">
         <a href="#showcase" class="cta-btn cta-primary"><span>📺 Interactive Showcase</span></a>
         <a href="#recordings" class="cta-btn cta-secondary"><span>🎬 Live Video Demos (4)</span></a>
-        <a href="#gallery" class="cta-btn cta-secondary"><span>🖼️ Screenshot Gallery (23)</span></a>
+        <a href="#gallery" class="cta-btn cta-secondary"><span>🖼️ Screenshot Gallery (21)</span></a>
         <a href="#commands" class="cta-btn cta-secondary"><span>🗣️ Spoken Voice Commands</span></a>
       </div>
 
@@ -1312,7 +1342,7 @@
           <div class="metric-sub">Home, Hotstar, Castle TV & AdGuard</div>
         </div>
         <div class="metric-card">
-          <div class="metric-value">23 Screens</div>
+          <div class="metric-value">21 Screens</div>
           <div class="metric-label">Showcased Interfaces</div>
           <div class="metric-sub">Monet Home, SmartTube, JTV, Hotstar & Castle</div>
         </div>
@@ -1339,22 +1369,30 @@
 
     <!-- Category Filter Bar -->
     <div class="filter-pills-row">
-      <button class="filter-pill-btn active" onclick="filterShowcaseCategory('all', event)">All Interfaces (23)</button>
+      <button class="filter-pill-btn active" onclick="filterShowcaseCategory('all', event)">All Interfaces (21)</button>
       <button class="filter-pill-btn" onclick="filterShowcaseCategory('system', event)">System & Monet (5)</button>
-      <button class="filter-pill-btn" onclick="filterShowcaseCategory('smarttube', event)">SmartTube 4K (7)</button>
+      <button class="filter-pill-btn" onclick="filterShowcaseCategory('smarttube', event)">SmartTube 4K (6)</button>
       <button class="filter-pill-btn" onclick="filterShowcaseCategory('livetv', event)">Live TV Guide (3)</button>
-      <button class="filter-pill-btn" onclick="filterShowcaseCategory('hotstar', event)">Disney+ Hotstar (5)</button>
+      <button class="filter-pill-btn" onclick="filterShowcaseCategory('hotstar', event)">Disney+ Hotstar (4)</button>
       <button class="filter-pill-btn" onclick="filterShowcaseCategory('castle', event)">Castle TV Movies (3)</button>
     </div>
 
     <!-- Tab Bar with Scroll Buttons -->
     <div class="tab-bar-container">
       <div class="tab-bar-wrapper">
-        <button class="tab-nav-btn tab-nav-prev" onclick="scrollTabs('left')" aria-label="Scroll Tabs Left">‹</button>
+        <button class="tab-nav-btn tab-nav-prev" onclick="scrollTabs('left')" aria-label="Scroll Tabs Left" id="tab-nav-prev">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
         <div class="tab-bar" id="tab-bar">
           <!-- Dynamically injected tab buttons -->
         </div>
-        <button class="tab-nav-btn tab-nav-next" onclick="scrollTabs('right')" aria-label="Scroll Tabs Right">›</button>
+        <button class="tab-nav-btn tab-nav-next" onclick="scrollTabs('right')" aria-label="Scroll Tabs Right" id="tab-nav-next">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
       </div>
     </div>
 
@@ -1496,21 +1534,21 @@
       </div>
     </div>
 
-    <!-- Visual Gallery Grid (All 23 Screenshots) -->
+    <!-- Visual Gallery Grid (All 21 Screenshots) -->
     <div id="gallery" class="section-header">
       <div>
-        <h2 class="section-title">🖼️ Comprehensive Screenshot Gallery (All 23 Features)</h2>
+        <h2 class="section-title">🖼️ Comprehensive Screenshot Gallery (All 21 Features)</h2>
         <p class="section-desc">Click or tap any screenshot to inspect in high-resolution with detailed operational analysis.</p>
       </div>
     </div>
 
     <!-- Gallery Category Filter Bar -->
     <div class="filter-pills-row" style="margin-top: 14px; margin-bottom: 22px;">
-      <button class="filter-pill-btn gallery-filter active" onclick="filterGalleryCategory('all', event)">All Screenshots (23)</button>
+      <button class="filter-pill-btn gallery-filter active" onclick="filterGalleryCategory('all', event)">All Screenshots (21)</button>
       <button class="filter-pill-btn gallery-filter" onclick="filterGalleryCategory('system', event)">System & Monet (5)</button>
-      <button class="filter-pill-btn gallery-filter" onclick="filterGalleryCategory('smarttube', event)">SmartTube 4K (7)</button>
+      <button class="filter-pill-btn gallery-filter" onclick="filterGalleryCategory('smarttube', event)">SmartTube 4K (6)</button>
       <button class="filter-pill-btn gallery-filter" onclick="filterGalleryCategory('livetv', event)">Live TV Guide (3)</button>
-      <button class="filter-pill-btn gallery-filter" onclick="filterGalleryCategory('hotstar', event)">Disney+ Hotstar (5)</button>
+      <button class="filter-pill-btn gallery-filter" onclick="filterGalleryCategory('hotstar', event)">Disney+ Hotstar (4)</button>
       <button class="filter-pill-btn gallery-filter" onclick="filterGalleryCategory('castle', event)">Castle TV Movies (3)</button>
     </div>
 
@@ -1692,7 +1730,7 @@
       <div class="lightbox-header">
         <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
           <div class="lightbox-title" id="lightbox-title">Interface Title</div>
-          <span id="lightbox-counter" class="pill" style="font-size:11px; padding:2px 8px; border-color:rgba(56,189,248,0.4); color:#38bdf8;">1 / 23</span>
+          <span id="lightbox-counter" class="pill" style="font-size:11px; padding:2px 8px; border-color:rgba(56,189,248,0.4); color:#38bdf8;">1 / 21</span>
         </div>
         <button class="lightbox-close-btn" onclick="closeLightbox(event)">✕</button>
       </div>
@@ -1813,28 +1851,28 @@
         "img": "./showcase_images/cast_toggle_screen.png",
         "tag": "MODE: GOOGLE_CAST_DISCOVERY_SWITCH",
         "badge": "Cast Switch",
-        "title": "Google Cast Discovery Switch Interface",
-        "shortDesc": "On-screen TV switch to toggle Cast receiver mDNS advertising on/off for privacy and session management.",
-        "desc": "Dedicated TV interface allowing users to toggle Google Cast Receiver (mediashell) mDNS advertising on and off. Enables privacy by hiding the STB from guest mobile devices and clearing active casting sessions cleanly.",
+        "title": "Google Cast Receiver & Auto-Restart Engine",
+        "shortDesc": "Restored Google Cast v1.68 with automated post-cast service restart eliminating reconnect black screens.",
+        "desc": "Proven, restored Google Cast environment combining official com.google.android.apps.mediashell v1.68 with custom CastDiscoverySwitch. Features an automated background service restart after each cast session ends to completely eliminate reconnect black screens and connection dropouts.",
         "features": [
             {
-                "strong": "Real-Time mDNS Discovery Control",
-                "desc": "Disables or enables Bonjour/Avahi network broadcasts without rebooting the STB."
+                "strong": "Automated Post-Cast Service Restart",
+                "desc": "Restarts CastReceiverProxyService whenever a cast session ends (via BACK or sender disconnect), ensuring a fresh state."
             },
             {
-                "strong": "Broadcast Receiver Sync",
-                "desc": "Dispatches system intents to mediashell to flush active WebRTC mirroring pipelines."
+                "strong": "Zero Reconnect Black Screen",
+                "desc": "Clean WebRTC socket flushes prevent dirty buffer reuse when a device reconnects."
             },
             {
-                "strong": "Privacy & Session Guard",
-                "desc": "Prevents neighbors or unauthorized network clients from hijacking TV display."
+                "strong": "Seamless Direct Casting",
+                "desc": "Direct peer connection without intrusive activity interruptions or handshake timeouts."
             }
         ],
         "tags": [
+            "com.google.android.apps.mediashell",
             "com.stb.casttoggle",
-            "mDNS Control",
-            "Session Flush",
-            "Privacy Switch"
+            "Auto-Restart Service",
+            "WebRTC Mirroring"
         ]
     },
     {
@@ -1964,63 +2002,32 @@
     {
         "id": "st-music-query",
         "category": "smarttube",
-        "tabLabel": "Music Search",
-        "img": "./showcase_images/st_daga_bairi_results.png",
-        "tag": "MODE: SMARTTUBE_MUSIC_QUERY",
-        "badge": "Music Search",
-        "title": "Spoken Music & Artist Search Grid",
-        "shortDesc": "Accurate voice transcription and result cards for regional music, artists, and live concert streams.",
-        "desc": "Spoken voice search query transcribed cleanly for Hindi and regional music. The system routes the recognized audio string directly into SmartTube's search pipeline, surfacing official music videos and high-fidelity audio streams.",
+        "tabLabel": "Voice Grid",
+        "img": "./showcase_images/st_oppenheimer.png",
+        "tag": "MODE: SMARTTUBE_VOICE_QUERY_GRID",
+        "badge": "Voice Grid",
+        "title": "SmartTube Voice Search Results Grid",
+        "shortDesc": "Instant video & soundtrack results populated directly from spoken speech without virtual keyboard typing.",
+        "desc": "Spoken voice query results in SmartTube displaying high-definition video thumbnails, duration badges, and channel avatars. The virtual keyboard is suppressed, giving immediate D-pad navigation across all matching search cards.",
         "features": [
             {
-                "strong": "Regional & Multilingual Audio Parsing",
-                "desc": "Recognizes Hindi, regional dialects, and artist titles with high phonetic fidelity."
+                "strong": "Instant Spoken Query Recognition",
+                "desc": "Automatically queries YouTube database from microphone audio."
             },
             {
-                "strong": "Instant Track Exploration",
-                "desc": "Direct card navigation allows playing songs instantly with remote OK click."
+                "strong": "Zero Keyboard Obstruction",
+                "desc": "Soft keyboard is suppressed, landing remote cursor directly on video cards."
             },
             {
-                "strong": "Background Music Streaming",
-                "desc": "Keeps audio playing while navigating home or switching between other TV tasks."
+                "strong": "One-Touch Playback",
+                "desc": "Pressing OK on any result card immediately starts playing the video."
             }
         ],
         "tags": [
-            "Regional Audio",
-            "Music Search",
-            "Background Playback",
-            "SmartTube Next"
-        ]
-    },
-    {
-        "id": "st-afr-sync",
-        "category": "smarttube",
-        "tabLabel": "AFR 24Hz Sync",
-        "img": "./showcase_images/st_afr_status.png",
-        "tag": "MODE: SMARTTUBE_AFR_SYNC",
-        "badge": "AFR Sync",
-        "title": "Auto Frame Rate (AFR) Display Synchronization",
-        "shortDesc": "HDMI display mode auto-matching to source video framerate (24Hz / 50Hz / 60Hz) eliminating judder.",
-        "desc": "Native HDMI display synchronization status in SmartTube. Switches STB refresh rate dynamically to match the source video framerate, ensuring butter-smooth panning without pull-down stutter or micro-judder.",
-        "features": [
-            {
-                "strong": "24Hz Cinematic Panning",
-                "desc": "Eliminates 3:2 pulldown judder for film and cinematic content."
-            },
-            {
-                "strong": "Dynamic Refresh Switching",
-                "desc": "Automatically switches between 24Hz, 50Hz, and 60Hz depending on video stream."
-            },
-            {
-                "strong": "Seamless HDMI Handshake",
-                "desc": "Fast mode switching without losing audio sync or triggering TV signal disconnect."
-            }
-        ],
-        "tags": [
-            "AFR Mode",
-            "Display Sync",
-            "24Hz Cinematic",
-            "Zero Judder"
+            "org.smarttube.stable",
+            "Voice Search Grid",
+            "Leanback Cards",
+            "Autonomous Query"
         ]
     },
     {
@@ -2272,37 +2279,6 @@
         ]
     },
     {
-        "id": "hotstar-poster",
-        "category": "hotstar",
-        "tabLabel": "Poster Focus",
-        "img": "./showcase_images/hotstar_on_poster.png",
-        "tag": "MODE: HOTSTAR_POSTER_FOCUS",
-        "badge": "Poster Focus",
-        "title": "Disney+ Hotstar Title Focus & Synopsis View",
-        "shortDesc": "Movie selection state with synopsis, genre tags, and instant Play/Watchlist action triggers.",
-        "desc": "Active poster focus view in Disney+ Hotstar displaying content rating, audio languages, subtitle availability, and direct Play action. Navigating via remote D-pad is smooth and fluid.",
-        "features": [
-            {
-                "strong": "Content Metadata Display",
-                "desc": "Instant preview of movie length, release year, genres, and audio streams."
-            },
-            {
-                "strong": "One-Click Playback",
-                "desc": "Pressing OK on the focused poster triggers immediate DRM playback."
-            },
-            {
-                "strong": "Direct D-Pad Navigation",
-                "desc": "High-contrast focus border ensures effortless remote navigation in the dark."
-            }
-        ],
-        "tags": [
-            "Poster Focus",
-            "Metadata Preview",
-            "One-Click Play",
-            "Leanback UI"
-        ]
-    },
-    {
         "id": "hotstar-combo",
         "category": "hotstar",
         "tabLabel": "Carousel Nav",
@@ -2438,7 +2414,7 @@
       renderTabs();
       renderGallery();
       switchTab(0);
-      setupHorizontalWheelScroll();
+      setupTabScrollInteractions();
       // Exclusive video playback: pause other videos when one starts
       document.querySelectorAll('.showcase-video').forEach(video => {
         video.addEventListener('play', () => {
@@ -2451,27 +2427,90 @@
       });
     });
 
-    // Tab Scrolling Controls
+    // Tab Scrolling Controls & Drag Interaction
     function scrollTabs(direction) {
       const tabBar = document.getElementById('tab-bar');
       if (!tabBar) return;
-      const scrollAmount = Math.max(260, tabBar.clientWidth * 0.65);
+      const scrollAmount = Math.max(300, tabBar.clientWidth * 0.7);
       tabBar.scrollBy({
         left: direction === 'left' ? -scrollAmount : scrollAmount,
         behavior: 'smooth'
       });
+      setTimeout(updateTabScrollButtons, 350);
     }
 
-    // Enable smooth mousewheel scrolling on tab bar without vertical page scroll hijacking
-    function setupHorizontalWheelScroll() {
+    function updateTabScrollButtons() {
+      const tabBar = document.getElementById('tab-bar');
+      const prevBtn = document.getElementById('tab-nav-prev');
+      const nextBtn = document.getElementById('tab-nav-next');
+      if (!tabBar || !prevBtn || !nextBtn) return;
+
+      const isStart = tabBar.scrollLeft <= 10;
+      const isEnd = tabBar.scrollLeft + tabBar.clientWidth >= tabBar.scrollWidth - 10;
+
+      prevBtn.disabled = isStart;
+      prevBtn.classList.toggle('disabled', isStart);
+
+      nextBtn.disabled = isEnd;
+      nextBtn.classList.toggle('disabled', isEnd);
+    }
+
+    function setupTabScrollInteractions() {
       const tabBar = document.getElementById('tab-bar');
       if (!tabBar) return;
+
+      tabBar.addEventListener('scroll', updateTabScrollButtons, { passive: true });
+      window.addEventListener('resize', updateTabScrollButtons, { passive: true });
+
+      // Mouse Wheel Horizontal Scroll
       tabBar.addEventListener('wheel', (e) => {
-        if (e.deltaY !== 0 && !e.shiftKey) {
+        if (e.deltaY !== 0 && Math.abs(e.deltaX) < Math.abs(e.deltaY)) {
+          tabBar.scrollBy({ left: e.deltaY * 1.6, behavior: 'auto' });
           e.preventDefault();
-          tabBar.scrollBy({ left: e.deltaY * 1.5, behavior: 'auto' });
         }
       }, { passive: false });
+
+      // Mouse Drag-to-Scroll
+      let isDown = false;
+      let startX;
+      let scrollLeft;
+      let hasDragged = false;
+
+      tabBar.addEventListener('mousedown', (e) => {
+        isDown = true;
+        hasDragged = false;
+        startX = e.pageX - tabBar.offsetLeft;
+        scrollLeft = tabBar.scrollLeft;
+      });
+
+      tabBar.addEventListener('mouseleave', () => {
+        isDown = false;
+      });
+
+      tabBar.addEventListener('mouseup', () => {
+        isDown = false;
+      });
+
+      tabBar.addEventListener('mousemove', (e) => {
+        if (!isDown) return;
+        const x = e.pageX - tabBar.offsetLeft;
+        const walk = (x - startX) * 1.5;
+        if (Math.abs(walk) > 5) {
+          hasDragged = true;
+        }
+        tabBar.scrollLeft = scrollLeft - walk;
+      });
+
+      // Prevent button click trigger when dragging
+      tabBar.addEventListener('click', (e) => {
+        if (hasDragged) {
+          e.preventDefault();
+          e.stopPropagation();
+          hasDragged = false;
+        }
+      }, true);
+
+      setTimeout(updateTabScrollButtons, 150);
     }
 
     // Render Tab Buttons
@@ -2490,6 +2529,7 @@
         `;
         tabBar.appendChild(btn);
       });
+      setTimeout(updateTabScrollButtons, 50);
     }
 
     // Filter Gallery Category
