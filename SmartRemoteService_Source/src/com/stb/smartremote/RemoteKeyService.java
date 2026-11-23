@@ -656,9 +656,18 @@ public class RemoteKeyService extends Service {
                     Thread.sleep(150);
                 } catch (InterruptedException ignored) {}
             } else if (currentFocus == null || !currentFocus.contains("SearchActivity")) {
-                // Double tap (163, 65) directly activates SearchActivity on Castle Home without sending keyevent 23 to focused movie cards
-                Log.i(TAG, "Castle TV outside SearchActivity -> opening SearchActivity via double tap (163, 65)");
-                LocalAdb.execute("input tap 163 65 && input tap 163 65");
+                // Check if Castle exit confirmation dialog is showing over MainActivity
+                String winInfo = LocalAdb.execute("dumpsys window | grep -E 'DIM_BEHIND|com.gxnet.castle'");
+                boolean isExitDialog = winInfo != null && winInfo.contains("DIM_BEHIND");
+
+                if (isExitDialog) {
+                    Log.i(TAG, "Castle exit confirmation dialog is showing -> dismissing dialog via Back key first");
+                    LocalAdb.execute("input keyevent 4 && sleep 0.15 && input tap 163 65 && input tap 163 65");
+                } else {
+                    // Double tap (163, 65) directly activates SearchActivity on Castle Home without sending keyevent 23 to focused movie cards
+                    Log.i(TAG, "Castle TV outside SearchActivity -> opening SearchActivity via double tap (163, 65)");
+                    LocalAdb.execute("input tap 163 65 && input tap 163 65");
+                }
                 try {
                     Thread.sleep(150);
                 } catch (InterruptedException ignored) {}

@@ -1229,7 +1229,12 @@ public class VoiceRecognitionActivity extends Activity {
                                                 if (focus.contains("FilmDetailActivity")) {
                                                     LocalAdb.execute("input keyevent 4 && sleep 0.15 && input tap 163 65 && input tap 163 65 && sleep 0.2");
                                                 } else {
-                                                    LocalAdb.execute("input tap 163 65 && input tap 163 65 && sleep 0.2");
+                                                    String win = LocalAdb.execute("dumpsys window | grep -E 'DIM_BEHIND|com.gxnet.castle'");
+                                                    if (win != null && win.contains("DIM_BEHIND")) {
+                                                        LocalAdb.execute("input keyevent 4 && sleep 0.15 && input tap 163 65 && input tap 163 65 && sleep 0.2");
+                                                    } else {
+                                                        LocalAdb.execute("input tap 163 65 && input tap 163 65 && sleep 0.2");
+                                                    }
                                                 }
                                             }
 
