@@ -194,6 +194,18 @@ public class VoiceRecognitionActivity extends Activity {
 
         Log.i(TAG, "VoiceRecognitionActivity launched by callingPackage=" + getCallingPackage() + ", typeIntoInput=" + typeIntoInput + ", targetApp=" + targetApp + ", isAssistantMode=" + isAssistantMode);
 
+        final String testQuery = (startingIntent != null) ? startingIntent.getStringExtra("test_query") : null;
+        if (testQuery != null && !testQuery.isEmpty()) {
+            handler.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    ArrayList<String> testList = new ArrayList<>();
+                    testList.add(testQuery);
+                    dispatchResults(testList, null);
+                }
+            }, 100);
+        }
+
         // Fullscreen semi-transparent dim overlay
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#AA000000"));
@@ -659,8 +671,8 @@ public class VoiceRecognitionActivity extends Activity {
                 @Override
                 public void run() {
                     try {
-                        String esc = sanitizeForInputText(query);
-                        LocalAdb.execute("am start -n org.smarttube.stable/com.liskovsoft.smartyoutubetv2.tv.launchers.SearchLauncherActivity && sleep 0.35 && " + "export CLASSPATH=/data/local/tmp/input_helper.dex && app_process /data/local/tmp com.stb.smartremote.InputHelper clear && input text " + esc + " && sleep 0.15 && input tap 1828 114");
+                        String urlEncoded = java.net.URLEncoder.encode(query, "UTF-8");
+                        LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.youtube.com/results?search_query=" + urlEncoded + "' -p org.smarttube.stable");
                     } catch (Throwable t) {
                         Log.w(TAG, "Failed launching SmartTube search", t);
                     }
@@ -1265,8 +1277,9 @@ public class VoiceRecognitionActivity extends Activity {
                                 public void run() {
                                     try {
                                         Thread.sleep(80);
-                                        Log.i(TAG, "SmartTube voice search: activating native Leanback speech flow");
-                                        LocalAdb.execute("am start -n org.smarttube.stable/com.liskovsoft.smartyoutubetv2.tv.launchers.SearchLauncherActivity && sleep 0.25 && input keyevent 4 && sleep 0.05 && input keyevent 122 && sleep 0.05 && input keyevent 21 && sleep 0.05 && input keyevent 23");
+                                        Log.i(TAG, "SmartTube voice search: opening search results for query: " + recognized);
+                                        String urlEncoded = java.net.URLEncoder.encode(recognized, "UTF-8");
+                                        LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.youtube.com/results?search_query=" + urlEncoded + "' -p org.smarttube.stable");
                                     } catch (Throwable t) {
                                         Log.w(TAG, "Failed executing SmartTube voice search", t);
                                     }
