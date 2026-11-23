@@ -194,6 +194,8 @@ public class RemoteKeyService extends Service {
                             currentForegroundPackage = "org.smarttube.stable";
                         } else if (res.contains("com.gxnet.castle.indiatv")) {
                             currentForegroundPackage = "com.gxnet.castle.indiatv";
+                        } else if (res.contains("com.fenyx.jtv")) {
+                            currentForegroundPackage = "com.fenyx.jtv";
                         } else if (res.contains("com.klevico.monet")) {
                             currentForegroundPackage = "com.klevico.monet";
                         }
@@ -351,8 +353,15 @@ public class RemoteKeyService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         Log.d(TAG, "RemoteKeyService onStartCommand v2.36");
         unblockJioKeys();
-        if (intent != null && intent.getBooleanExtra("is_boot", false)) {
-            scheduleBootHomeEnforcement();
+        if (intent != null) {
+            if (intent.getBooleanExtra("is_boot", false)) {
+                scheduleBootHomeEnforcement();
+            }
+            String action = intent.getStringExtra("action");
+            if ("voice_assist".equals(action)) {
+                Log.i(TAG, "Triggering handleVoiceAssistKey via service intent action");
+                handleVoiceAssistKey();
+            }
         }
         if (!isRunning) {
             isRunning = true;
@@ -574,6 +583,11 @@ public class RemoteKeyService extends Service {
                         handleSmartTubeVoiceSearch(currentForegroundComponent);
                         return;
                     }
+                    if (fg != null && fg.contains("com.fenyx.jtv")) {
+                        Log.i(TAG, "Voice Assistant key pressed inside JTV (in-memory fast path) -> routing to JTV voice search handler!");
+                        handleJtvVoiceSearch();
+                        return;
+                    }
 
                     String focusStr = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
                     Log.i(TAG, "Voice Assistant key pressed. Current focus: " + focusStr);
@@ -584,6 +598,7 @@ public class RemoteKeyService extends Service {
                     boolean isHotstar = focusStr != null && focusStr.contains("in.startv.hotstar");
                     boolean isCastle = focusStr != null && focusStr.contains("com.gxnet.castle.indiatv");
                     boolean isSmartTube = focusStr != null && focusStr.contains("org.smarttube.stable");
+                    boolean isJtv = focusStr != null && focusStr.contains("com.fenyx.jtv");
 
                     if (isHotstar) {
                         Log.i(TAG, "Voice Assistant key pressed inside Hotstar -> routing to Hotstar voice search handler!");
@@ -594,6 +609,9 @@ public class RemoteKeyService extends Service {
                     } else if (isSmartTube) {
                         Log.i(TAG, "Voice Assistant key pressed inside SmartTube -> routing to SmartTube voice search handler!");
                         handleSmartTubeVoiceSearch(focusStr);
+                    } else if (isJtv) {
+                        Log.i(TAG, "Voice Assistant key pressed inside JTV -> routing to JTV voice search handler!");
+                        handleJtvVoiceSearch();
                     } else if (isInputFieldActive() || (focusStr != null && (focusStr.toLowerCase().contains("search") || focusStr.toLowerCase().contains("query")))) {
                         Log.i(TAG, "Input/Search field or search screen active in foreground app -> starting in-app voice typing!");
                         startVoiceTypingIntoInput();
@@ -729,6 +747,30 @@ public class RemoteKeyService extends Service {
             }
         } catch (Throwable t) {
             Log.w(TAG, "handleHotstarVoiceSearch failed, falling back to voice assist", t);
+            launchVoiceAssist();
+        }
+    }
+
+    private void handleJtvVoiceSearch() {
+        try {
+            Log.i(TAG, "JTV voice search -> activating voice search via KEYCODE_SEARCH");
+
+            // Dismiss soft keyboard (SwaraChakra) if visible to avoid blocking or consuming keyevents
+            String imeRes = LocalAdb.execute("dumpsys input_method | grep mInputShown");
+            if (imeRes != null && imeRes.contains("mInputShown=true")) {
+                LocalAdb.execute("input keyevent 4");
+                try {
+                    Thread.sleep(60);
+                } catch (InterruptedException ignored) {}
+            }
+
+            // In JTV: KEYCODE_SEARCH (84) navigates to Search screen from Player/Guide/etc.
+            // When on Search screen, KEYCODE_SEARCH triggers native Speak action (ACTION_RECOGNIZE_SPEECH).
+            // Sending keyevent 84 with a 300ms gap opens Search and immediately triggers Speak across any screen.
+            LocalAdb.execute("input keyevent 84 && sleep 0.3 && input keyevent 84");
+            Log.i(TAG, "JTV voice search triggered successfully via double KEYCODE_SEARCH!");
+        } catch (Throwable t) {
+            Log.w(TAG, "handleJtvVoiceSearch failed, falling back to voice assist", t);
             launchVoiceAssist();
         }
     }

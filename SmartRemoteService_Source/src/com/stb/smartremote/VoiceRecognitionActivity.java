@@ -214,6 +214,8 @@ public class VoiceRecognitionActivity extends Activity {
         title = new TextView(this);
         if (isAssistantMode) {
             title.setText("Smart Voice Assistant");
+        } else if ("com.fenyx.jtv".equals(callingPackage)) {
+            title.setText("Searching JTV");
         } else {
             title.setText("Listening from Remote Mic...");
         }
