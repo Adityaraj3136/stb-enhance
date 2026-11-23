@@ -577,7 +577,7 @@ public class RemoteKeyService extends Service {
                     }
                     if (fg != null && fg.contains("com.gxnet.castle.indiatv")) {
                         Log.i(TAG, "Voice Assistant key pressed inside Castle TV (in-memory fast path) -> routing to Castle TV voice search handler!");
-                        handleCastleVoiceSearch(currentForegroundComponent);
+                        handleCastleVoiceSearch();
                         return;
                     }
                     if (fg != null && fg.contains("org.smarttube.stable")) {
@@ -611,7 +611,7 @@ public class RemoteKeyService extends Service {
                         handleHotstarVoiceSearch();
                     } else if (isCastle) {
                         Log.i(TAG, "Voice Assistant key pressed inside Castle TV -> routing to Castle TV voice search handler!");
-                        handleCastleVoiceSearch(focusStr);
+                        handleCastleVoiceSearch();
                     } else if (isSmartTube) {
                         Log.i(TAG, "Voice Assistant key pressed inside SmartTube -> routing to SmartTube voice search handler!");
                         handleSmartTubeVoiceSearch(focusStr);
@@ -643,30 +643,29 @@ public class RemoteKeyService extends Service {
         }
     }
 
-    private void handleCastleVoiceSearch(String focusStr) {
+    private void handleCastleVoiceSearch() {
         try {
-            String currentFocus = (currentForegroundComponent != null && !currentForegroundComponent.isEmpty()) ?
-                    currentForegroundComponent : focusStr;
-            if (currentFocus == null || !currentFocus.contains("/")) {
-                currentFocus = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
-            }
+            // Always query live window focus directly to avoid any stale cached components after Back presses
+            String currentFocus = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
             Log.i(TAG, "Castle TV voice search -> checking screen state: " + currentFocus);
 
             // If inside FilmDetailActivity, back out first
             if (currentFocus != null && currentFocus.contains("FilmDetailActivity")) {
                 LocalAdb.execute("input keyevent 4 && sleep 0.15 && input tap 163 65 && input tap 163 65");
+                try {
+                    Thread.sleep(150);
+                } catch (InterruptedException ignored) {}
             } else if (currentFocus == null || !currentFocus.contains("SearchActivity")) {
                 // Double tap (163, 65) directly activates SearchActivity on Castle Home without sending keyevent 23 to focused movie cards
                 Log.i(TAG, "Castle TV outside SearchActivity -> opening SearchActivity via double tap (163, 65)");
                 LocalAdb.execute("input tap 163 65 && input tap 163 65");
+                try {
+                    Thread.sleep(150);
+                } catch (InterruptedException ignored) {}
             }
 
-            Intent intent = new Intent(this, VoiceRecognitionActivity.class);
-            intent.putExtra("type_into_input", true);
-            intent.putExtra("target_app", "castle");
-            intent.putExtra("castle_start_screen", currentFocus != null ? currentFocus : "");
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            startActivity(intent);
+            Log.i(TAG, "Launching VoiceRecognitionActivity for Castle TV via LocalAdb...");
+            LocalAdb.execute("am start -n com.stb.smartremote/.VoiceRecognitionActivity --ez type_into_input true --es target_app castle --es castle_start_screen \"" + (currentFocus != null ? currentFocus : "") + "\"");
         } catch (Throwable t) {
             Log.w(TAG, "handleCastleVoiceSearch failed, falling back to voice assist", t);
             launchVoiceAssist();
@@ -1148,6 +1147,7 @@ public class RemoteKeyService extends Service {
                                         } else if (currentForegroundPackage != null && currentForegroundPackage.contains("castle")) {
                                             lastCastleBackPressTime = SystemClock.uptimeMillis();
                                             lastCastleNavigatedRight = false;
+                                            currentForegroundComponent = "com.gxnet.castle.indiatv/com.xunbai.daqiantvpro.ui.main.MainActivity";
                                         }
                                     }
                                 } else if (line.contains("KEYCODE_DPAD_RIGHT")) {

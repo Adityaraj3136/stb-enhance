@@ -1222,6 +1222,17 @@ public class VoiceRecognitionActivity extends Activity {
                                         if (!escaped.isEmpty()) {
                                             Log.i(TAG, "Castle TV voice search (ultra-fast): typing query: " + escaped + " (original: " + recognized + ")");
 
+                                            // Double-check that SearchActivity is active before typing into search bar
+                                            String focus = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
+                                            if (focus != null && !focus.contains("SearchActivity")) {
+                                                Log.i(TAG, "SearchActivity not focused (" + focus + ") -> activating SearchActivity via double tap (163, 65)");
+                                                if (focus.contains("FilmDetailActivity")) {
+                                                    LocalAdb.execute("input keyevent 4 && sleep 0.15 && input tap 163 65 && input tap 163 65 && sleep 0.2");
+                                                } else {
+                                                    LocalAdb.execute("input tap 163 65 && input tap 163 65 && sleep 0.2");
+                                                }
+                                            }
+
                                             ensureInputHelperDex();
                                             String clearCmd = "export CLASSPATH=/data/local/tmp/input_helper.dex && app_process /data/local/tmp com.stb.smartremote.InputHelper clear";
                                             LocalAdb.execute("input tap 265 80 && " + clearCmd + " && input text " + escaped + " && sleep 0.05 && input tap 265 191 && sleep 0.15 && input keyevent 20 22");
