@@ -116,9 +116,16 @@ public class RemoteKeyService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        Log.d(TAG, "RemoteKeyService onCreate v2.36");
+        Log.d(TAG, "RemoteKeyService onCreate v2.42");
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         mainHandler = new Handler(Looper.getMainLooper());
+
+        // Pre-warm Jio Voice Recognition service so SpeechRecognizer starts with zero cold-start IPC delay
+        try {
+            Intent jioPrewarm = new Intent();
+            jioPrewarm.setComponent(new ComponentName("com.android.app.jio.voiceassist", "com.android.app.jio.voiceassist.voice.VoiceService.VoiceServiceWrapper"));
+            startService(jioPrewarm);
+        } catch (Throwable ignored) {}
 
         // 1. Immediately clear carrier key blocking locks & anchor device name
         unblockJioKeys();
@@ -603,23 +610,36 @@ public class RemoteKeyService extends Service {
 
     private void handleCastleVoiceSearch(String focusStr) {
         try {
-            String currentFocus = focusStr;
-            if (currentFocus == null || !currentFocus.contains("/")) {
-                currentFocus = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
-            }
-            Log.i(TAG, "Castle TV voice search -> checking screen state: " + currentFocus);
+            // Fast in-memory state lookup (0ms)
+            String currentFocus = (currentForegroundComponent != null && !currentForegroundComponent.isEmpty()) ?
+                    currentForegroundComponent : focusStr;
+            Log.i(TAG, "Castle TV voice search -> in-memory current focus: " + currentFocus);
 
-            // If inside FilmDetailActivity, back out first
+            final boolean isAlreadyInSearch = (currentFocus != null && currentFocus.contains("SearchActivity"));
+
+            // 1. If inside FilmDetailActivity, back out asynchronously in background
             if (currentFocus != null && currentFocus.contains("FilmDetailActivity")) {
-                LocalAdb.execute("input keyevent 4");
+                new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        try { LocalAdb.execute("input keyevent 4"); } catch (Throwable ignored) {}
+                    }
+                }).start();
             }
 
-            // If not in SearchActivity, tap the exact search icon on Castle Home (bounds [70,40][256,90], center 163, 65)
-            if (currentFocus == null || !currentFocus.contains("SearchActivity")) {
-                Log.i(TAG, "Castle TV outside SearchActivity -> tapping exact search icon (163, 65)");
-                LocalAdb.execute("input tap 163 65 && sleep 0.05 && input keyevent 23");
+            // 2. If outside SearchActivity, tap search icon asynchronously in background
+            if (!isAlreadyInSearch) {
+                new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            LocalAdb.execute("input tap 163 65 && input keyevent 23");
+                        } catch (Throwable ignored) {}
+                    }
+                }).start();
             }
 
+            // 3. Launch VoiceRecognitionActivity IMMEDIATELY without waiting for shell commands!
             Intent intent = new Intent(this, VoiceRecognitionActivity.class);
             intent.putExtra("type_into_input", true);
             intent.putExtra("target_app", "castle");
@@ -965,7 +985,7 @@ public class RemoteKeyService extends Service {
         workerThread = new Thread(new Runnable() {
             @Override
             public void run() {
-                Log.i(TAG, "RemoteKeyService monitor thread started v2.41");
+                Log.i(TAG, "RemoteKeyService monitor thread started v2.42");
                 while (isRunning) {
                     Process process = null;
                     BufferedReader reader = null;

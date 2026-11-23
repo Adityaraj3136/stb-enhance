@@ -313,15 +313,20 @@ public class VoiceRecognitionActivity extends Activity {
                                 @Override
                                 public void run() {
                                     try {
-                                        // Brief 80ms sleep for WindowManager to restore focus cleanly to Castle
-                                        Thread.sleep(80);
+                                        // Brief 50ms sleep for WindowManager to restore focus cleanly to Castle
+                                        Thread.sleep(50);
 
                                         if (!escaped.isEmpty()) {
-                                            Log.i(TAG, "Castle TV voice search (ultra-fast): typing query: " + escaped + " (original: " + recognized + ")");
+                                            Log.i(TAG, "Castle TV voice search: typing query: " + escaped + " (original: " + recognized + ")");
 
-                                            String clearCmd = "input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67";
-                                            // Focus search input, clear prior text, type title-cased query, tap suggestion at Y=191, and focus first poster
-                                            LocalAdb.execute("input tap 265 80 && " + clearCmd + " && input text " + escaped + " && sleep 0.05 && input tap 265 191 && sleep 0.15 && input keyevent 20 22");
+                                            boolean wasAlreadyInSearch = (startScreen != null && startScreen.contains("SearchActivity"));
+                                            if (wasAlreadyInSearch) {
+                                                // Subsequent search: clear prior text quickly and type new query
+                                                LocalAdb.execute("input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 && input text " + escaped + " && sleep 0.05 && input tap 265 191 && sleep 0.1 && input keyevent 20 22");
+                                            } else {
+                                                // First search: search input is already focused and 100% empty! Type directly with zero redundant backspaces!
+                                                LocalAdb.execute("input text " + escaped + " && sleep 0.05 && input tap 265 191 && sleep 0.1 && input keyevent 20 22");
+                                            }
                                         }
                                     } catch (Throwable t) {
                                         Log.w(TAG, "Failed executing Castle TV voice search", t);
