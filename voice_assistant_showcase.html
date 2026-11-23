@@ -1291,6 +1291,61 @@
       padding-top: 12px;
       border-top: 1px solid var(--border-color);
     }
+
+    /* Contact & Feedback Modal */
+    .contact-content-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-lg);
+      width: clamp(340px, 92vw, 860px);
+      height: clamp(520px, 86vh, 780px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), var(--shadow-glow);
+      animation: modalFadeIn 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .contact-iframe-wrap {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: #0d131f;
+    }
+    .contact-iframe-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+    .contact-external-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      transition: var(--transition-fast);
+      text-decoration: none;
+    }
+    .contact-external-link:hover {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #38bdf8;
+    }
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
   </style>
 </head>
 <body>
@@ -1314,6 +1369,7 @@
         <span class="pill" style="border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;">🎬 4 Live Video Demos</span>
         <span class="pill">📸 23 Live STB Captures</span>
         <span class="pill">Cold Boot Persistent</span>
+        <a href="javascript:void(0)" onclick="openContactModal()" class="pill" style="border-color: rgba(56, 189, 248, 0.4); color: #38bdf8; text-decoration: none; font-weight: 600; cursor: pointer;">💬 Support & Feedback</a>
       </div>
     </header>
 
@@ -1330,6 +1386,7 @@
         <a href="#recordings" class="cta-btn cta-secondary"><span>🎬 Live Video Demos (4)</span></a>
         <a href="#gallery" class="cta-btn cta-secondary"><span>🖼️ Screenshot Gallery (23)</span></a>
         <a href="#commands" class="cta-btn cta-secondary"><span>🗣️ Spoken Voice Commands</span></a>
+        <button onclick="openContactModal()" class="cta-btn cta-secondary" style="cursor: pointer; border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;"><span>💬 Support & Feedback</span></button>
       </div>
 
       <!-- Metrics -->
@@ -1723,7 +1780,11 @@
     <!-- Footer -->
     <footer>
       <div>Reliance Jio Set-Top Box (JMSB200A) Custom System Optimization • Built with LocalAdb & Android SDK</div>
-      <div>Zero Accessibility • 100% Volume Ramp • Open & Autonomous</div>
+      <div style="margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap;">
+        <span>Zero Accessibility • 100% Volume Ramp • Open & Autonomous</span>
+        <span>•</span>
+        <a href="javascript:void(0)" onclick="openContactModal()" style="color: #38bdf8; text-decoration: none; font-weight: 500;">💬 Support & Feedback</a>
+      </div>
     </footer>
   </div>
 
@@ -1746,6 +1807,32 @@
           <button class="lightbox-nav-btn" onclick="prevLightbox()">◀ Previous</button>
           <button class="lightbox-nav-btn" onclick="nextLightbox()">Next ▶</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Contact & Feedback Modal (Embeds https://adityaraj3136.github.io/contact/ without redirect) -->
+  <div id="contact-modal" class="lightbox-modal" onclick="closeContactModal(event)">
+    <div class="contact-content-box" onclick="event.stopPropagation()">
+      <div class="lightbox-header">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:20px;">💬</span>
+          <div class="lightbox-title">Support & Feedback — NotesHub | Aditya Raj</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <a href="https://adityaraj3136.github.io/contact/" target="_blank" rel="noopener noreferrer" class="contact-external-link" title="Open in new tab">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+          <button class="lightbox-close-btn" onclick="closeContactModal(event)" title="Close (Esc)">✕</button>
+        </div>
+      </div>
+      <div class="contact-iframe-wrap">
+        <iframe id="contact-iframe" src="" title="Contact & Feedback Form" loading="lazy" allow="fullscreen" sandbox="allow-forms allow-scripts allow-same-origin allow-popups"></iframe>
       </div>
     </div>
   </div>
@@ -2769,8 +2856,33 @@
       openLightbox(currentLightboxIndex);
     }
 
+
+    // Contact Modal Functions
+    function openContactModal() {
+      const modal = document.getElementById('contact-modal');
+      const iframe = document.getElementById('contact-iframe');
+      if (iframe && !iframe.src) {
+        iframe.src = 'https://adityaraj3136.github.io/contact/';
+      }
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeContactModal(e) {
+      if (e) e.stopPropagation();
+      const modal = document.getElementById('contact-modal');
+      modal.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
     // Keyboard Shortcuts for Lightbox (Escape, ArrowLeft, ArrowRight)
     document.addEventListener('keydown', (e) => {
+      const contactModal = document.getElementById('contact-modal');
+      if (contactModal && contactModal.classList.contains('active')) {
+        if (e.key === 'Escape') closeContactModal();
+        return;
+      }
+
       const modal = document.getElementById('lightbox-modal');
       if (!modal.classList.contains('active')) return;
 
