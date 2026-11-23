@@ -1312,7 +1312,7 @@
         <span class="pill pill-blue">100% Volume Hold-to-Ramp</span>
         <span class="pill pill-purple">Official Cast v1.68 Restored</span>
         <span class="pill" style="border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;">🎬 4 Live Video Demos</span>
-        <span class="pill">📸 21 Live STB Captures</span>
+        <span class="pill">📸 23 Live STB Captures</span>
         <span class="pill">Cold Boot Persistent</span>
       </div>
     </header>
@@ -1328,7 +1328,7 @@
       <div class="cta-bar">
         <a href="#showcase" class="cta-btn cta-primary"><span>📺 Interactive Showcase</span></a>
         <a href="#recordings" class="cta-btn cta-secondary"><span>🎬 Live Video Demos (4)</span></a>
-        <a href="#gallery" class="cta-btn cta-secondary"><span>🖼️ Screenshot Gallery (21)</span></a>
+        <a href="#gallery" class="cta-btn cta-secondary"><span>🖼️ Screenshot Gallery (23)</span></a>
         <a href="#commands" class="cta-btn cta-secondary"><span>🗣️ Spoken Voice Commands</span></a>
       </div>
 
@@ -1345,7 +1345,7 @@
           <div class="metric-sub">Home, Hotstar, Castle TV & AdGuard</div>
         </div>
         <div class="metric-card">
-          <div class="metric-value">21 Screens</div>
+          <div class="metric-value">23 Screens</div>
           <div class="metric-label">Showcased Interfaces</div>
           <div class="metric-sub">Monet Home, SmartTube, JTV, Hotstar & Castle</div>
         </div>
@@ -1372,12 +1372,12 @@
 
     <!-- Category Filter Bar -->
     <div class="filter-pills-row">
-      <button class="filter-pill-btn active" onclick="filterShowcaseCategory('all', event)">All Interfaces (21)</button>
-      <button class="filter-pill-btn" onclick="filterShowcaseCategory('system', event)">System & Monet (5)</button>
+      <button class="filter-pill-btn active" onclick="filterShowcaseCategory('all', event)">All Interfaces (23)</button>
+      <button class="filter-pill-btn" onclick="filterShowcaseCategory('system', event)">System & Monet (6)</button>
       <button class="filter-pill-btn" onclick="filterShowcaseCategory('smarttube', event)">SmartTube 4K (6)</button>
       <button class="filter-pill-btn" onclick="filterShowcaseCategory('livetv', event)">Live TV Guide (3)</button>
       <button class="filter-pill-btn" onclick="filterShowcaseCategory('hotstar', event)">Disney+ Hotstar (4)</button>
-      <button class="filter-pill-btn" onclick="filterShowcaseCategory('castle', event)">Castle TV Movies (3)</button>
+      <button class="filter-pill-btn" onclick="filterShowcaseCategory('castle', event)">Castle TV Movies (4)</button>
     </div>
 
     <!-- Tab Bar with Scroll Buttons -->
@@ -1489,7 +1489,7 @@
       <!-- Video 3: Live TV JTV -->
       <div class="video-card">
         <div class="video-player-wrap">
-          <video class="showcase-video" controls preload="metadata" poster="./showcase_images/jtv_screen_current.png">
+          <video class="showcase-video" controls preload="metadata" poster="./showcase_images/jtv_voice_search_results.png">
             <source src="./showcase_videos/rec_20261123_154655.mp4" type="video/mp4">
             Your browser does not support the video tag.
           </video>
@@ -1547,12 +1547,12 @@
 
     <!-- Gallery Category Filter Bar -->
     <div class="filter-pills-row" style="margin-top: 14px; margin-bottom: 22px;">
-      <button class="filter-pill-btn gallery-filter active" onclick="filterGalleryCategory('all', event)">All Screenshots (21)</button>
-      <button class="filter-pill-btn gallery-filter" onclick="filterGalleryCategory('system', event)">System & Monet (5)</button>
+      <button class="filter-pill-btn gallery-filter active" onclick="filterGalleryCategory('all', event)">All Screenshots (23)</button>
+      <button class="filter-pill-btn gallery-filter" onclick="filterGalleryCategory('system', event)">System & Monet (6)</button>
       <button class="filter-pill-btn gallery-filter" onclick="filterGalleryCategory('smarttube', event)">SmartTube 4K (6)</button>
       <button class="filter-pill-btn gallery-filter" onclick="filterGalleryCategory('livetv', event)">Live TV Guide (3)</button>
       <button class="filter-pill-btn gallery-filter" onclick="filterGalleryCategory('hotstar', event)">Disney+ Hotstar (4)</button>
-      <button class="filter-pill-btn gallery-filter" onclick="filterGalleryCategory('castle', event)">Castle TV Movies (3)</button>
+      <button class="filter-pill-btn gallery-filter" onclick="filterGalleryCategory('castle', event)">Castle TV Movies (4)</button>
     </div>
 
     <div class="gallery-grid" id="gallery-grid">
@@ -1879,6 +1879,38 @@
         ]
     },
     {
+        "id": "adguard-dns-ui",
+        "category": "system",
+        "tabLabel": "AdGuard DNS",
+        "img": "./showcase_images/adguard_dns_ui.png",
+        "tag": "MODE: PRIVATE_DNS_ENCRYPTED_DOT",
+        "badge": "AdGuard DNS",
+        "title": "Private DNS Manager (System-Wide DoT Port 853)",
+        "shortDesc": "Encrypted DNS-over-TLS blocking ads, trackers, and telemetry across all streaming apps.",
+        "desc": "System-wide Encrypted DNS-over-TLS (DoT Port 853) interface for Android TV. Allows single-click remote switching between AdGuard Standard (blocks ads, trackers & phishing), AdGuard Family (ad-blocking + parental filter), Quad9 Threat Defense, Cloudflare 1.1.1.1, and Google Public DNS. Eliminates ads and video banners system-wide.",
+        "features": [
+            {
+                "strong": "System-Wide Ad & Tracker Blocking",
+                "desc": "Blocks annoying banner ads, tracking telemetry, and malicious domains across all apps."
+            },
+            {
+                "strong": "Encrypted DNS-over-TLS (Port 853)",
+                "desc": "All device DNS queries are hardware-encrypted preventing ISP inspection and DNS hijack."
+            },
+            {
+                "strong": "One-Click D-Pad Leanback UI",
+                "desc": "Built specifically for 10-foot Android TV remotes with instant active-state confirmation."
+            }
+        ],
+        "tags": [
+            "dns.adguard-dns.com",
+            "Private DNS DoT",
+            "AdGuard Standard",
+            "Zero Telemetry",
+            "Port 853"
+        ]
+    },
+    {
         "id": "screen-recorder-ui",
         "category": "system",
         "tabLabel": "Screen Recorder",
@@ -2161,7 +2193,7 @@
         "id": "jtv-voice-results",
         "category": "livetv",
         "tabLabel": "Live TV Results",
-        "img": "./showcase_images/jtv_screen_current.png",
+        "img": "./showcase_images/jtv_voice_search_results.png",
         "tag": "MODE: LIVE_TV_VOICE_SEARCH_RESULTS",
         "badge": "Search Results",
         "title": "Live TV (Fenyx JTV) Spoken Search Results",
@@ -2341,6 +2373,37 @@
             "SearchActivity",
             "Banner 1 Focus",
             "Auto-Type Pipeline"
+        ]
+    },
+    {
+        "id": "castle-exit-dialog",
+        "category": "castle",
+        "tabLabel": "Castle Exit Guard",
+        "img": "./showcase_images/castle_exit_popup.png",
+        "tag": "MODE: CASTLE_EXIT_MODAL_DISMISS",
+        "badge": "Exit Guard",
+        "title": "Castle TV Exit Confirmation Voice Bypass",
+        "shortDesc": "Automated modal dialog bypass routing speech into search even from the exit prompt.",
+        "desc": "When Castle TV displays its modal exit confirmation dialog ('Are you sure you want to exit?'), the underlying search bar is blocked by the DIM_BEHIND overlay. SmartRemoteService automatically intercepts the voice key, cleanly dismisses the modal dialog via Back, and navigates straight into SearchActivity.",
+        "features": [
+            {
+                "strong": "DIM_BEHIND Overlay Detection",
+                "desc": "Detects modal exit confirmation popups in real time before dispatching navigation taps."
+            },
+            {
+                "strong": "Clean Modal Dismissal",
+                "desc": "Dismisses exit dialog cleanly without accidentally exiting the application."
+            },
+            {
+                "strong": "Direct SearchActivity Transition",
+                "desc": "Immediately activates remote mic voice listening in Castle TV search."
+            }
+        ],
+        "tags": [
+            "com.gxnet.castle.indiatv",
+            "DIM_BEHIND Guard",
+            "SearchActivity",
+            "Seamless Navigation"
         ]
     },
     {

@@ -3146,3 +3146,66 @@ I SmartRemote: Post-boot Monet stabilization completed.
 
 
 
+
+---
+
+## 40. Universal In-App Voice Search across JTV & Castle TV, Exit Dialog Guard, and Reboot/Standby Power-Cycle Persistence (v2.36)
+
+### 40.1 Architecture & Problem Breakdown
+
+1. **JTV Universal Remote Voice Search (`com.fenyx.jtv`):**
+   * **Previous Limitation:** Voice search in Fenyx JTV only operated when the user manually scrolled to the on-screen "Speak" button or opened the virtual keyboard. Pressing the physical remote Mic key from the live stream guide or channel list was not handled.
+   * **Universal Routing Engine:** Integrated `handleJtvVoiceSearch()` into `RemoteKeyService`. When JTV is foreground, pressing `KEYCODE_VOICE_ASSIST` triggers native Jetpack Compose search (keyevent 84 / `KEYCODE_SEARCH`), opens the speech recognition bridge, and streams transcribed channel queries directly into the search filter without synthetic typing loops or keystroke lag.
+
+2. **Castle TV Post-Search Focus Re-Trigger Fix:**
+   * **Prior Issue:** When returning from `SearchActivity` back to `MainActivity` via Back press, the activity was popped from the stack without an `ActivityTaskManager: START` intent. As a result, the service's cached `currentForegroundComponent` remained `SearchActivity`, causing subsequent voice key presses to skip navigation and attempt typing into movie cards on the home screen.
+   * **Live Window Focus Audit:** Updated `handleCastleVoiceSearch()` to always execute a live query (`dumpsys window | grep mCurrentFocus`). If the live focus is outside `SearchActivity`, it reliably triggers the double-tap sequence `(163, 65)` to navigate into search before typing.
+
+3. **Castle TV Exit Confirmation Dialog (`DIM_BEHIND`) Voice Bypass:**
+   * **Modal Interception Bug:** When the user presses Back on Castle TV's home screen, a modal exit confirmation dialog (*"Are you sure you want to exit? YES / NO"*) appears with window attribute `fl=DIM_BEHIND`. This overlay intercepted and swallowed all simulated touch events directed at `(163, 65)`.
+   * **Auto-Dismissal Guard:** In both `RemoteKeyService` and `VoiceRecognitionActivity`, the service inspects `dumpsys window | grep -E 'DIM_BEHIND|com.gxnet.castle'`. If `DIM_BEHIND` is present, it executes `input keyevent 4 && sleep 0.15 && input tap 163 65 && input tap 163 65`, cleanly dismissing the modal prompt and transitioning straight into `SearchActivity`.
+
+4. **Live Cold Reboot & Standby Power-Cycle Verification:**
+   * **Cold Reboot (~29s):** Device cold-reboot verified via `adb reboot`. Port 5555 opened within 29 seconds, `sys.boot_completed=1` reached, and Monet Launcher (`com.klevico.monet/.HomeActivity`) was automatically prioritized and stabilized by `BootReceiver` (Priority 1000, `directBootAware=true`).
+   * **Standby Sleep / Wake Cycle:** Tested screen sleep (`Display Power: OFF`, `mWakefulness=Asleep`) and wake (`Display Power: ON`, `mWakefulness=Awake`) via remote power keys. SmartRemoteService persisted seamlessly (PID unchanged), carrier key locks remained blank (`jio_key_block=""`), Private DNS (AdGuard DoT on port 853) remained active, and zero-accessibility status (`accessibility_enabled: 0`, `InputFilterEnabled: false`) preserved instant hardware volume hold-to-ramp.
+
+---
+
+### 40.2 Verification Matrix & Live System Audit
+
+| Component / Subsystem | Tested Scenario | Observed Behavior / Verified Output | Status |
+| :--- | :--- | :--- | :--- |
+| **Monet Home Voice Assist** | Voice button on clean home screen | Launches `VoiceRecognitionActivity` overlay with zero cold-start delay | **PASS** |
+| **JTV Live Voice Search** | Voice button from any channel/guide in JTV | Navigates to search, triggers keyevent 84, filters channels (e.g. "Zee TV") | **PASS** |
+| **Castle TV Home Search** | Voice button from movie row on Castle home | Double-taps (163, 65), navigates to `SearchActivity`, listens via mic | **PASS** |
+| **Castle TV Exit Dialog** | Voice button while exit dialog is showing | Dismisses `DIM_BEHIND` dialog via Back, navigates to `SearchActivity` | **PASS** |
+| **Cold Boot Recovery** | Full hardware/software reboot (`adb reboot`) | Reboots in 29s, `BootReceiver` launches Monet Home, `is_boot=true` stabilization | **PASS** |
+| **Standby Power Cycle** | Sleep (`Display Power: OFF`) and Wake (`ON`) | Seamless recovery to Monet Home, auto-clears locks, preserves services | **PASS** |
+| **Private DNS Security** | AdGuard Encrypted DoT (Port 853) | `dns.adguard-dns.com` active, blocks ads/trackers system-wide | **PASS** |
+| **Zero Accessibility** | Volume hold-to-ramp & key responsiveness | `accessibility_enabled: 0`, zero latency, instant volume ramp | **PASS** |
+
+---
+
+### 40.3 Live Audit Logs
+
+```text
+=== LIVE COLD BOOT & POWER CYCLE VERIFICATION (JMSB200A) ===
+[*] Initiating adb reboot...
+[*] Port 5555 opened after 29s!
+[+] sys.boot_completed == 1!
+[*] SmartRemoteService PID: 1296 (Foreground Service ID: 1005)
+[*] mCurrentFocus: Window{c3321e4 u0 com.klevico.monet/com.klevico.monet.HomeActivity}
+[*] voice_recognition_service: com.stb.smartremote/.VoiceProxyService
+[*] jio_key_block: ''
+[*] accessibility_enabled: 0 | InputFilterEnabled: false
+
+=== STANDBY SLEEP & WAKE CYCLE ===
+[*] Screen sleep event: Display Power: state=OFF | mWakefulness=Asleep
+[*] Remote wake event:  Display Power: state=ON  | mWakefulness=Awake
+[*] Focus restored:    Window{c3321e4 u0 com.klevico.monet/com.klevico.monet.HomeActivity}
+
+=== UNIVERSAL IN-APP VOICE VERIFICATION ===
+[*] JTV Guide:       Voice Assist -> KEYCODE_SEARCH (84) -> Channel query "Zee TV" dynamically filtered
+[*] Castle Home:     Voice Assist -> Double tap (163, 65) -> Focused SearchActivity
+[*] Castle Exit Pop: Voice Assist -> Detected DIM_BEHIND -> Dismissed via Back -> Opened SearchActivity
+```
