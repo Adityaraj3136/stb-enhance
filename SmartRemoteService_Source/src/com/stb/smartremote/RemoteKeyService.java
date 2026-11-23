@@ -51,6 +51,8 @@ public class RemoteKeyService extends Service {
     private volatile boolean isCastSessionActive = false;
     private long castSessionStartTime = 0;
     private long lastCastEndRestartTime = 0;
+    private long lastCastleBackPressTime = 0;
+    private volatile boolean lastCastleNavigatedRight = false;
 
     public static volatile String currentForegroundPackage = "";
     public static volatile String currentForegroundComponent = "";
@@ -464,13 +466,25 @@ public class RemoteKeyService extends Service {
                     intent.setComponent(new ComponentName(targetPackage, fallbackActivity));
                 }
             } else if (pm != null) {
-                intent = pm.getLeanbackLaunchIntentForPackage(targetPackage);
-                if (intent == null) {
-                    intent = pm.getLaunchIntentForPackage(targetPackage);
+                if ("com.gxnet.castle.indiatv".equals(targetPackage)) {
+                    // Castle TV lacks launchMode="singleTask". Launching SplashActivity repeatedly creates duplicate
+                    // MainActivity instances on the task stack, breaking back navigation and exit dialogs.
+                    // Launching MainActivity directly with CLEAR_TOP | SINGLE_TOP keeps the task stack clean with 1 root activity.
+                    intent = new Intent(Intent.ACTION_MAIN);
+                    intent.setComponent(new ComponentName("com.gxnet.castle.indiatv", "com.xunbai.daqiantvpro.ui.main.MainActivity"));
+                } else {
+                    intent = pm.getLeanbackLaunchIntentForPackage(targetPackage);
+                    if (intent == null) {
+                        intent = pm.getLaunchIntentForPackage(targetPackage);
+                    }
                 }
             }
             if (intent != null) {
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                if ("com.gxnet.castle.indiatv".equals(targetPackage)) {
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                } else {
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                }
 
                 int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
                 if (Build.VERSION.SDK_INT >= 23) {
@@ -1054,6 +1068,31 @@ public class RemoteKeyService extends Service {
                                         isOkHolding = false;
                                         mainHandler.removeCallbacks(okLongPressRunnable);
                                         mainHandler.postDelayed(okLongPressRunnable, 350);
+                                    } else if (currentForegroundPackage != null && currentForegroundPackage.contains("castle")) {
+                                        long now = SystemClock.uptimeMillis();
+                                        if (now - lastCastleBackPressTime < 8000 && !lastCastleNavigatedRight) {
+                                            new Thread(new Runnable() {
+                                                @Override
+                                                public void run() {
+                                                    try {
+                                                        String win = LocalAdb.execute("dumpsys window | grep 'Window #' | grep 'com.gxnet.castle'");
+                                                        if (win != null && win.contains("MainActivity")) {
+                                                            int count = 0;
+                                                            for (String l : win.split("\n")) {
+                                                                if (l.contains("MainActivity")) count++;
+                                                            }
+                                                            if (count >= 4) {
+                                                                Log.i(TAG, "Castle exit popup confirmed (YES) -> force-stopping Castle to close all stack activities in one click!");
+                                                                LocalAdb.execute("am force-stop com.gxnet.castle.indiatv");
+                                                                launchMonetHome();
+                                                            }
+                                                        }
+                                                    } catch (Throwable t) {
+                                                        Log.w(TAG, "Error checking Castle exit dialog", t);
+                                                    }
+                                                }
+                                            }).start();
+                                        }
                                     }
                                 } else if (line.contains("KEYCODE_BACK") || line.contains("scanCode=158")) {
                                     // Physical remote BACK button pressed
@@ -1061,7 +1100,18 @@ public class RemoteKeyService extends Service {
                                         if (isCastSessionActive || (currentForegroundPackage != null && currentForegroundPackage.contains("mediashell"))) {
                                             Log.i(TAG, "Physical BACK pressed during Cast / mediashell - returning to Monet Home");
                                             exitCastToHome();
+                                        } else if (currentForegroundPackage != null && currentForegroundPackage.contains("castle")) {
+                                            lastCastleBackPressTime = SystemClock.uptimeMillis();
+                                            lastCastleNavigatedRight = false;
                                         }
+                                    }
+                                } else if (line.contains("KEYCODE_DPAD_RIGHT")) {
+                                    if (currentForegroundPackage != null && currentForegroundPackage.contains("castle")) {
+                                        lastCastleNavigatedRight = true;
+                                    }
+                                } else if (line.contains("KEYCODE_DPAD_LEFT")) {
+                                    if (currentForegroundPackage != null && currentForegroundPackage.contains("castle")) {
+                                        lastCastleNavigatedRight = false;
                                     }
                                 } else if (line.contains("KEYCODE_F10") || line.contains("scanCode=187")) {
                                     // Physical YouTube button -> SmartTube
