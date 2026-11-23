@@ -42,6 +42,7 @@ public class VoiceRecognitionActivity extends Activity {
     private Handler handler;
     private boolean isFinished = false;
     private boolean typeIntoInput = false;
+    private String callingPackage = null;
     private String targetApp = null;
     private String startScreen = null;
 
@@ -70,6 +71,7 @@ public class VoiceRecognitionActivity extends Activity {
         super.onCreate(savedInstanceState);
         handler = new Handler(Looper.getMainLooper());
         Intent startingIntent = getIntent();
+        callingPackage = getCallingPackage();
         if (startingIntent != null) {
             typeIntoInput = startingIntent.getBooleanExtra("type_into_input", false);
             targetApp = startingIntent.getStringExtra("target_app");
@@ -77,6 +79,10 @@ public class VoiceRecognitionActivity extends Activity {
             if (startScreen == null) {
                 startScreen = startingIntent.getStringExtra("smarttube_start_screen");
             }
+        }
+        if (callingPackage != null && !callingPackage.equals(getPackageName())) {
+            typeIntoInput = false;
+            Log.i(TAG, "VoiceRecognitionActivity invoked by callingPackage=" + callingPackage + " via startActivityForResult -> typeIntoInput forced to false");
         }
 
         if ("hotstar".equals(targetApp)) {
@@ -359,6 +365,15 @@ public class VoiceRecognitionActivity extends Activity {
                         data.putStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS, matches);
                         data.putExtra(RecognizerIntent.EXTRA_CONFIDENCE_SCORES, new float[]{1.0f});
 
+                        if (callingPackage != null && !callingPackage.equals(getPackageName())) {
+                            Log.i(TAG, "Delivering speech recognition results to calling app (" + callingPackage + ") via setResult(RESULT_OK) and exiting cleanly");
+                            isFinished = true;
+                            setResult(RESULT_OK, data);
+                            finish();
+                            overridePendingTransition(0, 0);
+                            return;
+                        }
+
                         if (targetApp == null && getIntent() != null) {
                             targetApp = getIntent().getStringExtra("target_app");
                         }
@@ -479,6 +494,11 @@ public class VoiceRecognitionActivity extends Activity {
                                         if (focus != null && focus.contains("org.smarttube.stable")) {
                                             // SmartTube Leanback search: clear field, write text and click search orb to display results
                                             LocalAdb.execute(clearCmd + " && input text " + escaped + " && sleep 0.15 && input tap 1828 114");
+                                        } else if (focus != null && focus.contains("com.fenyx.jtv")) {
+                                            // In JTV Live TV, the channel list filters dynamically as text is typed into the search bar.
+                                            // We clear and type text, but DO NOT send KEYCODE_ENTER (66) because if the on-screen "Speak" button is focused,
+                                            // keyevent 66 would click "Speak" and trigger an infinite listening loop!
+                                            LocalAdb.execute(clearCmd + " && input text " + escaped);
                                         } else {
                                             // Standard Android TV apps (Hotstar, Play Store, JioTV+, Settings, etc.):
                                             // Clear field, type text, then submit search with KEYCODE_ENTER (66)
