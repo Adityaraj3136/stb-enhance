@@ -383,36 +383,96 @@
       position: relative;
       margin-bottom: 24px;
     }
+
+    .tab-bar-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
     .tab-bar {
       display: flex;
       gap: 10px;
       overflow-x: auto;
-      padding: 6px 4px 14px 4px;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+      padding: 10px 42px;
+      scrollbar-width: none; /* Hide default scrollbar Firefox */
+      -ms-overflow-style: none; /* IE/Edge */
       -webkit-overflow-scrolling: touch;
       scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      width: 100%;
+      mask-image: linear-gradient(to right, transparent 0, black 36px, black calc(100% - 36px), transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0, black 36px, black calc(100% - 36px), transparent 100%);
     }
+
     .tab-bar::-webkit-scrollbar {
-      height: 6px;
+      display: none; /* Hide default scrollbar Chrome/Safari/Edge */
+      width: 0;
+      height: 0;
     }
-    .tab-bar::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.15);
-      border-radius: 4px;
+
+    .tab-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(13, 19, 31, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #38bdf8;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+      transition: all var(--transition-fast);
+      user-select: none;
+      line-height: 1;
+    }
+    .tab-nav-btn:hover {
+      background: var(--accent-sky);
+      color: #04101e;
+      transform: translateY(-50%) scale(1.12);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.6);
+    }
+    .tab-nav-btn:active {
+      transform: translateY(-50%) scale(0.94);
+    }
+    .tab-nav-prev {
+      left: 0;
+    }
+    .tab-nav-next {
+      right: 0;
+    }
+
+    @media (max-width: 640px) {
+      .tab-bar {
+        padding: 8px 12px;
+        mask-image: none;
+        -webkit-mask-image: none;
+      }
+      .tab-nav-btn {
+        display: none; /* Native touch swiping on mobile */
+      }
     }
 
     .tab-btn {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       color: var(--text-secondary);
-      padding: clamp(10px, 1.8vw, 13px) clamp(14px, 2vw, 20px);
+      padding: clamp(9px, 1.6vw, 12px) clamp(13px, 1.8vw, 18px);
       border-radius: var(--radius-sm);
-      font-size: clamp(12px, 1.6vw, 14px);
+      font-size: clamp(12px, 1.5vw, 13.5px);
       font-weight: 500;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       white-space: nowrap;
       transition: all var(--transition-fast);
       font-family: inherit;
@@ -425,11 +485,11 @@
       border-color: rgba(255, 255, 255, 0.2);
     }
     .tab-btn.active {
-      background: rgba(56, 189, 248, 0.15);
+      background: rgba(56, 189, 248, 0.16);
       border-color: var(--accent-sky);
-      color: #e0f2fe;
+      color: #f0f9ff;
       font-weight: 700;
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.28);
     }
 
     .tab-badge {
@@ -1128,7 +1188,7 @@
         <span class="pill pill-green">● Zero Accessibility Services</span>
         <span class="pill pill-blue">100% Volume Hold-to-Ramp</span>
         <span class="pill pill-purple">Official Cast v1.68 Restored</span>
-        <span class="pill" style="border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;">📸 30 Live STB Captures</span>
+        <span class="pill" style="border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;">📸 23 Live STB Captures</span>
         <span class="pill">Cold Boot Persistent</span>
       </div>
     </header>
@@ -1143,9 +1203,8 @@
 
       <div class="cta-bar">
         <a href="#showcase" class="cta-btn cta-primary"><span>📺 Interactive Interface Showcase</span></a>
-        <a href="#gallery" class="cta-btn cta-secondary"><span>🖼️ Visual Screenshot Gallery (30)</span></a>
+        <a href="#gallery" class="cta-btn cta-secondary"><span>🖼️ Visual Screenshot Gallery (23)</span></a>
         <a href="#commands" class="cta-btn cta-secondary"><span>🗣️ Spoken Voice Commands</span></a>
-        <a href="#architecture" class="cta-btn cta-secondary"><span>⚙️ Technical Architecture</span></a>
       </div>
 
       <!-- Metrics -->
@@ -1156,9 +1215,9 @@
           <div class="metric-sub">InputFilterEnabled: false (Zero latency)</div>
         </div>
         <div class="metric-card">
-          <div class="metric-value">30 Screens</div>
+          <div class="metric-value">23 Screens</div>
           <div class="metric-label">Showcased Interfaces</div>
-          <div class="metric-sub">Home, SmartTube, JTV, Hotstar, Castle, Cast & Diag.</div>
+          <div class="metric-sub">Monet Home, SmartTube, JTV, Hotstar & Castle TV</div>
         </div>
         <div class="metric-card">
           <div class="metric-value">6 Players</div>
@@ -1188,19 +1247,22 @@
 
     <!-- Category Filter Bar -->
     <div class="filter-pills-row">
-      <button class="filter-pill-btn active" onclick="filterShowcaseCategory('all', event)">All Interfaces (30)</button>
+      <button class="filter-pill-btn active" onclick="filterShowcaseCategory('all', event)">All Interfaces (23)</button>
       <button class="filter-pill-btn" onclick="filterShowcaseCategory('system', event)">System & Monet (5)</button>
       <button class="filter-pill-btn" onclick="filterShowcaseCategory('smarttube', event)">SmartTube 4K (7)</button>
-      <button class="filter-pill-btn" onclick="filterShowcaseCategory('livetv', event)">Live TV Guide (5)</button>
+      <button class="filter-pill-btn" onclick="filterShowcaseCategory('livetv', event)">Live TV Guide (3)</button>
       <button class="filter-pill-btn" onclick="filterShowcaseCategory('hotstar', event)">Disney+ Hotstar (5)</button>
-      <button class="filter-pill-btn" onclick="filterShowcaseCategory('castle', event)">Castle TV Movies (5)</button>
-      <button class="filter-pill-btn" onclick="filterShowcaseCategory('tools', event)">Cast & Diagnostics (3)</button>
+      <button class="filter-pill-btn" onclick="filterShowcaseCategory('castle', event)">Castle TV Movies (3)</button>
     </div>
 
-    <!-- Tab Bar -->
+    <!-- Tab Bar with Scroll Buttons -->
     <div class="tab-bar-container">
-      <div class="tab-bar" id="tab-bar">
-        <!-- Dynamically injected tab buttons -->
+      <div class="tab-bar-wrapper">
+        <button class="tab-nav-btn tab-nav-prev" onclick="scrollTabs('left')" aria-label="Scroll Tabs Left">‹</button>
+        <div class="tab-bar" id="tab-bar">
+          <!-- Dynamically injected tab buttons -->
+        </div>
+        <button class="tab-nav-btn tab-nav-next" onclick="scrollTabs('right')" aria-label="Scroll Tabs Right">›</button>
       </div>
     </div>
 
@@ -1232,161 +1294,26 @@
       </div>
     </div>
 
-    <!-- Visual Gallery Grid (All 30 Screenshots) -->
+    <!-- Visual Gallery Grid (All 23 Screenshots) -->
     <div id="gallery" class="section-header">
       <div>
-        <h2 class="section-title">🖼️ Comprehensive Screenshot Gallery (All 30 Features)</h2>
+        <h2 class="section-title">🖼️ Comprehensive Screenshot Gallery (All 23 Features)</h2>
         <p class="section-desc">Click or tap any screenshot to inspect in high-resolution with detailed operational analysis.</p>
       </div>
     </div>
 
     <!-- Gallery Category Filter Bar -->
     <div class="filter-pills-row" style="margin-top: 14px; margin-bottom: 22px;">
-      <button class="filter-pill-btn gallery-filter active" onclick="filterGalleryCategory('all', event)">All Screenshots (30)</button>
+      <button class="filter-pill-btn gallery-filter active" onclick="filterGalleryCategory('all', event)">All Screenshots (23)</button>
       <button class="filter-pill-btn gallery-filter" onclick="filterGalleryCategory('system', event)">System & Monet (5)</button>
       <button class="filter-pill-btn gallery-filter" onclick="filterGalleryCategory('smarttube', event)">SmartTube 4K (7)</button>
-      <button class="filter-pill-btn gallery-filter" onclick="filterGalleryCategory('livetv', event)">Live TV Guide (5)</button>
+      <button class="filter-pill-btn gallery-filter" onclick="filterGalleryCategory('livetv', event)">Live TV Guide (3)</button>
       <button class="filter-pill-btn gallery-filter" onclick="filterGalleryCategory('hotstar', event)">Disney+ Hotstar (5)</button>
-      <button class="filter-pill-btn gallery-filter" onclick="filterGalleryCategory('castle', event)">Castle TV Movies (5)</button>
-      <button class="filter-pill-btn gallery-filter" onclick="filterGalleryCategory('tools', event)">Cast & Diagnostics (3)</button>
+      <button class="filter-pill-btn gallery-filter" onclick="filterGalleryCategory('castle', event)">Castle TV Movies (3)</button>
     </div>
 
     <div class="gallery-grid" id="gallery-grid">
       <!-- Dynamically injected gallery cards -->
-    </div>
-
-    <!-- Architecture Breakdown -->
-    <div id="architecture" class="section-header">
-      <div>
-        <h2 class="section-title">⚙️ Core Architectural Innovations</h2>
-        <p class="section-desc">Technical breakthroughs that bypassed carrier hardware locks, prevented button re-trigger loops, eliminated input latency, and preserved smooth volume ramping.</p>
-      </div>
-    </div>
-
-    <div class="arch-grid">
-      <!-- Card 1 -->
-      <div class="arch-card">
-        <div>
-          <div class="arch-card-header">
-            <div class="arch-icon icon-blue">🎯</div>
-            <div class="arch-card-title">Zero Accessibility Logcat Stream</div>
-          </div>
-          <div class="arch-card-body">
-            Standard remapping tools (like Button Mapper) inject an accessibility event filter into Android's InputDispatcher. On Amlogic/Realtek STB hardware, this introduces input lag and breaks continuous hold-to-ramp volume.
-            <div class="code-box">
-<span class="code-comment">// Settings.Secure locked to 0 in unblockJioKeys():</span>
-Settings.Secure.putInt(cr, <span class="code-str">"accessibility_enabled"</span>, <span class="code-keyword">0</span>);
-<span class="code-comment">// dumpsys input verifies zero filter overhead:</span>
-InputFilterEnabled: <span class="code-keyword">false</span>
-<span class="code-comment">// RemoteKeyService captures raw BLE scancodes via pipe:</span>
-logcat -s EventHub:I InputReader:I
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 2 -->
-      <div class="arch-card">
-        <div>
-          <div class="arch-card-header">
-            <div class="arch-icon icon-emerald">🔄</div>
-            <div class="arch-card-title">JTV Intent & Loop Prevention Guard</div>
-          </div>
-          <div class="arch-card-body">
-            When apps call <code>startActivityForResult(RECOGNIZE_SPEECH)</code> from a focused on-screen Speak button, trailing synthetic ENTER keystrokes caused a destructive listening-typing-listening loop.
-            <div class="code-box">
-<span class="code-comment">// Intent Contract Guard in VoiceRecognitionActivity:</span>
-<span class="code-keyword">if</span> (callingPackage != <span class="code-keyword">null</span> && !callingPackage.equals(MY_PKG)) {
-    isAssistantMode = <span class="code-keyword">false</span>;
-    <span class="code-comment">// Returns transcribed text directly to JTV; skips typing thread</span>
-    setResult(RESULT_OK, intent);
-    finish();
-}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 3 -->
-      <div class="arch-card">
-        <div>
-          <div class="arch-card-header">
-            <div class="arch-icon icon-purple">⚡</div>
-            <div class="arch-card-title">100% Reboot & Standby Persistence</div>
-          </div>
-          <div class="arch-card-body">
-            Survives hard power cuts, warm reboots, and quickboot wakeups. <code>BootReceiver</code> kills carrier key locks, anchors the voice proxy engine, zeroes accessibility services, and triggers Monet Home.
-            <div class="code-box">
-<span class="code-comment">// DirectBootAware priority 1000 hook in manifest:</span>
-&lt;receiver android:name=<span class="code-str">".BootReceiver"</span>
-    android:directBootAware=<span class="code-str">"true"</span>
-    android:priority=<span class="code-str">"1000"</span>&gt;
-    &lt;action android:name=<span class="code-str">"BOOT_COMPLETED"</span>/&gt;
-    &lt;action android:name=<span class="code-str">"QUICKBOOT_POWERON"</span>/&gt;
-&lt;/receiver&gt;
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 4 -->
-      <div class="arch-card">
-        <div>
-          <div class="arch-card-header">
-            <div class="arch-icon icon-amber">🛡️</div>
-            <div class="arch-card-title">Anti-Stuck Watchdog & Missing App Guard</div>
-          </div>
-          <div class="arch-card-body">
-            Speech recognition never hangs indefinitely. A 9-second hardware watchdog automatically dismisses recognition with visual feedback. Requests for uninstalled apps show clear on-screen toasts.
-            <div class="code-box">
-<span class="code-comment">// 9-second hardware speech watchdog:</span>
-handler.postDelayed(watchdogTimeoutRunnable, <span class="code-keyword">9000</span>);
-<span class="code-comment">// Missing app validation:</span>
-<span class="code-keyword">if</span> (isOpenRequest && matchedApp == <span class="code-keyword">null</span>) {
-    showActionFeedback(<span class="code-str">"App \""</span> + appName + <span class="code-str">"\" is not installed on TV"</span>, <span class="code-str">"Not Available"</span>);
-}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 5 -->
-      <div class="arch-card">
-        <div>
-          <div class="arch-card-header">
-            <div class="arch-icon icon-rose">📡</div>
-            <div class="arch-card-title">Restored Google Cast v1.68 & Teardown</div>
-          </div>
-          <div class="arch-card-body">
-            Fixed the reconnect black screen caused by false-positive kill loops. On uncertified STBs, Google's <code>cast_shell</code> outputs <code>RESOURCE_EXHAUSTED</code> during cloud sync. Teardown is now strictly tied to the physical BACK button.
-            <div class="code-box">
-<span class="code-comment">// Dedicated BACK key teardown in RemoteKeyService v2.36:</span>
-<span class="code-keyword">if</span> (line.contains(<span class="code-str">"KEYCODE_BACK"</span>) && foreground.contains(<span class="code-str">"mediashell"</span>)) {
-    LocalAdb.execute(<span class="code-str">"am force-stop com.google.android.apps.mediashell && am startservice .../CastReceiverProxyService && am start -n com.klevico.monet/.HomeActivity"</span>);
-}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 6 -->
-      <div class="arch-card">
-        <div>
-          <div class="arch-card-header">
-            <div class="arch-icon icon-blue">⏺️</div>
-            <div class="arch-card-title">Hardware Screen Recording Engine</div>
-          </div>
-          <div class="arch-card-body">
-            Custom standalone APK built directly against Android 11 MediaCodec and MediaProjection APIs. Supports toggling directly via physical remote hotkey (Record scanCode 167) or Spoken voice commands.
-            <div class="code-box">
-<span class="code-comment">// Physical Record Hotkey Hook:</span>
-<span class="code-keyword">if</span> (line.contains(<span class="code-str">"scanCode=167"</span>) || line.contains(<span class="code-str">"KEYCODE_MEDIA_RECORD"</span>)) {
-    toggleScreenRecording(); <span class="code-comment">// AVC/H.264 60fps MP4 capture</span>
-}
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
 
     <!-- Multi-Player Content Fallback Section -->
@@ -1563,7 +1490,7 @@ handler.postDelayed(watchdogTimeoutRunnable, <span class="code-keyword">9000</sp
       <div class="lightbox-header">
         <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
           <div class="lightbox-title" id="lightbox-title">Interface Title</div>
-          <span id="lightbox-counter" class="pill" style="font-size:11px; padding:2px 8px; border-color:rgba(56,189,248,0.4); color:#38bdf8;">1 / 30</span>
+          <span id="lightbox-counter" class="pill" style="font-size:11px; padding:2px 8px; border-color:rgba(56,189,248,0.4); color:#38bdf8;">1 / 23</span>
         </div>
         <button class="lightbox-close-btn" onclick="closeLightbox(event)">✕</button>
       </div>
@@ -1582,7 +1509,7 @@ handler.postDelayed(watchdogTimeoutRunnable, <span class="code-keyword">9000</sp
 
   <!-- JavaScript for Tabs, Gallery, Filter & Lightbox -->
   <script>
-    // Comprehensive Database of All 30 Interfaces
+    // Comprehensive Database of All 23 Interfaces
     const interfacesData = [
     {
         "id": "home-launcher",
@@ -1590,7 +1517,7 @@ handler.postDelayed(watchdogTimeoutRunnable, <span class="code-keyword">9000</sp
         "tabLabel": "Monet Home",
         "img": "./showcase_images/home_launcher.png",
         "tag": "MODE: MONET_HOME_CLEAN",
-        "badge": "Monet Launcher",
+        "badge": "Clean Home",
         "title": "Monet Launcher Home Screen",
         "shortDesc": "Clean, bloat-free Android TV Home replacing carrier reliance/hotel launcher with 0.0s preroll ads.",
         "desc": "Clean, bloat-free Android TV Home experience completely replacing the carrier Reliance/Hotel launcher. Boot preroll video loops and carrier telemetry hooks are permanently silenced, giving users instant cold-boot access to all installed applications.",
@@ -1711,10 +1638,10 @@ handler.postDelayed(watchdogTimeoutRunnable, <span class="code-keyword">9000</sp
     {
         "id": "screen-recorder-ui",
         "category": "system",
-        "tabLabel": "Screen Rec.",
+        "tabLabel": "Screen Recorder",
         "img": "./showcase_images/screen_recorder_ui.png",
         "tag": "MODE: HARDWARE_SCREEN_RECORDER",
-        "badge": "Screen Recorder",
+        "badge": "Recorder",
         "title": "Hardware Screen Recorder Control Suite",
         "shortDesc": "Dedicated TV recording interface supporting USB storage paths, custom resolutions, and physical hotkey control.",
         "desc": "Integrated hardware screen recording suite built specifically for STB hardware. Supports high-framerate screen capture, internal and external USB storage paths, and immediate control via voice commands or physical remote hotkeys.",
@@ -1866,7 +1793,7 @@ handler.postDelayed(watchdogTimeoutRunnable, <span class="code-keyword">9000</sp
     {
         "id": "st-afr-sync",
         "category": "smarttube",
-        "tabLabel": "AFR Sync",
+        "tabLabel": "AFR 24Hz Sync",
         "img": "./showcase_images/st_afr_status.png",
         "tag": "MODE: SMARTTUBE_AFR_SYNC",
         "badge": "AFR Sync",
@@ -1897,10 +1824,10 @@ handler.postDelayed(watchdogTimeoutRunnable, <span class="code-keyword">9000</sp
     {
         "id": "st-player-menu",
         "category": "smarttube",
-        "tabLabel": "Player Menu",
+        "tabLabel": "Player Controls",
         "img": "./showcase_images/st_player_menu.png",
         "tag": "MODE: SMARTTUBE_IN_PLAYER_CONTROLS",
-        "badge": "Player Controls",
+        "badge": "Controls OSD",
         "title": "SmartTube In-Player Quality & Track Menu",
         "shortDesc": "Full in-player overlay showing resolution selector, audio track selection, and SponsorBlock filters.",
         "desc": "In-player OSD menu showing granular video stream selection (AV1, VP9, H.264), subtitle streams, playback speed, and SponsorBlock segment skipping configuration.",
@@ -1928,10 +1855,10 @@ handler.postDelayed(watchdogTimeoutRunnable, <span class="code-keyword">9000</sp
     {
         "id": "st-sidebar",
         "category": "smarttube",
-        "tabLabel": "Nav Drawer",
+        "tabLabel": "Channel Sidebar",
         "img": "./showcase_images/st_sidebar.png",
         "tag": "MODE: SMARTTUBE_NAV_DRAWER",
-        "badge": "Navigation Drawer",
+        "badge": "Navigation Rail",
         "title": "SmartTube Sidebar Navigation & Channels",
         "shortDesc": "Quick-access navigation rail for Subscriptions, History, Playlists, and Trending feeds.",
         "desc": "Collapsible Leanback navigation sidebar providing instant switching across Subscriptions, Watch Later, History, Liked Videos, and Channel Playlists with zero remote latency.",
@@ -1959,7 +1886,7 @@ handler.postDelayed(watchdogTimeoutRunnable, <span class="code-keyword">9000</sp
     {
         "id": "jtv-guide",
         "category": "livetv",
-        "tabLabel": "Channel Guide",
+        "tabLabel": "551 Ch. Guide",
         "img": "./showcase_images/jtv_guide.png",
         "tag": "MODE: LIVE_TV_GUIDE_NAV",
         "badge": "Channel Guide",
@@ -1990,10 +1917,10 @@ handler.postDelayed(watchdogTimeoutRunnable, <span class="code-keyword">9000</sp
     {
         "id": "jtv-speak",
         "category": "livetv",
-        "tabLabel": "Speak Bridge",
+        "tabLabel": "Mic Bridge",
         "img": "./showcase_images/jtv_screen_speak.png",
         "tag": "MODE: IN_APP_SPEAK_INTENT_GUARD",
-        "badge": "Live TV Voice",
+        "badge": "Speak Intent",
         "title": "Live TV (Fenyx JTV) In-App Voice Search",
         "shortDesc": "Third-party Live TV speech recognition bridge eliminating infinite button re-trigger loops.",
         "desc": "Third-party Live TV player utilizing Android SpeechRecognizer contract. When the user navigates to the on-screen \"Speak\" button and presses OK, our proxy handles speech capture cleanly and returns results directly without re-triggering the button.",
@@ -2019,96 +1946,34 @@ handler.postDelayed(watchdogTimeoutRunnable, <span class="code-keyword">9000</sp
         ]
     },
     {
-        "id": "jtv-search-ready",
+        "id": "jtv-voice-results",
         "category": "livetv",
-        "tabLabel": "Category Selector",
-        "img": "./showcase_images/jtv_search_ready.png",
-        "tag": "MODE: LIVE_TV_SEARCH_CATEGORIES",
-        "badge": "Search Filter",
-        "title": "Live TV Search & Category Selector",
-        "shortDesc": "Category and language filtering view ready for spoken queries with instant on-screen focus.",
-        "desc": "Search ready state in Fenyx JTV displaying category badges (All, HD, Sports, Entertainment, News) and input field. Voice queries automatically populate and narrow down matching channel streams.",
-        "features": [
-            {
-                "strong": "Instant Focus Landing",
-                "desc": "Positions remote cursor directly in the search field without requiring manual navigation."
-            },
-            {
-                "strong": "Category & Language Segregation",
-                "desc": "Easily browse HD channels, regional feeds, and national broadcasts."
-            },
-            {
-                "strong": "Dynamic Query Highlighting",
-                "desc": "Spoken channel names are matched in real time against channel titles and EPG descriptions."
-            }
-        ],
-        "tags": [
-            "Category Filter",
-            "HD Channels",
-            "Focus Management",
-            "Channel Search"
-        ]
-    },
-    {
-        "id": "jtv-after-query",
-        "category": "livetv",
-        "tabLabel": "Filtered List",
-        "img": "./showcase_images/jtv_after_84.png",
-        "tag": "MODE: LIVE_TV_QUERY_RESULTS",
-        "badge": "Dynamic Filter",
-        "title": "Live TV Spoken Query Channel Filter",
-        "shortDesc": "Dynamic channel results filtered in real time as the user speaks without triggering enter re-click loops.",
-        "desc": "Real-time channel filtering displaying matching channels immediately upon voice capture. The engine omits trailing Enter keystrokes to prevent re-opening the speech dialog, allowing immediate D-pad channel selection.",
-        "features": [
-            {
-                "strong": "Dynamic Query Matching",
-                "desc": "Channels update with each recognized phoneme without pressing Enter."
-            },
-            {
-                "strong": "Loop Prevention Architecture",
-                "desc": "Voice recognition finishes cleanly and returns focus directly to the first channel card."
-            },
-            {
-                "strong": "One-Click Channel Tune",
-                "desc": "Hitting OK on any result instantly tunes into the live MPEG-TS/HLS stream."
-            }
-        ],
-        "tags": [
-            "Dynamic Results",
-            "Zero Enter",
-            "Instant Tuning",
-            "Live Channels"
-        ]
-    },
-    {
-        "id": "jtv-fullscreen-stream",
-        "category": "livetv",
-        "tabLabel": "Live Player",
+        "tabLabel": "Voice Results",
         "img": "./showcase_images/jtv_screen_current.png",
-        "tag": "MODE: LIVE_TV_FULLSCREEN_STREAM",
-        "badge": "Live Streaming",
-        "title": "Live TV Fullscreen Stream & Player Info",
-        "shortDesc": "High-definition live broadcast playback with channel metadata, resolution info, and low-latency buffer.",
-        "desc": "Fullscreen live TV stream playing high-definition broadcast channels with hardware MPEG-TS/HLS decoding. Pressing remote OK or Info reveals channel metadata, current program time, and stream bitrate.",
+        "tag": "MODE: LIVE_TV_VOICE_SEARCH_RESULTS",
+        "badge": "Search Results",
+        "title": "Live TV (Fenyx JTV) Spoken Search Results",
+        "shortDesc": "Dynamic channel search results populated automatically after speaking into the remote microphone (e.g. \"Sonic\").",
+        "desc": "Active channel search results screen in Fenyx JTV immediately after speech capture completes. The spoken query (e.g. \"Sonic\") is transcribed and injected, instantly filtering all matching regional channel feeds (Hindi, Tamil, Telugu, Kannada) ready for D-pad navigation and one-click viewing.",
         "features": [
             {
-                "strong": "Low-Latency Buffer Engine",
-                "desc": "Instant video playback with sub-second channel tuning times."
+                "strong": "Instant Speech Result Filtering",
+                "desc": "Transcribed channel query immediately matches across all 1000+ live broadcast streams."
             },
             {
-                "strong": "Hardware H.264/HEVC Decoding",
-                "desc": "Uses STB hardware video decoder for smooth 1080p 50fps broadcast playback."
+                "strong": "Multi-Language Regional Feeds",
+                "desc": "Lists regional variations (e.g. Sonic Hindi, Tamil, Telugu, Kannada) with channel numbers."
             },
             {
-                "strong": "Remote Channel Up/Down Mapping",
-                "desc": "Physical CH+ and CH- remote keys cycle smoothly through favorite channels."
+                "strong": "One-Click Tuning",
+                "desc": "Pressing OK on any result card immediately starts playing the live stream without extra navigation."
             }
         ],
         "tags": [
-            "Fullscreen Playback",
-            "HLS / MPEG-TS",
-            "Hardware Decode",
-            "Sub-Second Tuning"
+            "com.fenyx.jtv",
+            "Voice Search Results",
+            "Sonic Query",
+            "Multi-Language Feeds"
         ]
     },
     {
@@ -2148,7 +2013,7 @@ handler.postDelayed(watchdogTimeoutRunnable, <span class="code-keyword">9000</sp
         "tabLabel": "Mic Bridge",
         "img": "./showcase_images/hotstar_listening.png",
         "tag": "MODE: HOTSTAR_HOLD_TO_TALK",
-        "badge": "Hotstar Voice",
+        "badge": "Hold-to-Talk",
         "title": "Disney+ Hotstar Voice & Mic Bridge",
         "shortDesc": "Hold-to-Talk simulation and real-time audio waveform feedback for Disney+ Hotstar.",
         "desc": "Disney+ Hotstar uses a custom \"Hold to Talk\" voice recognition interface. SmartRemote integrates with Hotstar by simulating continuous touch/hold events on the speech orb or initiating direct speech intents.",
@@ -2176,7 +2041,7 @@ handler.postDelayed(watchdogTimeoutRunnable, <span class="code-keyword">9000</sp
     {
         "id": "hotstar-results",
         "category": "hotstar",
-        "tabLabel": "Voice Results",
+        "tabLabel": "Voice Posters",
         "img": "./showcase_images/hotstar_after_voice.png",
         "tag": "MODE: HOTSTAR_SEARCH_RESULTS",
         "badge": "Search Results",
@@ -2238,10 +2103,10 @@ handler.postDelayed(watchdogTimeoutRunnable, <span class="code-keyword">9000</sp
     {
         "id": "hotstar-combo",
         "category": "hotstar",
-        "tabLabel": "Multi-Row Nav",
+        "tabLabel": "Carousel Nav",
         "img": "./showcase_images/hotstar_combo_test.png",
         "tag": "MODE: HOTSTAR_COMBO_NAVIGATION",
-        "badge": "Navigation Flow",
+        "badge": "Multi-Row Nav",
         "title": "Disney+ Hotstar Multi-Row Navigation Flow",
         "shortDesc": "Complex carousel and multi-row navigation handling without input drops or focus traps.",
         "desc": "Demonstration of complex multi-row browsing in Hotstar's catalog. The custom input router prevents focus lockups between hero banners, continue-watching carousels, and bottom navigation rails.",
@@ -2272,7 +2137,7 @@ handler.postDelayed(watchdogTimeoutRunnable, <span class="code-keyword">9000</sp
         "tabLabel": "Castle Voice",
         "img": "./showcase_images/castle_va_active.png",
         "tag": "MODE: CASTLE_TV_AUTO_SEARCH",
-        "badge": "Castle Voice",
+        "badge": "Auto Search",
         "title": "Castle TV Search & Suggestion Engine",
         "shortDesc": "Context-aware search automation typing spoken queries and focusing movie banners.",
         "desc": "Context-aware search automation. When voice search is triggered inside Castle TV, the engine opens the search screen, types the transcribed query, submits search, closes the keyboard, and lands focus squarely on the first content banner.",
@@ -2303,7 +2168,7 @@ handler.postDelayed(watchdogTimeoutRunnable, <span class="code-keyword">9000</sp
         "tabLabel": "Movie Details",
         "img": "./showcase_images/castle_movie_page.png",
         "tag": "MODE: CASTLE_TV_MOVIE_DETAILS",
-        "badge": "Movie Details",
+        "badge": "Stream Details",
         "title": "Castle TV Movie & Stream Details",
         "shortDesc": "Direct navigation to movie streams with automated keyboard dismiss and focus landing.",
         "desc": "Movie details screen rendered after an automated voice search query. Displays synopsis, source servers, resolution options, and instant playback trigger with one tap of the remote OK button.",
@@ -2334,7 +2199,7 @@ handler.postDelayed(watchdogTimeoutRunnable, <span class="code-keyword">9000</sp
         "tabLabel": "Vikram Movie",
         "img": "./showcase_images/castle_vikram.png",
         "tag": "MODE: CASTLE_TV_TITLE_VIKRAM",
-        "badge": "Vikram Detail",
+        "badge": "Multi-Server",
         "title": "Castle TV \"Vikram\" Movie & Multi-Server Hub",
         "shortDesc": "Movie detail view for action film \"Vikram\" showing synopsis, streaming servers, and resolution list.",
         "desc": "Detailed view for the movie \"Vikram\" located via voice assistant. Displays high-resolution movie backdrop, synopsis, audio dubbing tracks, and multi-server streaming links with remote focus ready to play.",
@@ -2358,161 +2223,6 @@ handler.postDelayed(watchdogTimeoutRunnable, <span class="code-keyword">9000</sp
             "Audio Tracks",
             "Fast CDN"
         ]
-    },
-    {
-        "id": "castle-dabangg",
-        "category": "castle",
-        "tabLabel": "Dabangg Movie",
-        "img": "./showcase_images/castle_dabangg.png",
-        "tag": "MODE: CASTLE_TV_TITLE_DABANGG",
-        "badge": "Dabangg Detail",
-        "title": "Castle TV \"Dabangg\" Movie & Playback Options",
-        "shortDesc": "Action blockbuster movie page with episode/part selection and instant resume capability.",
-        "desc": "Movie streaming screen for \"Dabangg\" surfaced through voice automation. Focus is placed directly on the primary video player button, allowing instant streaming with one click of the physical remote OK button.",
-        "features": [
-            {
-                "strong": "Instant Playback Resume",
-                "desc": "Picks up right where the user left off with zero buffering."
-            },
-            {
-                "strong": "Stream Resolution Toggle",
-                "desc": "Easily switch between 720p, 1080p, and 4K streams based on network speed."
-            },
-            {
-                "strong": "Cast Hotkey Integration",
-                "desc": "Direct hotkey mapping allows jumping into movie catalogs anytime."
-            }
-        ],
-        "tags": [
-            "Dabangg Movie",
-            "Resume Playback",
-            "Resolution Toggle",
-            "Cinema Streaming"
-        ]
-    },
-    {
-        "id": "castle-input-test",
-        "category": "castle",
-        "tabLabel": "Input Test",
-        "img": "./showcase_images/castle_input_test.png",
-        "tag": "MODE: CASTLE_TV_AUTOMATED_INPUT",
-        "badge": "Auto-Input Test",
-        "title": "Castle TV Automated Search Detection & Input",
-        "shortDesc": "Search activity detection, synthetic text injection, and keyboard suppression test.",
-        "desc": "Internal test screen verifying the automated text injection pipeline in Castle TV. Confirms that synthetic typing correctly targets the search edit text without leaking focus to background buttons or opening the soft keyboard.",
-        "features": [
-            {
-                "strong": "Focused Input Detection",
-                "desc": "Verifies active window focus on SearchEditText before dispatching key events."
-            },
-            {
-                "strong": "UTF-8 Text Injection",
-                "desc": "Injects complex multi-word movie queries with zero character drops."
-            },
-            {
-                "strong": "Automated Keyboard Dismiss",
-                "desc": "Dispatches hideSoftInputFromWindow to keep the screen uncluttered."
-            }
-        ],
-        "tags": [
-            "SearchEditText",
-            "Synthetic Injection",
-            "Keyboard Dismiss",
-            "Focus Verification"
-        ]
-    },
-    {
-        "id": "cast-debug",
-        "category": "tools",
-        "tabLabel": "Cast Diag",
-        "img": "./showcase_images/cast_debug.png",
-        "tag": "MODE: CAST_DEBUG_EUREKA_INFO",
-        "badge": "Cast Diagnostics",
-        "title": "Google Cast Port 8008 Diagnostics & Eureka Info",
-        "shortDesc": "Cast Receiver HTTP 8008 Eureka Info diagnostics verifying mDNS, build version, and WebRTC stack.",
-        "desc": "Network diagnostics interface verifying the official Google Cast Receiver (mediashell) HTTP endpoints on ports 8008 and 8009. Validates JSON Eureka Info, SSDP discovery announcements, and WebRTC streaming connectivity.",
-        "features": [
-            {
-                "strong": "HTTP Port 8008 Eureka Info",
-                "desc": "Returns official device JSON containing build_version, model_name, and bssid."
-            },
-            {
-                "strong": "Port 8009 TLS Handshake",
-                "desc": "Verifies TLS 1.3 socket availability for encrypted Google Cast V2 channels."
-            },
-            {
-                "strong": "Zero Reconnect Hang",
-                "desc": "Validates that mediashell cleans up WebRTC socket handles upon cast disconnect."
-            }
-        ],
-        "tags": [
-            "Port 8008 Eureka Info",
-            "Port 8009 TLS",
-            "SSDP Discovery",
-            "WebRTC Mirroring"
-        ]
-    },
-    {
-        "id": "st-dev-options",
-        "category": "tools",
-        "tabLabel": "Codec Config",
-        "img": "./showcase_images/st_dev_options.png",
-        "tag": "MODE: HARDWARE_CODEC_DEV_OPTIONS",
-        "badge": "Codec Config",
-        "title": "Hardware Video Codecs & Low-Latency Buffer Settings",
-        "shortDesc": "Advanced developer settings configuring hardware H.264/HEVC/AV1 decoders and buffer profiles.",
-        "desc": "Granular hardware configuration interface for STB video decoding. Allows fine-tuning low-latency buffering, hardware decoder surface rendering, and audio track passthrough for optical/HDMI ARC systems.",
-        "features": [
-            {
-                "strong": "Hardware Surface Rendering",
-                "desc": "Direct rendering to SurfaceView bypassing compositor overhead."
-            },
-            {
-                "strong": "Low-Latency Buffer Profiles",
-                "desc": "Tunes network packet buffers for instant live stream start."
-            },
-            {
-                "strong": "Multi-Channel Audio Passthrough",
-                "desc": "Enables Dolby Digital (AC3) and DTS 5.1 passthrough to AVRs."
-            }
-        ],
-        "tags": [
-            "Hardware Codecs",
-            "SurfaceView",
-            "Low-Latency Buffer",
-            "Dolby Passthrough"
-        ]
-    },
-    {
-        "id": "st-set",
-        "category": "tools",
-        "tabLabel": "Player Config",
-        "img": "./showcase_images/st_set.png",
-        "tag": "MODE: ADVANCED_PLAYER_SETTINGS",
-        "badge": "Player Config",
-        "title": "Advanced Player Engine & Network Configurations",
-        "shortDesc": "Streaming buffer thresholds, IPv4/IPv6 socket preference, and SponsorBlock category filters.",
-        "desc": "In-depth settings view for playback tuning. Configures maximum video buffer depth, TCP socket buffer sizing, IPv4 preference over congested IPv6 tunnels, and granular SponsorBlock skip categories.",
-        "features": [
-            {
-                "strong": "Custom TCP Socket Buffers",
-                "desc": "Maximizes video throughput on high-speed fiber broadband connections."
-            },
-            {
-                "strong": "Granular Skip Rules",
-                "desc": "Configure whether to auto-skip, show a skip button, or ignore specific video segments."
-            },
-            {
-                "strong": "Persistent UI Theme",
-                "desc": "Dark OLED interface designed for high contrast and minimal eye strain in dark home theaters."
-            }
-        ],
-        "tags": [
-            "TCP Buffer Sizing",
-            "IPv4 Preference",
-            "SponsorBlock Skip Rules",
-            "OLED Dark Mode"
-        ]
     }
 ];
 
@@ -2526,7 +2236,31 @@ handler.postDelayed(watchdogTimeoutRunnable, <span class="code-keyword">9000</sp
       renderTabs();
       renderGallery();
       switchTab(0);
+      setupHorizontalWheelScroll();
     });
+
+    // Tab Scrolling Controls
+    function scrollTabs(direction) {
+      const tabBar = document.getElementById('tab-bar');
+      if (!tabBar) return;
+      const scrollAmount = Math.max(260, tabBar.clientWidth * 0.65);
+      tabBar.scrollBy({
+        left: direction === 'left' ? -scrollAmount : scrollAmount,
+        behavior: 'smooth'
+      });
+    }
+
+    // Enable smooth mousewheel scrolling on tab bar without vertical page scroll hijacking
+    function setupHorizontalWheelScroll() {
+      const tabBar = document.getElementById('tab-bar');
+      if (!tabBar) return;
+      tabBar.addEventListener('wheel', (e) => {
+        if (e.deltaY !== 0 && !e.shiftKey) {
+          e.preventDefault();
+          tabBar.scrollBy({ left: e.deltaY * 1.5, behavior: 'auto' });
+        }
+      }, { passive: false });
+    }
 
     // Render Tab Buttons
     function renderTabs() {
