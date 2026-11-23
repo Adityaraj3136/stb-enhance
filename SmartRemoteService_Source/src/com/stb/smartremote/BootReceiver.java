@@ -16,12 +16,21 @@ public class BootReceiver extends BroadcastReceiver {
         String action = (intent != null ? intent.getAction() : "null");
         Log.i(TAG, "BootReceiver received action: " + action);
 
-        // 1. Immediately clear carrier key blocking locks & set voice proxy
+        // 1. Immediately clear carrier key blocking locks, anchor voice proxy, zero accessibility & notification listener
         try {
             Settings.Secure.putString(context.getContentResolver(), "jio_key_block", "");
             Settings.Secure.putString(context.getContentResolver(), "jio_block_activity", "");
             Settings.Secure.putString(context.getContentResolver(), "voice_recognition_service", "com.stb.smartremote/.VoiceProxyService");
-            Log.i(TAG, "BootReceiver: cleared jio_key_block locks & anchored VoiceProxyService");
+            Settings.Secure.putInt(context.getContentResolver(), "accessibility_enabled", 0);
+            Settings.Secure.putString(context.getContentResolver(), "enabled_accessibility_services", "");
+
+            String listeners = Settings.Secure.getString(context.getContentResolver(), "enabled_notification_listeners");
+            String myListener = "com.stb.smartremote/com.stb.smartremote.MediaNotificationListener";
+            if (listeners == null || !listeners.contains(myListener)) {
+                String updated = (listeners == null || listeners.isEmpty()) ? myListener : (listeners + ":" + myListener);
+                Settings.Secure.putString(context.getContentResolver(), "enabled_notification_listeners", updated);
+            }
+            Log.i(TAG, "BootReceiver: cleared locks, anchored VoiceProxyService, notification listener & zero accessibility");
         } catch (Throwable t) {
             Log.w(TAG, "BootReceiver: could not clear jio_key_block directly", t);
         }

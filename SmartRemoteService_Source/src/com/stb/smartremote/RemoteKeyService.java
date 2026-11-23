@@ -105,7 +105,7 @@ public class RemoteKeyService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        Log.d(TAG, "RemoteKeyService onCreate v2.29");
+        Log.d(TAG, "RemoteKeyService onCreate v2.36");
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         mainHandler = new Handler(Looper.getMainLooper());
 
@@ -223,7 +223,15 @@ public class RemoteKeyService extends Service {
             Settings.Secure.putString(getContentResolver(), "voice_recognition_service", "com.stb.smartremote/.VoiceProxyService");
             Settings.Global.putInt(getContentResolver(), "stb_screen_recorder_active", 0);
             Settings.Global.putInt(getContentResolver(), "stb_screen_recorder_paused", 0);
-            Log.i(TAG, "unblockJioKeys(): cleared locks, anchored device_name & voice_recognition_service (VoiceProxyService), reset recorder active flags");
+            Settings.Secure.putInt(getContentResolver(), "accessibility_enabled", 0);
+            Settings.Secure.putString(getContentResolver(), "enabled_accessibility_services", "");
+            String listeners = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
+            String myListener = "com.stb.smartremote/com.stb.smartremote.MediaNotificationListener";
+            if (listeners == null || !listeners.contains(myListener)) {
+                String updated = (listeners == null || listeners.isEmpty()) ? myListener : (listeners + ":" + myListener);
+                Settings.Secure.putString(getContentResolver(), "enabled_notification_listeners", updated);
+            }
+            Log.i(TAG, "unblockJioKeys(): cleared locks, anchored device_name, voice_recognition_service, notification_listener & zero accessibility");
         } catch (Throwable t) {
             Log.w(TAG, "unblockJioKeys() failed (requires WRITE_SECURE_SETTINGS)", t);
         }
@@ -321,7 +329,7 @@ public class RemoteKeyService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        Log.d(TAG, "RemoteKeyService onStartCommand v2.26");
+        Log.d(TAG, "RemoteKeyService onStartCommand v2.36");
         unblockJioKeys();
         if (intent != null && intent.getBooleanExtra("is_boot", false)) {
             scheduleBootHomeEnforcement();
@@ -932,7 +940,7 @@ public class RemoteKeyService extends Service {
         workerThread = new Thread(new Runnable() {
             @Override
             public void run() {
-                Log.i(TAG, "RemoteKeyService monitor thread started v2.24");
+                Log.i(TAG, "RemoteKeyService monitor thread started v2.36");
                 while (isRunning) {
                     Process process = null;
                     BufferedReader reader = null;
@@ -1006,7 +1014,7 @@ public class RemoteKeyService extends Service {
                                         mainHandler.removeCallbacks(okLongPressRunnable);
                                         mainHandler.postDelayed(okLongPressRunnable, 350);
                                     }
-                                } else if ((line.contains("KEYCODE_BACK") || line.contains("scanCode=158")) && line.contains("scanCode=158")) {
+                                } else if (line.contains("KEYCODE_BACK") || line.contains("scanCode=158")) {
                                     // Physical remote BACK button pressed
                                     if (line.contains("repeatCount=0") || !line.contains("repeatCount=")) {
                                         if (currentForegroundPackage != null && currentForegroundPackage.contains("mediashell")) {

@@ -71,6 +71,17 @@ public class VoiceRecognitionActivity extends Activity {
         }
     };
 
+    private final Runnable watchdogTimeoutRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!isFinished) {
+                Log.w(TAG, "Voice capture watchdog timeout reached (9s) -> dismissing gracefully");
+                showActionFeedback("Voice recognition timed out. Try speaking closer to remote.", "Timeout");
+                dismissAfterDelay(1600);
+            }
+        }
+    };
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -91,140 +102,12 @@ public class VoiceRecognitionActivity extends Activity {
             isAssistantMode = false;
             Log.i(TAG, "VoiceRecognitionActivity invoked by callingPackage=" + callingPackage + " via startActivityForResult -> typeIntoInput forced to false");
         }
-
-        if ("hotstar".equals(targetApp)) {
-            Log.i(TAG, "target_app=hotstar in intent -> delegating directly to Hotstar in-app speech");
-            new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        String res = LocalAdb.execute("dumpsys input_method | grep -E 'mServedView|mInputShown'");
-                        boolean isSearchActive = res != null && (
-                            res.contains("search") ||
-                            res.contains("explore") ||
-                            res.contains("CustomFocusLayout") ||
-                            res.contains("poster") ||
-                            res.contains("tray") ||
-                            res.contains("vertical") ||
-                            res.contains("trending") ||
-                            res.contains("EditText") ||
-                            res.contains("fake_focus_catcher") ||
-                            res.contains("hero_img") ||
-                            res.contains("mInputShown=true")
-                        );
-                        if (!isSearchActive) {
-                            LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.hotstar.com/in/explore' -n in.startv.hotstar/com.hotstar.MainActivity -f 0x4000000 && sleep 0.25");
-                        }
-                        if (res != null && res.contains("mInputShown=true")) {
-                            LocalAdb.execute("input keyevent 4 && sleep 0.05 && input tap 214 131 && sleep 0.05 && input keyevent 23");
-                        } else {
-                            LocalAdb.execute("input tap 214 131 && sleep 0.05 && input keyevent 23");
-                        }
-                    } catch (Throwable t) {
-                        Log.w(TAG, "Failed delegating Hotstar voice search", t);
-                    }
-                }
-            }).start();
-            finish();
-            return;
+        if (isAssistantMode) {
+            targetApp = null;
+            typeIntoInput = false;
         }
 
-        if ("smarttube".equals(targetApp)) {
-            Log.i(TAG, "target_app=smarttube in intent -> delegating directly to SmartTube native voice search");
-            new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        LocalAdb.execute("am start -n org.smarttube.stable/com.liskovsoft.smartyoutubetv2.tv.launchers.SearchLauncherActivity && sleep 0.25 && input keyevent 4 && sleep 0.05 && input keyevent 122 && sleep 0.05 && input keyevent 21 && sleep 0.05 && input keyevent 23");
-                    } catch (Throwable t) {
-                        Log.w(TAG, "Failed delegating SmartTube voice search", t);
-                    }
-                }
-            }).start();
-            finish();
-            return;
-        }
-
-        // Auto-detect target app if launched via system WEB_SEARCH / voice assist intent without explicit targetApp:
-        if (targetApp == null || targetApp.isEmpty()) {
-            String fg = RemoteKeyService.currentForegroundPackage;
-            final String cmp = RemoteKeyService.currentForegroundComponent;
-            Log.i(TAG, "No targetApp in intent extras. Inspecting RemoteKeyService state: fg=" + fg + ", cmp=" + cmp);
-
-            if (fg != null) {
-                if (fg.contains("org.smarttube.stable")) {
-                    Log.i(TAG, "SmartTube detected in foreground during WEB_SEARCH -> delegating directly to SmartTube native voice search");
-                    new Thread(new Runnable() {
-                        @Override
-                        public void run() {
-                            try {
-                                LocalAdb.execute("am start -n org.smarttube.stable/com.liskovsoft.smartyoutubetv2.tv.launchers.SearchLauncherActivity && sleep 0.25 && input keyevent 4 && sleep 0.05 && input keyevent 122 && sleep 0.05 && input keyevent 21 && sleep 0.05 && input keyevent 23");
-                            } catch (Throwable t) {
-                                Log.w(TAG, "Failed delegating SmartTube voice search", t);
-                            }
-                        }
-                    }).start();
-                    finish();
-                    return;
-                } else if (fg.contains("com.gxnet.castle.indiatv")) {
-                    targetApp = "castle";
-                    typeIntoInput = true;
-                    startScreen = (cmp != null && !cmp.isEmpty()) ? cmp : "com.gxnet.castle.indiatv";
-                    if (cmp == null || !cmp.contains("SearchActivity")) {
-                        Log.i(TAG, "Castle TV detected outside SearchActivity in onCreate -> tapping search icon");
-                        new Thread(new Runnable() {
-                            @Override
-                            public void run() {
-                                try {
-                                    if (cmp != null && cmp.contains("FilmDetailActivity")) {
-                                        LocalAdb.execute("input keyevent 4");
-                                    }
-                                    LocalAdb.execute("input tap 163 65 && sleep 0.05 && input keyevent 23");
-                                } catch (Throwable t) {
-                                    Log.w(TAG, "Failed opening Castle search in background", t);
-                                }
-                            }
-                        }).start();
-                    }
-                } else if (fg.contains("in.startv.hotstar")) {
-                    Log.i(TAG, "Hotstar detected in foreground during WEB_SEARCH -> delegating directly to Hotstar in-app speech");
-                    new Thread(new Runnable() {
-                        @Override
-                        public void run() {
-                            try {
-                                String res = LocalAdb.execute("dumpsys input_method | grep -E 'mServedView|mInputShown'");
-                                boolean isSearchActive = res != null && (
-                                    res.contains("search") ||
-                                    res.contains("explore") ||
-                                    res.contains("CustomFocusLayout") ||
-                                    res.contains("poster") ||
-                                    res.contains("tray") ||
-                                    res.contains("vertical") ||
-                                    res.contains("trending") ||
-                                    res.contains("EditText") ||
-                                    res.contains("fake_focus_catcher") ||
-                                    res.contains("hero_img") ||
-                                    res.contains("mInputShown=true")
-                                );
-                                if (!isSearchActive) {
-                                    LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.hotstar.com/in/explore' -n in.startv.hotstar/com.hotstar.MainActivity -f 0x4000000 && sleep 0.25");
-                                }
-                                if (res != null && res.contains("mInputShown=true")) {
-                                    LocalAdb.execute("input keyevent 4 && sleep 0.05 && input tap 214 131 && sleep 0.05 && input keyevent 23");
-                                } else {
-                                    LocalAdb.execute("input tap 214 131 && sleep 0.05 && input keyevent 23");
-                                }
-                            } catch (Throwable t) {
-                                Log.w(TAG, "Failed delegating Hotstar voice search", t);
-                            }
-                        }
-                    }).start();
-                    finish();
-                    return;
-                }
-            }
-        }
-        Log.i(TAG, "VoiceRecognitionActivity launched by callingPackage=" + getCallingPackage() + ", typeIntoInput=" + typeIntoInput + ", targetApp=" + targetApp);
+        Log.i(TAG, "VoiceRecognitionActivity launched by callingPackage=" + getCallingPackage() + ", typeIntoInput=" + typeIntoInput + ", targetApp=" + targetApp + ", isAssistantMode=" + isAssistantMode);
 
         // Fullscreen semi-transparent dim overlay
         root = new FrameLayout(this);
@@ -327,6 +210,7 @@ public class VoiceRecognitionActivity extends Activity {
                     Log.d(TAG, "Jio: onEndOfSpeech");
                     statusText.setText("Processing speech...");
                     handler.removeCallbacks(waveAnimationRunnable);
+                    handler.removeCallbacks(watchdogTimeoutRunnable);
                     if (waveText != null) {
                         waveText.setText("••••••");
                     }
@@ -337,6 +221,7 @@ public class VoiceRecognitionActivity extends Activity {
                     Log.w(TAG, "Jio: onError " + error);
                     if (isFinished) return;
                     handler.removeCallbacks(waveAnimationRunnable);
+                    handler.removeCallbacks(watchdogTimeoutRunnable);
                     if (waveText != null) {
                         waveText.setVisibility(View.GONE);
                     }
@@ -358,6 +243,7 @@ public class VoiceRecognitionActivity extends Activity {
                 public void onResults(Bundle results) {
                     if (isFinished) return;
                     handler.removeCallbacks(waveAnimationRunnable);
+                    handler.removeCallbacks(watchdogTimeoutRunnable);
                     if (waveText != null) {
                         waveText.setVisibility(View.GONE);
                     }
@@ -394,16 +280,8 @@ public class VoiceRecognitionActivity extends Activity {
                             return;
                         }
 
-                        if (targetApp == null && getIntent() != null) {
+                        if (!isAssistantMode && targetApp == null && getIntent() != null) {
                             targetApp = getIntent().getStringExtra("target_app");
-                        }
-                        if (targetApp == null || targetApp.isEmpty()) {
-                            String fg = RemoteKeyService.currentForegroundPackage;
-                            if (fg != null) {
-                                if (fg.contains("org.smarttube.stable")) targetApp = "smarttube";
-                                else if (fg.contains("com.gxnet.castle.indiatv")) targetApp = "castle";
-                                else if (fg.contains("in.startv.hotstar")) targetApp = "hotstar";
-                            }
                         }
                         if (startScreen == null && getIntent() != null) {
                             startScreen = getIntent().getStringExtra("castle_start_screen");
@@ -491,7 +369,11 @@ public class VoiceRecognitionActivity extends Activity {
 
                                     boolean shouldType = typeIntoInput;
                                     String focus = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
-                                    if (!shouldType && focus != null) {
+                                    boolean isMonetHome = focus == null || focus.contains("com.klevico.monet") || focus.contains("HomeActivity");
+
+                                    if (isAssistantMode || isMonetHome) {
+                                        shouldType = false;
+                                    } else if (!shouldType && focus != null) {
                                         if (focus.contains("org.smarttube.stable")) {
                                             shouldType = true;
                                         } else {
@@ -503,9 +385,9 @@ public class VoiceRecognitionActivity extends Activity {
                                     }
 
                                     if (!shouldType) {
-                                        if (isAssistantMode || (focus == null || focus.contains("com.klevico.monet"))) {
-                                            Log.i(TAG, "Assistant mode fallback: searching SmartTube for: " + recognized);
-                                            launchSmartTubeSearch(recognized);
+                                        if (isAssistantMode || isMonetHome) {
+                                            Log.i(TAG, "Assistant mode fallback: searching content for: " + recognized);
+                                            launchContentSearch(recognized);
                                         }
                                         return;
                                     }
@@ -589,6 +471,7 @@ public class VoiceRecognitionActivity extends Activity {
 
             Log.i(TAG, "Starting Jio SpeechRecognizer listening from Activity...");
             speechRecognizer.startListening(intent);
+            handler.postDelayed(watchdogTimeoutRunnable, 9000);
 
         } catch (Throwable t) {
             Log.e(TAG, "Failed creating speech recognizer in Activity", t);
@@ -615,6 +498,7 @@ public class VoiceRecognitionActivity extends Activity {
         if (!isFinished) {
             isFinished = true;
             handler.removeCallbacks(waveAnimationRunnable);
+            handler.removeCallbacks(watchdogTimeoutRunnable);
             setResult(RESULT_CANCELED);
             finish();
             overridePendingTransition(0, 0);
@@ -817,6 +701,8 @@ public class VoiceRecognitionActivity extends Activity {
 
     private void dismissAfterDelay(long delayMs) {
         isFinished = true;
+        handler.removeCallbacks(waveAnimationRunnable);
+        handler.removeCallbacks(watchdogTimeoutRunnable);
         handler.postDelayed(new Runnable() {
             @Override
             public void run() {
@@ -826,91 +712,352 @@ public class VoiceRecognitionActivity extends Activity {
         }, delayMs);
     }
 
-    private void launchSmartTubeSearch(final String query) {
-        showActionFeedback("Searching SmartTube for \"" + query + "\"...", "SmartTube Search");
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    String esc = sanitizeForInputText(query);
-                    LocalAdb.execute("am start -n org.smarttube.stable/com.liskovsoft.smartyoutubetv2.tv.launchers.SearchLauncherActivity && sleep 0.35 && input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 && input text " + esc + " && sleep 0.15 && input tap 1828 114");
-                } catch (Throwable t) {
-                    Log.w(TAG, "Failed launching SmartTube search", t);
-                }
-            }
-        }).start();
-        dismissAfterDelay(1200);
+    private boolean isPackageInstalled(String pkg) {
+        try {
+            getPackageManager().getPackageInfo(pkg, 0);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
-    private void launchAppFeedback(String name, final String pkg, final String cls) {
-        showActionFeedback("Opening " + name + "...", name);
+    private void launchContentSearch(final String query) {
+        if (query == null || query.trim().isEmpty()) {
+            showActionFeedback("No search query provided", "Search Error");
+            dismissAfterDelay(1500);
+            return;
+        }
+
+        // 1. SmartTube (Primary leanback TV YouTube player)
+        if (isPackageInstalled("org.smarttube.stable")) {
+            showActionFeedback("Searching SmartTube for \"" + query + "\"...", "SmartTube");
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        String esc = sanitizeForInputText(query);
+                        LocalAdb.execute("am start -n org.smarttube.stable/com.liskovsoft.smartyoutubetv2.tv.launchers.SearchLauncherActivity && sleep 0.35 && input keyevent 123 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 67 && input text " + esc + " && sleep 0.15 && input tap 1828 114");
+                    } catch (Throwable t) {
+                        Log.w(TAG, "Failed launching SmartTube search", t);
+                    }
+                }
+            }).start();
+            dismissAfterDelay(1200);
+            return;
+        }
+
+        // 2. Official YouTube for Android TV
+        if (isPackageInstalled("com.google.android.youtube.tv")) {
+            showActionFeedback("Searching YouTube TV for \"" + query + "\"...", "YouTube");
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        String esc = sanitizeForInputText(query);
+                        LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.youtube.com/results?search_query=" + esc + "' -p com.google.android.youtube.tv");
+                    } catch (Throwable t) {
+                        Log.w(TAG, "Failed launching YouTube TV", t);
+                    }
+                }
+            }).start();
+            dismissAfterDelay(1200);
+            return;
+        }
+
+        // 3. Official YouTube (standard)
+        if (isPackageInstalled("com.google.android.youtube")) {
+            showActionFeedback("Searching YouTube for \"" + query + "\"...", "YouTube");
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        String esc = sanitizeForInputText(query);
+                        LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.youtube.com/results?search_query=" + esc + "' -p com.google.android.youtube");
+                    } catch (Throwable t) {
+                        Log.w(TAG, "Failed launching YouTube", t);
+                    }
+                }
+            }).start();
+            dismissAfterDelay(1200);
+            return;
+        }
+
+        // 4. Spotify TV
+        if (isPackageInstalled("com.spotify.tv.android")) {
+            showActionFeedback("Searching Spotify for \"" + query + "\"...", "Spotify");
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        String esc = sanitizeForInputText(query);
+                        LocalAdb.execute("am start -a android.media.action.MEDIA_PLAY_FROM_SEARCH -e query '" + esc + "' -p com.spotify.tv.android");
+                    } catch (Throwable t) {
+                        Log.w(TAG, "Failed launching Spotify TV", t);
+                    }
+                }
+            }).start();
+            dismissAfterDelay(1200);
+            return;
+        }
+
+        // 5. JioSaavn / JioBeats
+        if (isPackageInstalled("com.jio.media.jiobeats")) {
+            showActionFeedback("Opening JioSaavn for \"" + query + "\"...", "JioSaavn");
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        LocalAdb.execute("am start -n com.jio.media.jiobeats/.screen.SplashScreenActivity");
+                    } catch (Throwable t) {
+                        Log.w(TAG, "Failed launching JioBeats", t);
+                    }
+                }
+            }).start();
+            dismissAfterDelay(1200);
+            return;
+        }
+
+        // 6. JioMusic
+        if (isPackageInstalled("com.jio.mymusic.app")) {
+            showActionFeedback("Opening JioMusic for \"" + query + "\"...", "JioMusic");
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        LocalAdb.execute("am start -n com.jio.mymusic.app/com.jio.mymusic.ui.WelcomeActivity");
+                    } catch (Throwable t) {
+                        Log.w(TAG, "Failed launching JioMusic", t);
+                    }
+                }
+            }).start();
+            dismissAfterDelay(1200);
+            return;
+        }
+
+        // No media player available: show clean feedback and dismiss
+        showActionFeedback("No player installed (SmartTube, YouTube, Spotify, or JioSaavn not found)", "Player Not Available");
+        dismissAfterDelay(2500);
+    }
+
+    public static class AppTarget {
+        public final String packageName;
+        public final String activityName;
+        public final String label;
+
+        public AppTarget(String packageName, String activityName, String label) {
+            this.packageName = packageName;
+            this.activityName = activityName;
+            this.label = label;
+        }
+    }
+
+    private void launchAppFeedback(final AppTarget app) {
+        if (app == null) return;
+        showActionFeedback("Opening " + app.label + "...", app.label);
         new Thread(new Runnable() {
             @Override
             public void run() {
                 try {
-                    if (cls != null && !cls.isEmpty()) {
-                        LocalAdb.execute("am start -n " + pkg + "/" + cls);
+                    if (app.activityName != null && !app.activityName.isEmpty()) {
+                        String comp = app.activityName.startsWith(".") ? (app.packageName + app.activityName) : app.activityName;
+                        if (!comp.contains("/")) comp = app.packageName + "/" + comp;
+                        LocalAdb.execute("am start -n " + comp);
                     } else {
-                        Intent launchIntent = getPackageManager().getLaunchIntentForPackage(pkg);
-                        if (launchIntent != null) {
-                            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                            startActivity(launchIntent);
-                        } else {
-                            LocalAdb.execute("monkey -p " + pkg + " -c android.intent.category.LAUNCHER 1");
-                        }
+                        LocalAdb.execute("am start -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -p " + app.packageName + " || am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p " + app.packageName);
                     }
                 } catch (Throwable t) {
-                    Log.w(TAG, "Failed launching app " + pkg, t);
+                    Log.w(TAG, "Failed launching app " + app.packageName, t);
                 }
             }
         }).start();
-        dismissAfterDelay(800);
+        dismissAfterDelay(750);
     }
 
-    private String findInstalledAppPackage(String target) {
-        if (target == null || target.trim().isEmpty()) return null;
-        String cleanTarget = target.trim().toLowerCase().replaceAll("[^a-z0-9]", "");
+    private AppTarget findInstalledApp(String rawQuery) {
+        if (rawQuery == null || rawQuery.trim().isEmpty()) return null;
+        String q = rawQuery.trim().toLowerCase();
+
+        // Strip polite and action prefixes:
+        if (q.startsWith("please ")) q = q.substring(7).trim();
+        if (q.startsWith("can you ")) q = q.substring(8).trim();
+        if (q.startsWith("could you ")) q = q.substring(10).trim();
+        if (q.startsWith("open ")) q = q.substring(5).trim();
+        else if (q.startsWith("launch ")) q = q.substring(7).trim();
+        else if (q.startsWith("start ")) q = q.substring(6).trim();
+        else if (q.startsWith("show ")) q = q.substring(5).trim();
+        else if (q.startsWith("go to ")) q = q.substring(6).trim();
+        else if (q.startsWith("switch to ")) q = q.substring(10).trim();
+        else if (q.startsWith("run ")) q = q.substring(4).trim();
+
+        // Strip noise words:
+        if (q.startsWith("the ")) q = q.substring(4).trim();
+        if (q.endsWith(" app")) q = q.substring(0, q.length() - 4).trim();
+        if (q.endsWith(" application")) q = q.substring(0, q.length() - 12).trim();
+
+        String cleanQ = q.replaceAll("[^a-z0-9]", "");
+        if (cleanQ.isEmpty()) return null;
+
+        // 1. HARDCODED ALIASES & FAST-PATH SHORTCUTS:
+        if (cleanQ.equals("spacedesk") || cleanQ.equals("spacedeskbeta") || cleanQ.contains("spacedesk")) {
+            return new AppTarget("ph.spacedesk.beta", "ph.spacedesk.httpwww.spacedesk.SAActivityConnect", "Spacedesk");
+        }
+        if (cleanQ.equals("screenrecord") || cleanQ.equals("screenrecorder") || cleanQ.equals("recorder") ||
+            cleanQ.equals("stbrecorder") || cleanQ.equals("stbscreenrecorder")) {
+            return new AppTarget("com.stb.screenrecorder", "com.stb.screenrecorder.MainActivity", "Screen Recorder");
+        }
+        if (cleanQ.equals("anexplorer") || cleanQ.equals("filemanager") || cleanQ.equals("files") ||
+            cleanQ.equals("fileexplorer") || cleanQ.equals("myfiles") || cleanQ.equals("explorer")) {
+            return new AppTarget("dev.dworks.apps.anexplorer.pro", "dev.dworks.apps.anexplorer.DocumentsActivity", "AnExplorer Pro");
+        }
+        if (cleanQ.equals("rustdesk") || cleanQ.equals("remotedesktop") || cleanQ.equals("hbb")) {
+            return new AppTarget("com.carriez.flutter_hbb", "com.carriez.flutter_hbb.MainActivity", "RustDesk");
+        }
+        if (cleanQ.equals("shizuku") || cleanQ.equals("shevery")) {
+            return new AppTarget("com.hamondev.shevery", "moe.shizuku.manager.MainActivity", "Shizuku");
+        }
+        if (cleanQ.equals("sendfilestotv") || cleanQ.equals("sendfiles") || cleanQ.equals("sftv") || cleanQ.equals("filestotv")) {
+            return new AppTarget("com.yablio.sendfilestotv", "com.yablio.sendfilestotv.ui.MainActivity", "Send Files To TV");
+        }
+        if (cleanQ.equals("gallery") || cleanQ.equals("photos") || cleanQ.equals("fossify") || cleanQ.equals("fossifygallery") || cleanQ.equals("photo")) {
+            return new AppTarget("org.fossify.gallery", "org.fossify.gallery.activities.SplashActivity.Green", "Fossify Gallery");
+        }
+        if (cleanQ.equals("vlc") || cleanQ.equals("vlcplayer") || cleanQ.equals("videoplayer")) {
+            return new AppTarget("org.videolan.vlc", "org.videolan.vlc.StartActivity", "VLC");
+        }
+        if (cleanQ.equals("youtube") || cleanQ.equals("smarttube") || cleanQ.equals("smarttubetv")) {
+            return new AppTarget("org.smarttube.stable", "com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity", "SmartTube");
+        }
+        if (cleanQ.equals("netflix") || cleanQ.equals("castle") || cleanQ.equals("castletv") || cleanQ.equals("movie") || cleanQ.equals("movies")) {
+            return new AppTarget("com.gxnet.castle.indiatv", "com.xunbai.daqiantvpro.ui.splash.SplashActivity", "Castle TV");
+        }
+        if (cleanQ.equals("hotstar") || cleanQ.equals("disney") || cleanQ.equals("disneyplus") || cleanQ.equals("disneyhotstar") || cleanQ.equals("jiohotstar")) {
+            return new AppTarget("in.startv.hotstar", "com.hotstar.MainActivity", "Disney+ Hotstar");
+        }
+        if (cleanQ.equals("livetv") || cleanQ.equals("fenyx") || cleanQ.equals("jtv") || cleanQ.equals("fenyxjtv") || cleanQ.equals("tv")) {
+            return new AppTarget("com.fenyx.jtv", "com.fenyx.jtv.MainActivity", "Live TV (Fenyx JTV)");
+        }
+        if (cleanQ.equals("jiotv") || cleanQ.equals("jiotvplus") || cleanQ.equals("guide") || cleanQ.equals("tvplus")) {
+            return new AppTarget("com.jio.media.jiotvplus", "com.jio.media.stb.ondemand.patchwall.views.MainActivity", "JioTV+");
+        }
+        if (cleanQ.equals("sonyliv") || cleanQ.equals("sony")) {
+            return new AppTarget("com.jiotv.sonyliv", null, "SonyLIV");
+        }
+        if (cleanQ.equals("zee5") || cleanQ.equals("zee")) {
+            return new AppTarget("com.zee5.aosp", null, "Zee5");
+        }
+        if (cleanQ.equals("jiosetting") || cleanQ.equals("jiosettings") || cleanQ.equals("profile")) {
+            return new AppTarget("com.rjil.jiostbsetting", "com.example.remotelibrary.RemoteMainActivity", "Jio Settings");
+        }
+        if (cleanQ.equals("setting") || cleanQ.equals("settings") || cleanQ.equals("androidsettings") || cleanQ.equals("tvsettings")) {
+            return new AppTarget("com.android.tv.settings", "com.android.tv.settings.MainSettings", "Android TV Settings");
+        }
+        if (cleanQ.equals("dns") || cleanQ.equals("adguard") || cleanQ.equals("dnstoggle")) {
+            return new AppTarget("com.adguard.dnstoggle", "com.adguard.dnstoggle.MainActivity", "Private DNS");
+        }
+        if (cleanQ.equals("cast") || cleanQ.equals("casttoggle") || cleanQ.equals("screencast")) {
+            return new AppTarget("com.stb.casttoggle", "com.stb.casttoggle.MainActivity", "Cast Toggle");
+        }
+        if (cleanQ.equals("clock") || cleanQ.equals("deskclock") || cleanQ.equals("alarm") || cleanQ.equals("time")) {
+            return new AppTarget("com.android.deskclock", "com.android.deskclock.DeskClock", "Clock");
+        }
+        if (cleanQ.equals("jiobeats") || cleanQ.equals("music") || cleanQ.equals("jiomusic")) {
+            return new AppTarget("com.jio.media.jiobeats", "com.jio.media.jiobeats.screen.SplashScreenActivity", "JioBeats");
+        }
+        if (cleanQ.equals("browser") || cleanQ.equals("chrome") || cleanQ.equals("jiopages") || cleanQ.equals("web") || cleanQ.equals("internet")) {
+            return new AppTarget("com.jio.web", "com.google.android.apps.chrome.Main", "JioPages");
+        }
+
+        // 2. DYNAMIC INSTALLED PACKAGE RESOLVER:
         try {
             PackageManager pm = getPackageManager();
+            List<ResolveInfo> allApps = new ArrayList<>();
+
             Intent mainIntent = new Intent(Intent.ACTION_MAIN, null);
             mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
-            List<ResolveInfo> apps = pm.queryIntentActivities(mainIntent, 0);
+            List<ResolveInfo> lApps = pm.queryIntentActivities(mainIntent, 0);
+            if (lApps != null) allApps.addAll(lApps);
 
-            Intent leanbackIntent = new Intent(Intent.ACTION_MAIN, null);
-            leanbackIntent.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
-            List<ResolveInfo> lbApps = pm.queryIntentActivities(leanbackIntent, 0);
+            Intent lbIntent = new Intent(Intent.ACTION_MAIN, null);
+            lbIntent.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
+            List<ResolveInfo> lbApps = pm.queryIntentActivities(lbIntent, 0);
             if (lbApps != null) {
-                apps.addAll(lbApps);
-            }
-
-            for (ResolveInfo ri : apps) {
-                if (ri.activityInfo == null || ri.activityInfo.packageName == null) continue;
-                CharSequence labelSeq = ri.loadLabel(pm);
-                if (labelSeq != null) {
-                    String label = labelSeq.toString().toLowerCase().replaceAll("[^a-z0-9]", "");
-                    if (label.equals(cleanTarget) || label.contains(cleanTarget) || cleanTarget.contains(label)) {
-                        return ri.activityInfo.packageName;
+                for (ResolveInfo ri : lbApps) {
+                    if (ri.activityInfo != null) {
+                        boolean duplicate = false;
+                        for (ResolveInfo existing : allApps) {
+                            if (existing.activityInfo != null && existing.activityInfo.packageName.equals(ri.activityInfo.packageName)) {
+                                duplicate = true;
+                                break;
+                            }
+                        }
+                        if (!duplicate) allApps.add(ri);
                     }
                 }
-                String pkg = ri.activityInfo.packageName.toLowerCase().replaceAll("[^a-z0-9]", "");
-                if (pkg.contains(cleanTarget)) {
-                    return ri.activityInfo.packageName;
+            }
+
+            String[] rawTokens = q.split("\\s+");
+            List<String> queryTokens = new ArrayList<>();
+            for (String rt : rawTokens) {
+                String c = rt.replaceAll("[^a-z0-9]", "");
+                if (!c.isEmpty()) queryTokens.add(c);
+            }
+
+            AppTarget bestTarget = null;
+            int bestScore = 0;
+
+            for (ResolveInfo ri : allApps) {
+                if (ri.activityInfo == null || ri.activityInfo.packageName == null) continue;
+                String pkg = ri.activityInfo.packageName;
+                String cls = ri.activityInfo.name;
+
+                CharSequence labelSeq = ri.loadLabel(pm);
+                String labelStr = labelSeq != null ? labelSeq.toString() : pkg;
+
+                String cleanLabel = labelStr.toLowerCase()
+                    .replaceAll("\\b(beta|pro|tv|for tv|app|player|hd|free|mobile|official)\\b", "")
+                    .replaceAll("[^a-z0-9]", "");
+                String cleanPkg = pkg.toLowerCase().replaceAll("[^a-z0-9]", "");
+                String cleanCls = cls != null ? cls.toLowerCase().replaceAll("[^a-z0-9]", "") : "";
+
+                int score = 0;
+                if (cleanQ.equals(cleanLabel)) {
+                    score = 1000;
+                } else if (cleanLabel.equals(cleanQ)) {
+                    score = 950;
+                } else if (cleanLabel.startsWith(cleanQ) || cleanQ.startsWith(cleanLabel)) {
+                    score = 850;
+                } else if (cleanLabel.contains(cleanQ) || cleanQ.contains(cleanLabel)) {
+                    score = 750;
+                } else if (cleanPkg.contains(cleanQ) || cleanCls.contains(cleanQ)) {
+                    score = 650;
+                } else {
+                    int matched = 0;
+                    for (String t : queryTokens) {
+                        if (cleanLabel.contains(t) || cleanPkg.contains(t)) {
+                            matched++;
+                        }
+                    }
+                    if (matched == queryTokens.size() && !queryTokens.isEmpty()) {
+                        score = 550 + matched * 10;
+                    } else if (matched > 0) {
+                        score = 250 + matched * 20;
+                    }
+                }
+
+                if (score > bestScore && score >= 400) {
+                    bestScore = score;
+                    bestTarget = new AppTarget(pkg, cls, labelStr);
                 }
             }
+
+            if (bestTarget != null) {
+                Log.i(TAG, "Dynamic app matched query \"" + rawQuery + "\" -> " + bestTarget.label + " (" + bestTarget.packageName + ") score=" + bestScore);
+                return bestTarget;
+            }
         } catch (Throwable t) {
-            Log.w(TAG, "Error querying installed apps", t);
+            Log.w(TAG, "Error in dynamic app resolver", t);
         }
         return null;
-    }
-
-    private String getAppLabel(String pkg) {
-        try {
-            PackageManager pm = getPackageManager();
-            ApplicationInfo ai = pm.getApplicationInfo(pkg, 0);
-            CharSequence label = pm.getApplicationLabel(ai);
-            if (label != null) return label.toString();
-        } catch (Throwable ignored) {}
-        return pkg;
     }
 
     private boolean executeVoiceCommand(String rawQuery) {
@@ -939,11 +1086,11 @@ public class VoiceRecognitionActivity extends Activity {
             return true;
         }
 
-        // Special case: "play <content>" (e.g. "play Arijit Singh" or "play latest news"):
+        // Special case: "play <content>" (e.g. "play song", "play Arijit Singh" or "play latest news"):
         if (q.startsWith("play ") && q.length() > 5) {
             String sub = q.substring(5).trim();
-            if (!sub.equals("music") && !sub.equals("video") && !sub.equals("song") && !sub.equals("playback")) {
-                launchSmartTubeSearch(sub);
+            if (!sub.equals("playback")) {
+                launchContentSearch(sub);
                 return true;
             }
         }
@@ -1003,80 +1150,47 @@ public class VoiceRecognitionActivity extends Activity {
             return true;
         }
 
-        if (q.contains("record") || q.contains("recording")) {
+        if (!q.startsWith("open ") && !q.startsWith("launch ") && !q.startsWith("start app ") &&
+            (q.equals("record") || q.equals("start recording") || q.equals("stop recording") ||
+             q.equals("toggle record") || q.equals("toggle recording") || q.equals("record now") ||
+             q.equals("record screen") || q.equals("screen recording") || q.equals("start record") || q.equals("stop record"))) {
             showActionFeedback("Toggling screen recorder...", "Screen Recorder");
             runShell("am startforegroundservice -a com.stb.screenrecorder.TOGGLE_RECORD -n com.stb.screenrecorder/.ScreenRecordService");
             dismissAfterDelay(900);
             return true;
         }
 
-        // 3. LAUNCH APPS
-        String appTarget = q;
-        if (appTarget.startsWith("open ")) appTarget = appTarget.substring(5).trim();
-        else if (appTarget.startsWith("launch ")) appTarget = appTarget.substring(7).trim();
-        else if (appTarget.startsWith("start ")) appTarget = appTarget.substring(6).trim();
+        // 3. LAUNCH APPS (Dynamic & Aliased)
+        boolean isOpenRequest = q.startsWith("open ") || q.startsWith("launch ") || q.startsWith("start ") ||
+                               q.startsWith("run ") || q.startsWith("go to ") || q.startsWith("switch to ") ||
+                               q.endsWith(" app") || q.endsWith(" application");
 
-        if (appTarget.equals("youtube") || appTarget.equals("smarttube") || appTarget.contains("smart tube") || appTarget.contains("you tube")) {
-            launchAppFeedback("SmartTube", "org.smarttube.stable", null);
-            return true;
-        }
-        if (appTarget.equals("netflix") || appTarget.equals("castle") || appTarget.contains("castle tv") || appTarget.contains("movie") || appTarget.contains("movies")) {
-            launchAppFeedback("Castle TV", "com.gxnet.castle.indiatv", null);
-            return true;
-        }
-        if (appTarget.equals("hotstar") || appTarget.contains("disney") || appTarget.contains("jio hotstar") || appTarget.contains("hot star")) {
-            launchAppFeedback("Disney+ Hotstar", "in.startv.hotstar", null);
-            return true;
-        }
-        if (appTarget.equals("live tv") || appTarget.equals("livetv") || appTarget.equals("fenyx") || appTarget.equals("jtv") || appTarget.contains("fenyx jtv") || appTarget.equals("tv")) {
-            launchAppFeedback("Live TV (Fenyx JTV)", "com.fenyx.jtv", null);
-            return true;
-        }
-        if (appTarget.contains("jiotv") || appTarget.contains("jio tv") || appTarget.contains("guide")) {
-            launchAppFeedback("JioTV+", "com.jio.media.jiotvplus", null);
-            return true;
-        }
-        if (appTarget.contains("sonyliv") || appTarget.contains("sony liv") || appTarget.contains("sony")) {
-            launchAppFeedback("SonyLIV", "com.jiotv.sonyliv", null);
-            return true;
-        }
-        if (appTarget.contains("zee5") || appTarget.contains("zee 5") || appTarget.contains("zee")) {
-            launchAppFeedback("Zee5", "com.zee5.aosp", null);
-            return true;
-        }
-        if (appTarget.contains("jio setting") || appTarget.contains("jio settings") || appTarget.equals("profile")) {
-            launchAppFeedback("Jio Settings", "com.rjil.jiostbsetting", "com.rjil.jiostbsetting.MainActivity");
-            return true;
-        }
-        if (appTarget.contains("setting") || appTarget.contains("settings") || appTarget.contains("android settings") || appTarget.contains("tv settings")) {
-            launchAppFeedback("Android TV Settings", "com.android.tv.settings", "com.android.tv.settings.MainSettings");
-            return true;
-        }
-        if (appTarget.contains("gallery") || appTarget.contains("photos") || appTarget.contains("photo") || appTarget.contains("fossify")) {
-            launchAppFeedback("Fossify Gallery", "org.fossify.gallery", null);
-            return true;
-        }
-        if (appTarget.contains("file") || appTarget.contains("files") || appTarget.contains("explorer") || appTarget.contains("anexplorer") || appTarget.contains("manager")) {
-            launchAppFeedback("AnExplorer", "dev.dworks.apps.anexplorer.pro", null);
-            return true;
-        }
-        if (appTarget.contains("dns") || appTarget.contains("adguard")) {
-            launchAppFeedback("Private DNS Manager", "com.adguard.dnstoggle", null);
-            return true;
-        }
-        if (appTarget.contains("recorder") || appTarget.contains("screen recorder")) {
-            launchAppFeedback("Screen Recorder", "com.stb.screenrecorder", null);
+        AppTarget matchedApp = findInstalledApp(rawQuery);
+        if (matchedApp != null) {
+            launchAppFeedback(matchedApp);
             return true;
         }
 
-        // Dynamic installed app matching:
-        if (q.startsWith("open ") || q.startsWith("launch ") || q.startsWith("start ")) {
-            String dynPkg = findInstalledAppPackage(appTarget);
-            if (dynPkg != null) {
-                String label = getAppLabel(dynPkg);
-                launchAppFeedback(label != null ? label : appTarget, dynPkg, null);
-                return true;
+        // If user explicitly asked to open an app, but that app is NOT found/installed on this TV:
+        if (isOpenRequest) {
+            String requestedAppName = rawQuery.trim();
+            for (String pfx : new String[]{"open ", "launch ", "start ", "run ", "go to ", "switch to "}) {
+                if (requestedAppName.toLowerCase().startsWith(pfx)) {
+                    requestedAppName = requestedAppName.substring(pfx.length()).trim();
+                    break;
+                }
             }
+            if (requestedAppName.toLowerCase().endsWith(" application")) {
+                requestedAppName = requestedAppName.substring(0, requestedAppName.length() - 12).trim();
+            } else if (requestedAppName.toLowerCase().endsWith(" app")) {
+                requestedAppName = requestedAppName.substring(0, requestedAppName.length() - 4).trim();
+            }
+            if (!requestedAppName.isEmpty()) {
+                requestedAppName = Character.toUpperCase(requestedAppName.charAt(0)) + requestedAppName.substring(1);
+            }
+            showActionFeedback("App \"" + requestedAppName + "\" is not installed on this TV", "App Not Available");
+            dismissAfterDelay(2200);
+            return true;
         }
 
         // 4. SEARCH INTENTS: "search <query>", "find <query>"
@@ -1085,7 +1199,7 @@ public class VoiceRecognitionActivity extends Activity {
             if (q.startsWith("search ")) query = q.substring(7).trim();
             else if (q.startsWith("find ")) query = q.substring(5).trim();
             else if (q.startsWith("look for ")) query = q.substring(9).trim();
-            launchSmartTubeSearch(query);
+            launchContentSearch(query);
             return true;
         }
 
@@ -1096,6 +1210,7 @@ public class VoiceRecognitionActivity extends Activity {
     protected void onDestroy() {
         super.onDestroy();
         handler.removeCallbacks(waveAnimationRunnable);
+        handler.removeCallbacks(watchdogTimeoutRunnable);
         if (speechRecognizer != null) {
             try {
                 speechRecognizer.destroy();

@@ -83,4 +83,4 @@ try:
 except Exception:
     pass
 
-print(f"[OK] Built and signed v2.26: {aligned_apk}")
+print(f"[OK] Built and signed: {aligned_apk}")
