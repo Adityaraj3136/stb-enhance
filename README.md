@@ -47,6 +47,7 @@ This document provides a comprehensive summary of all diagnostics, debloating, o
 - [39. Google Cast Non-Destructive Overlay Confirmation, Multi-Session Teardown Recycling & SmartTube Coexistence (v2.35 / Cast v1.8)](#39-google-cast-non-destructive-overlay-confirmation-multi-session-teardown-recycling--smarttube-coexistence-v235--cast-v18)
 - [40. Universal In-App Voice Search across JTV & Castle TV, Exit Dialog Guard, and Reboot/Standby Power-Cycle Persistence (v2.36)](#40-universal-in-app-voice-search-across-jtv--castle-tv-exit-dialog-guard-and-rebootstandby-power-cycle-persistence-v236)
 - [41. Post-Factory Reset Bootstrap & USB Debugging Activation Guide](#41-post-factory-reset-bootstrap--usb-debugging-activation-guide)
+- [42. Modular Sideload Suites & Master Full Recovery Suite](#42-modular-sideload-suites--master-full-recovery-suite)
 
 ---
 
@@ -3304,14 +3305,14 @@ Through bytecode disassembly of `/system/priv-app/JioSettings/JioSettings.apk` (
    * Toast appears: **"You are now a developer!"**
 4. Press **Back** once ➔ open **`Developer options`** ➔ toggle **`USB debugging` to ON** ➔ click **OK**.
 
-#### Step 5: Connect ADB & Restore Setup
+#### Step 5: Connect ADB & Accept RSA Authorization on TV
 1. Note STB IP under: `Network and internet` ➔ [Your Wi-Fi or Ethernet].
 2. On your PC terminal (`D:\jio stb\`):
    ```cmd
    adb connect <STB_IP>:5555
    ```
-3. Check your TV screen: select **[✓] Always allow from this computer** ➔ click **OK**.
-4. Double-click **`restore_full_setup.bat`** (or run `restore_full_setup.ps1`). Everything restores automatically in under 60 seconds!
+3. Look at your TV screen: check **[✓] Always allow from this computer** and select **OK**.
+4. Verify on PC:
    ```cmd
    adb devices
    ```
@@ -3336,13 +3337,39 @@ The script executes 8 automated phases:
 
 ---
 
-### 41.3 Factory Reset Bootstrap Notes & Fallbacks
+### 41.4 Timing Breakdown & Input Alternatives
 
-| Method | Reality / Mechanism | Notes |
+| Method | Speed / Mechanism | Notes |
 | :--- | :--- | :--- |
-| **On-Screen Settings ⚙** | Navigate with remote D-pad to the **Gear icon ⚙ (Settings)** on the top-right of the Home screen. | **100% Guaranteed Standard Path.** Open `Device Preferences` ➔ `About` ➔ click `Build` 7 times ➔ enable `USB debugging` in `Developer options`. |
-| **Persistent Port 5555** | On many Jio STB firmware builds, `service.adb.tcp.port=5555` is permanently listening. | Plug in an **Ethernet cable** directly to your router, check router client list for STB IP, and try `adb connect <IP>:5555`. Often connects immediately! |
-| **USB Mouse / Remote ESC** | Plug standard USB mouse/keyboard into STB USB port. | If stock setup wizard blocks the screen, pressing `ESC` (Back) or right-clicking dismisses onboarding modals and reveals the top bar Settings gear. |
-| **USB A-to-A Cable** | Connect PC to STB via Male-to-Male USB cable. | Hardware controller `init.amlogic.usb.rc` exposes USB gadget ADB peripheral endpoint directly. |
-| **Why 'i' key won't work yet** | Physical 'i' button (`scanCode=66`) originally showed Jio TV program info. | It only opened Android TV Settings because our custom `SmartRemoteService` redirected it. After factory reset, `/data` is wiped so `SmartRemoteService` must be restored first. |
+| **Physical Remote OK Button** | **2.5 clicks/sec (400 ms per click)** | In `DetailsFragment`, the timeout window is 4,000 ms. A standard user tapping the remote's OK button with their thumb easily hits 10 clicks in **2.0 to 2.5 seconds**, well within the 4-second limit. No need to wait for on-screen animation. |
+| **USB Computer Keyboard** | **~1.2 seconds total** | Plug any standard USB keyboard into the STB's USB port. In `General ➔ About ➔ Details`, tap **`Enter` 10 times** rapidly. Because keyboard switches have minimal travel distance, 10 presses take ~1 second. |
+| **Zero-Click Network ADB (Port 5555)** | **0.06 seconds (60 ms)** | On Jio STB, `service.adb.tcp.port=5555` is permanently listening in `/default.prop`. Connect an **Ethernet cable**, check your router for STB IP, and run `adb connect <STB_IP>:5555`. You can send 10 clicks instantly via `adb shell "input keyevent 23 23 23 23 23 23 23 23 23 23"`, or launch settings directly with `adb shell am start -n com.android.tv.settings/.MainSettings`. |
+| **USB Mouse / Remote ESC** | Onboarding modal bypass | If a stock onboarding/login wizard blocks the screen, pressing `ESC` or right-clicking dismisses onboarding modals and reveals the top bar Settings gear. |
+| **USB A-to-A Male Cable** | Direct hardware connection | Connect PC to STB via Male-to-Male USB cable. Hardware controller `init.amlogic.usb.rc` exposes USB gadget ADB peripheral endpoint directly. |
+| **Why 'i' key won't work yet** | Requires SmartRemoteService | Physical 'i' button (`scanCode=66`) originally showed Jio TV program info. It only launched Android TV Settings because `SmartRemoteService` redirected it. After factory reset, `/data` is wiped so `SmartRemoteService` must be restored first. |
+
+---
+
+## 42. Modular Sideload Suites & Master Full Recovery Suite
+
+To make testing, deployment on new STBs, and emergency rollbacks modular, each major component is packaged as an independent, self-contained suite with its own `.bat` and `.ps1` installers, uninstallers, and binary dependencies:
+
+```
+D:\jio stb\
+├── restore_full_setup.bat / .ps1       <-- Master 8-phase automated full restore (<60s)
+├── backup_full_system.bat / .ps1       <-- Master full state & settings backup
+├── backup_stb.py                       <-- Python core pulling state, dumps & device APKs
+├── Google_Cast\
+│   ├── install_google_cast.bat / .ps1  <-- Sideloads Cast v1.68 + Discovery Switch, grants permissions, sets device name
+│   └── uninstall_google_cast.bat / .ps1
+├── Voice_Assistant\
+│   ├── install_voice_assistant.bat / .ps1 <-- Deploys SmartRemoteService v2.39 + input_helper.dex, binds mic & zero-a11y
+│   └── uninstall_voice_assistant.bat / .ps1
+├── AdGuard_DNS\
+│   ├── install_adguard_dns.bat / .ps1   <-- Configures Private DNS DoT on Port 853 (dns.adguard-dns.com)
+│   └── uninstall_adguard_dns.bat / .ps1
+└── Play_Store\
+    ├── install_play_store.bat / .ps1   <-- Sideloads official Aurora Store v4.8.4 Leanback TV edition
+    └── uninstall_play_store.bat / .ps1
+```
 

@@ -141,6 +141,9 @@ foreach ($app in $apps) {
         adb install -r -g $p | Out-Null
     }
 }
+adb shell appops set com.aurora.store REQUEST_INSTALL_PACKAGES allow
+adb shell pm grant com.aurora.store android.permission.READ_EXTERNAL_STORAGE 2>$null
+adb shell pm grant com.aurora.store android.permission.WRITE_EXTERNAL_STORAGE 2>$null
 adb shell pm grant com.stb.screenrecorder android.permission.RECORD_AUDIO 2>$null
 adb shell pm grant com.stb.screenrecorder android.permission.WRITE_SECURE_SETTINGS 2>$null
 adb shell appops set com.stb.screenrecorder SYSTEM_ALERT_WINDOW allow
