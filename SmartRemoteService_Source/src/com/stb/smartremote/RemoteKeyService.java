@@ -351,7 +351,7 @@ public class RemoteKeyService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        Log.d(TAG, "RemoteKeyService onStartCommand v2.37");
+        Log.d(TAG, "RemoteKeyService onStartCommand v2.39");
         unblockJioKeys();
         if (intent != null) {
             if (intent.getBooleanExtra("is_boot", false)) {
@@ -677,40 +677,14 @@ public class RemoteKeyService extends Service {
             if (currentFocus == null || !currentFocus.contains("/")) {
                 currentFocus = LocalAdb.execute("dumpsys window | grep mCurrentFocus");
             }
-            Log.i(TAG, "SmartTube voice search -> checking screen state: " + currentFocus);
-
-            boolean isSearchScreen = currentFocus != null && currentFocus.contains("SearchTagsActivity");
+            Log.i(TAG, "Launching VoiceRecognitionActivity for SmartTube (focus: " + currentFocus + ")...");
+            MediaNotificationListener.pauseAllExcept("com.android.app.jio.voiceassist");
+            requestExclusiveAudioFocus();
 
             // Ensure voice_recognition_service points to VoiceProxyService for SmartTube
             Settings.Secure.putString(getContentResolver(), "voice_recognition_service", "com.stb.smartremote/.VoiceProxyService");
 
-            if (!isSearchScreen) {
-                Log.i(TAG, "SmartTube outside search screen -> opening SearchLauncherActivity");
-                LocalAdb.execute("am start -n org.smarttube.stable/com.liskovsoft.smartyoutubetv2.tv.launchers.SearchLauncherActivity");
-                try {
-                    Thread.sleep(250);
-                } catch (InterruptedException ignored) {}
-            } else {
-                // If already in SearchTagsActivity, re-launching SearchLauncherActivity brings focus cleanly to the search bar
-                LocalAdb.execute("am start -n org.smarttube.stable/com.liskovsoft.smartyoutubetv2.tv.launchers.SearchLauncherActivity");
-                try {
-                    Thread.sleep(100);
-                } catch (InterruptedException ignored) {}
-            }
-
-            // Dismiss soft keyboard (SwaraChakra) if visible to avoid screen obstruction
-            String imeRes = LocalAdb.execute("dumpsys input_method | grep mInputShown");
-            if (imeRes != null && imeRes.contains("mInputShown=true")) {
-                LocalAdb.execute("input keyevent 4");
-                try {
-                    Thread.sleep(50);
-                } catch (InterruptedException ignored) {}
-            }
-
-            // Move cursor to start (MOVE_HOME), navigate left to lb_search_bar_speech_orb, and click (DPAD_CENTER)
-            // This triggers SmartTube's native Speech.startListening() directly into VoiceProxyService!
-            LocalAdb.execute("input keyevent 122 && sleep 0.05 && input keyevent 21 && sleep 0.05 && input keyevent 23");
-            Log.i(TAG, "SmartTube native 100% keyboard-free voice search triggered successfully!");
+            LocalAdb.execute("am start -n com.stb.smartremote/.VoiceRecognitionActivity --ez type_into_input true --es target_app smarttube --es smarttube_start_screen \"" + (currentFocus != null ? currentFocus : "") + "\"");
         } catch (Throwable t) {
             Log.w(TAG, "handleSmartTubeVoiceSearch failed, falling back to voice assist", t);
             launchVoiceAssist();

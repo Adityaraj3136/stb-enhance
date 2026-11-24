@@ -1331,8 +1331,9 @@ public class VoiceRecognitionActivity extends Activity {
                                         ensureInputHelperDex();
                                         String clearCmd = "export CLASSPATH=/data/local/tmp/input_helper.dex && app_process /data/local/tmp com.stb.smartremote.InputHelper clear";
                                         if (focus != null && focus.contains("org.smarttube.stable")) {
-                                            // SmartTube Leanback search: clear field, write text and click search orb to display results
-                                            LocalAdb.execute(clearCmd + " && input text " + escaped + " && sleep 0.15 && input tap 1828 114");
+                                            // SmartTube Leanback search: open search results natively via YouTube VIEW search intent
+                                            String urlEncoded = java.net.URLEncoder.encode(recognized, "UTF-8");
+                                            LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.youtube.com/results?search_query=" + urlEncoded + "' -p org.smarttube.stable");
                                         } else if (focus != null && focus.contains("com.fenyx.jtv")) {
                                             // In JTV Live TV, the channel list filters dynamically as text is typed into the search bar.
                                             // We clear and type text, but DO NOT send KEYCODE_ENTER (66) because if the on-screen "Speak" button is focused,
