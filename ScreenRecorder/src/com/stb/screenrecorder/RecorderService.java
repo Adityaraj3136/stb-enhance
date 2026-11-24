@@ -39,21 +39,15 @@ public class RecorderService extends Service {
     public static final String ACTION_START = "com.stb.screenrecorder.START";
     public static final String ACTION_STOP = "com.stb.screenrecorder.STOP";
     public static final String ACTION_TOGGLE = "com.stb.screenrecorder.TOGGLE";
-    public static final String ACTION_PAUSE_TOGGLE = "com.stb.screenrecorder.PAUSE_TOGGLE";
-    public static final String ACTION_PAUSE = "com.stb.screenrecorder.PAUSE";
-    public static final String ACTION_RESUME = "com.stb.screenrecorder.RESUME";
     public static final String ACTION_STATUS_UPDATE = "com.stb.screenrecorder.STATUS_UPDATE";
     public static final String ACTION_SWITCH_AUDIO_MODE = "com.stb.screenrecorder.SWITCH_AUDIO_MODE";
     public static final String ACTION_TOGGLE_MIC = "com.stb.screenrecorder.TOGGLE_MIC";
 
     public static volatile boolean sIsRecording = false;
-    public static volatile boolean sIsPaused = false;
     public static volatile boolean sIsFinalizing = false;
     public static volatile boolean sIsStarting = false;
     public static volatile long sLastActionTime = 0;
     public static volatile long sRecordingStartTime = 0;
-    public static volatile long sPausedTotalMs = 0;
-    public static volatile long sPauseStartMs = 0;
     public static volatile int sScreenrecordPid = -1;
     public static volatile String sCurrentOutputFile = null;
     public static volatile MediaProjection sMediaProjection = null;
@@ -112,12 +106,7 @@ public class RecorderService extends Service {
         public void run() {
             if (!sIsRecording) return;
 
-            long elapsedSec;
-            if (sIsPaused) {
-                elapsedSec = (sPauseStartMs - sRecordingStartTime - sPausedTotalMs) / 1000;
-            } else {
-                elapsedSec = (System.currentTimeMillis() - sRecordingStartTime - sPausedTotalMs) / 1000;
-            }
+            long elapsedSec = (System.currentTimeMillis() - sRecordingStartTime) / 1000;
             if (elapsedSec < 0) elapsedSec = 0;
             String timeStr = formatSeconds(elapsedSec);
 
@@ -127,12 +116,11 @@ public class RecorderService extends Service {
 
             Intent updateIntent = new Intent(ACTION_STATUS_UPDATE);
             updateIntent.putExtra("isRecording", true);
-            updateIntent.putExtra("isPaused", sIsPaused);
             updateIntent.putExtra("elapsedSeconds", elapsedSec);
             updateIntent.putExtra("timeStr", timeStr);
             sendBroadcast(updateIntent);
 
-            updateNotification(sIsPaused ? "PAUSED (" + timeStr + ")" : "Recording: " + timeStr);
+            updateNotification("Recording: " + timeStr);
             mHandler.postDelayed(this, 1000);
         }
     };
@@ -166,9 +154,6 @@ public class RecorderService extends Service {
         filter.addAction(ACTION_START);
         filter.addAction(ACTION_STOP);
         filter.addAction(ACTION_TOGGLE);
-        filter.addAction(ACTION_PAUSE_TOGGLE);
-        filter.addAction(ACTION_PAUSE);
-        filter.addAction(ACTION_RESUME);
         filter.addAction(ACTION_SWITCH_AUDIO_MODE);
         filter.addAction(ACTION_TOGGLE_MIC);
         registerReceiver(mReceiver, filter);
@@ -215,25 +200,6 @@ public class RecorderService extends Service {
                 stopRecording();
             } else {
                 startRecordingFromIntent(intent);
-            }
-        } else if (ACTION_PAUSE_TOGGLE.equals(action)) {
-            sLastActionTime = now;
-            if (sIsRecording) {
-                if (sIsPaused) {
-                    resumeRecording();
-                } else {
-                    pauseRecording();
-                }
-            }
-        } else if (ACTION_PAUSE.equals(action)) {
-            if (sIsRecording && !sIsPaused) {
-                sLastActionTime = now;
-                pauseRecording();
-            }
-        } else if (ACTION_RESUME.equals(action)) {
-            if (sIsRecording && sIsPaused) {
-                sLastActionTime = now;
-                resumeRecording();
             }
         } else if (ACTION_SWITCH_AUDIO_MODE.equals(action) || ACTION_TOGGLE_MIC.equals(action)) {
             sLastActionTime = now;
@@ -414,10 +380,7 @@ public class RecorderService extends Service {
                 if (pid > 0) {
                     sScreenrecordPid = pid;
                     sIsRecording = true;
-                    sIsPaused = false;
                     sRecordingStartTime = System.currentTimeMillis();
-                    sPausedTotalMs = 0;
-                    sPauseStartMs = 0;
 
                     // Publish global active state for remote key interceptor
                     try {
@@ -426,7 +389,6 @@ public class RecorderService extends Service {
                     } catch (Exception ignored) {}
 
                     if (mOverlay != null) {
-                        mOverlay.setPaused(false);
                         if (mOverlayMode != 2) {
                             mOverlay.show(); // Always show during active recording (Red Dot + Timer or Red Dot Only)
                         } else {
@@ -583,67 +545,6 @@ public class RecorderService extends Service {
         }
     }
 
-    private void pauseRecording() {
-        if (!sIsRecording || sIsPaused) return;
-        Log.i(TAG, "Pausing screen recording...");
-        sIsPaused = true;
-        sPauseStartMs = System.currentTimeMillis();
-
-        try {
-            Settings.Global.putInt(getContentResolver(), "stb_screen_recorder_paused", 1);
-        } catch (Exception ignored) {}
-
-        // Pause audio recorder
-        if (mAudioEngine != null) {
-            mAudioEngine.pause();
-        }
-
-        // Pause video screenrecord via SIGSTOP FIRST before showing pause UI so zero overlay frames are captured!
-        final int pid = sScreenrecordPid;
-        new Thread(() -> LocalAdb.pauseShellScreenrecord(pid)).start();
-
-        if (mOverlay != null && mOverlayMode != 2) {
-            mOverlay.setPaused(true);
-            mOverlay.show(); // Always show while paused so user knows
-        }
-
-        updateNotification("Recording PAUSED");
-    }
-
-    private void resumeRecording() {
-        if (!sIsRecording || !sIsPaused) return;
-        Log.i(TAG, "Resuming screen recording...");
-        sIsPaused = false;
-        long pausedDuration = System.currentTimeMillis() - sPauseStartMs;
-        if (pausedDuration > 0) {
-            sPausedTotalMs += pausedDuration;
-        }
-
-        try {
-            Settings.Global.putInt(getContentResolver(), "stb_screen_recorder_paused", 0);
-        } catch (Exception ignored) {}
-
-        if (mOverlay != null) {
-            mOverlay.setPaused(false);
-            if (mOverlayMode != 2) {
-                mOverlay.show(); // Always show during active recording (Red Dot + Timer or Red Dot Only)
-            } else {
-                mOverlay.hide();
-            }
-        }
-
-        // Resume audio recorder
-        if (mAudioEngine != null) {
-            mAudioEngine.resume();
-        }
-
-        // Resume video screenrecord via SIGCONT
-        final int pid = sScreenrecordPid;
-        new Thread(() -> LocalAdb.resumeShellScreenrecord(pid)).start();
-
-        updateNotification("Recording active");
-    }
-
     private void stopRecording() {
         if (!sIsRecording && !sIsStarting) {
             Log.w(TAG, "stopRecording: not currently recording or starting, ignoring");
@@ -656,7 +557,6 @@ public class RecorderService extends Service {
         Log.i(TAG, "Stopping screen recording...");
         sIsStarting = false;
         sIsRecording = false;
-        sIsPaused = false;
         sIsFinalizing = true;
         mHandler.removeCallbacks(mTimerRunnable);
 
@@ -748,7 +648,6 @@ public class RecorderService extends Service {
 
                     Intent doneIntent = new Intent(ACTION_STATUS_UPDATE);
                     doneIntent.putExtra("isRecording", false);
-                    doneIntent.putExtra("isPaused", false);
                     doneIntent.putExtra("filePath", finalFile.getAbsolutePath());
                     sendBroadcast(doneIntent);
 

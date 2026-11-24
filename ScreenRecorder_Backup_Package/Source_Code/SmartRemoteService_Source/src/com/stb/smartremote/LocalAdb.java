@@ -26,10 +26,11 @@ public class LocalAdb {
         Exception lastErr = null;
         for (int attempt = 0; attempt < 2; attempt++) {
             Socket s = null;
+            boolean commandDispatched = false;
             try {
                 s = new Socket();
                 s.connect(new InetSocketAddress("127.0.0.1", 5555), 3000);
-                s.setSoTimeout(6000);
+                s.setSoTimeout(15000);
                 InputStream in = s.getInputStream();
                 OutputStream out = s.getOutputStream();
 
@@ -54,6 +55,7 @@ public class LocalAdb {
                 int localId = 1;
                 byte[] shellPayload = ("shell:" + cmd + "\0").getBytes("UTF-8");
                 sendMsg(out, A_OPEN, localId, 0, shellPayload);
+                commandDispatched = true;
 
                 m = recvMsg(in);
                 if (m == null || m.cmd != A_OKAY) {
@@ -77,6 +79,10 @@ public class LocalAdb {
                 lastErr = e;
                 if (s != null) {
                     try { s.close(); } catch (Exception ignored) {}
+                }
+                if (commandDispatched) {
+                    // Command was already dispatched to adbd; never retry to avoid duplicate execution
+                    break;
                 }
                 try { Thread.sleep(300); } catch (Exception ignored) {}
             }

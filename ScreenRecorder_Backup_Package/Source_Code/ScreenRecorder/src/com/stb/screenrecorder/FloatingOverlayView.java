@@ -19,7 +19,6 @@ public class FloatingOverlayView {
     private TextView mTimerText;
     private TextView mDotText;
     private boolean mIsAttached = false;
-    private boolean mIsPaused = false;
     private int mOverlayMode = 0; // 0=Red Dot + Timer (Default), 1=Red Dot Only, 2=Disabled
     private String mAudioMode = "INT";
     private Handler mHandler = new Handler(Looper.getMainLooper());
@@ -77,10 +76,10 @@ public class FloatingOverlayView {
         Runnable r = () -> {
             if (mOverlayMode == 1) {
                 if (mTimerText != null) mTimerText.setVisibility(View.GONE);
-                if (mDotText != null) mDotText.setText(mIsPaused ? "❚❚" : "●");
+                if (mDotText != null) mDotText.setText("●");
             } else {
                 if (mTimerText != null) mTimerText.setVisibility(View.VISIBLE);
-                if (mDotText != null) mDotText.setText(mIsPaused ? "❚❚ " : "● ");
+                if (mDotText != null) mDotText.setText("● ");
             }
         };
         if (Looper.myLooper() == Looper.getMainLooper()) {
@@ -130,7 +129,7 @@ public class FloatingOverlayView {
     public void setAudioMode(String mode) {
         this.mAudioMode = mode;
         mHandler.post(() -> {
-            if (!mIsPaused && mDotText != null && mTimerText != null) {
+            if (mDotText != null && mTimerText != null) {
                 boolean isMic = "MIC".equals(mAudioMode);
                 int primaryColor = isMic ? Color.parseColor("#00E676") : Color.parseColor("#FF1744");
                 int textColor = isMic ? Color.parseColor("#00E676") : Color.parseColor("#FF5252");
@@ -161,60 +160,14 @@ public class FloatingOverlayView {
             int textColor   = isMic ? Color.parseColor("#00E676") : Color.parseColor("#FF5252");
             String micBadge = isMic ? " 🎙" : "";
 
-            if (mIsPaused) {
-                mDotText.setText(mOverlayMode == 1 ? "❚❚" : "❚❚ ");
-                mDotText.setTextColor(Color.parseColor("#FFA000"));
-                if (mOverlayMode == 0) {
-                    mTimerText.setVisibility(View.VISIBLE);
-                    mTimerText.setTextColor(Color.parseColor("#FFA000"));
-                    mTimerText.setText("PAUSED " + mLastTimeStr);
-                } else {
-                    mTimerText.setVisibility(View.GONE);
-                }
+            mDotText.setText(mOverlayMode == 1 ? "●" : "● ");
+            mDotText.setTextColor(primaryColor);
+            if (mOverlayMode == 0) {
+                mTimerText.setVisibility(View.VISIBLE);
+                mTimerText.setTextColor(textColor);
+                mTimerText.setText("REC " + mLastTimeStr + micBadge);
             } else {
-                mDotText.setText(mOverlayMode == 1 ? "●" : "● ");
-                mDotText.setTextColor(primaryColor);
-                if (mOverlayMode == 0) {
-                    mTimerText.setVisibility(View.VISIBLE);
-                    mTimerText.setTextColor(textColor);
-                    mTimerText.setText("REC " + mLastTimeStr + micBadge);
-                } else {
-                    mTimerText.setVisibility(View.GONE);
-                }
-            }
-        });
-    }
-
-    public void setPaused(boolean paused) {
-        mIsPaused = paused;
-        if (mOverlayMode == 2) return;
-        show();
-        mHandler.post(() -> {
-            boolean isMic = "MIC".equals(mAudioMode);
-            int primaryColor = isMic ? Color.parseColor("#00E676") : Color.parseColor("#FF1744");
-            int textColor = isMic ? Color.parseColor("#00E676") : Color.parseColor("#FF5252");
-            String micBadge = isMic ? " 🎙" : "";
-
-            if (paused) {
-                mDotText.setText(mOverlayMode == 1 ? "❚❚" : "❚❚ ");
-                mDotText.setTextColor(Color.parseColor("#FFA000"));
-                if (mOverlayMode == 0) {
-                    mTimerText.setVisibility(View.VISIBLE);
-                    mTimerText.setTextColor(Color.parseColor("#FFA000"));
-                    mTimerText.setText("PAUSED " + mLastTimeStr);
-                } else {
-                    mTimerText.setVisibility(View.GONE);
-                }
-            } else {
-                mDotText.setText(mOverlayMode == 1 ? "●" : "● ");
-                mDotText.setTextColor(primaryColor);
-                if (mOverlayMode == 0) {
-                    mTimerText.setVisibility(View.VISIBLE);
-                    mTimerText.setTextColor(textColor);
-                    mTimerText.setText("REC " + mLastTimeStr + micBadge);
-                } else {
-                    mTimerText.setVisibility(View.GONE);
-                }
+                mTimerText.setVisibility(View.GONE);
             }
         });
     }

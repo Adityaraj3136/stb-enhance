@@ -160,36 +160,10 @@ public class LocalAdb {
                 Thread.sleep(200);
             }
 
-            // Short pause to ensure filesystem buffer sync
+            // Short wait to ensure filesystem buffer sync
             try { Thread.sleep(300); } catch (Exception ignored) {}
         } catch (Exception e) {
             Log.e(TAG, "stopShellScreenrecord failed", e);
-        }
-    }
-
-    public static void pauseShellScreenrecord(int pid) {
-        try {
-            if (pid > 0) {
-                execute("kill -STOP " + pid + " 2>/dev/null");
-            } else {
-                execute("kill -STOP $(pidof screenrecord) 2>/dev/null");
-            }
-            Log.i(TAG, "pauseShellScreenrecord: sent SIGSTOP to " + pid);
-        } catch (Exception e) {
-            Log.e(TAG, "pauseShellScreenrecord failed", e);
-        }
-    }
-
-    public static void resumeShellScreenrecord(int pid) {
-        try {
-            if (pid > 0) {
-                execute("kill -CONT " + pid + " 2>/dev/null");
-            } else {
-                execute("kill -CONT $(pidof screenrecord) 2>/dev/null");
-            }
-            Log.i(TAG, "resumeShellScreenrecord: sent SIGCONT to " + pid);
-        } catch (Exception e) {
-            Log.e(TAG, "resumeShellScreenrecord failed", e);
         }
     }
 

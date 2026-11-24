@@ -43,7 +43,6 @@ public class RemoteKeyService extends Service {
     private long lastCastInterceptTime = 0;
     private long lastVoiceSearchTime = 0;
     private long lastRecordKeyTime = 0;
-    private long lastPauseKeyTime = 0;
     private AudioManager audioManager;
     private ContentObserver keyBlockObserver;
     private boolean wasCastEnabledBeforeSleep = false;
@@ -899,30 +898,6 @@ public class RemoteKeyService extends Service {
         }
     }
 
-    private synchronized void toggleScreenRecordingPause() {
-        long now = SystemClock.uptimeMillis();
-        if (now - lastPauseKeyTime < 1000) {
-            Log.d(TAG, "Debounce skip (" + (now - lastPauseKeyTime) + "ms) for Pause key");
-            return;
-        }
-        lastPauseKeyTime = now;
-        try {
-            Log.i(TAG, "toggleScreenRecordingPause: sending PAUSE_TOGGLE intent to ScreenRecorder");
-            Intent intent = new Intent("com.stb.screenrecorder.PAUSE_TOGGLE");
-            intent.setComponent(new ComponentName("com.stb.screenrecorder", "com.stb.screenrecorder.RecorderService"));
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                startForegroundService(intent);
-            } else {
-                startService(intent);
-            }
-        } catch (Throwable t) {
-            Log.e(TAG, "Failed toggling recording pause", t);
-        }
-
-        // Restore any media session that might have received native pause
-        restoreActiveMediaPlayback();
-    }
-
     private long lastAudioModeToggleTime = 0;
 
     private synchronized void toggleAudioMode() {
@@ -1170,17 +1145,8 @@ public class RemoteKeyService extends Service {
                                     Log.i(TAG, "Matched Record key (MEDIA_RECORD / scanCode=167): " + line);
                                     toggleScreenRecording();
                                 } else if (line.contains("KEYCODE_MEDIA_PLAY_PAUSE") || line.contains("KEYCODE_MEDIA_PAUSE") || line.contains("scanCode=164")) {
-                                    // Physical Play/Pause button (scanCode=164)
-                                    boolean isRecActive = false;
-                                    try {
-                                        isRecActive = Settings.Global.getInt(getContentResolver(), "stb_screen_recorder_active", 0) == 1;
-                                    } catch (Throwable ignored) {}
-                                    if (isRecActive) {
-                                        Log.i(TAG, "Pause key pressed while recording is ACTIVE -> toggling Pause/Resume on ScreenRecorder");
-                                        toggleScreenRecordingPause();
-                                    } else {
-                                        Log.d(TAG, "Pause key pressed while recording is INACTIVE -> native playback control untouched.");
-                                    }
+                                    // Physical Play/Pause button (scanCode=164) -> native media playback untouched
+                                    Log.d(TAG, "Play/Pause key pressed -> native playback control untouched.");
                                 } else if (line.contains("KEYCODE_F5") || line.contains("scanCode=63") || line.contains("KEYCODE_PROFILE")) {
                                     // Physical Profile button (scanCode=63 / KEYCODE_F5)
                                     boolean isRecActive = false;

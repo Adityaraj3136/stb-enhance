@@ -218,12 +218,11 @@ public class MainActivity extends Activity {
         public void onReceive(Context context, Intent intent) {
             if (intent == null) return;
             boolean isRecording = intent.getBooleanExtra("isRecording", false);
-            boolean isPaused = intent.getBooleanExtra("isPaused", false);
             if (isRecording) {
                 String timeStr = intent.getStringExtra("timeStr");
-                updateRecordingUI(true, isPaused, timeStr);
+                updateRecordingUI(true, timeStr);
             } else {
-                updateRecordingUI(false, false, null);
+                updateRecordingUI(false, null);
                 mHandler.postDelayed(() -> {
                     refreshStorageTargets();
                     loadRecordingsGallery();
@@ -279,9 +278,9 @@ public class MainActivity extends Activity {
         }).start();
 
         if (RecorderService.sIsRecording) {
-            updateRecordingUI(true, RecorderService.sIsPaused, null);
+            updateRecordingUI(true, null);
         } else {
-            updateRecordingUI(false, false, null);
+            updateRecordingUI(false, null);
         }
     }
 
@@ -381,11 +380,7 @@ public class MainActivity extends Activity {
     private void setupClickListeners() {
         mBtnRecord.setOnClickListener(v -> {
             if (RecorderService.sIsRecording) {
-                if (RecorderService.sIsPaused) {
-                    resumeRecordingService();
-                } else {
-                    stopRecordingService();
-                }
+                stopRecordingService();
             } else {
                 if (mIsCountingDown) {
                     cancelCountdown();
@@ -520,7 +515,7 @@ public class MainActivity extends Activity {
         } else {
             startService(intent);
         }
-        updateRecordingUI(true, false, "00:00:00");
+        updateRecordingUI(true, "00:00:00");
     }
 
     private void stopRecordingService() {
@@ -531,27 +526,7 @@ public class MainActivity extends Activity {
         } else {
             startService(intent);
         }
-        updateRecordingUI(false, false, null);
-    }
-
-    private void pauseRecordingService() {
-        Intent intent = new Intent(this, RecorderService.class);
-        intent.setAction(RecorderService.ACTION_PAUSE);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            startForegroundService(intent);
-        } else {
-            startService(intent);
-        }
-    }
-
-    private void resumeRecordingService() {
-        Intent intent = new Intent(this, RecorderService.class);
-        intent.setAction(RecorderService.ACTION_RESUME);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            startForegroundService(intent);
-        } else {
-            startService(intent);
-        }
+        updateRecordingUI(false, null);
     }
 
     @Override
@@ -599,15 +574,6 @@ public class MainActivity extends Activity {
                     startCountdown();
                 }
                 return true;
-            } else if (keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || keyCode == KeyEvent.KEYCODE_MEDIA_PAUSE) {
-                if (RecorderService.sIsRecording) {
-                    if (RecorderService.sIsPaused) {
-                        resumeRecordingService();
-                    } else {
-                        pauseRecordingService();
-                    }
-                    return true;
-                }
             } else if (keyCode == KeyEvent.KEYCODE_M || keyCode == KeyEvent.KEYCODE_MUTE || keyCode == KeyEvent.KEYCODE_F5 || keyCode == 135 || keyCode == 248) {
                 if (RecorderService.sIsRecording) {
                     Intent intent = new Intent(RecorderService.ACTION_SWITCH_AUDIO_MODE);
@@ -620,21 +586,13 @@ public class MainActivity extends Activity {
         return super.onKeyDown(keyCode, event);
     }
 
-    private void updateRecordingUI(boolean isRecording, boolean isPaused, String timeStr) {
+    private void updateRecordingUI(boolean isRecording, String timeStr) {
         if (isRecording) {
-            if (isPaused) {
-                mBtnRecord.setText("❚❚ RESUME RECORDING");
-                mBtnRecord.setBackgroundResource(R.drawable.btn_record_active);
-                mTxtStatusPill.setText("❚❚ PAUSED");
-                mTxtStatusPill.setTextColor(Color.parseColor("#FFA000"));
-                mTxtStatusPill.setBackgroundResource(R.drawable.pill_status_rec);
-            } else {
-                mBtnRecord.setText("■ STOP RECORDING");
-                mBtnRecord.setBackgroundResource(R.drawable.btn_record_active);
-                mTxtStatusPill.setText("● RECORDING");
-                mTxtStatusPill.setTextColor(Color.parseColor("#FF1744"));
-                mTxtStatusPill.setBackgroundResource(R.drawable.pill_status_rec);
-            }
+            mBtnRecord.setText("■ STOP RECORDING");
+            mBtnRecord.setBackgroundResource(R.drawable.btn_record_active);
+            mTxtStatusPill.setText("● RECORDING");
+            mTxtStatusPill.setTextColor(Color.parseColor("#FF1744"));
+            mTxtStatusPill.setBackgroundResource(R.drawable.pill_status_rec);
             mTxtRecordingTimer.setVisibility(View.VISIBLE);
             if (timeStr != null) {
                 mTxtRecordingTimer.setText(timeStr);
@@ -779,9 +737,9 @@ public class MainActivity extends Activity {
         refreshStorageTargets();
 
         if (RecorderService.sIsRecording) {
-            updateRecordingUI(true, RecorderService.sIsPaused, null);
+            updateRecordingUI(true, null);
         } else {
-            updateRecordingUI(false, false, null);
+            updateRecordingUI(false, null);
         }
     }
 

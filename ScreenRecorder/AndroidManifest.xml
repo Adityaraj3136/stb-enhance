@@ -67,9 +67,6 @@
                 <action android:name="com.stb.screenrecorder.START" />
                 <action android:name="com.stb.screenrecorder.STOP" />
                 <action android:name="com.stb.screenrecorder.TOGGLE" />
-                <action android:name="com.stb.screenrecorder.PAUSE_TOGGLE" />
-                <action android:name="com.stb.screenrecorder.PAUSE" />
-                <action android:name="com.stb.screenrecorder.RESUME" />
             </intent-filter>
         </receiver>
 

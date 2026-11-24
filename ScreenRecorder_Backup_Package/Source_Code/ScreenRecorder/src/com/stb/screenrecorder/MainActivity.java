@@ -45,6 +45,8 @@ public class MainActivity extends Activity {
     // Settings Cards
     private LinearLayout mCardResolution;
     private TextView mTxtValResolution;
+    private LinearLayout mCardFrameRate;
+    private TextView mTxtValFrameRate;
     private LinearLayout mCardBitrate;
     private TextView mTxtValBitrate;
     private LinearLayout mCardStereoAudio;
@@ -73,6 +75,15 @@ public class MainActivity extends Activity {
         "1080p Full HD (1920x1080)",
         "720p HD (1280x720)",
         "540p SD (960x540)"
+    };
+
+    private int mFpsIndex = 0;
+    private final int[] FRAME_RATES = {60, 50, 30, 24};
+    private final String[] FRAME_RATE_NAMES = {
+        "60 FPS (Ultra Smooth)",
+        "50 FPS (PAL / TV Standard)",
+        "30 FPS (Standard Video)",
+        "24 FPS (Cinema / Film)"
     };
 
     private int mBitrateIndex = 1;
@@ -207,12 +218,11 @@ public class MainActivity extends Activity {
         public void onReceive(Context context, Intent intent) {
             if (intent == null) return;
             boolean isRecording = intent.getBooleanExtra("isRecording", false);
-            boolean isPaused = intent.getBooleanExtra("isPaused", false);
             if (isRecording) {
                 String timeStr = intent.getStringExtra("timeStr");
-                updateRecordingUI(true, isPaused, timeStr);
+                updateRecordingUI(true, timeStr);
             } else {
-                updateRecordingUI(false, false, null);
+                updateRecordingUI(false, null);
                 mHandler.postDelayed(() -> {
                     refreshStorageTargets();
                     loadRecordingsGallery();
@@ -268,9 +278,9 @@ public class MainActivity extends Activity {
         }).start();
 
         if (RecorderService.sIsRecording) {
-            updateRecordingUI(true, RecorderService.sIsPaused, null);
+            updateRecordingUI(true, null);
         } else {
-            updateRecordingUI(false, false, null);
+            updateRecordingUI(false, null);
         }
     }
 
@@ -283,6 +293,8 @@ public class MainActivity extends Activity {
 
         mCardResolution = findViewById(R.id.cardResolution);
         mTxtValResolution = findViewById(R.id.txtValResolution);
+        mCardFrameRate = findViewById(R.id.cardFrameRate);
+        mTxtValFrameRate = findViewById(R.id.txtValFrameRate);
         mCardBitrate = findViewById(R.id.cardBitrate);
         mTxtValBitrate = findViewById(R.id.txtValBitrate);
         mCardStereoAudio = findViewById(R.id.cardStereoAudio);
@@ -305,6 +317,10 @@ public class MainActivity extends Activity {
     private void loadSavedPreferences() {
         SharedPreferences prefs = getSharedPreferences("recorder_prefs", MODE_PRIVATE);
         mResolutionIndex = prefs.getInt("res_idx", 0);
+        mFpsIndex = prefs.getInt("fps_idx", 0);
+        if (mFpsIndex < 0 || mFpsIndex >= FRAME_RATES.length) {
+            mFpsIndex = 0;
+        }
         mBitrateIndex = prefs.getInt("bitrate_idx", 1);
         mStereoAudioEnabled = prefs.getBoolean("stereoAudio", true);
         // Default to Mode 0 (Internal Sound Only) so Bluetooth speakers/earbuds stay 100% native A2DP without SCO
@@ -325,6 +341,7 @@ public class MainActivity extends Activity {
         mUseOverlay = (mOverlayMode != 2);
 
         mTxtValResolution.setText(RESOLUTION_NAMES[mResolutionIndex]);
+        mTxtValFrameRate.setText(FRAME_RATE_NAMES[mFpsIndex]);
         mTxtValBitrate.setText(BITRATE_NAMES[mBitrateIndex]);
         updateStereoCardUI();
         updateMicCardUI();
@@ -345,6 +362,8 @@ public class MainActivity extends Activity {
         edit.putInt("res_idx", mResolutionIndex);
         edit.putInt("width", RESOLUTIONS[mResolutionIndex][0]);
         edit.putInt("height", RESOLUTIONS[mResolutionIndex][1]);
+        edit.putInt("fps_idx", mFpsIndex);
+        edit.putInt("frameRate", FRAME_RATES[mFpsIndex]);
         edit.putInt("bitrate_idx", mBitrateIndex);
         edit.putInt("bitRate", BITRATES[mBitrateIndex]);
         edit.putBoolean("stereoAudio", mStereoAudioEnabled);
@@ -361,11 +380,7 @@ public class MainActivity extends Activity {
     private void setupClickListeners() {
         mBtnRecord.setOnClickListener(v -> {
             if (RecorderService.sIsRecording) {
-                if (RecorderService.sIsPaused) {
-                    resumeRecordingService();
-                } else {
-                    stopRecordingService();
-                }
+                stopRecordingService();
             } else {
                 if (mIsCountingDown) {
                     cancelCountdown();
@@ -381,12 +396,31 @@ public class MainActivity extends Activity {
         });
 
         mCardResolution.setOnClickListener(v -> {
+            if (RecorderService.sIsRecording || RecorderService.sIsStarting) {
+                Toast.makeText(this, "⚠️ Cannot change resolution while recording is active", Toast.LENGTH_SHORT).show();
+                return;
+            }
             mResolutionIndex = (mResolutionIndex + 1) % RESOLUTIONS.length;
             mTxtValResolution.setText(RESOLUTION_NAMES[mResolutionIndex]);
             savePreferences();
         });
 
+        mCardFrameRate.setOnClickListener(v -> {
+            if (RecorderService.sIsRecording || RecorderService.sIsStarting) {
+                Toast.makeText(this, "⚠️ Cannot change frame rate while recording is active", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            mFpsIndex = (mFpsIndex + 1) % FRAME_RATES.length;
+            mTxtValFrameRate.setText(FRAME_RATE_NAMES[mFpsIndex]);
+            savePreferences();
+            Toast.makeText(this, "Frame Rate: " + FRAME_RATE_NAMES[mFpsIndex], Toast.LENGTH_SHORT).show();
+        });
+
         mCardBitrate.setOnClickListener(v -> {
+            if (RecorderService.sIsRecording || RecorderService.sIsStarting) {
+                Toast.makeText(this, "⚠️ Cannot change bitrate while recording is active", Toast.LENGTH_SHORT).show();
+                return;
+            }
             mBitrateIndex = (mBitrateIndex + 1) % BITRATES.length;
             mTxtValBitrate.setText(BITRATE_NAMES[mBitrateIndex]);
             savePreferences();
@@ -463,6 +497,8 @@ public class MainActivity extends Activity {
         intent.setAction(RecorderService.ACTION_START);
         intent.putExtra("width", RESOLUTIONS[mResolutionIndex][0]);
         intent.putExtra("height", RESOLUTIONS[mResolutionIndex][1]);
+        intent.putExtra("fps_idx", mFpsIndex);
+        intent.putExtra("frameRate", FRAME_RATES[mFpsIndex]);
         intent.putExtra("bitRate", BITRATES[mBitrateIndex]);
         intent.putExtra("stereoAudio", mStereoAudioEnabled);
         intent.putExtra("micSourceIndex", mMicSourceIndex);
@@ -479,7 +515,7 @@ public class MainActivity extends Activity {
         } else {
             startService(intent);
         }
-        updateRecordingUI(true, false, "00:00:00");
+        updateRecordingUI(true, "00:00:00");
     }
 
     private void stopRecordingService() {
@@ -490,27 +526,7 @@ public class MainActivity extends Activity {
         } else {
             startService(intent);
         }
-        updateRecordingUI(false, false, null);
-    }
-
-    private void pauseRecordingService() {
-        Intent intent = new Intent(this, RecorderService.class);
-        intent.setAction(RecorderService.ACTION_PAUSE);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            startForegroundService(intent);
-        } else {
-            startService(intent);
-        }
-    }
-
-    private void resumeRecordingService() {
-        Intent intent = new Intent(this, RecorderService.class);
-        intent.setAction(RecorderService.ACTION_RESUME);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            startForegroundService(intent);
-        } else {
-            startService(intent);
-        }
+        updateRecordingUI(false, null);
     }
 
     @Override
@@ -558,15 +574,6 @@ public class MainActivity extends Activity {
                     startCountdown();
                 }
                 return true;
-            } else if (keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || keyCode == KeyEvent.KEYCODE_MEDIA_PAUSE) {
-                if (RecorderService.sIsRecording) {
-                    if (RecorderService.sIsPaused) {
-                        resumeRecordingService();
-                    } else {
-                        pauseRecordingService();
-                    }
-                    return true;
-                }
             } else if (keyCode == KeyEvent.KEYCODE_M || keyCode == KeyEvent.KEYCODE_MUTE || keyCode == KeyEvent.KEYCODE_F5 || keyCode == 135 || keyCode == 248) {
                 if (RecorderService.sIsRecording) {
                     Intent intent = new Intent(RecorderService.ACTION_SWITCH_AUDIO_MODE);
@@ -579,25 +586,20 @@ public class MainActivity extends Activity {
         return super.onKeyDown(keyCode, event);
     }
 
-    private void updateRecordingUI(boolean isRecording, boolean isPaused, String timeStr) {
+    private void updateRecordingUI(boolean isRecording, String timeStr) {
         if (isRecording) {
-            if (isPaused) {
-                mBtnRecord.setText("❚❚ RESUME RECORDING");
-                mBtnRecord.setBackgroundResource(R.drawable.btn_record_active);
-                mTxtStatusPill.setText("❚❚ PAUSED");
-                mTxtStatusPill.setTextColor(Color.parseColor("#FFA000"));
-                mTxtStatusPill.setBackgroundResource(R.drawable.pill_status_rec);
-            } else {
-                mBtnRecord.setText("■ STOP RECORDING");
-                mBtnRecord.setBackgroundResource(R.drawable.btn_record_active);
-                mTxtStatusPill.setText("● RECORDING");
-                mTxtStatusPill.setTextColor(Color.parseColor("#FF1744"));
-                mTxtStatusPill.setBackgroundResource(R.drawable.pill_status_rec);
-            }
+            mBtnRecord.setText("■ STOP RECORDING");
+            mBtnRecord.setBackgroundResource(R.drawable.btn_record_active);
+            mTxtStatusPill.setText("● RECORDING");
+            mTxtStatusPill.setTextColor(Color.parseColor("#FF1744"));
+            mTxtStatusPill.setBackgroundResource(R.drawable.pill_status_rec);
             mTxtRecordingTimer.setVisibility(View.VISIBLE);
             if (timeStr != null) {
                 mTxtRecordingTimer.setText(timeStr);
             }
+            if (mCardFrameRate != null) mCardFrameRate.setAlpha(0.5f);
+            if (mCardResolution != null) mCardResolution.setAlpha(0.5f);
+            if (mCardBitrate != null) mCardBitrate.setAlpha(0.5f);
         } else {
             mBtnRecord.setText("● START RECORDING");
             mBtnRecord.setBackgroundResource(R.drawable.btn_record_idle);
@@ -605,6 +607,9 @@ public class MainActivity extends Activity {
             mTxtStatusPill.setTextColor(Color.parseColor("#90A4AE"));
             mTxtStatusPill.setBackgroundResource(R.drawable.pill_status_idle);
             mTxtRecordingTimer.setVisibility(View.GONE);
+            if (mCardFrameRate != null) mCardFrameRate.setAlpha(1.0f);
+            if (mCardResolution != null) mCardResolution.setAlpha(1.0f);
+            if (mCardBitrate != null) mCardBitrate.setAlpha(1.0f);
         }
     }
 
@@ -732,9 +737,9 @@ public class MainActivity extends Activity {
         refreshStorageTargets();
 
         if (RecorderService.sIsRecording) {
-            updateRecordingUI(true, RecorderService.sIsPaused, null);
+            updateRecordingUI(true, null);
         } else {
-            updateRecordingUI(false, false, null);
+            updateRecordingUI(false, null);
         }
     }
 

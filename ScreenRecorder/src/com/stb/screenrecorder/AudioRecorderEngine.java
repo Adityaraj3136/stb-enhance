@@ -55,10 +55,7 @@ public class AudioRecorderEngine {
     private Thread mMicCaptureThread;
 
     private volatile boolean mIsRecording = false;
-    private volatile boolean mIsPaused = false;
     private volatile long mStartNs = 0;
-    private volatile long mTotalPausedNs = 0;
-    private volatile long mPauseStartNs = 0;
 
     private MicPcmQueue mMicQueue;
 
@@ -286,10 +283,7 @@ public class AudioRecorderEngine {
             mTrackIndex = -1;
 
             mIsRecording = true;
-            mIsPaused = false;
             mStartNs = System.nanoTime();
-            mTotalPausedNs = 0;
-            mPauseStartNs = 0;
 
             // 5. Start Hardware Recording
             if (mInternalRecord != null) {
@@ -331,11 +325,6 @@ public class AudioRecorderEngine {
         long lastLogTime = System.currentTimeMillis();
 
         while (mIsRecording) {
-            if (mIsPaused) {
-                try { Thread.sleep(40); } catch (InterruptedException ignored) {}
-                continue;
-            }
-
             if (mMicRecord == null) break;
             int read = mMicRecord.read(rawBuf, 0, rawBuf.length);
             if (read > 0) {
@@ -442,11 +431,6 @@ public class AudioRecorderEngine {
         final boolean hasInternal = (mInternalRecord != null);
 
         while (mIsRecording) {
-            if (mIsPaused) {
-                try { Thread.sleep(30); } catch (InterruptedException ignored) {}
-                continue;
-            }
-
             int framesRead = 0;
 
             if (hasInternal) {
@@ -455,7 +439,7 @@ public class AudioRecorderEngine {
                 if (readShorts <= 0) {
                     // When no media is playing, deliver silence calibrated to wall-clock time
                     long nowNs = System.nanoTime();
-                    long activeUs = (nowNs - mStartNs - mTotalPausedNs) / 1000L;
+                    long activeUs = (nowNs - mStartNs) / 1000L;
                     long expectedFrames = (activeUs * SAMPLE_RATE) / 1000000L;
                     int needed = (int) (expectedFrames - totalFramesEncoded);
                     if (needed <= 0) {
@@ -546,7 +530,7 @@ public class AudioRecorderEngine {
             long presentationTimeUs = (totalFramesEncoded * 1000000L) / SAMPLE_RATE;
 
             // Feed to MediaCodec input buffer
-            while (mIsRecording && !mIsPaused) {
+            while (mIsRecording) {
                 int inputBufferIndex = mCodec.dequeueInputBuffer(10000); // 10ms timeout
                 if (inputBufferIndex >= 0) {
                     ByteBuffer inputBuffer = mCodec.getInputBuffer(inputBufferIndex);
@@ -593,25 +577,6 @@ public class AudioRecorderEngine {
                     break;
                 }
             }
-        }
-    }
-
-    public synchronized void pause() {
-        if (!mIsPaused) {
-            mIsPaused = true;
-            mPauseStartNs = System.nanoTime();
-            Log.i(TAG, "AudioRecorderEngine paused");
-        }
-    }
-
-    public synchronized void resume() {
-        if (mIsPaused) {
-            if (mPauseStartNs > 0) {
-                mTotalPausedNs += (System.nanoTime() - mPauseStartNs);
-                mPauseStartNs = 0;
-            }
-            mIsPaused = false;
-            Log.i(TAG, "AudioRecorderEngine resumed");
         }
     }
 

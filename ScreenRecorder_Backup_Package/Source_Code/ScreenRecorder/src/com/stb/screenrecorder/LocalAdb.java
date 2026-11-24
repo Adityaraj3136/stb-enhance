@@ -110,7 +110,8 @@ public class LocalAdb {
     public static int startShellScreenrecord(String outputPath, int width, int height, int bitRateBps) {
         try {
             execute("rm -f /data/local/tmp/stb_sr.pid /data/local/tmp/sr.log");
-            String cmd = "setsid screenrecord --time-limit 180 --size " + width + "x" + height + 
+            // nice -n 10 and ionice give foreground media apps (SmartTube, ExoPlayer) scheduling priority during video start
+            String cmd = "setsid nice -n 10 ionice -c 2 -n 4 screenrecord --time-limit 180 --size " + width + "x" + height + 
                          " --bit-rate " + bitRateBps + " " + outputPath + " </dev/null >/data/local/tmp/sr.log 2>&1 & sleep 0.2; pidof screenrecord > /data/local/tmp/stb_sr.pid";
             execute(cmd);
             String pidStr = execute("cat /data/local/tmp/stb_sr.pid 2>/dev/null");
@@ -159,36 +160,10 @@ public class LocalAdb {
                 Thread.sleep(200);
             }
 
-            // Short pause to ensure filesystem buffer sync
+            // Short wait to ensure filesystem buffer sync
             try { Thread.sleep(300); } catch (Exception ignored) {}
         } catch (Exception e) {
             Log.e(TAG, "stopShellScreenrecord failed", e);
-        }
-    }
-
-    public static void pauseShellScreenrecord(int pid) {
-        try {
-            if (pid > 0) {
-                execute("kill -STOP " + pid + " 2>/dev/null");
-            } else {
-                execute("kill -STOP $(pidof screenrecord) 2>/dev/null");
-            }
-            Log.i(TAG, "pauseShellScreenrecord: sent SIGSTOP to " + pid);
-        } catch (Exception e) {
-            Log.e(TAG, "pauseShellScreenrecord failed", e);
-        }
-    }
-
-    public static void resumeShellScreenrecord(int pid) {
-        try {
-            if (pid > 0) {
-                execute("kill -CONT " + pid + " 2>/dev/null");
-            } else {
-                execute("kill -CONT $(pidof screenrecord) 2>/dev/null");
-            }
-            Log.i(TAG, "resumeShellScreenrecord: sent SIGCONT to " + pid);
-        } catch (Exception e) {
-            Log.e(TAG, "resumeShellScreenrecord failed", e);
         }
     }
 

@@ -29,9 +29,8 @@ This suite provides a custom, hardware-accelerated screen and audio recording sy
    - Floating translucent HUD overlay with 30 FPS subpixel pacing.
 2. **`SmartRemoteService.apk` (`com.stb.smartremote`)**:
    - Background key interceptor operating without accessibility services or input filters.
-   - Intercepts physical remote buttons: **RECORD** (`167`), **PLAY/PAUSE** (`164`), and **MIC / VOICE ASSIST** (`217` / `231`).
+   - Intercepts physical remote buttons: **RECORD** (`167`) and **MIC / PROFILE** (`63` / `217` / `231`). Preserves native **PLAY/PAUSE** (`164`) untouched for active media playback.
    - Auto-starts on boot via high-priority `BOOT_COMPLETED` receiver.
-   - Mediates active `MediaSession` focus to prevent unwanted playback pausing in media apps (YouTube, SmartTube, Hotstar).
 
 ---
 
@@ -96,8 +95,8 @@ All operations can be controlled directly using your physical Jio STB remote con
 
 | Button on Remote | Scan Code | Android KeyCode | Function | Visual Feedback |
 | :--- | :---: | :--- | :--- | :--- |
-| **RECORD** (or `R` on keyboard) | `167` | `KEYCODE_MEDIA_RECORD` (`130`) | **Start / Stop** recording | Red Dot + Timer starts |
-| **PLAY/PAUSE** | `164` | `KEYCODE_MEDIA_PLAY_PAUSE` (`85`) | **Pause / Resume** recording | **Amber** (`❚❚ PAUSED 00:01:23`) |
+| **RECORD** (or `R` on keyboard) | `167` | `KEYCODE_MEDIA_RECORD` (`130`) | **Start / Stop** recording | Red Dot + Timer starts / stops |
+| **PLAY/PAUSE** | `164` | `KEYCODE_MEDIA_PLAY_PAUSE` (`85`) | **Native Media Playback** | Untouched for YouTube, SmartTube, etc. (Recording uninterrupted) |
 | **MIC / VOICE ASSIST** (or `M` / `248`) | `217` / `231` | `KEYCODE_VOICE_ASSIST` (`231`) | **Toggle Audio Mode** (see below) | **RED** vs **GREEN** HUD |
 
 ---
@@ -157,9 +156,6 @@ The floating overlay ([FloatingOverlayView.java](file:///D:/jio%20stb/ScreenReco
 * **Mode 1 (Bluetooth Mic Active):**
   - Dot: Blinks between Neon Green (`#00E676`) and Dim Green (`#3300E676`) every second.
   - Timer: Bright Green (`#00E676`) displaying `REC 00:01:24 🎙`.
-* **Paused State:**
-  - Dot: Solid Amber (`#FFA000`) displaying `❚❚`.
-  - Timer: Amber (`#FFA000`) displaying `PAUSED 00:01:23`.
 * **On-Screen Confirmation Toasts:**
   - Toggling audio mode displays an instant toast notification:
     - `"🎙 Mic + Internal Audio Active"`
