@@ -3292,13 +3292,13 @@ The script executes 8 automated phases:
 
 ---
 
-### 41.3 Emergency Bypass Fallbacks
+### 41.3 Factory Reset Bootstrap Notes & Fallbacks
 
-If the stock Jio setup wizard blocks access to Settings:
-
-| Bypass Method | Hardware Required | Action |
+| Method | Reality / Mechanism | Notes |
 | :--- | :--- | :--- |
-| **USB Keyboard Shortcut** | Any standard PC USB keyboard | Plug keyboard into STB USB port. Press **`Windows Key + I`** (or `Windows Key + N`). Android Settings opens immediately over any screen. |
-| **Dedicated Remote Info Key** | Jio Bluetooth Remote | Press the **'i' (Info)** or **Settings** key (`KEYCODE_SETTINGS` / `176`), directly launching `com.android.tv.settings/.MainSettings`. |
-| **Direct USB A-to-A Tethering** | Male-to-Male USB Cable | Connect PC to STB USB port. Hardware controller `init.amlogic.usb.rc` exposes ADB peripheral endpoint directly without requiring local Wi-Fi routing. |
+| **On-Screen Settings ⚙** | Navigate with remote D-pad to the **Gear icon ⚙ (Settings)** on the top-right of the Home screen. | **100% Guaranteed Standard Path.** Open `Device Preferences` ➔ `About` ➔ click `Build` 7 times ➔ enable `USB debugging` in `Developer options`. |
+| **Persistent Port 5555** | On many Jio STB firmware builds, `service.adb.tcp.port=5555` is permanently listening. | Plug in an **Ethernet cable** directly to your router, check router client list for STB IP, and try `adb connect <IP>:5555`. Often connects immediately! |
+| **USB Mouse / Remote ESC** | Plug standard USB mouse/keyboard into STB USB port. | If stock setup wizard blocks the screen, pressing `ESC` (Back) or right-clicking dismisses onboarding modals and reveals the top bar Settings gear. |
+| **USB A-to-A Cable** | Connect PC to STB via Male-to-Male USB cable. | Hardware controller `init.amlogic.usb.rc` exposes USB gadget ADB peripheral endpoint directly. |
+| **Why 'i' key won't work yet** | Physical 'i' button (`scanCode=66`) originally showed Jio TV program info. | It only opened Android TV Settings because our custom `SmartRemoteService` redirected it. After factory reset, `/data` is wiped so `SmartRemoteService` must be restored first. |
 
