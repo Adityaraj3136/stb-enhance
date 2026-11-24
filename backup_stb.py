@@ -32,7 +32,8 @@ def pull_apks():
         "com.stb.casttoggle": "CastDiscoverySwitch_device.apk",
         "com.adguard.dnstoggle": "AdGuardDNS_device.apk",
         "com.klevico.monet": "MonetLauncher_device.apk",
-        "com.stb.screenrecorder": "ScreenRecorder_device.apk"
+        "com.stb.screenrecorder": "ScreenRecorder_device.apk",
+        "com.aurora.store": "AuroraStore_device.apk"
     }
     print("Pulling running APK binaries from device...")
     for pkg, filename in packages.items():

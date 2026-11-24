@@ -148,6 +148,13 @@ if exist "%~dp0castle.apk" (
     echo Sideloading Castle...
     adb install -r -g "%~dp0castle.apk"
 )
+if exist "%~dp0Play_Store\AuroraStore.apk" (
+    echo Sideloading Google Play Store (Aurora Store)...
+    adb install -r -g "%~dp0Play_Store\AuroraStore.apk"
+    adb shell appops set com.aurora.store REQUEST_INSTALL_PACKAGES allow
+    adb shell pm grant com.aurora.store android.permission.READ_EXTERNAL_STORAGE 2>nul
+    adb shell pm grant com.aurora.store android.permission.WRITE_EXTERNAL_STORAGE 2>nul
+)
 if exist "%~dp0ScreenRecorder.apk" (
     echo Sideloading Screen Recorder...
     adb install -r -g "%~dp0ScreenRecorder.apk"

@@ -131,7 +131,8 @@ $apps = @(
     "smarttube.apk",
     "JTV-v2.0-beta.34.apk",
     "castle.apk",
-    "ScreenRecorder.apk"
+    "ScreenRecorder.apk",
+    "Play_Store\AuroraStore.apk"
 )
 foreach ($app in $apps) {
     $p = Join-Path $PSScriptRoot $app

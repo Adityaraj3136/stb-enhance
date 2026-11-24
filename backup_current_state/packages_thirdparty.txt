@@ -5,6 +5,7 @@ package:/data/app/~~1d7NLbaKvyudpg_zqMWK8g==/org.smarttube.stable-XUQnRB1temXqn2
 package:/data/app/~~uWYgd9CpK-0AiXdswFGCSQ==/com.gxnet.castle.indiatv-d4GvzQwuTSpTF-JgfSm6vw==/base.apk=com.gxnet.castle.indiatv
 package:/data/app/~~chaT-nKzxGVUUQ3axxok7Q==/com.jio.myjiotv-o9fdXeEGkDW-6M329ns21A==/base.apk=com.jio.myjiotv
 package:/data/app/~~D6Y-Ihlp9PgCJnIzOzF4rg==/in.startv.hotstar-M5u97jwUVZcZwKdN6OrIAA==/base.apk=in.startv.hotstar
+package:/data/app/~~UKKxF55x7ZIwkxR3mLacLQ==/com.aurora.store-zubPIVDu9awgw15k1hmCuQ==/base.apk=com.aurora.store
 package:/data/app/~~7Gck9Zb4wWaY8ww9fX8bew==/com.jio.jiopay-jMRx8RQ4WEggDz0-Zn7KEQ==/base.apk=com.jio.jiopay
 package:/data/app/~~oGrRnOVN4UzCInQt1DoZmQ==/com.jio.media.jiotvplus-Pa1AaEjq9X-BX_WV7xgmDg==/base.apk=com.jio.media.jiotvplus
 package:/data/app/~~wGLS0xLpSXWZW0Cg8ysZXw==/com.inn.nvengineer-o_Somia3J-2KvmYOKHH3sw==/base.apk=com.inn.nvengineer

@@ -42,7 +42,7 @@ Current AppOps Service state:
     Op RECORD_AUDIO:
       #0: ModeCallback{ccf0f45 watchinguid=-1 flags=0x0 op=READ_SMS from uid=1000 pid=645}
     Op PLAY_AUDIO:
-      #0: ModeCallback{62d8abe watchinguid=-1 flags=0x0 op=PLAY_AUDIO from uid=1041 pid=449}
+      #0: ModeCallback{7658cf6 watchinguid=-1 flags=0x0 op=PLAY_AUDIO from uid=1041 pid=449}
     Op TOAST_WINDOW:
       #0: ModeCallback{34fa193 watchinguid=-1 flags=0x0 op=SYSTEM_ALERT_WINDOW from uid=1000 pid=645}
     Op READ_PHONE_STATE:
@@ -103,10 +103,10 @@ Current AppOps Service state:
       #0: ModeCallback{2253316 watchinguid=-1 flags=0x0 op=READ_EXTERNAL_STORAGE from uid=u0a67 pid=1423}
   Package mode watchers:
     Pkg org.smarttube.stable:
-      #0: ModeCallback{62d8abe watchinguid=-1 flags=0x0 op=PLAY_AUDIO from uid=1041 pid=449}
+      #0: ModeCallback{7658cf6 watchinguid=-1 flags=0x0 op=PLAY_AUDIO from uid=1041 pid=449}
   All op mode watchers:
     16f5682: ModeCallback{34fa193 watchinguid=-1 flags=0x0 op=SYSTEM_ALERT_WINDOW from uid=1000 pid=645}
-    219cd79: ModeCallback{62d8abe watchinguid=-1 flags=0x0 op=PLAY_AUDIO from uid=1041 pid=449}
+    1b41591: ModeCallback{7658cf6 watchinguid=-1 flags=0x0 op=PLAY_AUDIO from uid=1041 pid=449}
     4e0df31: ModeCallback{8a62616 watchinguid=-1 flags=0x0 op=RUN_ANY_IN_BACKGROUND from uid=1000 pid=645}
     5dab25a: ModeCallback{c118c8b watchinguid=-1 flags=0x1 op=COARSE_LOCATION from uid=1000 pid=645}
     7b296cd: ModeCallback{8adb82 watchinguid=-1 flags=0x0 op=RUN_IN_BACKGROUND from uid=1000 pid=645}
@@ -178,180 +178,180 @@ Current AppOps Service state:
     Package com.android.dynsystem:
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [pers-s]2026-11-21 10:17:31.566 (-3d8h3m34s595ms)
+          Reject: [pers-s]2026-11-21 10:17:31.566 (-3d8h12m55s636ms)
         ]
     Package com.android.tv.settings:
       COARSE_LOCATION (allow): 
       FINE_LOCATION (allow / switch COARSE_LOCATION=allow): 
         null=[
-          Access: [pers-s] 2026-11-23 08:45:26.790 (-1d9h35m39s371ms)
+          Access: [pers-s] 2026-11-23 08:45:26.790 (-1d9h45m0s412ms)
         ]
       GET_USAGE_STATS (default): 
         null=[
-          Reject: [pers-s]2026-11-24 17:32:04.168 (-49m1s993ms)
+          Reject: [pers-s]2026-11-24 17:32:04.168 (-58m23s34ms)
         ]
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [pers-s]2026-11-19 17:42:17.039 (-5d0h38m49s122ms)
+          Reject: [pers-s]2026-11-19 17:42:17.039 (-5d0h48m10s163ms)
         ]
     Package com.jio.smartmemorymanager:
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [pers-s]2026-11-19 17:26:55.043 (-5d0h54m11s118ms)
+          Reject: [pers-s]2026-11-19 17:26:55.043 (-5d1h3m32s159ms)
         ]
     Package com.rjil.jiostbsetting:
       COARSE_LOCATION (allow): 
       FINE_LOCATION (allow / switch COARSE_LOCATION=allow): 
         null=[
-          Access: [pers-s] 2026-11-24 13:12:00.460 (-5h9m5s701ms)
+          Access: [pers-s] 2026-11-24 13:12:00.460 (-5h18m26s742ms)
         ]
       SYSTEM_ALERT_WINDOW (default): 
         null=[
-          Access: [pers-s] 2026-11-23 19:42:00.321 (-22h39m5s840ms) duration=+1s288ms
+          Access: [pers-s] 2026-11-23 19:42:00.321 (-22h48m26s881ms) duration=+1s288ms
         ]
       WAKE_LOCK (allow): 
         null=[
-          Access: [pers-s] 2026-11-23 19:42:00.306 (-22h39m5s855ms) duration=+1ms
+          Access: [pers-s] 2026-11-23 19:42:00.306 (-22h48m26s896ms) duration=+1ms
         ]
       GET_USAGE_STATS (default): 
         null=[
-          Reject: [pers-s]2026-11-24 18:15:05.490 (-6m0s671ms)
+          Reject: [pers-s]2026-11-24 18:25:51.003 (-4m36s199ms)
         ]
       START_FOREGROUND (allow): 
         null=[
-          Access: [pers-s] 2015-01-01 00:00:08.525 (-4345d18h20m57s636ms) duration=+3h56m20s698ms
-          Running start at: +3h56m20s695ms
+          Access: [pers-s] 2015-01-01 00:00:08.525 (-4345d18h30m18s677ms) duration=+4h5m41s743ms
+          Running start at: +4h5m41s737ms
           startNesting=4
         ]
     Package com.droidlogic:
       WAKE_LOCK (allow): 
         null=[
-          Access: [pers-s] 2015-01-01 00:00:03.425 (-4345d18h21m2s736ms) duration=+3h56m25s798ms
-          Running start at: +3h56m25s795ms
+          Access: [pers-s] 2015-01-01 00:00:03.425 (-4345d18h30m23s777ms) duration=+4h5m46s843ms
+          Running start at: +4h5m46s837ms
         ]
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [pers-s]2026-11-19 05:39:44.085 (-5d12h41m22s76ms)
+          Reject: [pers-s]2026-11-19 05:39:44.085 (-5d12h50m43s117ms)
         ]
     Package com.omni.touchclient:
       START_FOREGROUND (allow): 
         null=[
-          Access: [pers-s] 2015-01-01 00:00:11.216 (-4345d18h20m54s945ms) duration=+3h56m18s9ms
-          Running start at: +3h56m18s5ms
+          Access: [pers-s] 2015-01-01 00:00:11.216 (-4345d18h30m15s986ms) duration=+4h5m39s53ms
+          Running start at: +4h5m39s47ms
         ]
     Package android:
       COARSE_LOCATION (allow): 
       FINE_LOCATION (allow / switch COARSE_LOCATION=allow): 
         null=[
-          Access: [pers-s] 2026-11-24 18:14:46.512 (-6m19s649ms)
+          Access: [pers-s] 2026-11-24 18:14:46.512 (-15m40s690ms)
         ]
       VIBRATE (allow): 
         null=[
-          Access: [pers-s] 2015-01-01 00:00:51.711 (-4345d18h20m14s450ms) duration=+2s806ms
+          Access: [pers-s] 2015-01-01 00:00:51.711 (-4345d18h29m35s491ms) duration=+2s806ms
         ]
       READ_CALENDAR (allow): 
         null=[
-          Access: [pers-tpd] 2026-11-24 14:26:19.384 (-3h54m46s777ms) proxy[uid=10040, pkg=com.android.providers.calendar, attributionTag=null]
+          Access: [pers-tpd] 2026-11-24 14:26:19.384 (-4h4m7s818ms) proxy[uid=10040, pkg=com.android.providers.calendar, attributionTag=null]
         ]
       SYSTEM_ALERT_WINDOW (default): 
         null=[
-          Access: [pers-s] 2026-11-21 11:35:24.982 (-3d6h45m41s179ms) duration=+26s755ms
+          Access: [pers-s] 2026-11-21 11:35:24.982 (-3d6h55m2s220ms) duration=+26s755ms
         ]
       AUDIO_MEDIA_VOLUME (allow): 
         null=[
-          Access: [pers-s] 2026-11-24 18:20:14.827 (-51s334ms)
+          Access: [pers-s] 2026-11-24 18:22:50.799 (-7m36s403ms)
         ]
       WAKE_LOCK (allow): 
         null=[
-          Access: [pers-s] 2026-11-24 17:54:53.516 (-26m12s645ms) duration=+75ms
+          Access: [pers-s] 2026-11-24 18:24:39.511 (-5m47s691ms) duration=+85ms
         ]
       MONITOR_LOCATION (allow / switch COARSE_LOCATION=allow): 
         SensorNotificationService=[
-          Access: [pers-s] 2015-01-01 00:00:05.315 (-4345d18h21m0s846ms) duration=+3h56m23s909ms
-          Running start at: +3h56m23s905ms
+          Access: [pers-s] 2015-01-01 00:00:05.315 (-4345d18h30m21s887ms) duration=+4h5m44s954ms
+          Running start at: +4h5m44s947ms
         ]
       GET_USAGE_STATS (default): 
         null=[
-          Reject: [pers-s]2026-11-24 18:16:58.481 (-4m7s680ms)
+          Reject: [pers-s]2026-11-24 18:28:30.613 (-1m56s589ms)
         ]
       TURN_ON_SCREEN (allow): 
         null=[
-          Access: [pers-s] 2026-11-24 02:19:22.760 (-16h1m43s401ms)
+          Access: [pers-s] 2026-11-24 02:19:22.760 (-16h11m4s442ms)
         ]
     Package com.jio.stb.remotediagnose:
       START_FOREGROUND (allow): 
         null=[
-          Access: [pers-s] 2026-11-19 05:39:26.576 (-5d12h41m39s585ms) duration=+1h23m34s46ms
+          Access: [pers-s] 2026-11-19 05:39:26.576 (-5d12h51m0s626ms) duration=+1h23m34s46ms
         ]
     Package com.jio.sdk:
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [pers-s]2026-11-24 00:44:21.735 (-17h36m44s426ms)
+          Reject: [pers-s]2026-11-24 00:44:21.735 (-17h46m5s467ms)
         ]
     Package com.jio.systemstats:
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [pers-s]2026-11-24 14:26:46.729 (-3h54m19s432ms)
+          Reject: [pers-s]2026-11-24 14:26:46.729 (-4h3m40s473ms)
         ]
     Package com.android.inputdevices:
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [pers-s]2026-11-19 19:53:45.760 (-4d22h27m20s401ms)
+          Reject: [pers-s]2026-11-19 19:53:45.760 (-4d22h36m41s442ms)
         ]
     Package com.android.keychain:
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [pers-s]2026-11-19 21:34:39.160 (-4d20h46m27s1ms)
+          Reject: [pers-s]2026-11-19 21:34:39.160 (-4d20h55m48s42ms)
         ]
     Package com.android.localtransport:
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [pers-s]2026-11-23 03:44:36.340 (-1d14h36m29s821ms)
+          Reject: [pers-s]2026-11-23 03:44:36.340 (-1d14h45m50s862ms)
         ]
     Package com.droidlogic.mictoggle:
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [pers-s]2026-11-19 13:25:41.185 (-5d4h55m24s976ms)
+          Reject: [pers-s]2026-11-19 13:25:41.185 (-5d5h4m46s17ms)
         ]
     Package com.jio.stb.jioservice:
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [pers-s]2026-11-20 01:37:12.146 (-4d16h43m54s15ms)
+          Reject: [pers-s]2026-11-20 01:37:12.146 (-4d16h53m15s56ms)
         ]
     Package com.rjl.mobileremote.receiver:
       WAKE_LOCK (allow): 
         null=[
-          Access: [pers-s] 2015-01-01 00:00:51.571 (-4345d18h20m14s590ms) duration=+3h55m37s654ms
-          Running start at: +3h55m37s649ms
+          Access: [pers-s] 2015-01-01 00:00:51.571 (-4345d18h29m35s631ms) duration=+4h4m58s703ms
+          Running start at: +4h4m58s691ms
         ]
       START_FOREGROUND (allow): 
         null=[
-          Access: [pers-s] 2015-01-01 00:00:51.462 (-4345d18h20m14s699ms) duration=+3h55m37s764ms
-          Running start at: +3h55m37s758ms
+          Access: [pers-s] 2015-01-01 00:00:51.462 (-4345d18h29m35s740ms) duration=+4h4m58s812ms
+          Running start at: +4h4m58s800ms
         ]
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [pers-s]2026-11-20 15:27:20.011 (-4d2h53m46s150ms)
+          Reject: [pers-s]2026-11-20 15:27:20.011 (-4d3h3m7s191ms)
         ]
     Package com.jio.adc.embedded:
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [pers-s]2026-11-20 18:29:25.889 (-3d23h51m40s272ms)
+          Reject: [pers-s]2026-11-20 18:29:25.889 (-4d0h1m1s313ms)
         ]
     Package com.android.wallpaperbackup:
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [pers-s]2026-11-20 00:21:43.085 (-4d17h59m23s76ms)
+          Reject: [pers-s]2026-11-20 00:21:43.085 (-4d18h8m44s117ms)
         ]
     Package com.jio.stb.rcuupdate:
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [pers-s]2026-11-22 00:45:17.282 (-2d17h35m48s879ms)
+          Reject: [pers-s]2026-11-22 00:45:17.282 (-2d17h45m9s920ms)
         ]
     Package com.android.location.fused:
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [pers-s]2026-11-20 00:55:43.946 (-4d17h25m22s215ms)
+          Reject: [pers-s]2026-11-20 00:55:43.946 (-4d17h34m43s256ms)
         ]
   Uid 1002:
     state=pers
@@ -365,24 +365,24 @@ Current AppOps Service state:
     Package com.iwedia.bluetoothconnectionservice:
       FINE_LOCATION (allow / switch COARSE_LOCATION=allow): 
         null=[
-          Access: [pers-s] 2026-11-24 17:26:20.291 (-54m45s870ms)
+          Access: [pers-s] 2026-11-24 17:26:20.291 (-1h4m6s911ms)
         ]
     Package com.android.bluetooth:
       AUDIO_MEDIA_VOLUME (allow): 
         null=[
-          Access: [pers-s] 2026-11-20 02:30:05.553 (-4d15h51m0s608ms)
+          Access: [pers-s] 2026-11-20 02:30:05.553 (-4d16h0m21s649ms)
         ]
       AUDIO_BLUETOOTH_VOLUME (allow): 
         null=[
-          Access: [pers-s] 2026-11-24 17:53:58.150 (-27m8s11ms)
+          Access: [pers-s] 2026-11-24 17:53:58.150 (-36m29s52ms)
         ]
       WAKE_LOCK (allow): 
         null=[
-          Access: [pers-s] 2026-11-24 18:20:59.619 (-6s542ms) duration=+1ms
+          Access: [pers-s] 2026-11-24 18:30:24.869 (-2s333ms) duration=+2ms
         ]
       GET_USAGE_STATS (default): 
         null=[
-          Reject: [pers-s]2015-01-01 00:00:05.205 (-4345d18h21m0s956ms)
+          Reject: [pers-s]2015-01-01 00:00:05.205 (-4345d18h30m21s997ms)
         ]
   Uid 1037:
     state=cch
@@ -395,11 +395,11 @@ Current AppOps Service state:
     Package audioserver:
       WAKE_LOCK (allow): 
         null=[
-          Access: [cch-s] 2026-11-24 18:20:09.062 (-57s99ms) duration=+2ms
+          Access: [cch-s] 2026-11-24 18:30:20.464 (-6s738ms) duration=+2s670ms
         ]
       GET_USAGE_STATS (default): 
         null=[
-          Reject: [cch-s]2026-11-24 18:17:05.447 (-4m0s714ms)
+          Reject: [cch-s]2026-11-24 18:26:38.381 (-3m48s821ms)
         ]
   Uid 1068:
     state=pers
@@ -421,19 +421,19 @@ Current AppOps Service state:
     Package com.android.shell:
       AUDIO_MEDIA_VOLUME (allow): 
         null=[
-          Access: [cch-s] 2026-11-21 21:53:24.366 (-2d20h27m41s795ms)
+          Access: [cch-s] 2026-11-21 21:53:24.366 (-2d20h37m2s836ms)
         ]
       WRITE_EXTERNAL_STORAGE (allow): 
         null=[
-          Access: [cch-s] 2026-11-24 18:01:34.499 (-19m31s662ms)
+          Access: [cch-s] 2026-11-24 18:01:34.499 (-28m52s703ms)
         ]
       WRITE_MEDIA_VIDEO (deny): 
         null=[
-          Reject: [cch-s]2026-11-24 18:01:34.501 (-19m31s660ms)
+          Reject: [cch-s]2026-11-24 18:01:34.501 (-28m52s701ms)
         ]
       WRITE_MEDIA_IMAGES (deny): 
         null=[
-          Reject: [cch-s]2026-11-24 18:01:34.500 (-19m31s661ms)
+          Reject: [cch-s]2026-11-24 18:01:34.500 (-28m52s702ms)
         ]
   Uid u0a14:
     state=cch
@@ -447,15 +447,15 @@ Current AppOps Service state:
     Package com.omni.simplesetup:
       TOAST_WINDOW (allow): 
         null=[
-          Access: [top-s] 2026-11-19 16:34:16.480 (-5d1h46m49s681ms) duration=+1s9ms
-          Access: [fgsvc-s] 2026-11-19 16:34:17.488 (-5d1h46m48s673ms) duration=+1s265ms
+          Access: [top-s] 2026-11-19 16:34:16.480 (-5d1h56m10s722ms) duration=+1s9ms
+          Access: [fgsvc-s] 2026-11-19 16:34:17.488 (-5d1h56m9s714ms) duration=+1s265ms
         ]
       START_FOREGROUND (allow): 
         null=[
-          Access: [top-s] 2026-11-19 16:34:02.918 (-5d1h47m3s243ms) duration=+14s570ms
-          Access: [fgsvc-s] 2015-01-01 00:00:20.663 (-4345d18h20m45s498ms) duration=+3h56m8s567ms
-          Access: [bg-s] 2015-01-01 00:00:20.661 (-4345d18h20m45s500ms) duration=+2ms
-          Running start at: +3h56m8s557ms
+          Access: [top-s] 2026-11-19 16:34:02.918 (-5d1h56m24s284ms) duration=+14s570ms
+          Access: [fgsvc-s] 2015-01-01 00:00:20.663 (-4345d18h30m6s539ms) duration=+4h5m29s615ms
+          Access: [bg-s] 2015-01-01 00:00:20.661 (-4345d18h30m6s541ms) duration=+2ms
+          Running start at: +4h5m29s599ms
         ]
   Uid u0a17:
     state=fgsvc
@@ -476,41 +476,41 @@ Current AppOps Service state:
     Package com.klevico.monet:
       COARSE_LOCATION (allow): 
         null=[
-          Access: [top-s] 2026-11-24 18:15:14.146 (-5m52s15ms)
-          Access: [fg-s] 2026-11-23 23:09:55.251 (-19h11m10s910ms)
+          Access: [top-s] 2026-11-24 18:28:42.709 (-1m44s493ms)
+          Access: [fg-s] 2026-11-23 23:09:55.251 (-19h20m31s951ms)
         ]
       WAKE_LOCK (allow): 
         null=[
-          Access: [top-s] 2026-11-19 06:03:43.337 (-5d12h17m22s824ms) duration=+1s418ms
+          Access: [top-s] 2026-11-19 06:03:43.337 (-5d12h26m43s865ms) duration=+1s418ms
         ]
       REQUEST_DELETE_PACKAGES (allow): 
         null=[
-          Access: [top-s] 2026-11-19 02:39:30.988 (-5d15h41m35s173ms)
+          Access: [top-s] 2026-11-19 02:39:30.988 (-5d15h50m56s214ms)
         ]
       BIND_ACCESSIBILITY_SERVICE (allow): 
         null=[
-          Access: [top-s] 2026-11-24 18:15:04.495 (-6m1s666ms)
-          Access: [fg-s] 2026-11-24 00:14:30.546 (-18h6m35s615ms)
-          Access: [cch-s] 2015-01-01 00:00:04.223 (-4345d18h21m1s938ms)
+          Access: [top-s] 2026-11-24 18:15:04.495 (-15m22s707ms)
+          Access: [fg-s] 2026-11-24 18:25:50.735 (-4m36s467ms)
+          Access: [cch-s] 2015-01-01 00:00:04.223 (-4345d18h30m22s979ms)
         ]
       READ_MEDIA_IMAGES (allow): 
         null=[
-          Access: [fg-s] 2026-11-20 15:27:21.380 (-4d2h53m44s781ms)
+          Access: [fg-s] 2026-11-20 15:27:21.380 (-4d3h3m5s822ms)
         ]
       ACCESS_ACCESSIBILITY (allow): 
         null=[
-          Access: [top-s] 2026-11-19 16:58:59.449 (-5d1h22m6s712ms)
-          Access: [fg-s] 2026-11-19 16:58:50.616 (-5d1h22m15s545ms)
+          Access: [top-s] 2026-11-19 16:58:59.449 (-5d1h31m27s753ms)
+          Access: [fg-s] 2026-11-19 16:58:50.616 (-5d1h31m36s586ms)
         ]
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [top-s]2026-11-20 15:27:21.581 (-4d2h53m44s580ms)
-          Reject: [fg-s]2026-11-20 15:27:21.373 (-4d2h53m44s788ms)
+          Reject: [top-s]2026-11-20 15:27:21.581 (-4d3h3m5s621ms)
+          Reject: [fg-s]2026-11-20 15:27:21.373 (-4d3h3m5s829ms)
         ]
       NO_ISOLATED_STORAGE (deny): 
         null=[
-          Reject: [top-s]2026-11-20 15:27:21.582 (-4d2h53m44s579ms)
-          Reject: [fg-s]2026-11-20 15:27:21.374 (-4d2h53m44s787ms)
+          Reject: [top-s]2026-11-20 15:27:21.582 (-4d3h3m5s620ms)
+          Reject: [fg-s]2026-11-20 15:27:21.374 (-4d3h3m5s828ms)
         ]
   Uid u0a20:
     state=cch
@@ -528,9 +528,9 @@ Current AppOps Service state:
     Package com.jio.bioscopecontentservice:
       START_FOREGROUND (allow): 
         null=[
-          Access: [fgsvc-s] 2026-11-19 03:00:03.018 (-5d15h21m3s143ms) duration=+1h40m7s318ms
-          Access: [bg-s] 2026-11-19 03:00:03.016 (-5d15h21m3s145ms) duration=+2ms
-          Access: [cch-s] 2026-11-19 04:40:14.304 (-5d13h40m51s857ms) duration=+1ms
+          Access: [fgsvc-s] 2026-11-19 03:00:03.018 (-5d15h30m24s184ms) duration=+1h40m7s318ms
+          Access: [bg-s] 2026-11-19 03:00:03.016 (-5d15h30m24s186ms) duration=+2ms
+          Access: [cch-s] 2026-11-19 04:40:14.304 (-5d13h50m12s898ms) duration=+1ms
         ]
   Uid u0a23:
     state=cch
@@ -550,21 +550,21 @@ Current AppOps Service state:
       SYSTEM_ALERT_WINDOW (deny): 
       TAKE_AUDIO_FOCUS (allow): 
         null=[
-          Access: [top-s] 2026-11-19 02:09:31.740 (-5d16h11m34s421ms)
+          Access: [top-s] 2026-11-19 02:09:31.740 (-5d16h20m55s462ms)
         ]
       WAKE_LOCK (allow): 
         null=[
-          Access: [top-s] 2026-11-19 02:09:31.615 (-5d16h11m34s546ms) duration=+5s791ms
-          Access: [fgsvc-s] 2026-11-19 02:09:37.406 (-5d16h11m28s755ms) duration=+29m28s698ms
-          Access: [cch-s] 2026-11-19 02:39:06.104 (-5d15h42m0s57ms) duration=+164ms
+          Access: [top-s] 2026-11-19 02:09:31.615 (-5d16h20m55s587ms) duration=+5s791ms
+          Access: [fgsvc-s] 2026-11-19 02:09:37.406 (-5d16h20m49s796ms) duration=+29m28s698ms
+          Access: [cch-s] 2026-11-19 02:39:06.104 (-5d15h51m21s98ms) duration=+164ms
         ]
       START_FOREGROUND (allow): 
         null=[
-          Access: [top-s] 2026-11-19 02:09:30.761 (-5d16h11m35s400ms) duration=+6s645ms
-          Access: [fgsvc-s] 2026-11-19 02:09:37.406 (-5d16h11m28s755ms) duration=+29m28s698ms
-          Access: [fg-s] 2015-01-01 03:17:47.164 (-4345d15h3m18s997ms) duration=+1s105ms
-          Access: [bg-s] 2015-01-01 03:10:17.583 (-4345d15h10m48s578ms) duration=+1ms
-          Access: [cch-s] 2026-11-19 02:39:06.104 (-5d15h42m0s57ms) duration=+3ms
+          Access: [top-s] 2026-11-19 02:09:30.761 (-5d16h20m56s441ms) duration=+6s645ms
+          Access: [fgsvc-s] 2026-11-19 02:09:37.406 (-5d16h20m49s796ms) duration=+29m28s698ms
+          Access: [fg-s] 2015-01-01 03:17:47.164 (-4345d15h12m40s38ms) duration=+1s105ms
+          Access: [bg-s] 2015-01-01 03:10:17.583 (-4345d15h20m9s619ms) duration=+1ms
+          Access: [cch-s] 2026-11-19 02:39:06.104 (-5d15h51m21s98ms) duration=+3ms
         ]
   Uid u0a26:
     state=cch
@@ -579,16 +579,19 @@ Current AppOps Service state:
       RECORD_AUDIO (allow): 
       GET_USAGE_STATS (default): 
         null=[
-          Reject: [bg-s]2026-11-19 04:28:24.947 (-5d13h52m41s214ms)
+          Reject: [bg-s]2026-11-19 04:28:24.947 (-5d14h2m2s255ms)
         ]
   Uid u0a28:
     state=fg
     capability=---
     appWidgetVisible=false
   Uid u0a29:
-    state=cch
-    capability=---
+    state=fg
+    pendingState=cch
+    capability=LCM
+    pendingCapability=---
     appWidgetVisible=false
+    pendingStateCommitTime=+589ms
     foregroundOps:
       COARSE_LOCATION: WATCHER
     hasForegroundWatchers=true
@@ -597,17 +600,17 @@ Current AppOps Service state:
     Package com.android.app.jio.voiceassist:
       RECORD_AUDIO (allow): 
         null=[
-          Access: [top-up] 2026-11-23 05:46:23.092 (-1d12h34m43s69ms)
-          Access: [top-tp] 2026-11-23 03:45:19.132 (-1d14h35m47s29ms)
-          Access: [top-upd] 2026-11-23 05:46:23.067 (-1d12h34m43s94ms) proxy[uid=10097, pkg=com.stb.smartremote, attributionTag=null]
-          Access: [fgsvc-tp] 2026-11-23 03:10:12.544 (-1d15h10m53s617ms)
-          Access: [fgsvc-up] 2026-11-24 18:09:33.081 (-11m33s80ms)
-          Access: [fg-tp] 2026-11-23 05:30:35.615 (-1d12h50m30s546ms)
-          Access: [fg-up] 2026-11-24 18:16:33.141 (-4m33s20ms)
+          Access: [top-up] 2026-11-23 05:46:23.092 (-1d12h44m4s110ms)
+          Access: [top-tp] 2026-11-23 03:45:19.132 (-1d14h45m8s70ms)
+          Access: [top-upd] 2026-11-23 05:46:23.067 (-1d12h44m4s135ms) proxy[uid=10097, pkg=com.stb.smartremote, attributionTag=null]
+          Access: [fgsvc-tp] 2026-11-23 03:10:12.544 (-1d15h20m14s658ms)
+          Access: [fgsvc-up] 2026-11-24 18:09:33.081 (-20m54s121ms)
+          Access: [fg-tp] 2026-11-23 05:30:35.615 (-1d12h59m51s587ms)
+          Access: [fg-up] 2026-11-24 18:30:20.264 (-6s938ms)
         ]
       TAKE_AUDIO_FOCUS (allow): 
         null=[
-          Access: [top-s] 2026-11-23 05:46:22.530 (-1d12h34m43s631ms)
+          Access: [top-s] 2026-11-23 05:46:22.530 (-1d12h44m4s672ms)
         ]
   Uid u0a30:
     state=cch
@@ -616,11 +619,11 @@ Current AppOps Service state:
     Package com.android.providers.contacts:
       READ_CALL_LOG (allow): 
         null=[
-          Access: [bg-tp] 2015-01-01 00:00:38.580 (-4345d18h20m27s581ms)
+          Access: [bg-tp] 2015-01-01 00:00:38.580 (-4345d18h29m48s622ms)
         ]
       WRITE_CALL_LOG (allow): 
         null=[
-          Access: [bg-tp] 2015-01-01 00:00:38.641 (-4345d18h20m27s520ms)
+          Access: [bg-tp] 2015-01-01 00:00:38.641 (-4345d18h29m48s561ms)
         ]
   Uid u0a31:
     state=cch
@@ -637,26 +640,26 @@ Current AppOps Service state:
     Package com.jio.remote.btserver:
       SYSTEM_ALERT_WINDOW (default): 
         null=[
-          Access: [fgsvc-s] 2026-11-24 00:45:41.992 (-17h35m24s169ms) duration=+5s887ms
-          Reject: [fgsvc-s]2026-11-24 00:45:41.983 (-17h35m24s178ms)
+          Access: [fgsvc-s] 2026-11-24 00:45:41.992 (-17h44m45s210ms) duration=+5s887ms
+          Reject: [fgsvc-s]2026-11-24 00:45:41.983 (-17h44m45s219ms)
         ]
       WAKE_LOCK (allow): 
         null=[
-          Access: [fgsvc-s] 2026-11-24 00:46:39.761 (-17h34m26s400ms)
+          Access: [fgsvc-s] 2026-11-24 00:46:39.761 (-17h43m47s441ms)
         ]
       START_FOREGROUND (allow): 
         null=[
-          Access: [fgsvc-s] 2015-01-01 00:00:17.745 (-4345d18h20m48s416ms) duration=+3h56m11s493ms
-          Access: [bg-s] 2015-01-01 00:00:17.742 (-4345d18h20m48s419ms) duration=+3ms
-          Running start at: +3h56m11s475ms
+          Access: [fgsvc-s] 2015-01-01 00:00:17.745 (-4345d18h30m9s457ms) duration=+4h5m32s540ms
+          Access: [bg-s] 2015-01-01 00:00:17.742 (-4345d18h30m9s460ms) duration=+3ms
+          Running start at: +4h5m32s517ms
         ]
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [bg-s]2026-11-20 18:27:30.581 (-3d23h53m35s580ms)
+          Reject: [bg-s]2026-11-20 18:27:30.581 (-4d0h2m56s621ms)
         ]
       NO_ISOLATED_STORAGE (deny): 
         null=[
-          Reject: [bg-s]2026-11-20 18:27:30.583 (-3d23h53m35s578ms)
+          Reject: [bg-s]2026-11-20 18:27:30.583 (-4d0h2m56s619ms)
         ]
   Uid u0a35:
     state=fgsvc
@@ -668,9 +671,9 @@ Current AppOps Service state:
     Package com.jio.stb.tifextn:
       START_FOREGROUND (allow): 
         null=[
-          Access: [fgsvc-s] 2015-01-01 00:00:17.777 (-4345d18h20m48s384ms) duration=+3h56m11s462ms
-          Access: [fg-s] 2015-01-01 00:00:17.774 (-4345d18h20m48s387ms) duration=+2ms
-          Running start at: +3h56m11s444ms
+          Access: [fgsvc-s] 2015-01-01 00:00:17.777 (-4345d18h30m9s425ms) duration=+4h5m32s509ms
+          Access: [fg-s] 2015-01-01 00:00:17.774 (-4345d18h30m9s428ms) duration=+2ms
+          Running start at: +4h5m32s486ms
         ]
   Uid u0a36:
     state=cch
@@ -689,10 +692,10 @@ Current AppOps Service state:
     Package com.jio.dialserver:
       START_FOREGROUND (allow): 
         null=[
-          Access: [fgsvc-s] 2015-01-01 00:00:16.779 (-4345d18h20m49s382ms) duration=+3h56m12s459ms
-          Access: [bg-s] 2015-01-01 00:00:16.778 (-4345d18h20m49s383ms) duration=+2ms
-          Access: [cch-s] 2015-01-01 00:00:35.077 (-4345d18h20m31s84ms) duration=+1ms
-          Running start at: +3h56m12s441ms
+          Access: [fgsvc-s] 2015-01-01 00:00:16.779 (-4345d18h30m10s423ms) duration=+4h5m33s507ms
+          Access: [bg-s] 2015-01-01 00:00:16.778 (-4345d18h30m10s424ms) duration=+2ms
+          Access: [cch-s] 2015-01-01 00:00:35.077 (-4345d18h29m52s125ms) duration=+1ms
+          Running start at: +4h5m33s483ms
           startNesting=3
         ]
   Uid u0a40:
@@ -703,19 +706,19 @@ Current AppOps Service state:
     Package com.android.providers.calendar:
       READ_CALENDAR (allow): 
         null=[
-          Access: [fg-tp] 2026-11-24 14:26:19.383 (-3h54m46s778ms)
-          Access: [bg-tp] 2026-11-24 14:26:24.316 (-3h54m41s845ms)
+          Access: [fg-tp] 2026-11-24 14:26:19.383 (-4h4m7s819ms)
+          Access: [bg-tp] 2026-11-24 14:26:24.316 (-4h4m2s886ms)
         ]
       WRITE_CALENDAR (allow): 
         null=[
-          Access: [fg-tp] 2026-11-21 10:15:39.383 (-3d8h5m26s778ms)
-          Access: [bg-tp] 2015-01-01 00:00:16.127 (-4345d18h20m50s34ms)
+          Access: [fg-tp] 2026-11-21 10:15:39.383 (-3d8h14m47s819ms)
+          Access: [bg-tp] 2015-01-01 00:00:16.127 (-4345d18h30m11s75ms)
         ]
       WAKE_LOCK (allow): 
         null=[
-          Access: [fg-s] 2026-11-21 10:15:39.347 (-3d8h5m26s814ms) duration=+1ms
-          Access: [bg-s] 2015-01-01 00:00:16.111 (-4345d18h20m50s50ms) duration=+70ms
-          Access: [cch-s] 2026-11-22 00:45:24.670 (-2d17h35m41s491ms) duration=+3ms
+          Access: [fg-s] 2026-11-21 10:15:39.347 (-3d8h14m47s855ms) duration=+1ms
+          Access: [bg-s] 2015-01-01 00:00:16.111 (-4345d18h30m11s91ms) duration=+70ms
+          Access: [cch-s] 2026-11-22 00:45:24.670 (-2d17h45m2s532ms) duration=+3ms
         ]
   Uid u0a42:
     state=cch
@@ -727,7 +730,7 @@ Current AppOps Service state:
     Package com.android.talkback:
       BIND_ACCESSIBILITY_SERVICE (allow): 
         null=[
-          Access: [cch-s] 2026-11-24 18:15:04.488 (-6m1s673ms)
+          Access: [cch-s] 2026-11-24 18:25:50.665 (-4m36s537ms)
         ]
   Uid u0a45:
     state=cch
@@ -771,22 +774,22 @@ Current AppOps Service state:
     Package com.android.deskclock:
       WAKE_LOCK (allow): 
         null=[
-          Access: [bg-s] 2026-11-24 14:26:19.435 (-3h54m46s726ms) duration=+20ms
-          Access: [cch-s] 2026-11-21 10:13:33.379 (-3d8h7m32s782ms) duration=+8ms
+          Access: [bg-s] 2026-11-24 14:26:19.435 (-4h4m7s767ms) duration=+20ms
+          Access: [cch-s] 2026-11-21 10:13:33.379 (-3d8h16m53s823ms) duration=+8ms
         ]
       RUN_IN_BACKGROUND (allow): 
         null=[
-          Access: [top-s] 2026-11-20 15:06:58.526 (-4d3h14m7s635ms)
-          Access: [bg-s] 2026-11-24 14:26:19.459 (-3h54m46s702ms)
-          Access: [cch-s] 2026-11-24 14:26:19.300 (-3h54m46s861ms)
+          Access: [top-s] 2026-11-20 15:06:58.526 (-4d3h23m28s676ms)
+          Access: [bg-s] 2026-11-24 14:26:19.459 (-4h4m7s743ms)
+          Access: [cch-s] 2026-11-24 14:26:19.300 (-4h4m7s902ms)
         ]
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [top-s]2026-11-24 02:32:52.774 (-15h48m13s387ms)
+          Reject: [top-s]2026-11-24 02:32:52.774 (-15h57m34s428ms)
         ]
       NO_ISOLATED_STORAGE (deny): 
         null=[
-          Reject: [top-s]2026-11-24 02:32:52.775 (-15h48m13s386ms)
+          Reject: [top-s]2026-11-24 02:32:52.775 (-15h57m34s427ms)
         ]
   Uid u0a62:
     state=cch
@@ -802,21 +805,21 @@ Current AppOps Service state:
     Package com.android.gallery3d:
       TOAST_WINDOW (allow): 
         null=[
-          Access: [top-s] 2026-11-19 03:42:40.612 (-5d14h38m25s549ms) duration=+1s262ms
-          Access: [bg-s] 2026-11-19 03:42:41.875 (-5d14h38m24s286ms) duration=+3ms
-          Access: [cch-s] 2026-11-19 03:42:41.878 (-5d14h38m24s283ms) duration=+253ms
+          Access: [top-s] 2026-11-19 03:42:40.612 (-5d14h47m46s590ms) duration=+1s262ms
+          Access: [bg-s] 2026-11-19 03:42:41.875 (-5d14h47m45s327ms) duration=+3ms
+          Access: [cch-s] 2026-11-19 03:42:41.878 (-5d14h47m45s324ms) duration=+253ms
         ]
       READ_EXTERNAL_STORAGE (allow): 
         null=[
-          Access: [top-s] 2026-11-19 03:42:40.471 (-5d14h38m25s690ms)
+          Access: [top-s] 2026-11-19 03:42:40.471 (-5d14h47m46s731ms)
         ]
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [top-s]2026-11-19 03:42:40.463 (-5d14h38m25s698ms)
+          Reject: [top-s]2026-11-19 03:42:40.463 (-5d14h47m46s739ms)
         ]
       NO_ISOLATED_STORAGE (deny): 
         null=[
-          Reject: [top-s]2026-11-19 03:42:40.465 (-5d14h38m25s696ms)
+          Reject: [top-s]2026-11-19 03:42:40.465 (-5d14h47m46s737ms)
         ]
   Uid u0a63:
     state=cch
@@ -841,19 +844,19 @@ Current AppOps Service state:
     Package com.android.systemui:
       SYSTEM_ALERT_WINDOW (default): 
         null=[
-          Access: [pers-s] 2026-11-19 02:59:55.859 (-5d15h21m10s302ms) duration=+12s445ms
+          Access: [pers-s] 2026-11-19 02:59:55.859 (-5d15h30m31s343ms) duration=+12s445ms
         ]
       TOAST_WINDOW (allow): 
         null=[
-          Access: [pers-s] 2026-11-24 18:16:58.509 (-4m7s652ms) duration=+2s289ms
+          Access: [pers-s] 2026-11-24 18:16:58.509 (-13m28s693ms) duration=+2s289ms
         ]
       READ_MEDIA_IMAGES (allow): 
         null=[
-          Access: [pers-s] 2015-01-01 00:00:05.176 (-4345d18h21m0s985ms)
+          Access: [pers-s] 2015-01-01 00:00:05.176 (-4345d18h30m22s26ms)
         ]
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [pers-s]2015-01-01 00:00:05.176 (-4345d18h21m0s985ms)
+          Reject: [pers-s]2015-01-01 00:00:05.176 (-4345d18h30m22s26ms)
         ]
   Uid u0a66:
     state=cch
@@ -867,15 +870,15 @@ Current AppOps Service state:
     Package com.android.providers.media.module:
       READ_EXTERNAL_STORAGE (allow): 
         null=[
-          Access: [pers-s] 2015-01-01 00:00:25.971 (-4345d18h20m40s190ms)
+          Access: [pers-s] 2015-01-01 00:00:25.971 (-4345d18h30m1s231ms)
         ]
       WRITE_EXTERNAL_STORAGE (allow): 
         null=[
-          Access: [pers-s] 2015-01-01 00:00:24.113 (-4345d18h20m42s48ms)
+          Access: [pers-s] 2015-01-01 00:00:24.113 (-4345d18h30m3s89ms)
         ]
       ACCESS_MEDIA_LOCATION (allow): 
         null=[
-          Access: [pers-tp] 2026-11-22 03:13:56.967 (-2d15h7m9s194ms)
+          Access: [pers-tp] 2026-11-22 03:13:56.967 (-2d15h16m30s235ms)
         ]
   Uid u0a70:
     state=fg
@@ -895,33 +898,33 @@ Current AppOps Service state:
     Package com.jio.mymusic.app:
       WAKE_LOCK (allow): 
         null=[
-          Access: [top-s] 2026-11-20 14:15:16.366 (-4d4h5m49s795ms) duration=+4h11m33s547ms
-          Access: [fgsvc-s] 2026-11-19 04:17:07.924 (-5d14h3m58s237ms) duration=+24m34s85ms
+          Access: [top-s] 2026-11-20 14:15:16.366 (-4d4h15m10s836ms) duration=+4h11m33s547ms
+          Access: [fgsvc-s] 2026-11-19 04:17:07.924 (-5d14h13m19s278ms) duration=+24m34s85ms
         ]
       TOAST_WINDOW (allow): 
         null=[
-          Access: [fgsvc-s] 2026-11-20 15:05:40.040 (-4d3h15m26s121ms) duration=+4s239ms
+          Access: [fgsvc-s] 2026-11-20 15:05:40.040 (-4d3h24m47s162ms) duration=+4s239ms
         ]
       READ_EXTERNAL_STORAGE (allow): 
         null=[
-          Access: [top-s] 2026-11-20 14:15:12.835 (-4d4h5m53s326ms)
+          Access: [top-s] 2026-11-20 14:15:12.835 (-4d4h15m14s367ms)
         ]
       WRITE_EXTERNAL_STORAGE (allow): 
         null=[
-          Access: [top-s] 2026-11-20 14:15:12.836 (-4d4h5m53s325ms)
-          Access: [fg-s] 2026-11-20 21:31:02.328 (-3d20h50m3s833ms)
+          Access: [top-s] 2026-11-20 14:15:12.836 (-4d4h15m14s366ms)
+          Access: [fg-s] 2026-11-20 21:31:02.328 (-3d20h59m24s874ms)
         ]
       START_FOREGROUND (allow): 
         null=[
-          Access: [top-s] 2026-11-20 14:15:16.271 (-4d4h5m49s890ms) duration=+4h11m33s642ms
-          Access: [fgsvc-s] 2026-11-23 05:46:47.904 (-1d12h34m18s257ms) duration=+18h28m41s351ms
-          Access: [fg-s] 2026-11-23 05:46:45.813 (-1d12h34m20s348ms) duration=+2s91ms
-          Access: [bg-s] 2026-11-19 23:07:06.935 (-4d19h13m59s226ms) duration=+2ms
-          Access: [cch-s] 2026-11-22 13:31:33.259 (-2d4h49m32s902ms) duration=+2ms
+          Access: [top-s] 2026-11-20 14:15:16.271 (-4d4h15m10s931ms) duration=+4h11m33s642ms
+          Access: [fgsvc-s] 2026-11-23 05:46:47.904 (-1d12h43m39s298ms) duration=+18h28m41s351ms
+          Access: [fg-s] 2026-11-23 05:46:45.813 (-1d12h43m41s389ms) duration=+2s91ms
+          Access: [bg-s] 2026-11-19 23:07:06.935 (-4d19h23m20s267ms) duration=+2ms
+          Access: [cch-s] 2026-11-22 13:31:33.259 (-2d4h58m53s943ms) duration=+2ms
         ]
       ACCESS_MEDIA_LOCATION (allow): 
         null=[
-          Access: [top-tpd] 2026-11-20 14:15:12.846 (-4d4h5m53s315ms) proxy[uid=10067, pkg=com.android.providers.media.module, attributionTag=null]
+          Access: [top-tpd] 2026-11-20 14:15:12.846 (-4d4h15m14s356ms) proxy[uid=10067, pkg=com.android.providers.media.module, attributionTag=null]
         ]
   Uid u0a72:
     state=fgsvc
@@ -931,22 +934,22 @@ Current AppOps Service state:
       COARSE_LOCATION (allow): 
       FINE_LOCATION (allow / switch COARSE_LOCATION=allow): 
         null=[
-          Access: [fgsvc-s] 2026-11-24 18:20:59.928 (-6s233ms)
+          Access: [fgsvc-s] 2026-11-24 18:30:24.323 (-2s879ms)
         ]
       WIFI_SCAN (allow / switch COARSE_LOCATION=allow): 
         null=[
-          Access: [fgsvc-s] 2026-11-24 18:20:59.928 (-6s233ms)
+          Access: [fgsvc-s] 2026-11-24 18:30:24.323 (-2s879ms)
         ]
       SYSTEM_ALERT_WINDOW (allow): 
       GET_USAGE_STATS (allow): 
       START_FOREGROUND (allow): 
         null=[
-          Access: [top-s] 2026-11-19 02:46:08.290 (-5d15h34m57s871ms) duration=+12s277ms
-          Access: [fgsvc-s] 2015-01-01 00:00:16.482 (-4345d18h20m49s679ms) duration=+3h56m12s762ms
-          Access: [fg-s] 2015-01-01 00:00:16.480 (-4345d18h20m49s681ms) duration=+2ms
-          Access: [bg-s] 2015-01-01 03:10:13.764 (-4345d15h10m52s397ms) duration=+7ms
-          Access: [cch-s] 2026-11-19 02:27:18.639 (-5d15h53m47s522ms) duration=+1s106ms
-          Running start at: +3h56m12s738ms
+          Access: [top-s] 2026-11-19 02:46:08.290 (-5d15h44m18s912ms) duration=+12s277ms
+          Access: [fgsvc-s] 2015-01-01 00:00:16.482 (-4345d18h30m10s720ms) duration=+4h5m33s813ms
+          Access: [fg-s] 2015-01-01 00:00:16.480 (-4345d18h30m10s722ms) duration=+2ms
+          Access: [bg-s] 2015-01-01 03:10:13.764 (-4345d15h20m13s438ms) duration=+7ms
+          Access: [cch-s] 2026-11-19 02:27:18.639 (-5d16h3m8s563ms) duration=+1s106ms
+          Running start at: +4h5m33s780ms
         ]
   Uid u0a73:
     state=cch
@@ -994,25 +997,25 @@ Current AppOps Service state:
     Package com.jio.web:
       RECORD_AUDIO (allow): 
         null=[
-          Access: [top-upd] 2026-11-23 06:38:35.743 (-1d11h42m30s418ms) proxy[uid=10029, pkg=com.android.app.jio.voiceassist, attributionTag=null]
+          Access: [top-upd] 2026-11-23 06:38:35.743 (-1d11h51m51s459ms) proxy[uid=10029, pkg=com.android.app.jio.voiceassist, attributionTag=null]
         ]
       TAKE_AUDIO_FOCUS (allow): 
         null=[
-          Access: [top-s] 2026-11-23 06:38:35.584 (-1d11h42m30s577ms)
+          Access: [top-s] 2026-11-23 06:38:35.584 (-1d11h51m51s618ms)
         ]
       WAKE_LOCK (allow): 
         null=[
-          Access: [top-s] 2026-11-20 15:22:49.612 (-4d2h58m16s549ms) duration=+14ms
-          Access: [fg-s] 2026-11-23 05:34:14.701 (-1d12h46m51s460ms) duration=+1ms
-          Access: [bg-s] 2026-11-23 21:18:38.225 (-21h2m27s936ms) duration=+2ms
+          Access: [top-s] 2026-11-20 15:22:49.612 (-4d3h7m37s590ms) duration=+14ms
+          Access: [fg-s] 2026-11-23 05:34:14.701 (-1d12h56m12s501ms) duration=+1ms
+          Access: [bg-s] 2026-11-23 21:18:38.225 (-21h11m48s977ms) duration=+2ms
         ]
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [top-s]2026-11-23 06:38:21.529 (-1d11h42m44s632ms)
+          Reject: [top-s]2026-11-23 06:38:21.529 (-1d11h52m5s673ms)
         ]
       NO_ISOLATED_STORAGE (deny): 
         null=[
-          Reject: [top-s]2026-11-23 06:38:21.530 (-1d11h42m44s631ms)
+          Reject: [top-s]2026-11-23 06:38:21.530 (-1d11h52m5s672ms)
         ]
   Uid u0a80:
     state=cch
@@ -1021,8 +1024,8 @@ Current AppOps Service state:
     Package com.svox.pico:
       START_FOREGROUND (allow): 
         null=[
-          Access: [fgsvc-s] 2015-01-01 00:00:09.796 (-4345d18h20m56s365ms) duration=+268ms
-          Access: [cch-s] 2015-01-01 00:00:09.602 (-4345d18h20m56s559ms) duration=+193ms
+          Access: [fgsvc-s] 2015-01-01 00:00:09.796 (-4345d18h30m17s406ms) duration=+268ms
+          Access: [cch-s] 2015-01-01 00:00:09.602 (-4345d18h30m17s600ms) duration=+193ms
         ]
   Uid u0a81:
     state=cch
@@ -1035,15 +1038,15 @@ Current AppOps Service state:
     Package com.google.android.apps.mediashell:
       TAKE_AUDIO_FOCUS (allow): 
         null=[
-          Access: [top-s] 2026-11-23 19:28:10.011 (-22h52m56s150ms)
+          Access: [top-s] 2026-11-23 19:28:10.011 (-23h2m17s191ms)
         ]
       START_FOREGROUND (allow): 
         null=[
-          Access: [top-s] 2026-11-23 19:28:53.769 (-22h52m12s392ms) duration=+1ms
-          Access: [fgsvc-s] 2026-11-24 02:19:23.299 (-16h1m42s862ms) duration=+55m46s295ms
-          Access: [fg-s] 2026-11-23 16:17:19.188 (-1d2h3m46s973ms) duration=+20ms
-          Access: [bg-s] 2026-11-24 02:19:23.297 (-16h1m42s864ms) duration=+1ms
-          Access: [cch-s] 2026-11-24 03:15:09.593 (-15h5m56s568ms) duration=+4ms
+          Access: [top-s] 2026-11-23 19:28:53.769 (-23h1m33s433ms) duration=+1ms
+          Access: [fgsvc-s] 2026-11-24 02:19:23.299 (-16h11m3s903ms) duration=+55m46s295ms
+          Access: [fg-s] 2026-11-23 16:17:19.188 (-1d2h13m8s14ms) duration=+20ms
+          Access: [bg-s] 2026-11-24 02:19:23.297 (-16h11m3s905ms) duration=+1ms
+          Access: [cch-s] 2026-11-24 03:15:09.593 (-15h15m17s609ms) duration=+4ms
         ]
   Uid u0a82:
     state=cch
@@ -1057,8 +1060,8 @@ Current AppOps Service state:
       RUN_ANY_IN_BACKGROUND (allow): 
       START_FOREGROUND (allow): 
         null=[
-          Access: [top-s] 2015-01-01 00:51:47.318 (-4345d17h29m18s843ms) duration=+5m35s324ms
-          Access: [fgsvc-s] 2015-01-01 00:57:22.641 (-4345d17h23m43s520ms) duration=+1h42m29s185ms
+          Access: [top-s] 2015-01-01 00:51:47.318 (-4345d17h38m39s884ms) duration=+5m35s324ms
+          Access: [fgsvc-s] 2015-01-01 00:57:22.641 (-4345d17h33m4s561ms) duration=+1h42m29s185ms
         ]
   Uid u0a83:
     state=cch
@@ -1072,25 +1075,25 @@ Current AppOps Service state:
     Package com.gxnet.castle.indiatv:
       SYSTEM_ALERT_WINDOW (default): 
         null=[
-          Reject: [top-s]2026-11-23 15:40:26.147 (-1d2h40m40s14ms)
-          Reject: [cch-s]2026-11-19 02:53:27.394 (-5d15h27m38s767ms)
+          Reject: [top-s]2026-11-23 15:40:26.147 (-1d2h50m1s55ms)
+          Reject: [cch-s]2026-11-19 02:53:27.394 (-5d15h36m59s808ms)
         ]
       READ_CLIPBOARD (allow): 
         null=[
-          Access: [top-s] 2026-11-23 20:33:58.896 (-21h47m7s265ms)
+          Access: [top-s] 2026-11-23 20:33:58.896 (-21h56m28s306ms)
         ]
       TAKE_AUDIO_FOCUS (allow): 
         null=[
-          Access: [top-s] 2026-11-24 02:28:23.762 (-15h52m42s399ms)
+          Access: [top-s] 2026-11-24 02:28:23.762 (-16h2m3s440ms)
         ]
       WAKE_LOCK (allow): 
         null=[
-          Access: [top-s] 2026-11-24 02:27:15.767 (-15h53m50s394ms) duration=+10ms
-          Access: [bg-s] 2026-11-23 13:00:23.321 (-1d5h20m42s840ms) duration=+3ms
+          Access: [top-s] 2026-11-24 02:27:15.767 (-16h3m11s435ms) duration=+10ms
+          Access: [bg-s] 2026-11-23 13:00:23.321 (-1d5h30m3s881ms) duration=+3ms
         ]
       TOAST_WINDOW (allow): 
         null=[
-          Access: [top-s] 2015-01-01 02:32:39.522 (-4345d15h48m26s639ms) duration=+2s274ms
+          Access: [top-s] 2015-01-01 02:32:39.522 (-4345d15h57m47s680ms) duration=+2s274ms
         ]
   Uid u0a84:
     state=cch
@@ -1100,52 +1103,52 @@ Current AppOps Service state:
     Package dev.dworks.apps.anexplorer.pro:
       READ_EXTERNAL_STORAGE (allow): 
         null=[
-          Access: [top-s] 2026-11-23 06:45:29.754 (-1d11h35m36s407ms)
-          Access: [bg-s] 2015-01-01 00:00:24.954 (-4345d18h20m41s207ms)
-          Access: [cch-s] 2026-11-24 02:19:23.256 (-16h1m42s905ms)
+          Access: [top-s] 2026-11-23 06:45:29.754 (-1d11h44m57s448ms)
+          Access: [bg-s] 2015-01-01 00:00:24.954 (-4345d18h30m2s248ms)
+          Access: [cch-s] 2026-11-24 02:19:23.256 (-16h11m3s946ms)
         ]
       WRITE_EXTERNAL_STORAGE (allow): 
         null=[
-          Access: [top-s] 2026-11-23 06:39:17.934 (-1d11h41m48s227ms)
+          Access: [top-s] 2026-11-23 06:39:17.934 (-1d11h51m9s268ms)
         ]
       REQUEST_INSTALL_PACKAGES (allow): 
       READ_MEDIA_AUDIO (allow): 
         null=[
-          Access: [top-s] 2026-11-23 06:39:13.420 (-1d11h41m52s741ms)
-          Access: [bg-s] 2015-01-01 00:00:24.884 (-4345d18h20m41s277ms)
-          Access: [cch-s] 2026-11-24 02:19:23.207 (-16h1m42s954ms)
+          Access: [top-s] 2026-11-23 06:39:13.420 (-1d11h51m13s782ms)
+          Access: [bg-s] 2015-01-01 00:00:24.884 (-4345d18h30m2s318ms)
+          Access: [cch-s] 2026-11-24 02:19:23.207 (-16h11m3s995ms)
         ]
       READ_MEDIA_VIDEO (allow): 
         null=[
-          Access: [top-s] 2026-11-23 06:45:29.737 (-1d11h35m36s424ms)
-          Access: [bg-s] 2015-01-01 00:00:24.867 (-4345d18h20m41s294ms)
-          Access: [cch-s] 2026-11-24 02:19:23.186 (-16h1m42s975ms)
+          Access: [top-s] 2026-11-23 06:45:29.737 (-1d11h44m57s465ms)
+          Access: [bg-s] 2015-01-01 00:00:24.867 (-4345d18h30m2s335ms)
+          Access: [cch-s] 2026-11-24 02:19:23.186 (-16h11m4s16ms)
         ]
       WRITE_MEDIA_VIDEO (deny): 
         null=[
-          Reject: [top-s]2026-11-21 18:32:10.041 (-2d23h48m56s120ms)
+          Reject: [top-s]2026-11-21 18:32:10.041 (-2d23h58m17s161ms)
         ]
       READ_MEDIA_IMAGES (allow): 
         null=[
-          Access: [top-s] 2026-11-23 06:45:29.755 (-1d11h35m36s406ms)
-          Access: [bg-s] 2015-01-01 00:00:24.841 (-4345d18h20m41s320ms)
-          Access: [cch-s] 2026-11-24 02:19:23.154 (-16h1m43s7ms)
+          Access: [top-s] 2026-11-23 06:45:29.755 (-1d11h44m57s447ms)
+          Access: [bg-s] 2015-01-01 00:00:24.841 (-4345d18h30m2s361ms)
+          Access: [cch-s] 2026-11-24 02:19:23.154 (-16h11m4s48ms)
         ]
       ACCESS_MEDIA_LOCATION (allow): 
         null=[
-          Access: [top-tpd] 2026-11-21 16:50:21.514 (-3d1h30m44s647ms) proxy[uid=10067, pkg=com.android.providers.media.module, attributionTag=null]
+          Access: [top-tpd] 2026-11-21 16:50:21.514 (-3d1h40m5s688ms) proxy[uid=10067, pkg=com.android.providers.media.module, attributionTag=null]
         ]
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [top-s]2026-11-23 06:45:29.753 (-1d11h35m36s408ms)
-          Reject: [bg-s]2015-01-01 00:00:24.953 (-4345d18h20m41s208ms)
-          Reject: [cch-s]2026-11-24 02:19:23.253 (-16h1m42s908ms)
+          Reject: [top-s]2026-11-23 06:45:29.753 (-1d11h44m57s449ms)
+          Reject: [bg-s]2015-01-01 00:00:24.953 (-4345d18h30m2s249ms)
+          Reject: [cch-s]2026-11-24 02:19:23.253 (-16h11m3s949ms)
         ]
       NO_ISOLATED_STORAGE (deny): 
         null=[
-          Reject: [top-s]2026-11-23 06:45:29.753 (-1d11h35m36s408ms)
-          Reject: [bg-s]2015-01-01 00:00:24.954 (-4345d18h20m41s207ms)
-          Reject: [cch-s]2026-11-24 02:19:23.254 (-16h1m42s907ms)
+          Reject: [top-s]2026-11-23 06:45:29.753 (-1d11h44m57s449ms)
+          Reject: [bg-s]2015-01-01 00:00:24.954 (-4345d18h30m2s248ms)
+          Reject: [cch-s]2026-11-24 02:19:23.254 (-16h11m3s948ms)
         ]
   Uid u0a85:
     state=fgsvc
@@ -1155,42 +1158,42 @@ Current AppOps Service state:
     Package com.yablio.sendfilestotv:
       TOAST_WINDOW (allow): 
         null=[
-          Access: [top-s] 2026-11-21 16:48:44.074 (-3d1h32m22s87ms) duration=+936ms
-          Access: [bg-s] 2026-11-21 16:48:45.010 (-3d1h32m21s151ms) duration=+2s571ms
-          Access: [cch-s] 2026-11-21 16:48:47.581 (-3d1h32m18s580ms) duration=+276ms
+          Access: [top-s] 2026-11-21 16:48:44.074 (-3d1h41m43s128ms) duration=+936ms
+          Access: [bg-s] 2026-11-21 16:48:45.010 (-3d1h41m42s192ms) duration=+2s571ms
+          Access: [cch-s] 2026-11-21 16:48:47.581 (-3d1h41m39s621ms) duration=+276ms
         ]
       WRITE_EXTERNAL_STORAGE (allow): 
         null=[
-          Access: [top-s] 2015-01-01 01:31:33.743 (-4345d16h49m32s418ms)
-          Access: [bg-s] 2026-11-20 18:27:37.399 (-3d23h53m28s762ms)
+          Access: [top-s] 2015-01-01 01:31:33.743 (-4345d16h58m53s459ms)
+          Access: [bg-s] 2026-11-20 18:27:37.399 (-4d0h2m49s803ms)
         ]
       START_FOREGROUND (allow): 
         null=[
-          Access: [top-s] 2026-11-21 16:48:39.216 (-3d1h32m26s945ms) duration=+5s794ms
-          Access: [fgsvc-s] 2015-01-01 00:00:22.335 (-4345d18h20m43s826ms) duration=+3h56m6s921ms
-          Access: [bg-s] 2015-01-01 00:00:22.334 (-4345d18h20m43s827ms) duration=+1ms
-          Access: [cch-s] 2026-11-21 16:48:47.582 (-3d1h32m18s579ms) duration=+7h55m44s573ms
-          Running start at: +3h56m6s885ms
+          Access: [top-s] 2026-11-21 16:48:39.216 (-3d1h41m47s986ms) duration=+5s794ms
+          Access: [fgsvc-s] 2015-01-01 00:00:22.335 (-4345d18h30m4s867ms) duration=+4h5m27s969ms
+          Access: [bg-s] 2015-01-01 00:00:22.334 (-4345d18h30m4s868ms) duration=+1ms
+          Access: [cch-s] 2026-11-21 16:48:47.582 (-3d1h41m39s620ms) duration=+7h55m44s573ms
+          Running start at: +4h5m27s927ms
         ]
       WRITE_MEDIA_AUDIO (deny): 
         null=[
-          Reject: [top-s]2015-01-01 01:31:33.769 (-4345d16h49m32s392ms)
+          Reject: [top-s]2015-01-01 01:31:33.769 (-4345d16h58m53s433ms)
         ]
       WRITE_MEDIA_VIDEO (deny): 
         null=[
-          Reject: [top-s]2015-01-01 01:31:33.770 (-4345d16h49m32s391ms)
+          Reject: [top-s]2015-01-01 01:31:33.770 (-4345d16h58m53s432ms)
         ]
       WRITE_MEDIA_IMAGES (deny): 
         null=[
-          Reject: [top-s]2015-01-01 01:31:33.771 (-4345d16h49m32s390ms)
+          Reject: [top-s]2015-01-01 01:31:33.771 (-4345d16h58m53s431ms)
         ]
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [top-s]2015-01-01 01:31:33.755 (-4345d16h49m32s406ms)
+          Reject: [top-s]2015-01-01 01:31:33.755 (-4345d16h58m53s447ms)
         ]
       NO_ISOLATED_STORAGE (deny): 
         null=[
-          Reject: [top-s]2015-01-01 01:31:33.756 (-4345d16h49m32s405ms)
+          Reject: [top-s]2015-01-01 01:31:33.756 (-4345d16h58m53s446ms)
         ]
   Uid u0a86:
     state=cch
@@ -1200,27 +1203,27 @@ Current AppOps Service state:
     Package org.videolan.vlc:
       TAKE_AUDIO_FOCUS (allow): 
         null=[
-          Access: [top-s] 2026-11-24 02:38:25.887 (-15h42m40s274ms)
+          Access: [top-s] 2026-11-24 02:38:25.887 (-15h52m1s315ms)
         ]
       WAKE_LOCK (allow): 
         null=[
-          Access: [top-s] 2026-11-24 02:38:25.896 (-15h42m40s265ms) duration=+9s335ms
-          Access: [fgsvc-s] 2015-01-01 00:00:12.063 (-4345d18h20m54s98ms) duration=+3s89ms
-          Access: [bg-s] 2015-01-01 00:00:11.876 (-4345d18h20m54s285ms) duration=+186ms
-          Access: [cch-s] 2026-11-24 02:38:35.231 (-15h42m30s930ms) duration=+29ms
+          Access: [top-s] 2026-11-24 02:38:25.896 (-15h52m1s306ms) duration=+9s335ms
+          Access: [fgsvc-s] 2015-01-01 00:00:12.063 (-4345d18h30m15s139ms) duration=+3s89ms
+          Access: [bg-s] 2015-01-01 00:00:11.876 (-4345d18h30m15s326ms) duration=+186ms
+          Access: [cch-s] 2026-11-24 02:38:35.231 (-15h51m51s971ms) duration=+29ms
         ]
       START_FOREGROUND (allow): 
         null=[
-          Access: [top-s] 2026-11-24 02:30:55.639 (-15h50m10s522ms) duration=+3s972ms
-          Access: [fgsvc-s] 2015-01-01 00:00:12.061 (-4345d18h20m54s100ms) duration=+3s92ms
-          Access: [fg-s] 2026-11-21 20:33:37.549 (-2d21h47m28s612ms) duration=+1s49ms
-          Access: [bg-s] 2015-01-01 00:00:09.130 (-4345d18h20m57s31ms) duration=+1ms
-          Access: [cch-s] 2026-11-23 17:52:16.784 (-1d0h28m49s377ms) duration=+1ms
+          Access: [top-s] 2026-11-24 02:30:55.639 (-15h59m31s563ms) duration=+3s972ms
+          Access: [fgsvc-s] 2015-01-01 00:00:12.061 (-4345d18h30m15s141ms) duration=+3s92ms
+          Access: [fg-s] 2026-11-21 20:33:37.549 (-2d21h56m49s653ms) duration=+1s49ms
+          Access: [bg-s] 2015-01-01 00:00:09.130 (-4345d18h30m18s72ms) duration=+1ms
+          Access: [cch-s] 2026-11-23 17:52:16.784 (-1d0h38m10s418ms) duration=+1ms
         ]
       MANAGE_EXTERNAL_STORAGE (allow): 
         null=[
-          Access: [top-s] 2015-01-01 01:38:43.187 (-4345d16h42m22s974ms)
-          Access: [fgsvc-s] 2015-01-01 00:00:09.581 (-4345d18h20m56s580ms)
+          Access: [top-s] 2015-01-01 01:38:43.187 (-4345d16h51m44s15ms)
+          Access: [fgsvc-s] 2015-01-01 00:00:09.581 (-4345d18h30m17s621ms)
         ]
   Uid u0a87:
     state=cch
@@ -1237,31 +1240,31 @@ Current AppOps Service state:
       SYSTEM_ALERT_WINDOW (allow): 
       WRITE_CLIPBOARD (allow): 
         null=[
-          Access: [top-s] 2015-01-01 02:21:07.532 (-4345d15h59m58s629ms)
+          Access: [top-s] 2015-01-01 02:21:07.532 (-4345d16h9m19s670ms)
         ]
       PROJECT_MEDIA (ignore): 
         null=[
-          Reject: [top-s]2026-11-19 02:59:55.798 (-5d15h21m10s363ms)
+          Reject: [top-s]2026-11-19 02:59:55.798 (-5d15h30m31s404ms)
         ]
       BIND_ACCESSIBILITY_SERVICE (allow): 
         null=[
-          Access: [top-s] 2015-01-01 03:10:08.158 (-4345d15h10m58s3ms)
-          Access: [fgsvc-s] 2026-11-19 04:41:35.880 (-5d13h39m30s281ms)
-          Access: [fg-s] 2026-11-19 06:34:07.228 (-5d11h46m58s933ms)
-          Access: [bg-s] 2026-11-20 01:35:09.021 (-4d16h45m57s140ms)
-          Access: [cch-s] 2026-11-24 18:15:04.492 (-6m1s669ms)
+          Access: [top-s] 2015-01-01 03:10:08.158 (-4345d15h20m19s44ms)
+          Access: [fgsvc-s] 2026-11-19 04:41:35.880 (-5d13h48m51s322ms)
+          Access: [fg-s] 2026-11-19 06:34:07.228 (-5d11h56m19s974ms)
+          Access: [bg-s] 2026-11-20 01:35:09.021 (-4d16h55m18s181ms)
+          Access: [cch-s] 2026-11-24 18:25:50.699 (-4m36s503ms)
         ]
       START_FOREGROUND (allow): 
         null=[
-          Access: [top-s] 2026-11-19 03:00:13.884 (-5d15h20m52s277ms) duration=+22s538ms
-          Access: [fgsvc-s] 2026-11-19 03:00:36.422 (-5d15h20m29s739ms) duration=+1h41m5s588ms
-          Access: [fg-s] 2026-11-19 02:59:53.121 (-5d15h21m13s40ms) duration=+2ms
-          Access: [bg-s] 2015-01-01 02:20:20.303 (-4345d16h0m45s858ms) duration=+604ms
-          Access: [cch-s] 2015-01-01 02:28:51.507 (-4345d15h52m14s654ms) duration=+26s842ms
+          Access: [top-s] 2026-11-19 03:00:13.884 (-5d15h30m13s318ms) duration=+22s538ms
+          Access: [fgsvc-s] 2026-11-19 03:00:36.422 (-5d15h29m50s780ms) duration=+1h41m5s588ms
+          Access: [fg-s] 2026-11-19 02:59:53.121 (-5d15h30m34s81ms) duration=+2ms
+          Access: [bg-s] 2015-01-01 02:20:20.303 (-4345d16h10m6s899ms) duration=+604ms
+          Access: [cch-s] 2015-01-01 02:28:51.507 (-4345d16h1m35s695ms) duration=+26s842ms
         ]
       READ_DEVICE_IDENTIFIERS (deny): 
         null=[
-          Reject: [top-s]2026-11-19 03:00:14.743 (-5d15h20m51s418ms)
+          Reject: [top-s]2026-11-19 03:00:14.743 (-5d15h30m12s459ms)
         ]
   Uid u0a89:
     state=cch
@@ -1276,11 +1279,11 @@ Current AppOps Service state:
     Package com.jio.media.jiotvplus:
       TAKE_AUDIO_FOCUS (allow): 
         null=[
-          Access: [top-s] 2026-11-20 02:08:52.083 (-4d16h12m14s78ms)
+          Access: [top-s] 2026-11-20 02:08:52.083 (-4d16h21m35s119ms)
         ]
       TOAST_WINDOW (allow): 
         null=[
-          Access: [top-s] 2026-11-19 22:14:04.475 (-4d20h7m1s686ms) duration=+2s283ms
+          Access: [top-s] 2026-11-19 22:14:04.475 (-4d20h16m22s727ms) duration=+2s283ms
         ]
   Uid u0a91:
     state=cch
@@ -1290,16 +1293,16 @@ Current AppOps Service state:
     Package in.startv.hotstar:
       RECORD_AUDIO (allow): 
         null=[
-          Access: [top-tpd] 2026-11-23 04:13:01.805 (-1d14h8m4s356ms) proxy[uid=10029, pkg=com.android.app.jio.voiceassist, attributionTag=null]
-          Access: [top-upd] 2026-11-24 02:35:55.912 (-15h45m10s249ms) proxy[uid=10097, pkg=com.stb.smartremote, attributionTag=null]
+          Access: [top-tpd] 2026-11-23 04:13:01.805 (-1d14h17m25s397ms) proxy[uid=10029, pkg=com.android.app.jio.voiceassist, attributionTag=null]
+          Access: [top-upd] 2026-11-24 02:35:55.912 (-15h54m31s290ms) proxy[uid=10097, pkg=com.stb.smartremote, attributionTag=null]
         ]
       TAKE_AUDIO_FOCUS (allow): 
         null=[
-          Access: [top-s] 2026-11-24 02:35:55.874 (-15h45m10s287ms)
+          Access: [top-s] 2026-11-24 02:35:55.874 (-15h54m31s328ms)
         ]
       TOAST_WINDOW (allow): 
         null=[
-          Access: [top-s] 2026-11-19 14:55:45.697 (-5d3h25m20s464ms) duration=+2s285ms
+          Access: [top-s] 2026-11-19 14:55:45.697 (-5d3h34m41s505ms) duration=+2s285ms
         ]
   Uid u0a92:
     state=cch
@@ -1309,49 +1312,49 @@ Current AppOps Service state:
     Package com.stb.screenrecorder:
       SYSTEM_ALERT_WINDOW (allow): 
         null=[
-          Access: [top-s] 2026-11-24 02:24:37.943 (-15h56m28s218ms) duration=+11s681ms
-          Access: [fgsvc-s] 2026-11-24 02:35:07.560 (-15h45m58s601ms) duration=+1m0s778ms
-          Access: [cch-s] 2026-11-22 03:06:03.804 (-2d15h15m2s357ms) duration=+100ms
+          Access: [top-s] 2026-11-24 02:24:37.943 (-16h5m49s259ms) duration=+11s681ms
+          Access: [fgsvc-s] 2026-11-24 02:35:07.560 (-15h55m19s642ms) duration=+1m0s778ms
+          Access: [cch-s] 2026-11-22 03:06:03.804 (-2d15h24m23s398ms) duration=+100ms
         ]
       RECORD_AUDIO (allow): 
         null=[
-          Access: [top-s] 2026-11-24 02:24:38.362 (-15h56m27s799ms) duration=+12s29ms
-          Access: [fgsvc-s] 2026-11-24 02:32:28.663 (-15h48m37s498ms) duration=+11s881ms
-          Access: [cch-s] 2026-11-22 03:06:03.804 (-2d15h15m2s357ms) duration=+681ms
+          Access: [top-s] 2026-11-24 02:24:38.362 (-16h5m48s840ms) duration=+12s29ms
+          Access: [fgsvc-s] 2026-11-24 02:32:28.663 (-15h57m58s539ms) duration=+11s881ms
+          Access: [cch-s] 2026-11-22 03:06:03.804 (-2d15h24m23s398ms) duration=+681ms
         ]
       AUDIO_MEDIA_VOLUME (allow): 
         null=[
-          Access: [top-s] 2026-11-24 02:24:38.746 (-15h56m27s415ms)
-          Access: [fgsvc-s] 2026-11-24 02:36:09.128 (-15h44m57s33ms)
+          Access: [top-s] 2026-11-24 02:24:38.746 (-16h5m48s456ms)
+          Access: [fgsvc-s] 2026-11-24 02:36:09.128 (-15h54m18s74ms)
         ]
       TOAST_WINDOW (allow): 
         null=[
-          Access: [top-s] 2026-11-21 11:41:57.720 (-3d6h39m8s441ms) duration=+2s235ms
+          Access: [top-s] 2026-11-21 11:41:57.720 (-3d6h48m29s482ms) duration=+2s235ms
         ]
       PROJECT_MEDIA (allow): 
         null=[
-          Access: [top-s] 2026-11-24 02:24:37.249 (-15h56m28s912ms)
-          Access: [cch-s] 2026-11-22 03:42:13.625 (-2d14h38m52s536ms)
+          Access: [top-s] 2026-11-24 02:24:37.249 (-16h5m49s953ms)
+          Access: [cch-s] 2026-11-22 03:42:13.625 (-2d14h48m13s577ms)
         ]
       READ_EXTERNAL_STORAGE (allow): 
         null=[
-          Access: [top-s] 2026-11-21 11:35:25.075 (-3d6h45m41s86ms)
+          Access: [top-s] 2026-11-21 11:35:25.075 (-3d6h55m2s127ms)
         ]
       WRITE_EXTERNAL_STORAGE (allow): 
         null=[
-          Access: [top-s] 2026-11-21 11:35:25.069 (-3d6h45m41s92ms)
+          Access: [top-s] 2026-11-21 11:35:25.069 (-3d6h55m2s133ms)
         ]
       START_FOREGROUND (allow): 
         null=[
-          Access: [top-s] 2026-11-24 02:55:40.174 (-15h25m25s987ms) duration=+2s32ms
-          Access: [fgsvc-s] 2026-11-24 02:35:06.587 (-15h45m59s574ms) duration=+1m2s570ms
-          Access: [bg-s] 2026-11-24 02:39:57.246 (-15h41m8s915ms) duration=+875ms
-          Access: [cch-s] 2026-11-24 02:55:42.206 (-15h25m23s955ms) duration=+11h16m38s463ms
+          Access: [top-s] 2026-11-24 02:55:40.174 (-15h34m47s28ms) duration=+2s32ms
+          Access: [fgsvc-s] 2026-11-24 02:35:06.587 (-15h55m20s615ms) duration=+1m2s570ms
+          Access: [bg-s] 2026-11-24 02:39:57.246 (-15h50m29s956ms) duration=+875ms
+          Access: [cch-s] 2026-11-24 02:55:42.206 (-15h34m44s996ms) duration=+11h16m38s463ms
         ]
       MANAGE_EXTERNAL_STORAGE (allow): 
         null=[
-          Access: [top-s] 2026-11-24 02:24:38.350 (-15h56m27s811ms)
-          Access: [cch-s] 2026-11-22 03:42:14.072 (-2d14h38m52s89ms)
+          Access: [top-s] 2026-11-24 02:24:38.350 (-16h5m48s852ms)
+          Access: [cch-s] 2026-11-22 03:42:14.072 (-2d14h48m13s130ms)
         ]
   Uid u0a93:
     state=cch
@@ -1361,7 +1364,7 @@ Current AppOps Service state:
     Package com.jio.yt:
       TAKE_AUDIO_FOCUS (allow): 
         null=[
-          Access: [top-s] 2026-11-19 18:37:09.300 (-4d23h43m56s861ms)
+          Access: [top-s] 2026-11-19 18:37:09.300 (-4d23h53m17s902ms)
         ]
   Uid u0a94:
     state=top
@@ -1372,18 +1375,18 @@ Current AppOps Service state:
       SYSTEM_ALERT_WINDOW (allow): 
       RECORD_AUDIO (allow): 
         null=[
-          Access: [top-tpd] 2026-11-23 05:30:35.615 (-1d12h50m30s546ms) proxy[uid=10029, pkg=com.android.app.jio.voiceassist, attributionTag=null]
-          Access: [top-upd] 2026-11-24 18:05:46.601 (-15m19s560ms) proxy[uid=10097, pkg=com.stb.smartremote, attributionTag=null]
+          Access: [top-tpd] 2026-11-23 05:30:35.615 (-1d12h59m51s587ms) proxy[uid=10029, pkg=com.android.app.jio.voiceassist, attributionTag=null]
+          Access: [top-upd] 2026-11-24 18:05:46.601 (-24m40s601ms) proxy[uid=10097, pkg=com.stb.smartremote, attributionTag=null]
         ]
       READ_CLIPBOARD (allow): 
         null=[
-          Access: [top-s] 2026-11-23 03:32:05.676 (-1d14h49m0s485ms)
+          Access: [top-s] 2026-11-23 03:32:05.676 (-1d14h58m21s526ms)
         ]
       TAKE_AUDIO_FOCUS (allow): 
         null=[
-          Access: [top-s] 2026-11-24 18:20:07.097 (-59s64ms)
-          Access: [fgsvc-s] 2026-11-21 23:32:39.691 (-2d18h48m26s470ms)
-          Access: [cch-s] 2026-11-23 19:52:32.120 (-22h28m34s41ms)
+          Access: [top-s] 2026-11-24 18:23:01.238 (-7m25s964ms)
+          Access: [fgsvc-s] 2026-11-21 23:32:39.691 (-2d18h57m47s511ms)
+          Access: [cch-s] 2026-11-24 18:27:07.467 (-3m19s735ms)
         ]
       WAKE_LOCK (allow): 
       RUN_IN_BACKGROUND (allow): 
@@ -1392,39 +1395,39 @@ Current AppOps Service state:
       RUN_ANY_IN_BACKGROUND (allow): 
       START_FOREGROUND (allow): 
         null=[
-          Access: [top-s] 2026-11-23 06:17:43.899 (-1d12h3m22s262ms) duration=+2s52ms
-          Access: [fgsvc-s] 2026-11-22 12:32:09.550 (-2d5h48m56s611ms) duration=+49s247ms
-          Access: [fg-s] 2026-11-21 20:33:36.152 (-2d21h47m30s9ms) duration=+2s397ms
-          Access: [bg-s] 2026-11-22 00:45:23.715 (-2d17h35m42s446ms) duration=+1ms
-          Access: [cch-s] 2026-11-22 12:32:58.797 (-2d5h48m7s364ms) duration=+9ms
+          Access: [top-s] 2026-11-23 06:17:43.899 (-1d12h12m43s303ms) duration=+2s52ms
+          Access: [fgsvc-s] 2026-11-22 12:32:09.550 (-2d5h58m17s652ms) duration=+49s247ms
+          Access: [fg-s] 2026-11-21 20:33:36.152 (-2d21h56m51s50ms) duration=+2s397ms
+          Access: [bg-s] 2026-11-22 00:45:23.715 (-2d17h45m3s487ms) duration=+1ms
+          Access: [cch-s] 2026-11-22 12:32:58.797 (-2d5h57m28s405ms) duration=+9ms
         ]
       WRITE_MEDIA_AUDIO (allow): 
         null=[
-          Reject: [top-s]2026-11-22 12:33:18.000 (-2d5h47m48s161ms)
-          Reject: [fgsvc-s]2026-11-21 18:47:54.049 (-2d23h33m12s112ms)
+          Reject: [top-s]2026-11-22 12:33:18.000 (-2d5h57m9s202ms)
+          Reject: [fgsvc-s]2026-11-21 18:47:54.049 (-2d23h42m33s153ms)
         ]
       WRITE_MEDIA_VIDEO (allow): 
         null=[
-          Reject: [top-s]2026-11-22 12:33:18.001 (-2d5h47m48s160ms)
-          Reject: [fgsvc-s]2026-11-21 18:47:54.049 (-2d23h33m12s112ms)
+          Reject: [top-s]2026-11-22 12:33:18.001 (-2d5h57m9s201ms)
+          Reject: [fgsvc-s]2026-11-21 18:47:54.049 (-2d23h42m33s153ms)
         ]
       WRITE_MEDIA_IMAGES (allow): 
         null=[
-          Reject: [top-s]2026-11-22 12:33:18.005 (-2d5h47m48s156ms)
-          Reject: [fgsvc-s]2026-11-21 18:47:54.050 (-2d23h33m12s111ms)
+          Reject: [top-s]2026-11-22 12:33:18.005 (-2d5h57m9s197ms)
+          Reject: [fgsvc-s]2026-11-21 18:47:54.050 (-2d23h42m33s152ms)
         ]
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [top-s]2026-11-23 12:33:19.321 (-1d5h47m46s840ms)
-          Reject: [fgsvc-s]2026-11-21 18:47:54.045 (-2d23h33m12s116ms)
-          Reject: [cch-s]2026-11-24 12:33:20.662 (-5h47m45s499ms)
+          Reject: [top-s]2026-11-23 12:33:19.321 (-1d5h57m7s881ms)
+          Reject: [fgsvc-s]2026-11-21 18:47:54.045 (-2d23h42m33s157ms)
+          Reject: [cch-s]2026-11-24 12:33:20.662 (-5h57m6s540ms)
         ]
       NO_ISOLATED_STORAGE (allow): 
         null=[
-          Access: [top-s] 2026-11-23 12:33:19.322 (-1d5h47m46s839ms)
-          Reject: [top-s]2026-11-22 12:33:17.997 (-2d5h47m48s164ms)
-          Reject: [fgsvc-s]2026-11-21 18:47:54.045 (-2d23h33m12s116ms)
-          Access: [cch-s] 2026-11-24 12:33:20.663 (-5h47m45s498ms)
+          Access: [top-s] 2026-11-23 12:33:19.322 (-1d5h57m7s880ms)
+          Reject: [top-s]2026-11-22 12:33:17.997 (-2d5h57m9s205ms)
+          Reject: [fgsvc-s]2026-11-21 18:47:54.045 (-2d23h42m33s157ms)
+          Access: [cch-s] 2026-11-24 12:33:20.663 (-5h57m6s539ms)
         ]
   Uid u0a95:
     state=cch
@@ -1441,23 +1444,23 @@ Current AppOps Service state:
     Package com.inn.nvengineer:
       FINE_LOCATION (allow / switch COARSE_LOCATION=allow): 
         null=[
-          Access: [top-s] 2026-11-21 18:39:39.192 (-2d23h41m26s969ms)
+          Access: [top-s] 2026-11-21 18:39:39.192 (-2d23h50m48s10ms)
         ]
       WIFI_SCAN (allow / switch COARSE_LOCATION=allow): 
         null=[
-          Access: [top-s] 2026-11-21 18:39:39.192 (-2d23h41m26s969ms)
+          Access: [top-s] 2026-11-21 18:39:39.192 (-2d23h50m48s10ms)
         ]
       CHANGE_WIFI_STATE (allow): 
         null=[
-          Access: [top-s] 2026-11-21 18:39:39.191 (-2d23h41m26s970ms)
+          Access: [top-s] 2026-11-21 18:39:39.191 (-2d23h50m48s11ms)
         ]
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [top-s]2026-11-21 18:40:02.888 (-2d23h41m3s273ms)
+          Reject: [top-s]2026-11-21 18:40:02.888 (-2d23h50m24s314ms)
         ]
       NO_ISOLATED_STORAGE (deny): 
         null=[
-          Reject: [top-s]2026-11-21 18:40:02.888 (-2d23h41m3s273ms)
+          Reject: [top-s]2026-11-21 18:40:02.888 (-2d23h50m24s314ms)
         ]
   Uid u0a96:
     state=cch
@@ -1465,51 +1468,54 @@ Current AppOps Service state:
     appWidgetVisible=false
       CAMERA: mode=ignore
   Uid u0a97:
-    state=fgsvc
-    capability=--M
+    state=top
+    pendingState=fgsvc
+    capability=LCM
+    pendingCapability=--M
     appWidgetVisible=false
+    pendingStateCommitTime=+4s584ms
     Package com.stb.smartremote:
       WRITE_SETTINGS (allow): 
       SYSTEM_ALERT_WINDOW (allow): 
         null=[
-          Access: [top-s] 2026-11-24 00:46:32.138 (-17h34m34s23ms)
-          Access: [fgsvc-s] 2026-11-24 18:15:12.926 (-5m53s235ms)
-          Reject: [fgsvc-s]2026-11-19 20:04:10.518 (-4d22h16m55s643ms)
+          Access: [top-s] 2026-11-24 00:46:32.138 (-17h43m55s64ms)
+          Access: [fgsvc-s] 2026-11-24 18:28:36.532 (-1m50s670ms)
+          Reject: [fgsvc-s]2026-11-19 20:04:10.518 (-4d22h26m16s684ms)
         ]
       RECORD_AUDIO (allow): 
         null=[
-          Access: [top-up] 2026-11-23 05:49:16.916 (-1d12h31m49s245ms)
-          Access: [top-tp] 2026-11-20 21:04:44.236 (-3d21h16m21s925ms)
-          Access: [top-tpd] 2026-11-23 04:17:51.342 (-1d14h3m14s819ms) proxy[uid=10029, pkg=com.android.app.jio.voiceassist, attributionTag=null]
-          Access: [top-upd] 2026-11-24 18:16:33.141 (-4m33s20ms) proxy[uid=10029, pkg=com.android.app.jio.voiceassist, attributionTag=null]
-          Access: [fgsvc-up] 2026-11-24 18:05:46.601 (-15m19s560ms)
-          Reject: [fgsvc-up]2026-11-24 17:57:14.057 (-23m52s104ms)
-          Access: [fgsvc-upd] 2026-11-24 18:05:46.627 (-15m19s534ms) proxy[uid=10029, pkg=com.android.app.jio.voiceassist, attributionTag=null]
-          Access: [fg-upd] 2026-11-20 22:58:44.388 (-3d19h22m21s773ms) proxy[uid=10029, pkg=com.android.app.jio.voiceassist, attributionTag=null]
-          Access: [fg-tpd] 2026-11-20 23:01:31.538 (-3d19h19m34s623ms) proxy[uid=10029, pkg=com.android.app.jio.voiceassist, attributionTag=null]
-          Access: [fg-up] 2026-11-20 23:01:31.530 (-3d19h19m34s631ms)
+          Access: [top-up] 2026-11-23 05:49:16.916 (-1d12h41m10s286ms)
+          Access: [top-tp] 2026-11-20 21:04:44.236 (-3d21h25m42s966ms)
+          Access: [top-tpd] 2026-11-23 04:17:51.342 (-1d14h12m35s860ms) proxy[uid=10029, pkg=com.android.app.jio.voiceassist, attributionTag=null]
+          Access: [top-upd] 2026-11-24 18:30:20.264 (-6s938ms) proxy[uid=10029, pkg=com.android.app.jio.voiceassist, attributionTag=null]
+          Access: [fgsvc-up] 2026-11-24 18:05:46.601 (-24m40s601ms)
+          Reject: [fgsvc-up]2026-11-24 17:57:14.057 (-33m13s145ms)
+          Access: [fgsvc-upd] 2026-11-24 18:05:46.627 (-24m40s575ms) proxy[uid=10029, pkg=com.android.app.jio.voiceassist, attributionTag=null]
+          Access: [fg-upd] 2026-11-20 22:58:44.388 (-3d19h31m42s814ms) proxy[uid=10029, pkg=com.android.app.jio.voiceassist, attributionTag=null]
+          Access: [fg-tpd] 2026-11-20 23:01:31.538 (-3d19h28m55s664ms) proxy[uid=10029, pkg=com.android.app.jio.voiceassist, attributionTag=null]
+          Access: [fg-up] 2026-11-20 23:01:31.530 (-3d19h28m55s672ms)
         ]
       WRITE_CLIPBOARD (allow): 
         null=[
-          Access: [top-s] 2026-11-24 18:16:36.607 (-4m29s554ms)
-          Access: [fgsvc-s] 2026-11-23 03:07:03.768 (-1d15h14m2s393ms)
+          Access: [top-s] 2026-11-24 18:30:26.694 (-508ms)
+          Access: [fgsvc-s] 2026-11-23 03:07:03.768 (-1d15h23m23s434ms)
         ]
       TAKE_AUDIO_FOCUS (allow): 
         null=[
-          Access: [top-s] 2026-11-23 08:21:27.617 (-1d9h59m38s544ms)
-          Access: [fgsvc-s] 2026-11-24 18:16:32.991 (-4m33s170ms)
-          Access: [fg-s] 2026-11-20 22:38:37.825 (-3d19h42m28s336ms)
+          Access: [top-s] 2026-11-23 08:21:27.617 (-1d10h8m59s585ms)
+          Access: [fgsvc-s] 2026-11-24 18:30:20.098 (-7s104ms)
+          Access: [fg-s] 2026-11-20 22:38:37.825 (-3d19h51m49s377ms)
         ]
       PROJECT_MEDIA (allow): 
       RUN_IN_BACKGROUND (allow): 
       START_FOREGROUND (allow): 
         null=[
-          Access: [top-s] 2026-11-24 18:16:33.080 (-4m33s81ms) duration=+3s602ms
-          Access: [fgsvc-s] 2026-11-24 18:16:36.682 (-4m29s479ms) duration=+4m29s523ms
-          Access: [fg-s] 2026-11-24 18:05:46.560 (-15m19s601ms) duration=+26s580ms
-          Access: [bg-s] 2026-11-23 21:40:11.911 (-20h40m54s250ms) duration=+3ms
-          Access: [cch-s] 2026-11-24 18:15:02.690 (-6m3s471ms) duration=+4ms
-          Running start at: +4m29s478ms
+          Access: [top-s] 2026-11-24 18:30:20.204 (-6s998ms) duration=+6s582ms
+          Access: [fgsvc-s] 2026-11-24 18:30:26.787 (-415ms) duration=+479ms
+          Access: [fg-s] 2026-11-24 18:05:46.560 (-24m40s642ms) duration=+26s580ms
+          Access: [bg-s] 2026-11-23 21:40:11.911 (-20h50m15s291ms) duration=+3ms
+          Access: [cch-s] 2026-11-24 18:15:02.690 (-15m24s512ms) duration=+4ms
+          Running start at: +415ms
         ]
   Uid u0a98:
     state=cch
@@ -1518,21 +1524,28 @@ Current AppOps Service state:
     Package com.fenyx.jtv:
       SYSTEM_ALERT_WINDOW (allow): 
         null=[
-          Access: [bg-s] 2026-11-20 01:22:18.555 (-4d16h58m47s606ms)
+          Access: [bg-s] 2026-11-20 01:22:18.555 (-4d17h8m8s647ms)
         ]
       WAKE_LOCK (allow): 
         null=[
-          Access: [top-s] 2026-11-24 00:45:50.867 (-17h35m15s294ms) duration=+3s794ms
-          Access: [cch-s] 2026-11-23 12:00:02.763 (-1d6h21m3s398ms) duration=+340ms
+          Access: [top-s] 2026-11-24 00:45:50.867 (-17h44m36s335ms) duration=+3s794ms
+          Access: [cch-s] 2026-11-23 12:00:02.763 (-1d6h30m24s439ms) duration=+340ms
         ]
       MANAGE_EXTERNAL_STORAGE (default): 
         null=[
-          Reject: [top-s]2026-11-20 19:22:35.089 (-3d22h58m31s72ms)
+          Reject: [top-s]2026-11-20 19:22:35.089 (-3d23h7m52s113ms)
         ]
       NO_ISOLATED_STORAGE (deny): 
         null=[
-          Reject: [top-s]2026-11-20 19:22:35.090 (-3d22h58m31s71ms)
+          Reject: [top-s]2026-11-20 19:22:35.090 (-3d23h7m52s112ms)
         ]
+  Uid u0a99:
+    state=top
+    capability=LCM
+    appWidgetVisible=false
+      LEGACY_STORAGE: mode=ignore
+    Package com.aurora.store:
+      REQUEST_INSTALL_PACKAGES (allow): 
   Uid u0a102:
     state=cch
     capability=---
@@ -1543,9 +1556,9 @@ Current AppOps Service state:
     Package com.jio.jiopay:
       READ_DEVICE_IDENTIFIERS (deny): 
         null=[
-          Reject: [top-s]2026-11-19 22:42:37.613 (-4d19h38m28s548ms)
-          Reject: [bg-s]2026-11-23 02:59:40.837 (-1d15h21m25s324ms)
-          Reject: [cch-s]2026-11-23 20:01:45.103 (-22h19m21s58ms)
+          Reject: [top-s]2026-11-19 22:42:37.613 (-4d19h47m49s589ms)
+          Reject: [bg-s]2026-11-23 02:59:40.837 (-1d15h30m46s365ms)
+          Reject: [cch-s]2026-11-23 20:01:45.103 (-22h28m42s99ms)
         ]
   Uid u0a103:
     state=cch
@@ -1555,60 +1568,60 @@ Current AppOps Service state:
     Package org.fossify.gallery:
       WAKE_LOCK (allow): 
         null=[
-          Access: [top-s] 2026-11-22 03:14:40.656 (-2d15h6m25s505ms) duration=+18s590ms
+          Access: [top-s] 2026-11-22 03:14:40.656 (-2d15h15m46s546ms) duration=+18s590ms
         ]
       READ_MEDIA_AUDIO (allow): 
         null=[
-          Access: [top-s] 2026-11-20 13:03:45.536 (-4d5h17m20s625ms)
-          Access: [bg-s] 2026-11-20 13:42:20.919 (-4d4h38m45s242ms)
-          Access: [cch-s] 2026-11-20 01:22:23.300 (-4d16h58m42s861ms)
+          Access: [top-s] 2026-11-20 13:03:45.536 (-4d5h26m41s666ms)
+          Access: [bg-s] 2026-11-20 13:42:20.919 (-4d4h48m6s283ms)
+          Access: [cch-s] 2026-11-20 01:22:23.300 (-4d17h8m3s902ms)
         ]
       WRITE_MEDIA_AUDIO (allow): 
         null=[
-          Reject: [bg-s]2026-11-20 13:42:20.534 (-4d4h38m45s627ms)
-          Reject: [cch-s]2026-11-20 01:22:22.831 (-4d16h58m43s330ms)
+          Reject: [bg-s]2026-11-20 13:42:20.534 (-4d4h48m6s668ms)
+          Reject: [cch-s]2026-11-20 01:22:22.831 (-4d17h8m4s371ms)
         ]
       READ_MEDIA_VIDEO (allow): 
         null=[
-          Access: [top-s] 2026-11-20 13:03:45.537 (-4d5h17m20s624ms)
-          Access: [bg-s] 2026-11-20 13:42:20.921 (-4d4h38m45s240ms)
-          Access: [cch-s] 2026-11-20 01:22:23.301 (-4d16h58m42s860ms)
+          Access: [top-s] 2026-11-20 13:03:45.537 (-4d5h26m41s665ms)
+          Access: [bg-s] 2026-11-20 13:42:20.921 (-4d4h48m6s281ms)
+          Access: [cch-s] 2026-11-20 01:22:23.301 (-4d17h8m3s901ms)
         ]
       WRITE_MEDIA_VIDEO (allow): 
         null=[
-          Reject: [bg-s]2026-11-20 13:42:20.536 (-4d4h38m45s625ms)
-          Reject: [cch-s]2026-11-20 01:22:22.835 (-4d16h58m43s326ms)
+          Reject: [bg-s]2026-11-20 13:42:20.536 (-4d4h48m6s666ms)
+          Reject: [cch-s]2026-11-20 01:22:22.835 (-4d17h8m4s367ms)
         ]
       READ_MEDIA_IMAGES (allow): 
         null=[
-          Access: [top-s] 2026-11-20 13:03:45.538 (-4d5h17m20s623ms)
-          Access: [bg-s] 2026-11-20 13:42:20.923 (-4d4h38m45s238ms)
-          Access: [cch-s] 2026-11-20 01:22:23.302 (-4d16h58m42s859ms)
+          Access: [top-s] 2026-11-20 13:03:45.538 (-4d5h26m41s664ms)
+          Access: [bg-s] 2026-11-20 13:42:20.923 (-4d4h48m6s279ms)
+          Access: [cch-s] 2026-11-20 01:22:23.302 (-4d17h8m3s900ms)
         ]
       WRITE_MEDIA_IMAGES (allow): 
         null=[
-          Reject: [bg-s]2026-11-20 13:42:20.537 (-4d4h38m45s624ms)
-          Reject: [cch-s]2026-11-20 01:22:22.844 (-4d16h58m43s317ms)
+          Reject: [bg-s]2026-11-20 13:42:20.537 (-4d4h48m6s665ms)
+          Reject: [cch-s]2026-11-20 01:22:22.844 (-4d17h8m4s358ms)
         ]
       LEGACY_STORAGE (allow): 
       ACCESS_MEDIA_LOCATION (allow): 
         null=[
-          Access: [top-tpd] 2026-11-22 03:13:56.967 (-2d15h7m9s194ms) proxy[uid=10067, pkg=com.android.providers.media.module, attributionTag=null]
+          Access: [top-tpd] 2026-11-22 03:13:56.967 (-2d15h16m30s235ms) proxy[uid=10067, pkg=com.android.providers.media.module, attributionTag=null]
         ]
       MANAGE_EXTERNAL_STORAGE (allow): 
         null=[
-          Access: [top-s] 2026-11-22 03:16:00.477 (-2d15h5m5s684ms)
-          Reject: [top-s]2026-11-20 13:03:45.535 (-4d5h17m20s626ms)
-          Access: [bg-s] 2015-01-01 00:00:24.510 (-4345d18h20m41s651ms)
-          Reject: [bg-s]2026-11-20 13:42:20.917 (-4d4h38m45s244ms)
-          Access: [cch-s] 2015-01-01 00:00:24.588 (-4345d18h20m41s573ms)
-          Reject: [cch-s]2026-11-20 01:22:23.297 (-4d16h58m42s864ms)
+          Access: [top-s] 2026-11-22 03:16:00.477 (-2d15h14m26s725ms)
+          Reject: [top-s]2026-11-20 13:03:45.535 (-4d5h26m41s667ms)
+          Access: [bg-s] 2015-01-01 00:00:24.510 (-4345d18h30m2s692ms)
+          Reject: [bg-s]2026-11-20 13:42:20.917 (-4d4h48m6s285ms)
+          Access: [cch-s] 2015-01-01 00:00:24.588 (-4345d18h30m2s614ms)
+          Reject: [cch-s]2026-11-20 01:22:23.297 (-4d17h8m3s905ms)
         ]
       NO_ISOLATED_STORAGE (allow): 
         null=[
-          Reject: [top-s]2026-11-20 13:03:45.535 (-4d5h17m20s626ms)
-          Reject: [bg-s]2026-11-20 13:42:20.917 (-4d4h38m45s244ms)
-          Reject: [cch-s]2026-11-20 01:22:23.298 (-4d16h58m42s863ms)
+          Reject: [top-s]2026-11-20 13:03:45.535 (-4d5h26m41s667ms)
+          Reject: [bg-s]2026-11-20 13:42:20.917 (-4d4h48m6s285ms)
+          Reject: [cch-s]2026-11-20 01:22:23.298 (-4d17h8m3s904ms)
         ]
   Uid u0a105:
     state=cch
@@ -1620,22 +1633,22 @@ Current AppOps Service state:
     Package com.jio.media.jiobeats:
       TAKE_AUDIO_FOCUS (allow): 
         null=[
-          Access: [top-s] 2026-11-19 23:42:34.947 (-4d18h38m31s214ms)
-          Access: [fgsvc-s] 2026-11-19 06:25:20.221 (-5d11h55m45s940ms)
+          Access: [top-s] 2026-11-19 23:42:34.947 (-4d18h47m52s255ms)
+          Access: [fgsvc-s] 2026-11-19 06:25:20.221 (-5d12h5m6s981ms)
         ]
       WAKE_LOCK (allow): 
         null=[
-          Access: [top-s] 2026-11-19 23:42:33.560 (-4d18h38m32s601ms) duration=+41s863ms
-          Access: [fgsvc-s] 2026-11-19 06:47:38.540 (-5d11h33m27s621ms) duration=+5m13s512ms
+          Access: [top-s] 2026-11-19 23:42:33.560 (-4d18h47m53s642ms) duration=+41s863ms
+          Access: [fgsvc-s] 2026-11-19 06:47:38.540 (-5d11h42m48s662ms) duration=+5m13s512ms
         ]
       TOAST_WINDOW (allow): 
         null=[
-          Access: [top-s] 2026-11-19 23:42:28.602 (-4d18h38m37s559ms) duration=+2s198ms
+          Access: [top-s] 2026-11-19 23:42:28.602 (-4d18h47m58s600ms) duration=+2s198ms
         ]
       START_FOREGROUND (allow): 
         null=[
-          Access: [top-s] 2026-11-22 16:33:07.319 (-2d1h47m58s842ms) duration=+5s567ms
-          Access: [fgsvc-s] 2026-11-22 16:33:12.888 (-2d1h47m53s273ms) duration=+11h10m50s253ms
+          Access: [top-s] 2026-11-22 16:33:07.319 (-2d1h57m19s883ms) duration=+5s567ms
+          Access: [fgsvc-s] 2026-11-22 16:33:12.888 (-2d1h57m14s314ms) duration=+11h10m50s253ms
         ]
   Uid u0a106:
     state=cch

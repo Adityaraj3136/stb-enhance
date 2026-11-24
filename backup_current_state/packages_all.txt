@@ -41,6 +41,7 @@ package:/data/app/~~D6Y-Ihlp9PgCJnIzOzF4rg==/in.startv.hotstar-M5u97jwUVZcZwKdN6
 package:/system/priv-app/JioProfileUtility/JioProfileUtility.apk=com.jio.profileutility
 package:/product/overlay/JioOverlayBluetoothProfile.apk=com.jio.stb.bluetooth.profile.overlay
 package:/product/priv-app/SettingsIntelligence/SettingsIntelligence.apk=com.android.settings.intelligence
+package:/data/app/~~UKKxF55x7ZIwkxR3mLacLQ==/com.aurora.store-zubPIVDu9awgw15k1hmCuQ==/base.apk=com.aurora.store
 package:/system/priv-app/JioRemoteDiagnostics/JioRemoteDiagnostics.apk=com.jio.stb.remotediagnose
 package:/system/priv-app/JioSDKService/JioSDKService.apk=com.jio.sdk
 package:/system/priv-app/JioSphere/JioSphere.apk=com.jio.web
