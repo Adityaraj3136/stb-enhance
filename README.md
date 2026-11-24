@@ -45,6 +45,8 @@ This document provides a comprehensive summary of all diagnostics, debloating, o
 - [37. Dynamic App Matching, Fallback Player Hierarchy & Anti-Stuck Protections (v2.31)](#37-dynamic-app-matching-fallback-player-hierarchy--anti-stuck-protections-v231)
 - [38. Reboot Persistence, BootReceiver Hooks & System Auto-Start Audit (v2.32)](#38-reboot-persistence-bootreceiver-hooks--system-auto-start-audit-v232)
 - [39. Google Cast Non-Destructive Overlay Confirmation, Multi-Session Teardown Recycling & SmartTube Coexistence (v2.35 / Cast v1.8)](#39-google-cast-non-destructive-overlay-confirmation-multi-session-teardown-recycling--smarttube-coexistence-v235--cast-v18)
+- [40. Universal In-App Voice Search across JTV & Castle TV, Exit Dialog Guard, and Reboot/Standby Power-Cycle Persistence (v2.36)](#40-universal-in-app-voice-search-across-jtv--castle-tv-exit-dialog-guard-and-rebootstandby-power-cycle-persistence-v236)
+- [41. Post-Factory Reset Bootstrap & USB Debugging Activation Guide](#41-post-factory-reset-bootstrap--usb-debugging-activation-guide)
 
 ---
 
@@ -3209,3 +3211,94 @@ I SmartRemote: Post-boot Monet stabilization completed.
 [*] Castle Home:     Voice Assist -> Double tap (163, 65) -> Focused SearchActivity
 [*] Castle Exit Pop: Voice Assist -> Detected DIM_BEHIND -> Dismissed via Back -> Opened SearchActivity
 ```
+
+---
+
+## 41. Post-Factory Reset Bootstrap & USB Debugging Activation Guide
+
+### 41.1 Overview
+When a factory reset is executed on the Jio STB (`JMSB200A`), the user data partition (`/data`) is formatted to factory defaults. This wipes sideloaded APKs, user settings, and turns off developer options. However, the core Android TV OS (`/system_ext/priv-app/DroidTvSettings/DroidTvSettings.apk`) remains 100% intact. Re-enabling USB debugging and restoring the entire optimized setup takes less than 2 minutes.
+
+### 41.2 Step-by-Step Activation Procedure
+
+```
+[ Power On & Connect ] ──▶ [ Pair Remote & Wi-Fi ] ──▶ [ Settings > Device Preferences > About ]
+                                                                      │
+[ Click Build 7 Times ] ◀─────────────────────────────────────────────┘
+          │
+          ▼
+[ Developer Options Appeared ] ──▶ [ Enable USB Debugging ] ──▶ [ adb connect <IP>:5555 ]
+                                                                          │
+[ restore_full_setup.bat ] ◀── [ Accept RSA Prompt on TV (Always Allow) ] ┘
+```
+
+#### Step 1: Initial Boot & Wi-Fi/Ethernet Connection
+1. Power on the Jio STB connected to TV via HDMI.
+2. Pair the remote by holding `OK` + `Home` (or following on-screen animation).
+3. Connect to your home Wi-Fi network, or plug in an **Ethernet cable** (Ethernet connects immediately with zero configuration).
+
+#### Step 2: Unlock Developer Options (Standard Android TV 7-Click Trick)
+1. Using the remote, open **Settings** (Click the **Gear icon ⚙** in the top-right corner of the TV screen, or press the remote **Settings** / **'i' Info** key).
+2. Navigate to:
+   `Device Preferences` ➔ `About`
+   *(Or directly `Settings ➔ About` depending on theme).*
+3. Scroll all the way down to **Android TV OS build** (or **Build**).
+4. Click the remote **OK** button **7 times consecutively**.
+5. The TV will display the countdown toasts:
+   *"You are now 3 steps away from being a developer..."*
+   Followed by: **"You are now a developer!"**
+
+#### Step 3: Turn ON USB Debugging
+1. Press the remote **Back** button once to return to `Device Preferences`.
+2. Scroll down to the newly unlocked menu: **Developer options**.
+3. Select **Developer options** ➔ scroll down to **USB debugging** ➔ toggle **ON**.
+4. On the confirmation popup (*"Allow USB debugging?"*), select **OK**.
+
+#### Step 4: Get STB IP Address
+1. Navigate to: `Settings` ➔ `Network & Internet` ➔ Click your connected network (Wi-Fi or Ethernet).
+2. Note the IP address (e.g. `192.168.8.167` or `192.168.1.xxx`).
+
+#### Step 5: Connect ADB & Accept RSA Authorization on TV
+1. On your PC terminal, run:
+   ```cmd
+   adb connect <STB_IP>:5555
+   ```
+2. **Look at your TV screen!** An authorization prompt will appear:
+   * **"Allow USB debugging?"**
+   * Check the box: **[✓] Always allow from this computer**
+   * Click: **OK**
+3. Verify on PC:
+   ```cmd
+   adb devices
+   ```
+   Output will report `<STB_IP>:5555    device` (authorized).
+
+#### Step 6: 1-Click Master Restoration (<60 Seconds)
+Run the master restore script from `D:\jio stb\`:
+```cmd
+restore_full_setup.bat
+```
+*(Or `./restore_full_setup.ps1` in PowerShell)*
+
+The script executes 8 automated phases:
+1. Permanently removes carrier telemetry & remote backdoors.
+2. Freezes Jio bloatware and ad services.
+3. Sets Monet Launcher as permanent default TV home.
+4. Enforces zero-latency volume hold-to-ramp (`accessibility_enabled: 0`).
+5. Installs Google Cast ARMv7 v1.68 + Cast Discovery Switch.
+6. Installs SmartRemoteService v2.39 + `input_helper.dex` voice bridge.
+7. Configures encrypted AdGuard Private DNS over TLS (DoT on port 853).
+8. Installs SmartTube Stable, Universal Live TV, Castle TV, Screen Recorder, and Aurora Play Store Leanback edition.
+
+---
+
+### 41.3 Emergency Bypass Fallbacks
+
+If the stock Jio setup wizard blocks access to Settings:
+
+| Bypass Method | Hardware Required | Action |
+| :--- | :--- | :--- |
+| **USB Keyboard Shortcut** | Any standard PC USB keyboard | Plug keyboard into STB USB port. Press **`Windows Key + I`** (or `Windows Key + N`). Android Settings opens immediately over any screen. |
+| **Dedicated Remote Info Key** | Jio Bluetooth Remote | Press the **'i' (Info)** or **Settings** key (`KEYCODE_SETTINGS` / `176`), directly launching `com.android.tv.settings/.MainSettings`. |
+| **Direct USB A-to-A Tethering** | Male-to-Male USB Cable | Connect PC to STB USB port. Hardware controller `init.amlogic.usb.rc` exposes ADB peripheral endpoint directly without requiring local Wi-Fi routing. |
+
