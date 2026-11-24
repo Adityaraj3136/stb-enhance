@@ -3237,37 +3237,81 @@ When a factory reset is executed on the Jio STB (`JMSB200A`), the user data part
 2. Pair the remote by holding `OK` + `Home` (or following on-screen animation).
 3. Connect to your home Wi-Fi network, or plug in an **Ethernet cable** (Ethernet connects immediately with zero configuration).
 
-#### Step 2: Unlock Developer Options (Standard Android TV 7-Click Trick)
-1. Using the remote, open **Settings** (Click the **Gear icon ⚙** in the top-right corner of the TV screen, or press the remote **Settings** / **'i' Info** key).
-2. Navigate to:
-   `Device Preferences` ➔ `About`
-   *(Or directly `Settings ➔ About` depending on theme).*
-3. Scroll all the way down to **Android TV OS build** (or **Build**).
-4. Click the remote **OK** button **7 times consecutively**.
-5. The TV will display the countdown toasts:
-   *"You are now 3 steps away from being a developer..."*
-   Followed by: **"You are now a developer!"**
+### 41.2 The Decompiled Secret: Unlocking Stock Android TV Settings from JioSettings
 
-#### Step 3: Turn ON USB Debugging
-1. Press the remote **Back** button once to return to `Device Preferences`.
-2. Scroll down to the newly unlocked menu: **Developer options**.
-3. Select **Developer options** ➔ scroll down to **USB debugging** ➔ toggle **ON**.
-4. On the confirmation popup (*"Allow USB debugging?"*), select **OK**.
+In stock Jio firmware, the launcher only provides access to **Jio Settings** (`com.rjil.jiostbsetting`). AOSP Android TV Settings (`com.android.tv.settings`) has no launcher banner and cannot be launched directly from the stock home screen.
 
-#### Step 4: Get STB IP Address
-1. Navigate to: `Settings` ➔ `Network & Internet` ➔ Click your connected network (Wi-Fi or Ethernet).
-2. Note the IP address (e.g. `192.168.8.167` or `192.168.1.xxx`).
+Through bytecode disassembly of `/system/priv-app/JioSettings/JioSettings.apk` (`classes3.dex`), we reverse-engineered the exact hidden developer backdoor built into JioOS:
+* In `Lcom/rjil/jiostbsetting/fragments/about/DetailsFragment;` (`bindLegacyDisplayService`), a key listener tracks consecutive remote keypresses.
+* Pressing the **OK button (`KEYCODE_DPAD_CENTER` / keycode 23) 10 times consecutively** (`"23232323232323232323"`) within 4 seconds triggers:
+  ```kotlin
+  LoggerKt.logger("activate show hidden options")
+  MainActivity.Companion.setShowHiddenOptions(true)
+  ```
+* When `setShowHiddenOptions(true)` is activated, `MenuUtilsKt.getSysSettingsPageMenu()` unlocks two hidden system menu entries in **System Settings**:
+  1. `Factory Setup`
+  2. **`Android Setting`** (`com.rjil.jiostbsetting:string/android_setting` - *"To launch Android Setting"*)
+* Clicking **`Android Setting`** directly executes:
+  ```java
+  Intent intent = new Intent();
+  intent.setComponent(new ComponentName("com.android.tv.settings", "com.android.tv.settings.MainSettings"));
+  startActivity(intent);
+  ```
+  launching the genuine AOSP Android TV Settings where Developer Options and USB Debugging reside!
 
-#### Step 5: Connect ADB & Accept RSA Authorization on TV
-1. On your PC terminal, run:
+---
+
+### 41.3 Step-by-Step Activation Procedure
+
+```
+[ Stock Home Screen ] ──▶ [ Open Jio Settings ] ──▶ [ General ➔ About ➔ Details ]
+                                                                   │
+                                                [ Press Remote OK 10 Times Rapidly ]
+                                                                   │
+                                                                   ▼
+[ AOSP TV Settings ] ◀── [ Click 'Android Setting' ] ◀── [ Go to System Settings ]
+         │
+         ▼
+[ Device Preferences ➔ About ➔ Build (Click 7 times) ] ──▶ [ Enable USB Debugging ]
+                                                                   │
+[ Run restore_full_setup.bat ] ◀── [ adb connect <IP>:5555 + Accept RSA on TV ] ───┘
+```
+
+#### Step 1: Initial Boot & Pairing
+1. Power on the Jio STB connected to TV via HDMI.
+2. Pair the remote by holding `OK` + `Home` (or following on-screen animation).
+3. Connect to your home Wi-Fi network, or plug in an **Ethernet cable** (Ethernet connects immediately with zero configuration).
+
+#### Step 2: Unlock the Hidden "Android Setting" Menu (The 10-OK Easter Egg)
+1. Open **Settings** (Jio Settings) from the top-right gear icon of the stock Jio launcher.
+2. Go to: **`General` ➔ `About` ➔ `Details`** (scroll down to the bottom item of the About list).
+3. On the **`Details`** screen (which shows Ethernet MAC, Serial Number, Netflix ESN):
+   * Rapidly press the remote's **OK (Center D-pad) button 10 times consecutively**.
+   *(Keep clicking OK quickly — this satisfies the internal `"23232323232323232323"` key combination check within 4 seconds).*
+4. Press the **Back** button on the remote **twice** to return to the main Jio Settings menu.
+
+#### Step 3: Launch Genuine Android TV Settings
+1. On the main Jio Settings menu, scroll down to **`System Settings`** and press **OK**.
+2. Scroll all the way down to the bottom of the System Settings list.
+3. You will see a newly unlocked secret entry:
+   > ⚙️ **`Android Setting`** *(Subtitle: "To launch Android Setting")*
+4. Click **`Android Setting`** — **stock AOSP Android TV Settings (`com.android.tv.settings`) will instantly launch on the TV!**
+
+#### Step 4: Unlock Developer Options & Enable USB Debugging
+1. In Android TV Settings, select: **`Device Preferences` ➔ `About`**.
+2. Scroll down to **`Android TV OS build`** (or **`Build`**).
+3. Click the remote **OK** button **7 times consecutively**.
+   * Toast appears: **"You are now a developer!"**
+4. Press **Back** once ➔ open **`Developer options`** ➔ toggle **`USB debugging` to ON** ➔ click **OK**.
+
+#### Step 5: Connect ADB & Restore Setup
+1. Note STB IP under: `Network and internet` ➔ [Your Wi-Fi or Ethernet].
+2. On your PC terminal (`D:\jio stb\`):
    ```cmd
    adb connect <STB_IP>:5555
    ```
-2. **Look at your TV screen!** An authorization prompt will appear:
-   * **"Allow USB debugging?"**
-   * Check the box: **[✓] Always allow from this computer**
-   * Click: **OK**
-3. Verify on PC:
+3. Check your TV screen: select **[✓] Always allow from this computer** ➔ click **OK**.
+4. Double-click **`restore_full_setup.bat`** (or run `restore_full_setup.ps1`). Everything restores automatically in under 60 seconds!
    ```cmd
    adb devices
    ```
