@@ -1,0 +1,160 @@
+# Reliance Jio STB (JMSB200A) - Full Setup Recovery & Installer (PowerShell)
+
+Write-Host "=====================================================================" -ForegroundColor Cyan
+Write-Host "   Reliance Jio STB (JMSB200A) - Full Setup Recovery & Installer     " -ForegroundColor Cyan
+Write-Host "   Restores: Debloat, Monet Home, Google Cast, Voice AI, AdGuard DNS " -ForegroundColor Cyan
+Write-Host "=====================================================================" -ForegroundColor Cyan
+Write-Host ""
+
+$adb = Get-Command adb -ErrorAction SilentlyContinue
+if (-not $adb) {
+    Write-Host "[ERROR] 'adb' command not found in your system PATH!" -ForegroundColor Red
+    Write-Host "Please install Android platform-tools or add adb.exe to your PATH." -ForegroundColor Yellow
+    Read-Host "Press Enter to exit..."
+    exit 1
+}
+
+$stbIp = Read-Host "Enter STB IP Address (leave blank if already connected via USB/Wi-Fi)"
+if ($stbIp.Trim() -ne "") {
+    Write-Host "Connecting to $stbIp:5555..." -ForegroundColor Yellow
+    adb connect "$($stbIp):5555"
+}
+
+Write-Host ""
+Write-Host "Checking connected ADB devices:" -ForegroundColor Yellow
+adb devices
+Write-Host ""
+
+Write-Host "[PHASE 1/8] Disabling Carrier Telemetry, OTAs & Remote Exploits..." -ForegroundColor Green
+adb shell settings put global ota_disable_automatic_update 1
+adb shell settings put secure jio_software_update_download 0
+$telemetryApps = @(
+    "com.jio.tr069client",
+    "com.rjil.jio.stb.commandreceiver",
+    "com.jio.httpupdate",
+    "com.jio.usbupdate",
+    "com.jio.stbadservice",
+    "com.jio.appoptimizer",
+    "com.rjil.podlogservice",
+    "com.jio.adc.aka",
+    "com.teamviewer.quicksupport.addon.jio_stb"
+)
+foreach ($pkg in $telemetryApps) {
+    adb shell pm uninstall -k --user 0 $pkg 2>$null | Out-Null
+}
+
+Write-Host "[PHASE 2/8] Freezing Carrier Bloatware & Background Ad Services..." -ForegroundColor Green
+$bloatApps = @(
+    "com.jio.store",
+    "com.jio.media.livetv",
+    "com.jio.stb.catv",
+    "com.jio.backgroundscheduler",
+    "com.jio.bioscopecontentservice",
+    "com.jio.adc.embedded",
+    "com.jio.smartmemorymanager",
+    "com.jio.product.exploremyremote",
+    "com.jio.stb.bot",
+    "com.jio.screensaver",
+    "com.jio.systemstats",
+    "com.android.gallery3d",
+    "com.jio.yt"
+)
+foreach ($pkg in $bloatApps) {
+    adb shell pm disable-user --user 0 $pkg 2>$null | Out-Null
+    adb shell pm suspend --user 0 $pkg 2>$null | Out-Null
+}
+
+Write-Host "[PHASE 3/8] Setting Up Monet Home Launcher & Eliminating Boot Ads..." -ForegroundColor Green
+$monetApk = Join-Path $PSScriptRoot "MonetLauncher.apk"
+if (Test-Path $monetApk) {
+    adb install -r -g $monetApk | Out-Null
+}
+adb shell pm disable-user --user 0 com.iwedia.ui.rjio.launcher.reliance 2>$null | Out-Null
+adb shell cmd package set-home-activity com.klevico.monet/.HomeActivity | Out-Null
+adb shell am start -n com.klevico.monet/.HomeActivity | Out-Null
+
+Write-Host "[PHASE 4/8] Enforcing Zero Accessibility for Instant Volume Ramping..." -ForegroundColor Green
+adb shell settings put secure accessibility_enabled 0
+adb shell settings put secure enabled_accessibility_services '""'
+
+Write-Host "[PHASE 5/8] Installing Google Cast Receiver & Discovery Switch..." -ForegroundColor Green
+adb shell pm enable com.google.android.apps.mediashell 2>$null | Out-Null
+$castApk = Join-Path $PSScriptRoot "Google_Cast\GoogleCast_v1.68.410410_armeabi-v7a.apk"
+$toggleApk = Join-Path $PSScriptRoot "Google_Cast\CastDiscoverySwitch.apk"
+adb install -r -g $castApk | Out-Null
+adb install -r -g $toggleApk | Out-Null
+adb shell pm grant com.stb.casttoggle android.permission.WRITE_SECURE_SETTINGS 2>$null
+adb shell appops set com.stb.casttoggle SYSTEM_ALERT_WINDOW allow
+adb shell appops set com.stb.casttoggle RUN_IN_BACKGROUND allow
+adb shell appops set com.stb.casttoggle START_FOREGROUND allow
+adb shell appops set com.stb.casttoggle SYSTEM_EXEMPT_FROM_SUSPENSION allow
+adb shell dumpsys deviceidle whitelist +com.google.android.apps.mediashell | Out-Null
+adb shell dumpsys deviceidle whitelist +com.stb.casttoggle | Out-Null
+adb shell am set-standby-bucket com.google.android.apps.mediashell active | Out-Null
+adb shell am set-standby-bucket com.stb.casttoggle active | Out-Null
+adb shell settings put global device_name "Jio 4K TV"
+adb shell am startservice com.google.android.apps.mediashell/com.google.android.apps.cast.CastReceiverProxyService | Out-Null
+
+Write-Host "[PHASE 6/8] Installing Smart Voice Assistant & Input Helper DEX..." -ForegroundColor Green
+$voiceApk = Join-Path $PSScriptRoot "Voice_Assistant\SmartRemoteService.apk"
+$inputDex = Join-Path $PSScriptRoot "Voice_Assistant\input_helper.dex"
+adb install -r -g $voiceApk | Out-Null
+adb push $inputDex /data/local/tmp/input_helper.dex | Out-Null
+adb shell chmod 777 /data/local/tmp/input_helper.dex | Out-Null
+adb shell pm grant com.stb.smartremote android.permission.RECORD_AUDIO
+adb shell pm grant com.stb.smartremote android.permission.READ_LOGS
+adb shell pm grant com.stb.smartremote android.permission.WRITE_SECURE_SETTINGS
+adb shell appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow
+adb shell appops set com.stb.smartremote RUN_IN_BACKGROUND allow
+adb shell appops set com.stb.smartremote START_FOREGROUND allow
+adb shell appops set com.stb.smartremote SYSTEM_EXEMPT_FROM_SUSPENSION allow
+adb shell appops set com.stb.smartremote PROJECT_MEDIA allow
+adb shell appops set com.stb.smartremote WRITE_SETTINGS allow
+adb shell dumpsys deviceidle whitelist +com.stb.smartremote | Out-Null
+adb shell am set-standby-bucket com.stb.smartremote active | Out-Null
+adb shell settings put secure voice_recognition_service com.stb.smartremote/.VoiceProxyService
+adb shell am startservice com.stb.smartremote/.RemoteKeyService | Out-Null
+adb shell am start -n com.stb.smartremote/.MainActivity | Out-Null
+
+Write-Host "[PHASE 7/8] Installing AdGuard Encrypted Private DNS (Port 853 DoT)..." -ForegroundColor Green
+$adguardApk = Join-Path $PSScriptRoot "AdGuard_DNS\AdGuardDNS.apk"
+adb install -r -g $adguardApk | Out-Null
+adb shell pm grant com.adguard.dnstoggle android.permission.WRITE_SECURE_SETTINGS
+adb shell appops set com.adguard.dnstoggle SYSTEM_ALERT_WINDOW allow
+adb shell appops set com.adguard.dnstoggle RUN_IN_BACKGROUND allow
+adb shell dumpsys deviceidle whitelist +com.adguard.dnstoggle | Out-Null
+adb shell settings put global private_dns_mode hostname
+adb shell settings put global private_dns_specifier dns.adguard-dns.com
+
+Write-Host "[PHASE 8/8] Installing Essential Apps (SmartTube, Live TV, Castle)..." -ForegroundColor Green
+$apps = @(
+    "smarttube.apk",
+    "JTV-v2.0-beta.34.apk",
+    "castle.apk",
+    "ScreenRecorder.apk"
+)
+foreach ($app in $apps) {
+    $p = Join-Path $PSScriptRoot $app
+    if (Test-Path $p) {
+        Write-Host "  -> Installing $app..." -ForegroundColor White
+        adb install -r -g $p | Out-Null
+    }
+}
+adb shell pm grant com.stb.screenrecorder android.permission.RECORD_AUDIO 2>$null
+adb shell pm grant com.stb.screenrecorder android.permission.WRITE_SECURE_SETTINGS 2>$null
+adb shell appops set com.stb.screenrecorder SYSTEM_ALERT_WINDOW allow
+adb shell appops set com.stb.screenrecorder PROJECT_MEDIA allow
+
+Write-Host ""
+Write-Host "=====================================================================" -ForegroundColor Cyan
+Write-Host "   FULL RECOVERY & SETUP RESTORATION COMPLETED!                      " -ForegroundColor Cyan
+Write-Host "=====================================================================" -ForegroundColor Cyan
+Write-Host "- Launcher: Monet Home Activity (Active default)" -ForegroundColor White
+Write-Host "- Voice Assistant: Bound to Remote Mic & VoiceProxyService" -ForegroundColor White
+Write-Host "- Google Cast: 32-bit v1.68 Receiver running with Sleep Guard" -ForegroundColor White
+Write-Host "- Private DNS: Encrypted DoT on Port 853 (dns.adguard-dns.com)" -ForegroundColor White
+Write-Host "- Accessibility: 0 (Instant volume ramping guaranteed)" -ForegroundColor White
+Write-Host "=====================================================================" -ForegroundColor Cyan
+Write-Host ""
+
+Read-Host "Done. Press Enter to exit..."

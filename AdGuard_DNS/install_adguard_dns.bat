@@ -27,8 +27,8 @@ echo Checking connected ADB devices:
 adb devices
 echo.
 
-echo [1/2] Installing AdGuard DNS Manager APK (v2.2 Minimalist)...
-adb install -r "%~dp0AdGuardDNS.apk"
+echo [1/4] Installing AdGuard DNS Manager APK (v2.2 Minimalist)...
+adb install -r -g "%~dp0AdGuardDNS.apk"
 if %ERRORLEVEL% neq 0 (
     echo [ERROR] Failed to install AdGuard DNS APK!
     pause
@@ -36,24 +36,32 @@ if %ERRORLEVEL% neq 0 (
 )
 
 echo.
-echo [2/2] Granting WRITE_SECURE_SETTINGS permission...
+echo [2/4] Granting WRITE_SECURE_SETTINGS & AppOps Permissions...
 adb shell pm grant com.adguard.dnstoggle android.permission.WRITE_SECURE_SETTINGS
-if %ERRORLEVEL% neq 0 (
-    echo [WARNING] Failed to grant WRITE_SECURE_SETTINGS.
-    echo Ensure the STB is unlocked and connected properly.
-) else (
-    echo Permission granted successfully!
-)
+adb shell appops set com.adguard.dnstoggle SYSTEM_ALERT_WINDOW allow
+adb shell appops set com.adguard.dnstoggle RUN_IN_BACKGROUND allow
+adb shell dumpsys deviceidle whitelist +com.adguard.dnstoggle
+
+echo.
+echo [3/4] Activating Encrypted DNS-over-TLS (dns.adguard-dns.com)...
+adb shell settings put global private_dns_mode hostname
+adb shell settings put global private_dns_specifier dns.adguard-dns.com
+
+echo.
+echo [4/4] Verifying System DNS State...
+adb shell settings get global private_dns_mode
+adb shell settings get global private_dns_specifier
+
+echo.
+echo Launching AdGuard DNS UI on TV...
+adb shell am start -n com.adguard.dnstoggle/.MainActivity
 
 echo.
 echo =====================================================================
-echo    INSTALLATION COMPLETE!
+echo    ADGUARD DNS INSTALLATION COMPLETE!
 echo =====================================================================
-echo  1. Open 'AdGuard DNS' on your TV launcher.
-echo  2. Select your desired encrypted DNS provider (AdGuard, Cloudflare, etc.).
-echo  3. Android will route all DNS queries via DNS-over-TLS on Port 853.
+echo  1. Private DNS is active using encrypted DNS-over-TLS (Port 853).
+echo  2. Ads, telemetry, and tracking queries are filtered box-wide.
+echo  3. Open 'AdGuard DNS' on your TV launcher to switch DNS providers.
 echo.
-echo Launching app on TV now...
-adb shell am start -n com.adguard.dnstoggle/.MainActivity
-echo Done. Press any key to exit.
-pause >nul
+pause

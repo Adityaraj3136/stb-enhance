@@ -5,6 +5,8 @@
 # Compiled Bytecode & Build Artifacts
 *.class
 *.dex
+!Voice_Assistant/input_helper.dex
+!backup_current_state/input_helper.dex
 **/bin/
 **/obj/
 scratch_dex/
@@ -65,6 +67,7 @@ JioHttpUpdate.apk
 AKA_backup_*.apk
 
 # Historical incremental snapshot folders & backup APKs
+backup_current_state/*.apk
 SmartRemoteService_Source_v2.*_backup/
 AdGuardToggleApp_v1.1_backup/
 *device_backup.apk
