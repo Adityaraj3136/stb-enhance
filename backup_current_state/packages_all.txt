@@ -77,7 +77,7 @@ package:/system/priv-app/PicoTTS/PicoTTS.apk=com.svox.pico
 package:/data/app/~~wGLS0xLpSXWZW0Cg8ysZXw==/com.inn.nvengineer-o_Somia3J-2KvmYOKHH3sw==/base.apk=com.inn.nvengineer
 package:/system/priv-app/ProxyHandler/ProxyHandler.apk=com.android.proxyhandler
 package:/data/app/~~l2euYVJyrOw4zR0FAtCebA==/org.videolan.vlc-qP5Vh2zeJVlPkwJ_sXCPEA==/base.apk=org.videolan.vlc
-package:/data/app/~~tOBQkPP-Q_eYtu8P5UA64A==/com.stb.smartremote-E0tJQyMonyuCCLimUEK1Hg==/base.apk=com.stb.smartremote
+package:/data/app/~~u3GoH4d5h69_F8DrLuzA4w==/com.stb.smartremote-J0RjIZc9IrAAIOz7awVFTA==/base.apk=com.stb.smartremote
 package:/data/app/~~KlV9rDJ4aQBpptGKD23DIw==/com.jio.store-9BxReynxu4cIAMNBovzs2w==/base.apk=com.jio.store
 package:/data/app/~~DYcjQimRGEqWqdp1eYl7dg==/org.fossify.gallery-GZuFmm0LHnkUGGjwgiz3Hg==/base.apk=org.fossify.gallery
 package:/apex/com.android.tethering/priv-app/Tethering/Tethering.apk=com.android.networkstack.tethering

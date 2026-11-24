@@ -9,7 +9,7 @@ package:/data/app/~~7Gck9Zb4wWaY8ww9fX8bew==/com.jio.jiopay-jMRx8RQ4WEggDz0-Zn7K
 package:/data/app/~~oGrRnOVN4UzCInQt1DoZmQ==/com.jio.media.jiotvplus-Pa1AaEjq9X-BX_WV7xgmDg==/base.apk=com.jio.media.jiotvplus
 package:/data/app/~~wGLS0xLpSXWZW0Cg8ysZXw==/com.inn.nvengineer-o_Somia3J-2KvmYOKHH3sw==/base.apk=com.inn.nvengineer
 package:/data/app/~~l2euYVJyrOw4zR0FAtCebA==/org.videolan.vlc-qP5Vh2zeJVlPkwJ_sXCPEA==/base.apk=org.videolan.vlc
-package:/data/app/~~tOBQkPP-Q_eYtu8P5UA64A==/com.stb.smartremote-E0tJQyMonyuCCLimUEK1Hg==/base.apk=com.stb.smartremote
+package:/data/app/~~u3GoH4d5h69_F8DrLuzA4w==/com.stb.smartremote-J0RjIZc9IrAAIOz7awVFTA==/base.apk=com.stb.smartremote
 package:/data/app/~~DYcjQimRGEqWqdp1eYl7dg==/org.fossify.gallery-GZuFmm0LHnkUGGjwgiz3Hg==/base.apk=org.fossify.gallery
 package:/data/app/~~_3WGk7p4dmIe4bHErNVP_Q==/ph.spacedesk.beta-6F_GJ7iA4975dDXXYkgPXQ==/base.apk=ph.spacedesk.beta
 package:/data/app/~~AkjvwMpbr87OiThtQ-b8dA==/dev.dworks.apps.anexplorer.pro-FS5c3rUJm9LVdHprG5E02w==/base.apk=dev.dworks.apps.anexplorer.pro
