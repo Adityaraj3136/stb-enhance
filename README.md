@@ -48,6 +48,9 @@ This document provides a comprehensive summary of all diagnostics, debloating, o
 - [40. Universal In-App Voice Search across JTV & Castle TV, Exit Dialog Guard, and Reboot/Standby Power-Cycle Persistence (v2.36)](#40-universal-in-app-voice-search-across-jtv--castle-tv-exit-dialog-guard-and-rebootstandby-power-cycle-persistence-v236)
 - [41. Post-Factory Reset Bootstrap & USB Debugging Activation Guide](#41-post-factory-reset-bootstrap--usb-debugging-activation-guide)
 - [42. Modular Sideload Suites & Master Full Recovery Suite](#42-modular-sideload-suites--master-full-recovery-suite)
+- [43. Screen Recorder Architecture Refactor: Pause Removal & Streamlined Recording (v1.3)](#43-screen-recorder-architecture-refactor-pause-removal--streamlined-recording-v13)
+- [44. End-to-End Boot Persistence & Hardware Reboot Verification](#44-end-to-end-boot-persistence--hardware-reboot-verification)
+- [45. Upstream JTV (JioTV-AndroidTV) Repository & Release Reference](#45-upstream-jtv-jiotv-androidtv-repository--release-reference)
 
 ---
 
@@ -368,7 +371,7 @@ The following tools and utilities were downloaded, saved to `D:\jio stb\`, and s
 12. **Fossify Gallery** (`org.fossify.gallery`): Modern, lightweight (~15 MB) open-source image & video viewer replacing the broken stock gallery.
 13. **Button Mapper** (`flar2.homebutton`): Uninstalled per user request; accessibility services turned off to guarantee native volume hold-to-ramp.
 14. **Home Redirect Service** (`com.stb.homeredirect`): Uninstalled; superseded by direct `set-home-activity` for Monet Launcher.
-15. **JTV / JioTV-AndroidTV** (`com.fenyx.jtv`): Fenyx v2.0-beta.34 native Android TV Leanback client with 900+ live channels, D-pad navigation, and EPG, capable of streaming on non-Jio broadband connections. APK at [`D:\jio stb\JTV-v2.0-beta.34.apk`](file:///D:/jio%20stb/JTV-v2.0-beta.34.apk).
+15. **JTV / JioTV-AndroidTV** (`com.fenyx.jtv`): Fenyx v2.0-beta.34 native Android TV Leanback client with 900+ live channels, D-pad navigation, and EPG, capable of streaming on non-Jio broadband connections. Official Upstream Repo: [https://github.com/F-e-n-y-x/JioTV-AndroidTV-](https://github.com/F-e-n-y-x/JioTV-AndroidTV-). Releases: [https://github.com/F-e-n-y-x/JioTV-AndroidTV-/releases](https://github.com/F-e-n-y-x/JioTV-AndroidTV-/releases). Local APK at [`D:\jio stb\JTV-v2.0-beta.34.apk`](file:///D:/jio%20stb/JTV-v2.0-beta.34.apk).
 
 ### Apps Installed by User via Official Store:
 * **Disney+ Hotstar** (`in.startv.hotstar`) - *Active & mapped to remote Hotstar button*
@@ -3372,4 +3375,104 @@ D:\jio stb\
     ├── install_play_store.bat / .ps1   <-- Sideloads official Aurora Store v4.8.4 Leanback TV edition
     └── uninstall_play_store.bat / .ps1
 ```
+
+---
+
+## 43. Screen Recorder Architecture Refactor: Pause Removal & Streamlined Recording (v1.3)
+
+### 43.1 Architectural Motivation & Vulnerability Analysis
+In previous builds of **STB Screen Recorder** (`com.stb.screenrecorder`), pausing and resuming active recordings relied on dual-layered suspension:
+1. **Video Pipeline:** Issuing `kill -STOP <pid>` (`SIGSTOP`) to the background `/system/bin/screenrecord` binary.
+2. **Audio Pipeline:** Setting `mIsPaused = true` in `AudioRecorderEngine.java` to pause PCM ingestion and drain MediaCodec queues.
+
+While this allowed temporary pauses, production testing revealed several critical architectural liabilities:
+* **MediaSession Hijacking Conflict:** To capture remote pause triggers, `RemoteKeyService` intercepted `scanCode=164` / `KEYCODE_MEDIA_PLAY_PAUSE`. In media applications (SmartTube, YouTube, Disney+ Hotstar), this created a race condition where Android's `MediaSessionService` either toggled background music/video or starved the recorder of key events.
+* **Hardware Timestamp Drift:** Android's native `screenrecord` binary derives PTS from SurfaceFlinger's hardware VSYNC timestamps, whereas audio recording utilizes monotonic `System.nanoTime()`. Substantial pause durations introduced subtle presentation timestamp drift upon resuming.
+* **MPEG-4 Container Moov Atom Hazards:** When `screenrecord` is suspended via `SIGSTOP`, any unexpected process termination or power loss prevents `MPEG4Writer` from receiving `SIGINT` (signal 2) to finalize and serialize the file index (`moov` atom), leaving video files unplayable.
+* **User Experience Overhead:** Amber HUD overlays (`❚❚ PAUSED 00:00:00`) added visual distraction without practical benefit for set-top box recording workflows.
+
+### 43.2 Technical Implementation Details
+
+#### 1. Screen Recorder Core (`com.stb.screenrecorder`)
+* **[RecorderService.java](file:///D:/jio%20stb/ScreenRecorder/src/com/stb/screenrecorder/RecorderService.java):**
+  * Removed `ACTION_PAUSE`, `ACTION_RESUME`, and `ACTION_PAUSE_TOGGLE` actions.
+  * Stripped `sIsPaused`, `sPauseStartMs`, and `sPausedTotalMs` fields and pause calculation logic.
+  * Deleted `pauseRecording()` and `resumeRecording()` methods.
+  * Guaranteed clean container finalization on `stopRecording()`: sends `SIGINT` directly without prior `SIGCONT` wakeups.
+* **[MainActivity.java](file:///D:/jio%20stb/ScreenRecorder/src/com/stb/screenrecorder/MainActivity.java):**
+  * Removed `pauseRecordingService()` and `resumeRecordingService()`.
+  * Removed `KEYCODE_MEDIA_PLAY_PAUSE` / `KEYCODE_MEDIA_PAUSE` keyevent interception, ensuring the Play/Pause remote key passes cleanly through to media applications.
+  * Simplified `mBtnRecord` click listener exclusively to **Start Recording** (with 3-second countdown) or **Stop Recording**.
+  * Removed `"❚❚ PAUSED"` status pill and `"❚❚ RESUME RECORDING"` button states from `updateRecordingUI()`.
+* **[FloatingOverlayView.java](file:///D:/jio%20stb/ScreenRecorder/src/com/stb/screenrecorder/FloatingOverlayView.java):**
+  * Stripped `mIsPaused` state and `setPaused()` method.
+  * Replaced all conditional HUD logic: overlay exclusively renders active recording status (`● REC 00:01:23` in red or green when microphone commentary is active).
+* **[AudioRecorderEngine.java](file:///D:/jio%20stb/ScreenRecorder/src/com/stb/screenrecorder/AudioRecorderEngine.java):**
+  * Removed recording-level `pause()` and `resume()` methods and `mIsPaused` loop checks.
+  * Preserved `pauseMic()` / `ensureMicStarted()` for instantaneous on-the-fly audio mode switching (Bluetooth Mic commentary vs. Internal Audio Only).
+* **[LocalAdb.java](file:///D:/jio%20stb/ScreenRecorder/src/com/stb/screenrecorder/LocalAdb.java):**
+  * Removed `pauseShellScreenrecord()` and `resumeShellScreenrecord()` routines.
+* **[AndroidManifest.xml](file:///D:/jio%20stb/ScreenRecorder/AndroidManifest.xml):**
+  * Purged pause intent filter actions from `RecorderService$mReceiver`.
+
+#### 2. Smart Remote Service Key Dispatch (`com.stb.smartremote`)
+* **[RemoteKeyService.java](file:///D:/jio%20stb/SmartRemoteService_Source/src/com/stb/smartremote/RemoteKeyService.java):**
+  * Removed `toggleScreenRecordingPause()` and debounce timer `lastPauseKeyTime`.
+  * Physical Play/Pause remote key (`scanCode=164` / `KEYCODE_MEDIA_PLAY_PAUSE`) now permanently passes through to active media players with zero recorder interception.
+  * Physical Record key (`scanCode=167` / `KEYCODE_MEDIA_RECORD`) remains the dedicated global hotkey to Start / Stop screen recording from anywhere in the OS.
+
+---
+
+## 44. End-to-End Boot Persistence & Hardware Reboot Verification
+
+To guarantee that all customizations, background services, remote key mappings, and security policies survive cold boots, power loss, and carrier OTA reboots, a full hardware reboot cycle was executed on the connected Reliance Jio STB (`192.168.8.167:5555`):
+
+```bash
+adb reboot
+```
+
+### 44.1 Post-Boot Invariants Verification Matrix
+
+| Verification Check | Target / Component | Expected State | Live Verified Result (`sys.boot_completed=1`) |
+| :--- | :--- | :--- | :--- |
+| **Foreground Service Autostart** | `com.stb.smartremote/.RemoteKeyService` | Auto-starts via `BootReceiver` (priority 1000) | **`isForeground=true`** (`foregroundId=1005`, active within 38 seconds of boot) |
+| **Notification Listener** | `com.stb.smartremote/.MediaNotificationListener` | Bound to `system` process | **`hasBound=true`** (Active client binding confirmed) |
+| **Volume Ramp Invariant** | `Settings.Secure.accessibility_enabled` | `0` (Zero accessibility lag) | **`0`** (Volume hold-to-ramp 100% smooth) |
+| **Screen Recorder State** | `Settings.Global.stb_screen_recorder_active` | `0` (Idle on boot) | **`0`** |
+| **Recorder Pause State** | `Settings.Global.stb_screen_recorder_paused` | `0` (Clean idle reset) | **`0`** |
+| **System Permissions (`packages.xml`)** | `com.stb.screenrecorder` | `granted=true` | `WRITE_SECURE_SETTINGS`, `SYSTEM_ALERT_WINDOW`, `RECORD_AUDIO`, `MANAGE_EXTERNAL_STORAGE` all granted |
+| **AppOps Modes (`appops.xml`)** | `com.stb.screenrecorder` | `allow` | `SYSTEM_ALERT_WINDOW: allow`, `RECORD_AUDIO: allow`, `PROJECT_MEDIA: allow`, `MANAGE_EXTERNAL_STORAGE: allow` |
+| **Hardware Remote Trigger** | Record Key (`KEYCODE_MEDIA_RECORD` / 130) | Starts `RecorderService` | **Starts immediately in foreground** (`recentCallingPackage=com.stb.smartremote`, `isForeground=true`) |
+| **Play/Pause Key Bypass** | Play/Pause Key (`KEYCODE_MEDIA_PLAY_PAUSE` / 85) | Untouched for media | **Recorder continues uninterrupted** (`stb_screen_recorder_active: 1`, `paused: 0`) |
+| **Stop & MP4 Muxing** | Record Key (`KEYCODE_MEDIA_RECORD` / 130) | Stops & saves video | **Cleanly muxed & saved** to `/storage/emulated/0/Recordings/` (`avc1` + `mp4a`, valid `moov` atom) |
+| **Default Home Launcher** | `com.klevico.monet/.HomeActivity` | Priority 0 default Home | **Boots directly to Monet Home** with zero Reliance ads or flashes |
+
+### 44.2 Architectural Pillars of Reboot Persistence
+1. **Direct-Boot Broadcast Receivers:**
+   * `BootReceiver` is registered with `android:directBootAware="true"`, `priority="1000"`, and listens for `android.intent.action.BOOT_COMPLETED`, `LOCKED_BOOT_COMPLETED`, and `QUICKBOOT_POWERON`.
+   * It immediately instantiates `RemoteKeyService` in the foreground without requiring manual launcher navigation.
+2. **Persistent System Permissions:**
+   * Both `ScreenRecorder` and `SmartRemoteService` reside in `/data/app/` with system privileges serialized into Android's persistent runtime storage (`/data/system/packages.xml` and `/data/system/appops.xml`).
+3. **Zero Dynamic Locks:**
+   * Removing pause eliminates dangling `SIGSTOP` processes or corrupted pause timestamps that could cause state drift across boot cycles.
+
+---
+
+## 45. Upstream JTV (JioTV-AndroidTV) Repository & Release Reference
+
+### 45.1 Official Project Links
+* **Official GitHub Repository:** [https://github.com/F-e-n-y-x/JioTV-AndroidTV-](https://github.com/F-e-n-y-x/JioTV-AndroidTV-)
+* **Official Releases Page:** [https://github.com/F-e-n-y-x/JioTV-AndroidTV-/releases](https://github.com/F-e-n-y-x/JioTV-AndroidTV-/releases)
+* **Local Offline APK Backup:** [`D:\jio stb\JTV-v2.0-beta.34.apk`](file:///D:/jio%20stb/JTV-v2.0-beta.34.apk)
+
+### 45.2 Overview & Capabilities
+* **Package Name:** `com.fenyx.jtv`
+* **Version Installed:** `v2.0-beta.34`
+* **Core Features:**
+  * **900+ Live Broadcast Channels:** Direct access to Indian national and regional live TV channels.
+  * **Native 10-Foot Leanback UI:** Custom TV grid layout with complete D-Pad navigation, channel categories, and EPG (Electronic Program Guide).
+  * **Flexible Authentication:**
+    * **Direct Login:** Authenticates using Jio mobile number and OTP.
+    * **Self-Hosted Server (`jiotv-server` / `JTV lite`):** Allows running a Docker container or local micro-server (e.g. Raspberry Pi, NAS, or OpenWrt router) that authenticates once and serves stream manifests across local devices on non-Jio broadband connections.
+  * **Integrated Voice Search:** Full compatibility with `SmartRemoteService` v2.36 universal voice search via `handleJtvVoiceSearch()` (`KEYCODE_SEARCH` / 84).
 
