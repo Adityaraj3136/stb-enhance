@@ -3649,4 +3649,57 @@ Replaced the `TextView` pseudo-graphic approach entirely with a high-performance
 | **Encoding Robustness** | Sensitive to Windows ANSI / Cp1252 compilation | Vector drawn (zero charset dependencies) | **BULLETPROOF** |
 | **Accessibility State** | `Settings.Secure.accessibility_enabled = 0` | `Settings.Secure.accessibility_enabled = 0` | **INVARIANT PRESERVED** |
 
+---
+
+## 48. Hotstar "Hold to Speak" Icon & Remote Mic Key Permanent Resolution (v2.40)
+
+### 48.1 Issue Summary
+Two intertwined microphone failures occurred inside Disney+ Hotstar (`in.startv.hotstar`):
+1. **Clicking / Holding the "Hold to speak" Mic Icon (`app:id/search_voice`) did nothing** (failed silently with `SpeechRecognizer` aborting immediately).
+2. **Pressing the physical remote Mic button (`KEYCODE_VOICE_ASSIST` / `scanCode=217`) inside Hotstar** failed to initiate or sustain listening (either failing silently, clicking the wrong screen card, or immediately self-cancelling).
+
+### 48.2 Root Cause Analysis (Live Logs & Bytecode Disassembly)
+
+1. **Android 11 While-In-Use Foreground Service Restriction (`allowWhileInUsePermissionInFgs=false`):**
+   * When `RemoteKeyService` (`foregroundServiceType="microphone"`) was started from background contexts (`BootReceiver` on `BOOT_COMPLETED`, `adb install -r`, or background `start-foreground-service`), Android 11 stripped `PROCESS_CAPABILITY_FOREGROUND_MICROPHONE` (`curCapability=---`, `allowWhileInUsePermissionInFgs=false`) from `com.stb.smartremote`.
+   * Because `VoiceProxyService` shares the `com.stb.smartremote` process, whenever Hotstar bound to `VoiceProxyService` via `SpeechRecognizer`, Android's `RecognitionService.checkPermissions()` failed `AppOps` (`Reject: [fgsvc-up]`), logging:
+     `E RecognitionService: call for recognition service without RECORD_AUDIO permissions`
+     and immediately sending `ERROR_INSUFFICIENT_PERMISSIONS` back to Hotstar without invoking `VoiceProxyService.onStartListening()`.
+   * Additionally, `MainActivity.java` contained a stale line resetting `voice_recognition_service` to `com.android.app.jio.voiceassist` instead of `com.stb.smartremote/.VoiceProxyService`.
+
+2. **Hotstar Search Toggle Self-Cancellation (`input tap` + `input keyevent 23`):**
+   * Disassembly of Hotstar's `com.hotstar.page.search.e` and `Bf.x.onClick` confirmed that `search_voice` uses a toggle `OnClickListener`: if not listening (`e.i == false`), it calls `SpeechRecognizer.startListening()`; if already listening (`e.i == true`), clicking it calls `e.c()` (`SpeechRecognizer.cancel()` + `destroy()`).
+   * Previously, `handleHotstarVoiceSearch()` executed `input tap 214 131 && sleep 0.05 && input keyevent 23`. On focused `search_voice`, `tap` started listening and `keyevent 23` clicked it a second time ~900ms later, immediately cancelling voice capture.
+   * Conversely, when Hotstar was in Android TV non-touch mode with `search_voice` unfocused, a single `input tap 214 131` only transferred focus onto `search_voice` without invoking `onClick()`.
+
+3. **False `isSearchActive` Matches & Async Focus Shift on Explore Launch:**
+   * Generic view substrings (`poster`, `tray`, `vertical`, `hero_img`) matched Hotstar's Home screen, skipping navigation to `/in/explore`.
+   * When navigating to `/in/explore`, Hotstar's async `Popular Searches` load shifted focus away from `search_voice` onto the first movie poster (`Bigg Boss`) ~500ms after inflation, causing blind `DPAD_CENTER` events to launch playback instead of voice search.
+
+4. **OK Long-Press Missed `search_voice`:**
+   * `okLongPressRunnable` only checked `isInputFieldActive()` (`EditText`), ignoring focus on the `ImageView` mic icon (`app:id/search_voice`), so holding OK on the "Hold to speak" icon did nothing.
+
+### 48.3 Permanent Engineering Solution (v2.40)
+
+1. **Foreground Activity Mic Capability Promotion (`BootReceiver` + `MainActivity` + `RemoteKeyService`):**
+   * Updated [MainActivity.java](file:///D:/jio%20stb/SmartRemoteService_Source/src/com/stb/smartremote/MainActivity.java) (`Theme.Translucent.NoTitleBar`, `excludeFromRecents="true"`, `noHistory="true"`) to anchor `com.stb.smartremote/.VoiceProxyService`, start `RemoteKeyService` from a `TOP` foreground activity state (`allowWhileInUsePermissionInFgs=true`, `curCapability=--M`), and optionally forward to Monet Home on boot.
+   * Updated [BootReceiver.java](file:///D:/jio%20stb/SmartRemoteService_Source/src/com/stb/smartremote/BootReceiver.java) to launch `MainActivity` (`launch_home=true`) on boot with a direct-service fallback.
+   * Added `ensureMicCapability()` in [RemoteKeyService.java](file:///D:/jio%20stb/SmartRemoteService_Source/src/com/stb/smartremote/RemoteKeyService.java) to inspect `dumpsys activity processes com.stb.smartremote | grep curCapability` on startup and automatically promote via translucent `MainActivity` if `--M` is ever missing (e.g., after `adb install -r`).
+
+2. **Focus-Aware Hotstar Voice Search & Hold-to-Talk (`RemoteKeyService` + `VoiceProxyService`):**
+   * Added `VoiceProxyService.isCurrentlyListening()` and `VoiceProxyService.stopCurrentListening()` in [VoiceProxyService.java](file:///D:/jio%20stb/SmartRemoteService_Source/src/com/stb/smartremote/VoiceProxyService.java) plus fallback bundle key extraction in `onResults()`.
+   * Replaced `isSearchActive` heuristics in `handleHotstarVoiceSearch()` with exact `dumpsys activity top` view hierarchy checks (`app:id/search_voice`), async settle wait (`450ms`), and focus-aware activation: single `DPAD_CENTER` if already settled and focused, or `input tap 214 131` with a second tap *only* if `!VoiceProxyService.isCurrentlyListening()` (coordinate-safe, never touching movie posters).
+   * Updated `okLongPressRunnable` and `ACTION_UP` so holding `KEYCODE_DPAD_CENTER` (>=350ms) on either `search_voice` ("Hold to speak" icon) or `search_bar` starts Hotstar listening immediately, and releasing `OK` invokes `VoiceProxyService.stopCurrentListening()` to submit speech cleanly.
+   * Added Hotstar `WEB_SEARCH` fallback handling in [VoiceRecognitionActivity.java](file:///D:/jio%20stb/SmartRemoteService_Source/src/com/stb/smartremote/VoiceRecognitionActivity.java) for virtual/ADB `KEYCODE_VOICE_ASSIST` events.
+
+### 48.4 Live Verification Matrix (v2.40)
+
+| Test Case | Previous Result | v2.40 Result |
+| :--- | :--- | :--- |
+| **Background / Post-Boot FGS Capability** | `allowWhileInUsePermissionInFgs=false` (`curCapability=---`) | `allowWhileInUsePermissionInFgs=true` (`curCapability=--M`) |
+| **Hotstar "Hold to speak" Icon (Click / Hold)** | Silent `ERROR_INSUFFICIENT_PERMISSIONS` (`Reject: [fgsvc-up]`) | `VoiceProxy: JioVoice: onReadyForSpeech` -> `Listening..` -> `onResults SUCCESS!` |
+| **Mic Key Inside Hotstar (Home / Search)** | Double-click self-cancel or wrong card launch | Navigates to `/in/explore`, settles focus, triggers mic cleanly (`Listening..` -> live transcription) |
+| **Volume Ramp Invariant** | `accessibility_enabled = 0` | `0` (Zero accessibility lag) |
+
+
 

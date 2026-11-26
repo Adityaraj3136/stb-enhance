@@ -18,6 +18,7 @@ public class VoiceProxyService extends RecognitionService {
     private static final String JIO_PKG = "com.android.app.jio.voiceassist";
     private static final String JIO_SERVICE = "com.android.app.jio.voiceassist.voice.VoiceService.VoiceServiceWrapper";
 
+    private static volatile VoiceProxyService activeInstance;
     private SpeechRecognizer jioRecognizer;
     private Handler mainHandler;
     private Callback currentListener;
@@ -27,8 +28,29 @@ public class VoiceProxyService extends RecognitionService {
     @Override
     public void onCreate() {
         super.onCreate();
+        activeInstance = this;
         mainHandler = new Handler(Looper.getMainLooper());
         Log.i(TAG, "VoiceProxyService onCreate - Transparent SpeechRecognizer Bridge ready");
+    }
+
+    public static boolean isCurrentlyListening() {
+        VoiceProxyService inst = activeInstance;
+        return inst != null && inst.isListeningActive;
+    }
+
+    public static void stopCurrentListening() {
+        final VoiceProxyService inst = activeInstance;
+        if (inst != null && inst.isListeningActive && inst.mainHandler != null) {
+            inst.mainHandler.post(new Runnable() {
+                @Override
+                public void run() {
+                    if (inst.isListeningActive) {
+                        Log.i(TAG, "stopCurrentListening() triggered externally -> calling onStopListening");
+                        inst.onStopListening(inst.currentListener);
+                    }
+                }
+            });
+        }
     }
 
     public static void prewarm(final Context ctx) {
@@ -131,12 +153,20 @@ public class VoiceProxyService extends RecognitionService {
                         @Override
                         public void onResults(Bundle results) {
                             isListeningActive = false;
-                            if (results != null) {
-                                ArrayList<String> matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-                                Log.i(TAG, ">>> JioVoice: onResults SUCCESS! Text: " + matches + " <<<");
+                            Bundle outResults = results;
+                            ArrayList<String> matches = (results != null) ? results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION) : null;
+                            if ((matches == null || matches.isEmpty()) && results != null) {
+                                String fallback = extractFallbackQuery(results);
+                                if (fallback != null && !fallback.trim().isEmpty()) {
+                                    matches = new ArrayList<>();
+                                    matches.add(fallback.trim());
+                                    outResults = new Bundle(results);
+                                    outResults.putStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION, matches);
+                                }
                             }
+                            Log.i(TAG, ">>> JioVoice: onResults SUCCESS! Text: " + matches + " <<<");
                             try {
-                                if (currentListener != null) currentListener.results(results);
+                                if (currentListener != null) currentListener.results(outResults != null ? outResults : new Bundle());
                             } catch (Throwable t) {
                                 Log.w(TAG, "listener.results error", t);
                             }
@@ -258,9 +288,32 @@ public class VoiceProxyService extends RecognitionService {
         });
     }
 
+    private String extractFallbackQuery(Bundle b) {
+        if (b == null) return null;
+        try {
+            String[] arr = b.getStringArray(SpeechRecognizer.RESULTS_RECOGNITION);
+            if (arr != null && arr.length > 0 && arr[0] != null && !arr[0].trim().isEmpty()) {
+                return arr[0].trim();
+            }
+            String[] msgArr = b.getStringArray("msg");
+            if (msgArr != null && msgArr.length > 0 && msgArr[0] != null && !msgArr[0].trim().isEmpty()) {
+                return msgArr[0].trim();
+            }
+            String msgStr = b.getString("msg");
+            if (msgStr != null && !msgStr.trim().isEmpty()) {
+                return msgStr.trim();
+            }
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
     @Override
     public void onDestroy() {
         super.onDestroy();
+        if (activeInstance == this) {
+            activeInstance = null;
+        }
+        isListeningActive = false;
         mainHandler.post(new Runnable() {
             @Override
             public void run() {

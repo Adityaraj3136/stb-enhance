@@ -1394,6 +1394,31 @@ public class VoiceRecognitionActivity extends Activity {
                                     }
 
                                     if (!shouldType) {
+                                        if (focus != null && focus.contains("in.startv.hotstar")) {
+                                            String escapedHotstar = sanitizeForInputText(recognized);
+                                            if (!escapedHotstar.isEmpty()) {
+                                                Log.i(TAG, "Hotstar WEB_SEARCH fallback: navigating to Search and typing: " + escapedHotstar);
+                                                LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.hotstar.com/in/explore' -n in.startv.hotstar/com.hotstar.MainActivity -f 0x4000000");
+                                                for (int i = 0; i < 12; i++) {
+                                                    try { Thread.sleep(150); } catch (InterruptedException ignored) {}
+                                                    String top = LocalAdb.execute("dumpsys activity top | grep 'app:id/search_bar'");
+                                                    if (top != null && top.contains("app:id/search_bar")) {
+                                                        break;
+                                                    }
+                                                }
+                                                ensureInputHelperDex();
+                                                String clearCmd = "export CLASSPATH=/data/local/tmp/input_helper.dex && app_process /data/local/tmp com.stb.smartremote.InputHelper clear";
+                                                LocalAdb.execute("input tap 500 131 && sleep 0.1 && " + clearCmd + " && input text " + escapedHotstar + " && sleep 0.1 && input keyevent 66");
+                                                try {
+                                                    Thread.sleep(200);
+                                                    String imeCheck = LocalAdb.execute("dumpsys input_method | grep mInputShown");
+                                                    if (imeCheck != null && imeCheck.contains("mInputShown=true")) {
+                                                        LocalAdb.execute("input keyevent 4");
+                                                    }
+                                                } catch (Throwable ignored) {}
+                                            }
+                                            return;
+                                        }
                                         if (isAssistantMode || isMonetHome) {
                                             Log.i(TAG, "Assistant mode fallback: searching content for: " + recognized);
                                             launchContentSearch(recognized);

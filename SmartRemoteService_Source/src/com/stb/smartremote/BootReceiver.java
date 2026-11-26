@@ -42,7 +42,22 @@ public class BootReceiver extends BroadcastReceiver {
             Log.w(TAG, "BootReceiver: could not clear jio_key_block directly", t);
         }
 
-        // 2. Start foreground RemoteKeyService with is_boot=true flag
+        // 2. Launch translucent MainActivity first so Android 11 starts RemoteKeyService from TOP
+        // foreground state (ensuring allowWhileInUsePermissionInFgs=true for VoiceProxyService mic access),
+        // then immediately forward to Monet Home Launcher.
+        try {
+            Intent mainIntent = new Intent(context, MainActivity.class);
+            mainIntent.putExtra("is_boot", true);
+            mainIntent.putExtra("launch_home", true);
+            mainIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+            context.startActivity(mainIntent);
+            Log.i(TAG, "MainActivity launched from BootReceiver to start RemoteKeyService with foreground mic capability");
+            return;
+        } catch (Throwable t) {
+            Log.w(TAG, "BootReceiver: MainActivity launch failed, falling back to direct service + home", t);
+        }
+
+        // Fallback: Start foreground RemoteKeyService + Monet Home directly
         Intent serviceIntent = new Intent(context, RemoteKeyService.class);
         serviceIntent.putExtra("is_boot", true);
         try {
@@ -55,7 +70,6 @@ public class BootReceiver extends BroadcastReceiver {
             Log.e(TAG, "Failed to start RemoteKeyService on boot", t);
         }
 
-        // 3. Launch Monet Home Launcher immediately on boot
         try {
             Intent homeIntent = new Intent(Intent.ACTION_MAIN);
             homeIntent.setComponent(new ComponentName("com.klevico.monet", "com.klevico.monet.HomeActivity"));

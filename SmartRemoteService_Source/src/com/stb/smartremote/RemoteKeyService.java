@@ -57,6 +57,7 @@ public class RemoteKeyService extends Service {
     public static volatile String currentForegroundComponent = "";
     private Handler mainHandler;
     private volatile boolean isOkHolding = false;
+    private volatile boolean isHotstarVoiceHold = false;
     private final Runnable okLongPressRunnable = new Runnable() {
         @Override
         public void run() {
@@ -70,9 +71,27 @@ public class RemoteKeyService extends Service {
                             Log.d(TAG, "OK held outside Hotstar -> preserving normal interaction.");
                             return;
                         }
-                        if (isInputFieldActive()) {
-                            Log.i(TAG, "Input/Search field is in focus in Hotstar -> Triggering voice search!");
-                            handleHotstarVoiceSearch();
+                        String top = LocalAdb.execute("dumpsys activity top | grep -E 'app:id/search_voice|app:id/search_bar'");
+                        boolean onHotstarSearch = (top != null && top.contains("app:id/search_voice"));
+                        boolean searchMicOrBarFocused = onHotstarSearch && (
+                            isHotstarViewFocused(top, "app:id/search_voice") ||
+                            isHotstarViewFocused(top, "app:id/search_bar")
+                        );
+                        if (searchMicOrBarFocused || (onHotstarSearch && isInputFieldActive())) {
+                            if (!VoiceProxyService.isCurrentlyListening()) {
+                                Log.i(TAG, "Hotstar Search/Mic hold-to-talk triggered -> activating Hotstar voice mic!");
+                                isHotstarVoiceHold = true;
+                                if (isHotstarViewFocused(top, "app:id/search_voice")) {
+                                    // Clear physical key PRESSED state cleanly and trigger search_voice.onClick() once
+                                    LocalAdb.execute("input keyevent 23");
+                                } else {
+                                    LocalAdb.execute("input tap 214 131");
+                                    try { Thread.sleep(220); } catch (InterruptedException ignored) {}
+                                    if (!VoiceProxyService.isCurrentlyListening()) {
+                                        LocalAdb.execute("input tap 214 131");
+                                    }
+                                }
+                            }
                         } else {
                             Log.i(TAG, "OK Key held outside of search in Hotstar -> Preserving normal interaction.");
                         }
@@ -83,6 +102,19 @@ public class RemoteKeyService extends Service {
             }).start();
         }
     };
+
+    private boolean isHotstarViewFocused(String topDump, String viewId) {
+        if (topDump == null || viewId == null) return false;
+        for (String line : topDump.split("\n")) {
+            if (line.contains(viewId)) {
+                // View.toString() includes an 8-char status block like ".F......" where index 1 is 'F' when focused
+                if (line.matches(".*\\s[A-Za-z.]F[A-Za-z.]{6}\\s.*")) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 
     private boolean isInputFieldActive() {
         try {
@@ -117,7 +149,7 @@ public class RemoteKeyService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        Log.d(TAG, "RemoteKeyService onCreate v2.37");
+        Log.d(TAG, "RemoteKeyService onCreate v2.40");
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         mainHandler = new Handler(Looper.getMainLooper());
 
@@ -142,6 +174,9 @@ public class RemoteKeyService extends Service {
 
         // 5. Ensure SmartTube background playback and PiP permissions
         ensureSmartTubePermissions();
+
+        // 6. Verify Android 11 foreground microphone capability (M) so VoiceProxyService works for Hotstar/3rd-party apps
+        ensureMicCapability();
 
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -201,6 +236,25 @@ public class RemoteKeyService extends Service {
                         Log.i(TAG, "Initial foreground package detected: " + currentForegroundPackage + " (" + currentForegroundComponent + ")");
                     }
                 } catch (Throwable ignored) {}
+            }
+        }).start();
+    }
+
+    private void ensureMicCapability() {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Thread.sleep(1000);
+                    String cap = LocalAdb.execute("dumpsys activity processes com.stb.smartremote | grep curCapability");
+                    Log.i(TAG, "SmartRemote process capability check: " + (cap != null ? cap.trim() : "null"));
+                    if (cap == null || (!cap.contains("--M") && !cap.contains("-M"))) {
+                        Log.w(TAG, "Microphone capability (M) missing (allowWhileInUsePermissionInFgs=false) -> promoting via translucent MainActivity!");
+                        LocalAdb.execute("am start -n com.stb.smartremote/.MainActivity");
+                    }
+                } catch (Throwable t) {
+                    Log.w(TAG, "ensureMicCapability failed", t);
+                }
             }
         }).start();
     }
@@ -744,33 +798,65 @@ public class RemoteKeyService extends Service {
 
     private void handleHotstarVoiceSearch() {
         try {
-            Log.i(TAG, "Hotstar voice search -> activating Hotstar in-app speech");
+            if (VoiceProxyService.isCurrentlyListening()) {
+                Log.i(TAG, "Hotstar voice already listening -> finalizing speech via stopCurrentListening()");
+                VoiceProxyService.stopCurrentListening();
+                return;
+            }
 
-            String res = LocalAdb.execute("dumpsys input_method | grep -E 'mServedView|mInputShown'");
-            boolean isSearchActive = res != null && (
-                res.contains("search") ||
-                res.contains("explore") ||
-                res.contains("CustomFocusLayout") ||
-                res.contains("poster") ||
-                res.contains("tray") ||
-                res.contains("vertical") ||
-                res.contains("trending") ||
-                res.contains("EditText") ||
-                res.contains("fake_focus_catcher") ||
-                res.contains("hero_img") ||
-                res.contains("mInputShown=true")
-            );
+            Log.i(TAG, "Hotstar voice search -> checking if Search screen is active");
+            String top = LocalAdb.execute("dumpsys activity top | grep -E 'app:id/search_voice|app:id/search_bar'");
+            boolean isSearchActive = (top != null && top.contains("app:id/search_voice"));
+            boolean navigatedJustNow = false;
 
             if (!isSearchActive) {
-                Log.i(TAG, "Hotstar outside search -> navigating to Search view first...");
-                LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.hotstar.com/in/explore' -n in.startv.hotstar/com.hotstar.MainActivity -f 0x4000000 && sleep 0.25");
+                Log.i(TAG, "Hotstar outside search -> navigating to Search/Explore view first...");
+                LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.hotstar.com/in/explore' -n in.startv.hotstar/com.hotstar.MainActivity -f 0x4000000");
+                for (int i = 0; i < 12; i++) {
+                    try {
+                        Thread.sleep(150);
+                    } catch (InterruptedException ignored) {}
+                    top = LocalAdb.execute("dumpsys activity top | grep 'app:id/search_voice'");
+                    if (top != null && top.contains("app:id/search_voice")) {
+                        isSearchActive = true;
+                        navigatedJustNow = true;
+                        break;
+                    }
+                }
+                if (isSearchActive) {
+                    // Wait briefly for SearchFragment Popular Searches initial focus shift to settle
+                    try { Thread.sleep(450); } catch (InterruptedException ignored) {}
+                }
             }
 
-            if (res != null && res.contains("mInputShown=true")) {
-                LocalAdb.execute("input keyevent 4 && sleep 0.05 && input tap 214 131 && sleep 0.05 && input keyevent 23");
-            } else {
-                LocalAdb.execute("input tap 214 131 && sleep 0.05 && input keyevent 23");
+            if (!isSearchActive) {
+                Log.w(TAG, "Hotstar search_voice view did not appear -> falling back to VoiceRecognitionActivity overlay");
+                launchVoiceAssist();
+                return;
             }
+
+            String imeRes = LocalAdb.execute("dumpsys input_method | grep mInputShown");
+            if (imeRes != null && imeRes.contains("mInputShown=true")) {
+                LocalAdb.execute("input keyevent 4 && sleep 0.12");
+                top = LocalAdb.execute("dumpsys activity top | grep -E 'app:id/search_voice|app:id/search_bar'");
+            }
+
+            if (!navigatedJustNow && isHotstarViewFocused(top, "app:id/search_voice")) {
+                Log.i(TAG, "Hotstar search_voice already focused -> triggering with single DPAD_CENTER");
+                LocalAdb.execute("input keyevent 23");
+            } else {
+                // First tap transfers focus onto search_voice in Android TV non-touch mode (never touches movie cards).
+                // Wait briefly and tap (214, 131) once more only if VoiceProxy has not yet started listening.
+                LocalAdb.execute("input tap 214 131");
+                try {
+                    Thread.sleep(250);
+                } catch (InterruptedException ignored) {}
+                if (!VoiceProxyService.isCurrentlyListening()) {
+                    Log.i(TAG, "First tap focused search_voice -> tapping (214, 131) to start listening");
+                    LocalAdb.execute("input tap 214 131");
+                }
+            }
+            Log.i(TAG, "Hotstar voice mic triggered cleanly!");
         } catch (Throwable t) {
             Log.w(TAG, "handleHotstarVoiceSearch failed, falling back to voice assist", t);
             launchVoiceAssist();
@@ -1110,6 +1196,7 @@ public class RemoteKeyService extends Service {
                                     // Physical OK button held down (remote scanCode=353)
                                     if (currentForegroundPackage != null && currentForegroundPackage.contains("hotstar")) {
                                         isOkHolding = false;
+                                        isHotstarVoiceHold = false;
                                         mainHandler.removeCallbacks(okLongPressRunnable);
                                         mainHandler.postDelayed(okLongPressRunnable, 350);
                                     } else if (currentForegroundPackage != null && currentForegroundPackage.contains("castle")) {
@@ -1221,8 +1308,12 @@ public class RemoteKeyService extends Service {
                                 if (line.contains("KEYCODE_DPAD_CENTER") || line.contains("scanCode=353")) {
                                     mainHandler.removeCallbacks(okLongPressRunnable);
                                     if (isOkHolding) {
-                                        Log.i(TAG, "OK Key released after hold-to-talk");
+                                        Log.i(TAG, "OK Key released after hold-to-talk (hotstarVoiceHold=" + isHotstarVoiceHold + ")");
                                         isOkHolding = false;
+                                        if (isHotstarVoiceHold) {
+                                            isHotstarVoiceHold = false;
+                                            VoiceProxyService.stopCurrentListening();
+                                        }
                                     }
                                 }
                             }
