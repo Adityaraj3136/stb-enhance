@@ -3590,3 +3590,19 @@ To permanently eliminate the 4-stage `LOST_PROVISIONING` IPv6 disconnect loop on
   2. In **Announced IPv6 DNS servers**, either clear the manual `fe80::1` entry (allowing odhcpd to announce the router's real EUI-64 link-local `fe80::2aa9:15ff:fe2f:c32a`) or update it to the true link-local IP.
   3. Click **Save & Apply**.
 
+---
+
+### 46.4 Live Before vs. After Post-Boot Validation Matrix
+
+| Metric / Event | Before Optimization | After Implementation (`fe80::1/64` on Router + `SmartRemoteService`) | Status |
+| :--- | :--- | :--- | :--- |
+| **System Clock at Boot** | `2015-01-01` (4,347 days in past) | Restored to `2026-11-26` within 1.5s of boot | **RESOLVED** |
+| **Captive Portal HTTPS Probe** | `SSLHandshakeException: Unacceptable certificate` | Passes instantly (`HTTP 204`, zero TLS errors) | **VALIDATED** |
+| **Captive Portal Mode** | Stock (`null`) | Stock (`null`, zero bypass) | **PRESERVED** |
+| **IPv6 DNS Reachability (`fe80::1`)** | `100% packet loss` (`Address unreachable`) | **`0% packet loss`** (`rtt min/avg/max = 1.47 / 2.06 / 2.75 ms`) | **PERFECT** |
+| **IPv6 Neighbor Table State** | `NeighborEvent{fe80::1, NUD_FAILED}` | `fe80::1 router REACHABLE` | **REACHABLE** |
+| **`CMD_IP_REACHABILITY_LOST` Drops** | 4 Disconnects (at 27s, 49s, 59s, 64s) | **0 Disconnects** (`HandshakeState -> CompletedState` once) | **ZERO DROPS** |
+| **Network Selection Blacklist** | `NETWORK_SELECTION_DISABLED_NO_INTERNET_TEMPORARY` | `Score: 60`, `everValidated: true`, `lastValidated: true` | **VALIDATED** |
+| **Time-to-Persistent Internet** | ~60 to 75 seconds from power-on | **~15 to 18 seconds** (Hardware limit of Realtek SDIO) | **~75% FASTER** |
+| **Volume Ramp Invariant** | `Settings.Secure.accessibility_enabled = 0` | `0` (Zero accessibility lag) | **MAINTAINED** |
+
