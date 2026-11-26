@@ -1,5 +1,4 @@
 package:com.jio.product.exploremyremote
-package:com.google.android.apps.mediashell
 package:com.jio.stb.hotellauncher
 package:com.jio.smartmemorymanager
 package:com.android.camera2

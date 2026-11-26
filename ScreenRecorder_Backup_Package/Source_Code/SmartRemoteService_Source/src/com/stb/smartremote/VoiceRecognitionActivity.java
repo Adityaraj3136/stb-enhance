@@ -6,7 +6,9 @@ import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
@@ -43,7 +45,7 @@ public class VoiceRecognitionActivity extends Activity {
     private FrameLayout root;
     private TextView title;
     private TextView statusText;
-    private TextView waveText;
+    private EqualizerView equalizerView;
     private TextView resultText;
     private Handler handler;
     private boolean isFinished = false;
@@ -136,23 +138,98 @@ public class VoiceRecognitionActivity extends Activity {
     }
 
 
-    private int waveFrame = 0;
-    private final String[] waveFrames = new String[]{
-        "  ▂ ▃ ▅ ▃ ▂  ",
-        "▂ ▃ ▅ ▇ ▅ ▃ ▂",
-        "▃ ▅ ▇ █ ▇ ▅ ▃",
-        "▅ ▇ █ ▇ ▅ ▃ ▂",
-        "▃ ▅ ▇ ▅ ▃ ▂  ",
-        "▂ ▃ ▅ ▃ ▂    "
-    };
+    public static class EqualizerView extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final float[] currentHeights = new float[]{0.3f, 0.5f, 0.8f, 0.5f, 0.3f};
+        private final float[] targetHeights = new float[]{0.3f, 0.5f, 0.8f, 0.5f, 0.3f};
+        private int animPhase = 0;
+        private boolean isSpeechActive = false;
+
+        public EqualizerView(Context context) {
+            super(context);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.parseColor("#38BDF8"));
+        }
+
+        public void stepAnimation() {
+            animPhase = (animPhase + 1) % 24;
+            if (!isSpeechActive) {
+                // Smooth sinusoidal wave when waiting for speech
+                double rad = animPhase * (Math.PI / 12.0);
+                targetHeights[0] = (float) (0.25 + 0.20 * Math.abs(Math.sin(rad)));
+                targetHeights[1] = (float) (0.35 + 0.35 * Math.abs(Math.sin(rad + 0.5)));
+                targetHeights[2] = (float) (0.45 + 0.45 * Math.abs(Math.sin(rad + 1.0)));
+                targetHeights[3] = (float) (0.35 + 0.35 * Math.abs(Math.sin(rad + 1.5)));
+                targetHeights[4] = (float) (0.25 + 0.20 * Math.abs(Math.sin(rad + 2.0)));
+            }
+            invalidate();
+        }
+
+        public void updateRms(float rmsDb) {
+            isSpeechActive = true;
+            paint.setColor(Color.parseColor("#60A5FA"));
+            // Scale audio level 0..10 dB to bar heights
+            float scale = Math.max(0.2f, Math.min(1.0f, (rmsDb + 2.0f) / 10.0f));
+            targetHeights[0] = Math.max(0.2f, scale * 0.60f);
+            targetHeights[1] = Math.max(0.3f, scale * 0.85f);
+            targetHeights[2] = Math.max(0.4f, scale * 1.00f);
+            targetHeights[3] = Math.max(0.3f, scale * 0.85f);
+            targetHeights[4] = Math.max(0.2f, scale * 0.60f);
+            invalidate();
+        }
+
+        public void setSpeechDetected(boolean detected) {
+            this.isSpeechActive = detected;
+            if (detected) {
+                paint.setColor(Color.parseColor("#60A5FA"));
+            } else {
+                paint.setColor(Color.parseColor("#38BDF8"));
+            }
+            invalidate();
+        }
+
+        public void settle() {
+            isSpeechActive = false;
+            for (int i = 0; i < 5; i++) {
+                targetHeights[i] = 0.2f;
+            }
+            invalidate();
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            int w = getWidth();
+            int h = getHeight();
+            if (w <= 0 || h <= 0) return;
+
+            int barCount = 5;
+            float density = getResources().getDisplayMetrics().density;
+            float barWidth = 6f * density;
+            float barSpacing = 8f * density;
+            float totalWidth = (barCount * barWidth) + ((barCount - 1) * barSpacing);
+            float startX = (w - totalWidth) / 2f;
+            float cornerRadius = barWidth / 2f;
+
+            for (int i = 0; i < barCount; i++) {
+                currentHeights[i] += (targetHeights[i] - currentHeights[i]) * 0.35f;
+                float barHeight = Math.max(cornerRadius * 2, currentHeights[i] * h * 0.85f);
+                float left = startX + i * (barWidth + barSpacing);
+                float top = (h - barHeight) / 2f;
+                float right = left + barWidth;
+                float bottom = top + barHeight;
+
+                canvas.drawRoundRect(left, top, right, bottom, cornerRadius, cornerRadius, paint);
+            }
+        }
+    }
 
     private final Runnable waveAnimationRunnable = new Runnable() {
         @Override
         public void run() {
-            if (isFinished || waveText == null) return;
-            waveFrame = (waveFrame + 1) % waveFrames.length;
-            waveText.setText(waveFrames[waveFrame]);
-            handler.postDelayed(this, 130);
+            if (isFinished || equalizerView == null) return;
+            equalizerView.stepAnimation();
+            handler.postDelayed(this, 60);
         }
     };
 
@@ -248,13 +325,13 @@ public class VoiceRecognitionActivity extends Activity {
         statusText.setPadding(0, dp(12), 0, dp(4));
         dialog.addView(statusText);
 
-        waveText = new TextView(this);
-        waveText.setText("•   •   •   •   •");
-        waveText.setTextSize(20);
-        waveText.setTextColor(Color.parseColor("#38BDF8"));
-        waveText.setGravity(Gravity.CENTER);
-        waveText.setPadding(0, dp(4), 0, dp(8));
-        dialog.addView(waveText);
+        equalizerView = new EqualizerView(this);
+        LinearLayout.LayoutParams eqLp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(32)
+        );
+        eqLp.topMargin = dp(6);
+        eqLp.bottomMargin = dp(6);
+        dialog.addView(equalizerView, eqLp);
 
         resultText = new TextView(this);
         resultText.setText("");
@@ -290,15 +367,15 @@ public class VoiceRecognitionActivity extends Activity {
                 public void onBeginningOfSpeech() {
                     Log.d(TAG, "Jio: onBeginningOfSpeech");
                     statusText.setText("Hearing your voice...");
-                    if (waveText != null) {
-                        waveText.setTextColor(Color.parseColor("#60A5FA"));
+                    if (equalizerView != null) {
+                        equalizerView.setSpeechDetected(true);
                     }
                 }
 
                 @Override
                 public void onRmsChanged(float rmsdB) {
-                    if (waveText != null && rmsdB > 3.0f) {
-                        waveText.setTextColor(Color.parseColor("#38BDF8"));
+                    if (equalizerView != null && rmsdB > 2.0f) {
+                        equalizerView.updateRms(rmsdB);
                     }
                 }
 
@@ -311,8 +388,8 @@ public class VoiceRecognitionActivity extends Activity {
                     isEndOfSpeech = true;
                     handler.removeCallbacks(waveAnimationRunnable);
                     handler.removeCallbacks(watchdogTimeoutRunnable);
-                    if (waveText != null) {
-                        waveText.setText("••••••");
+                    if (equalizerView != null) {
+                        equalizerView.settle();
                     }
                     if (lastRecognizedQuery != null && !lastRecognizedQuery.trim().isEmpty()) {
                         statusText.setText("Recognized!");
@@ -330,8 +407,8 @@ public class VoiceRecognitionActivity extends Activity {
                     if (isFinished) return;
                     handler.removeCallbacks(waveAnimationRunnable);
                     handler.removeCallbacks(watchdogTimeoutRunnable);
-                    if (waveText != null) {
-                        waveText.setVisibility(View.GONE);
+                    if (equalizerView != null) {
+                        equalizerView.setVisibility(View.GONE);
                     }
                     if (error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || error == 8) {
                         Log.i(TAG, "Recognition service busy (error 8 - host app is already listening) -> dismissing silently without error UI");
@@ -353,8 +430,8 @@ public class VoiceRecognitionActivity extends Activity {
                     handler.removeCallbacks(fastTriggerRunnable);
                     handler.removeCallbacks(waveAnimationRunnable);
                     handler.removeCallbacks(watchdogTimeoutRunnable);
-                    if (waveText != null) {
-                        waveText.setVisibility(View.GONE);
+                    if (equalizerView != null) {
+                        equalizerView.setVisibility(View.GONE);
                     }
                     ArrayList<String> matches = results != null ? results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION) : null;
                     if ((matches == null || matches.isEmpty()) && lastRecognizedQuery != null) {
@@ -617,7 +694,7 @@ public class VoiceRecognitionActivity extends Activity {
             public void run() {
                 if (title != null && titleText != null) title.setText(titleText);
                 if (statusText != null && status != null) statusText.setText(status);
-                if (waveText != null) waveText.setVisibility(View.GONE);
+                if (equalizerView != null) equalizerView.setVisibility(View.GONE);
             }
         });
     }
@@ -1160,8 +1237,8 @@ public class VoiceRecognitionActivity extends Activity {
         handler.removeCallbacks(fastTriggerRunnable);
         handler.removeCallbacks(waveAnimationRunnable);
         handler.removeCallbacks(watchdogTimeoutRunnable);
-        if (waveText != null) {
-            waveText.setVisibility(View.GONE);
+        if (equalizerView != null) {
+            equalizerView.setVisibility(View.GONE);
         }
         Log.i(TAG, "VoiceRecognitionActivity dispatchResults: " + matches);
         if (matches != null && !matches.isEmpty()) {
@@ -1317,6 +1394,31 @@ public class VoiceRecognitionActivity extends Activity {
                                     }
 
                                     if (!shouldType) {
+                                        if (focus != null && focus.contains("in.startv.hotstar")) {
+                                            String escapedHotstar = sanitizeForInputText(recognized);
+                                            if (!escapedHotstar.isEmpty()) {
+                                                Log.i(TAG, "Hotstar WEB_SEARCH fallback: navigating to Search and typing: " + escapedHotstar);
+                                                LocalAdb.execute("am start -a android.intent.action.VIEW -d 'https://www.hotstar.com/in/explore' -n in.startv.hotstar/com.hotstar.MainActivity -f 0x4000000");
+                                                for (int i = 0; i < 12; i++) {
+                                                    try { Thread.sleep(150); } catch (InterruptedException ignored) {}
+                                                    String top = LocalAdb.execute("dumpsys activity top | grep 'app:id/search_bar'");
+                                                    if (top != null && top.contains("app:id/search_bar")) {
+                                                        break;
+                                                    }
+                                                }
+                                                ensureInputHelperDex();
+                                                String clearCmd = "export CLASSPATH=/data/local/tmp/input_helper.dex && app_process /data/local/tmp com.stb.smartremote.InputHelper clear";
+                                                LocalAdb.execute("input tap 500 131 && sleep 0.1 && " + clearCmd + " && input text " + escapedHotstar + " && sleep 0.1 && input keyevent 66");
+                                                try {
+                                                    Thread.sleep(200);
+                                                    String imeCheck = LocalAdb.execute("dumpsys input_method | grep mInputShown");
+                                                    if (imeCheck != null && imeCheck.contains("mInputShown=true")) {
+                                                        LocalAdb.execute("input keyevent 4");
+                                                    }
+                                                } catch (Throwable ignored) {}
+                                            }
+                                            return;
+                                        }
                                         if (isAssistantMode || isMonetHome) {
                                             Log.i(TAG, "Assistant mode fallback: searching content for: " + recognized);
                                             launchContentSearch(recognized);

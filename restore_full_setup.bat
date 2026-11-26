@@ -66,15 +66,22 @@ adb shell pm suspend --user 0 com.jio.stb.bot 2>nul
 adb shell pm disable-user --user 0 com.jio.screensaver 2>nul
 adb shell pm suspend --user 0 com.jio.screensaver 2>nul
 adb shell pm disable-user --user 0 com.jio.systemstats 2>nul
+adb shell pm disable-user --user 0 com.jio.stb.hotellauncher 2>nul
 adb shell pm disable-user --user 0 com.android.gallery3d 2>nul
 adb shell pm disable-user --user 0 com.jio.yt 2>nul
 
 echo =====================================================================
-echo [PHASE 3/8] Setting Up Monet Home Launcher & Eliminating Boot Ads...
+echo [PHASE 3/8] Setting Up Monet Home Launcher ^& Eliminating Boot Ads...
 echo =====================================================================
 adb install -r -g "%~dp0MonetLauncher.apk"
 adb shell pm disable-user --user 0 com.iwedia.ui.rjio.launcher.reliance 2>nul
 adb shell cmd package set-home-activity com.klevico.monet/.HomeActivity
+adb shell settings put secure screensaver_enabled 0
+adb shell settings put secure screensaver_activate_on_dock 0
+adb shell settings put secure screensaver_activate_on_sleep 0
+adb shell settings put global stb_dream_service 0
+adb shell settings put system screen_off_timeout 2147483647
+adb shell settings put global adb_allowed_connection_time 0
 adb shell am start -n com.klevico.monet/.HomeActivity
 
 echo =====================================================================
@@ -102,7 +109,7 @@ adb shell settings put global device_name "Jio 4K TV"
 adb shell am startservice com.google.android.apps.mediashell/com.google.android.apps.cast.CastReceiverProxyService
 
 echo =====================================================================
-echo [PHASE 6/8] Installing Smart Voice Assistant & Input Helper DEX...
+echo [PHASE 6/8] Installing SmartRemoteService v2.40, VoiceProxy ^& Wi-Fi Sync...
 echo =====================================================================
 adb install -r -g "%~dp0Voice_Assistant\SmartRemoteService.apk"
 adb push "%~dp0Voice_Assistant\input_helper.dex" /data/local/tmp/input_helper.dex
@@ -116,11 +123,22 @@ adb shell appops set com.stb.smartremote START_FOREGROUND allow
 adb shell appops set com.stb.smartremote SYSTEM_EXEMPT_FROM_SUSPENSION allow
 adb shell appops set com.stb.smartremote PROJECT_MEDIA allow
 adb shell appops set com.stb.smartremote WRITE_SETTINGS allow
+adb shell appops set com.stb.smartremote RECORD_AUDIO allow
+adb shell appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow
+adb shell appops set com.stb.smartremote WRITE_CLIPBOARD allow
 adb shell dumpsys deviceidle whitelist +com.stb.smartremote >nul
 adb shell am set-standby-bucket com.stb.smartremote active >nul
+adb shell settings put secure jio_key_block ""
+adb shell settings put secure jio_block_activity ""
 adb shell settings put secure voice_recognition_service com.stb.smartremote/.VoiceProxyService
-adb shell am startservice com.stb.smartremote/.RemoteKeyService
+adb shell settings put global wifi_scan_always_enabled 1
+adb shell settings put global wifi_scan_throttle_enabled 0
+adb shell settings put global wifi_wakeup_enabled 1
+adb shell settings put global wifi_sleep_policy 2
+adb shell settings put global wifi_on 1
+adb shell settings put global network_avoid_bad_wifi 0
 adb shell am start -n com.stb.smartremote/.MainActivity
+timeout /t 2 /nobreak >nul
 
 echo =====================================================================
 echo [PHASE 7/8] Installing AdGuard Encrypted Private DNS (Port 853 DoT)...
@@ -156,22 +174,57 @@ if exist "%~dp0Play_Store\AuroraStore.apk" (
     adb shell pm grant com.aurora.store android.permission.WRITE_EXTERNAL_STORAGE 2>nul
 )
 if exist "%~dp0ScreenRecorder.apk" (
-    echo Sideloading Screen Recorder...
+    echo Sideloading Screen Recorder ^(Pause-Free Architecture^)...
     adb install -r -g "%~dp0ScreenRecorder.apk"
+    adb shell settings put global stb_screen_recorder_active 0
+    adb shell settings put global stb_screen_recorder_paused 0
     adb shell pm grant com.stb.screenrecorder android.permission.RECORD_AUDIO 2>nul
     adb shell pm grant com.stb.screenrecorder android.permission.WRITE_SECURE_SETTINGS 2>nul
+    adb shell pm grant com.stb.screenrecorder android.permission.WRITE_EXTERNAL_STORAGE 2>nul
+    adb shell pm grant com.stb.screenrecorder android.permission.READ_EXTERNAL_STORAGE 2>nul
+    adb shell appops set com.stb.screenrecorder MANAGE_EXTERNAL_STORAGE allow
     adb shell appops set com.stb.screenrecorder SYSTEM_ALERT_WINDOW allow
+    adb shell appops set com.stb.screenrecorder RECORD_AUDIO allow
     adb shell appops set com.stb.screenrecorder PROJECT_MEDIA allow
+)
+if exist "%~dp0AnExplorer.apk" (
+    echo Sideloading AnExplorer File Manager...
+    adb install -r -g "%~dp0AnExplorer.apk"
+)
+if exist "%~dp0VLC-Android-3.7.1-armeabi-v7a.apk" (
+    echo Sideloading VLC Media Player...
+    adb install -r -g "%~dp0VLC-Android-3.7.1-armeabi-v7a.apk"
+)
+if exist "%~dp0Fossify-Gallery.apk" (
+    echo Sideloading Fossify Gallery...
+    adb install -r -g "%~dp0Fossify-Gallery.apk"
+)
+if exist "%~dp0SFTTV_122.apk" (
+    echo Sideloading Send Files to TV...
+    adb install -r -g "%~dp0SFTTV_122.apk"
+)
+if exist "%~dp0RustDesk-armv7.apk" (
+    echo Sideloading RustDesk Remote Support...
+    adb install -r -g "%~dp0RustDesk-armv7.apk"
 )
 
 echo.
 echo =====================================================================
-echo    FULL RECOVERY & SETUP RESTORATION COMPLETED!
+echo    Verifying Live Restore State:
+echo ---------------------------------------------------------------------
+for /f "tokens=*" %%a in ('adb shell settings get secure accessibility_enabled') do echo  - Accessibility Enabled:    %%a ^(MUST BE 0^)
+for /f "tokens=*" %%a in ('adb shell settings get secure voice_recognition_service') do echo  - Voice Service:            %%a
+for /f "tokens=*" %%a in ('adb shell "dumpsys activity processes com.stb.smartremote | grep curCapability"') do echo  - SmartRemote Capability:   %%a ^(MUST BE --M^)
+for /f "tokens=*" %%a in ('adb shell settings get global private_dns_mode') do echo  - Private DNS Mode:         %%a
 echo =====================================================================
-echo  - Launcher: Monet Home Activity (Active default)
-echo  - Voice Assistant: Bound to Remote Mic & VoiceProxyService
+echo    FULL RECOVERY ^& SETUP RESTORATION COMPLETED! (v2.40)
+echo =====================================================================
+echo  - Launcher: Monet Home Activity (Active default, screensaver OFF)
+echo  - Voice AI: v2.40 (EqualizerView, Hotstar Hold-to-Talk & Mic Key)
+echo  - Wi-Fi: Fast Boot Scan + TimeKeeper RTC Recovery (No Captive Bypass)
 echo  - Google Cast: 32-bit v1.68 Receiver running with Sleep Guard
 echo  - Private DNS: Encrypted DoT on Port 853 (dns.adguard-dns.com)
+echo  - Screen Recorder: Pause-Free (Record 167, Profile 63, Play/Pause native)
 echo  - Accessibility: 0 (Instant volume ramping guaranteed)
 echo =====================================================================
 echo.

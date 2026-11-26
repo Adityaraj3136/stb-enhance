@@ -8,7 +8,7 @@ Standalone, deployment-ready modular package for the custom **Smart Voice Assist
 
 | File | Size | Description |
 | :--- | :--- | :--- |
-| **`SmartRemoteService.apk`** | ~62 KB | Production SmartRemoteService v2.38 (with Monet launcher routing, live TV, Hotstar fix, SmartTube VIEW intent, Castle exit guard). |
+| **`SmartRemoteService.apk`** | ~66 KB | Production SmartRemoteService **v2.40** (custom Canvas `EqualizerView`, Android 11 foreground `--M` mic capability promotion, Hotstar Hold-to-Talk & Mic key fix, Wi-Fi boot fast-sync + `TimeKeeper` RTC recovery, Monet launcher routing, live TV, SmartTube VIEW intent, Castle exit guard, Screen Recorder Record/Profile triggers with native Play/Pause preserved). |
 | **`input_helper.dex`** | ~2.2 KB | Dalvik bytecode helper deployed to `/data/local/tmp/` for zero-lag background text injection and search queries. |
 | **`install_voice_assistant.bat`** | Batch | One-click Windows Command Prompt installer. |
 | **`install_voice_assistant.ps1`** | PowerShell | One-click PowerShell installer with colored status checks. |
@@ -23,11 +23,12 @@ Standalone, deployment-ready modular package for the custom **Smart Voice Assist
    - Registers as Android's primary `voice_recognition_service` (`com.stb.smartremote/.VoiceProxyService`).
    - When the user presses the dedicated microphone button on any paired Bluetooth or IR remote, Android routes the speech intent directly to `VoiceRecognitionActivity`.
 
-2. **Native Deep-Link Media Routing:**
+2. **Native Deep-Link Media Routing & Hotstar Hold-to-Talk:**
    - **SmartTube / YouTube:** Uses native `android.intent.action.VIEW` with `https://www.youtube.com/results?search_query=<encoded_query>` package-pinned to `org.smarttube.stable`. Automatically brings background/minimized SmartTube forward without simulated keystrokes.
+   - **Disney+ Hotstar:** Focus-aware `app:id/search_voice` activation + OK Hold-to-Talk (`>=350ms`) with release-to-submit (`VoiceProxyService.stopCurrentListening()`). `MainActivity` foreground promotion + `ensureMicCapability()` guarantees Android 11 `curCapability=--M` so `VoiceProxyService` never hits `ERROR_INSUFFICIENT_PERMISSIONS`.
    - **Castle:** Automates background search entry and queries directly into the search bar. Includes on-screen Back Exit confirmation guard.
-   - **Hotstar / JioCinema / Prime / Netflix:** Dynamic activity focus detection (`dumpsys window`) prevents accidental relaunch bugs when backing out to Home screen.
-   - **Live TV:** Intercepts Guide / TV keys and voice commands ("open live tv", "channel 100") to launch 550+ live channels over any Wi-Fi.
+   - **Live TV & Screen Recorder:** Intercepts Guide / TV keys for 550+ live channels (`com.fenyx.jtv`), Record (`scanCode=167`) for Start/Stop, Profile (`scanCode=63`) for Audio Mode, and leaves Play/Pause (`scanCode=164`) untouched for media playback.
+   - **Sleek Vector Equalizer UI & Wi-Fi Fast-Sync:** Renders 5 smooth Canvas bars (`EqualizerView`, zero mojibake) and enforces fast Wi-Fi scanning + `TimeKeeper` RTC clock recovery without bypassing captive portal.
 
 3. **Zero Accessibility Overhead (Smooth Volume Ramping):**
    - By running as a native Android Service with Logcat & Key interceptors, `accessibility_enabled` remains strictly `0`.

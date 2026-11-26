@@ -52,17 +52,31 @@ echo [4/6] Keeping Accessibility Services OFF for Smooth Volume Ramping...
 adb shell settings put secure enabled_accessibility_services '""'
 adb shell settings put secure accessibility_enabled 0
 
-echo [5/6] Setting up Smart Remote Service (Multi-Key Dispatch)...
-adb install -r "D:\jio stb\SmartRemoteService.apk"
+echo [5/6] Setting up Smart Remote Service v2.40 (Multi-Key Dispatch ^& VoiceProxy)...
+adb install -r -g "%~dp0SmartRemoteService.apk"
+adb push "%~dp0Voice_Assistant\input_helper.dex" /data/local/tmp/input_helper.dex
+adb shell chmod 777 /data/local/tmp/input_helper.dex
 adb shell pm grant com.stb.smartremote android.permission.READ_LOGS
 adb shell pm grant com.stb.smartremote android.permission.RECORD_AUDIO
+adb shell pm grant com.stb.smartremote android.permission.WRITE_SECURE_SETTINGS
 adb shell appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow
 adb shell appops set com.stb.smartremote RUN_IN_BACKGROUND allow
 adb shell appops set com.stb.smartremote START_FOREGROUND allow
 adb shell appops set com.stb.smartremote SYSTEM_EXEMPT_FROM_SUSPENSION allow
+adb shell appops set com.stb.smartremote PROJECT_MEDIA allow
+adb shell appops set com.stb.smartremote WRITE_SETTINGS allow
+adb shell appops set com.stb.smartremote RECORD_AUDIO allow
+adb shell appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow
+adb shell appops set com.stb.smartremote WRITE_CLIPBOARD allow
 adb shell dumpsys deviceidle whitelist +com.stb.smartremote
 adb shell am set-standby-bucket com.stb.smartremote active
+adb shell settings put secure jio_key_block ""
+adb shell settings put secure jio_block_activity ""
 adb shell settings put secure voice_recognition_service com.stb.smartremote/.VoiceProxyService
+adb shell settings put global wifi_scan_always_enabled 1
+adb shell settings put global wifi_scan_throttle_enabled 0
+adb shell settings put global wifi_wakeup_enabled 1
+adb shell settings put global wifi_sleep_policy 2
 adb shell am start -n com.stb.smartremote/.MainActivity
 
 echo [6/6] Optimizations applied successfully!

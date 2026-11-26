@@ -78,14 +78,14 @@ package:/system/priv-app/PicoTTS/PicoTTS.apk=com.svox.pico
 package:/data/app/~~wGLS0xLpSXWZW0Cg8ysZXw==/com.inn.nvengineer-o_Somia3J-2KvmYOKHH3sw==/base.apk=com.inn.nvengineer
 package:/system/priv-app/ProxyHandler/ProxyHandler.apk=com.android.proxyhandler
 package:/data/app/~~l2euYVJyrOw4zR0FAtCebA==/org.videolan.vlc-qP5Vh2zeJVlPkwJ_sXCPEA==/base.apk=org.videolan.vlc
-package:/data/app/~~u3GoH4d5h69_F8DrLuzA4w==/com.stb.smartremote-J0RjIZc9IrAAIOz7awVFTA==/base.apk=com.stb.smartremote
+package:/data/app/~~xYndxI-ef1FsUzI0blXRQA==/com.stb.smartremote-P2h34rMqSsFGgdKFaRbCkA==/base.apk=com.stb.smartremote
 package:/data/app/~~KlV9rDJ4aQBpptGKD23DIw==/com.jio.store-9BxReynxu4cIAMNBovzs2w==/base.apk=com.jio.store
 package:/data/app/~~DYcjQimRGEqWqdp1eYl7dg==/org.fossify.gallery-GZuFmm0LHnkUGGjwgiz3Hg==/base.apk=org.fossify.gallery
 package:/apex/com.android.tethering/priv-app/Tethering/Tethering.apk=com.android.networkstack.tethering
 package:/system/priv-app/SoundPicker/SoundPicker.apk=com.android.soundpicker
 package:/data/app/~~_3WGk7p4dmIe4bHErNVP_Q==/ph.spacedesk.beta-6F_GJ7iA4975dDXXYkgPXQ==/base.apk=ph.spacedesk.beta
 package:/data/app/~~AkjvwMpbr87OiThtQ-b8dA==/dev.dworks.apps.anexplorer.pro-FS5c3rUJm9LVdHprG5E02w==/base.apk=dev.dworks.apps.anexplorer.pro
-package:/data/app/~~A9hcbrmHv8IzPL1hH2x2ZA==/com.stb.screenrecorder-TnYlvaZcPOrx3eOBXthfHg==/base.apk=com.stb.screenrecorder
+package:/data/app/~~H3bf4c9Mre1MRDJ1VjpZNA==/com.stb.screenrecorder-7j4BiPq1TS8WY7T0DAnlXA==/base.apk=com.stb.screenrecorder
 package:/system/priv-app/JioService/JioService.apk=com.jio.stb.jioservice
 package:/data/app/~~6DfQJUQae2XLdV4sGvkyfw==/com.yablio.sendfilestotv-RmgwXkSPQ1e1z24yCwju5Q==/base.apk=com.yablio.sendfilestotv
 package:/product/overlay/InProcessTetheringOverlay.apk=com.android.networkstack.tethering.inprocess.droidlogic

@@ -29,7 +29,7 @@ Write-Host ""
 $serviceApk = Join-Path $PSScriptRoot "SmartRemoteService.apk"
 $inputDex = Join-Path $PSScriptRoot "input_helper.dex"
 
-Write-Host "[1/7] Installing SmartRemoteService APK (v2.38)..." -ForegroundColor Green
+Write-Host "[1/7] Installing SmartRemoteService APK (v2.40)..." -ForegroundColor Green
 adb install -r -g $serviceApk
 
 Write-Host ""
@@ -51,12 +51,21 @@ adb shell appops set com.stb.smartremote START_FOREGROUND allow
 adb shell appops set com.stb.smartremote SYSTEM_EXEMPT_FROM_SUSPENSION allow
 adb shell appops set com.stb.smartremote PROJECT_MEDIA allow
 adb shell appops set com.stb.smartremote WRITE_SETTINGS allow
+adb shell appops set com.stb.smartremote RECORD_AUDIO allow
+adb shell appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow
+adb shell appops set com.stb.smartremote WRITE_CLIPBOARD allow
 adb shell dumpsys deviceidle whitelist +com.stb.smartremote | Out-Null
 adb shell am set-standby-bucket com.stb.smartremote active | Out-Null
 
 Write-Host ""
-Write-Host "[5/7] Registering System Voice Recognition Service..." -ForegroundColor Green
+Write-Host "[5/7] Registering VoiceProxyService, Fast Wi-Fi Scan & Carrier Unlocks..." -ForegroundColor Green
+adb shell settings put secure jio_key_block '""'
+adb shell settings put secure jio_block_activity '""'
 adb shell settings put secure voice_recognition_service com.stb.smartremote/.VoiceProxyService
+adb shell settings put global wifi_scan_always_enabled 1
+adb shell settings put global wifi_scan_throttle_enabled 0
+adb shell settings put global wifi_wakeup_enabled 1
+adb shell settings put global wifi_sleep_policy 2
 
 Write-Host ""
 Write-Host "[6/7] Ensuring Accessibility is OFF (Smooth Instant Volume Hold-to-Ramp)..." -ForegroundColor Green
@@ -64,20 +73,25 @@ adb shell settings put secure accessibility_enabled 0
 adb shell settings put secure enabled_accessibility_services '""'
 
 Write-Host ""
-Write-Host "[7/7] Starting RemoteKeyService & Initializing Configuration..." -ForegroundColor Green
-adb shell am startservice com.stb.smartremote/.RemoteKeyService
+Write-Host "[7/7] Starting MainActivity (grants Android 11 foreground mic capability --M)..." -ForegroundColor Green
 adb shell am start -n com.stb.smartremote/.MainActivity
+Start-Sleep -Seconds 2
+$cap = (adb shell "dumpsys activity processes com.stb.smartremote | grep curCapability").Trim()
+Write-Host "Process Capability: $cap" -ForegroundColor White
 
 Write-Host ""
 Write-Host "=====================================================================" -ForegroundColor Cyan
-Write-Host "   SMART VOICE ASSISTANT INSTALLATION COMPLETE!                      " -ForegroundColor Cyan
+Write-Host "   SMART VOICE ASSISTANT v2.40 INSTALLATION COMPLETE!                " -ForegroundColor Cyan
 Write-Host "=====================================================================" -ForegroundColor Cyan
-Write-Host "1. Voice Assistant is registered and bound to Remote Mic Key." -ForegroundColor White
-Write-Host "2. Remote buttons mapped:" -ForegroundColor White
-Write-Host "   - Mic Key: Custom AI Voice Assistant with direct app / media search" -ForegroundColor White
-Write-Host "   - Guide / Live TV: Direct 550+ TV channels" -ForegroundColor White
+Write-Host "1. VoiceProxyService bound with Android 11 mic capability (--M)." -ForegroundColor White
+Write-Host "2. Hotstar Hold-to-Talk, Mic key, SmartTube, Castle & Home AI ready." -ForegroundColor White
+Write-Host "3. Custom Canvas EqualizerView & fast boot Wi-Fi auto-connect enabled." -ForegroundColor White
+Write-Host "4. Remote buttons mapped:" -ForegroundColor White
+Write-Host "   - Mic Key: Contextual AI Voice Search & Home Assistant" -ForegroundColor White
+Write-Host "   - Guide / Live TV: Direct 550+ TV channels (JTV)" -ForegroundColor White
+Write-Host "   - Record (167) / Profile (63): Screen Recorder Start/Stop & Audio Mode" -ForegroundColor White
 Write-Host "   - Back in Cast / Media: Clean recovery to Monet Home" -ForegroundColor White
-Write-Host "3. Zero Accessibility overhead maintains 100% instant volume ramping." -ForegroundColor White
+Write-Host "5. Zero Accessibility overhead maintains 100% instant volume ramping." -ForegroundColor White
 Write-Host ""
 
 Read-Host "Done. Press Enter to exit..."

@@ -56,6 +56,7 @@ $bloatApps = @(
     "com.jio.stb.bot",
     "com.jio.screensaver",
     "com.jio.systemstats",
+    "com.jio.stb.hotellauncher",
     "com.android.gallery3d",
     "com.jio.yt"
 )
@@ -71,6 +72,12 @@ if (Test-Path $monetApk) {
 }
 adb shell pm disable-user --user 0 com.iwedia.ui.rjio.launcher.reliance 2>$null | Out-Null
 adb shell cmd package set-home-activity com.klevico.monet/.HomeActivity | Out-Null
+adb shell settings put secure screensaver_enabled 0
+adb shell settings put secure screensaver_activate_on_dock 0
+adb shell settings put secure screensaver_activate_on_sleep 0
+adb shell settings put global stb_dream_service 0
+adb shell settings put system screen_off_timeout 2147483647
+adb shell settings put global adb_allowed_connection_time 0
 adb shell am start -n com.klevico.monet/.HomeActivity | Out-Null
 
 Write-Host "[PHASE 4/8] Enforcing Zero Accessibility for Instant Volume Ramping..." -ForegroundColor Green
@@ -95,7 +102,7 @@ adb shell am set-standby-bucket com.stb.casttoggle active | Out-Null
 adb shell settings put global device_name "Jio 4K TV"
 adb shell am startservice com.google.android.apps.mediashell/com.google.android.apps.cast.CastReceiverProxyService | Out-Null
 
-Write-Host "[PHASE 6/8] Installing Smart Voice Assistant & Input Helper DEX..." -ForegroundColor Green
+Write-Host "[PHASE 6/8] Installing SmartRemoteService v2.40, VoiceProxy & Wi-Fi Sync..." -ForegroundColor Green
 $voiceApk = Join-Path $PSScriptRoot "Voice_Assistant\SmartRemoteService.apk"
 $inputDex = Join-Path $PSScriptRoot "Voice_Assistant\input_helper.dex"
 adb install -r -g $voiceApk | Out-Null
@@ -110,11 +117,22 @@ adb shell appops set com.stb.smartremote START_FOREGROUND allow
 adb shell appops set com.stb.smartremote SYSTEM_EXEMPT_FROM_SUSPENSION allow
 adb shell appops set com.stb.smartremote PROJECT_MEDIA allow
 adb shell appops set com.stb.smartremote WRITE_SETTINGS allow
+adb shell appops set com.stb.smartremote RECORD_AUDIO allow
+adb shell appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow
+adb shell appops set com.stb.smartremote WRITE_CLIPBOARD allow
 adb shell dumpsys deviceidle whitelist +com.stb.smartremote | Out-Null
 adb shell am set-standby-bucket com.stb.smartremote active | Out-Null
+adb shell settings put secure jio_key_block '""'
+adb shell settings put secure jio_block_activity '""'
 adb shell settings put secure voice_recognition_service com.stb.smartremote/.VoiceProxyService
-adb shell am startservice com.stb.smartremote/.RemoteKeyService | Out-Null
+adb shell settings put global wifi_scan_always_enabled 1
+adb shell settings put global wifi_scan_throttle_enabled 0
+adb shell settings put global wifi_wakeup_enabled 1
+adb shell settings put global wifi_sleep_policy 2
+adb shell settings put global wifi_on 1
+adb shell settings put global network_avoid_bad_wifi 0
 adb shell am start -n com.stb.smartremote/.MainActivity | Out-Null
+Start-Sleep -Seconds 2
 
 Write-Host "[PHASE 7/8] Installing AdGuard Encrypted Private DNS (Port 853 DoT)..." -ForegroundColor Green
 $adguardApk = Join-Path $PSScriptRoot "AdGuard_DNS\AdGuardDNS.apk"
@@ -126,13 +144,18 @@ adb shell dumpsys deviceidle whitelist +com.adguard.dnstoggle | Out-Null
 adb shell settings put global private_dns_mode hostname
 adb shell settings put global private_dns_specifier dns.adguard-dns.com
 
-Write-Host "[PHASE 8/8] Installing Essential Apps (SmartTube, Live TV, Castle)..." -ForegroundColor Green
+Write-Host "[PHASE 8/8] Installing Essential Apps & Utilities..." -ForegroundColor Green
 $apps = @(
     "smarttube.apk",
     "JTV-v2.0-beta.34.apk",
     "castle.apk",
     "ScreenRecorder.apk",
-    "Play_Store\AuroraStore.apk"
+    "Play_Store\AuroraStore.apk",
+    "AnExplorer.apk",
+    "VLC-Android-3.7.1-armeabi-v7a.apk",
+    "Fossify-Gallery.apk",
+    "SFTTV_122.apk",
+    "RustDesk-armv7.apk"
 )
 foreach ($app in $apps) {
     $p = Join-Path $PSScriptRoot $app
@@ -144,20 +167,35 @@ foreach ($app in $apps) {
 adb shell appops set com.aurora.store REQUEST_INSTALL_PACKAGES allow
 adb shell pm grant com.aurora.store android.permission.READ_EXTERNAL_STORAGE 2>$null
 adb shell pm grant com.aurora.store android.permission.WRITE_EXTERNAL_STORAGE 2>$null
+adb shell settings put global stb_screen_recorder_active 0
+adb shell settings put global stb_screen_recorder_paused 0
 adb shell pm grant com.stb.screenrecorder android.permission.RECORD_AUDIO 2>$null
 adb shell pm grant com.stb.screenrecorder android.permission.WRITE_SECURE_SETTINGS 2>$null
+adb shell pm grant com.stb.screenrecorder android.permission.WRITE_EXTERNAL_STORAGE 2>$null
+adb shell pm grant com.stb.screenrecorder android.permission.READ_EXTERNAL_STORAGE 2>$null
+adb shell appops set com.stb.screenrecorder MANAGE_EXTERNAL_STORAGE allow
 adb shell appops set com.stb.screenrecorder SYSTEM_ALERT_WINDOW allow
+adb shell appops set com.stb.screenrecorder RECORD_AUDIO allow
 adb shell appops set com.stb.screenrecorder PROJECT_MEDIA allow
+
+$acc = (adb shell settings get secure accessibility_enabled).Trim()
+$voiceSvc = (adb shell settings get secure voice_recognition_service).Trim()
+$cap = (adb shell "dumpsys activity processes com.stb.smartremote | grep curCapability").Trim()
+$dns = (adb shell settings get global private_dns_mode).Trim()
 
 Write-Host ""
 Write-Host "=====================================================================" -ForegroundColor Cyan
-Write-Host "   FULL RECOVERY & SETUP RESTORATION COMPLETED!                      " -ForegroundColor Cyan
+Write-Host "   FULL RECOVERY & SETUP RESTORATION COMPLETED! (v2.40)              " -ForegroundColor Cyan
 Write-Host "=====================================================================" -ForegroundColor Cyan
-Write-Host "- Launcher: Monet Home Activity (Active default)" -ForegroundColor White
-Write-Host "- Voice Assistant: Bound to Remote Mic & VoiceProxyService" -ForegroundColor White
-Write-Host "- Google Cast: 32-bit v1.68 Receiver running with Sleep Guard" -ForegroundColor White
-Write-Host "- Private DNS: Encrypted DoT on Port 853 (dns.adguard-dns.com)" -ForegroundColor White
-Write-Host "- Accessibility: 0 (Instant volume ramping guaranteed)" -ForegroundColor White
+Write-Host "- Launcher:         Monet Home Activity (Active default, screensaver OFF)" -ForegroundColor White
+Write-Host "- Voice AI:         v2.40 (EqualizerView, Hotstar Hold-to-Talk & Mic Key)" -ForegroundColor White
+Write-Host "- Wi-Fi:            Fast Boot Scan + TimeKeeper RTC (No Captive Bypass)" -ForegroundColor White
+Write-Host "- Google Cast:      32-bit v1.68 Receiver running with Sleep Guard" -ForegroundColor White
+Write-Host "- Private DNS:      $dns (dns.adguard-dns.com)" -ForegroundColor White
+Write-Host "- Screen Recorder:  Pause-Free (Record 167, Profile 63, Play/Pause native)" -ForegroundColor White
+Write-Host "- Voice Service:    $voiceSvc" -ForegroundColor White
+Write-Host "- Mic Capability:   $cap" -ForegroundColor White
+Write-Host "- Accessibility:    $acc (MUST BE 0 - Instant volume ramping guaranteed)" -ForegroundColor $(if ($acc -eq "0") { "Green" } else { "Red" })
 Write-Host "=====================================================================" -ForegroundColor Cyan
 Write-Host ""
 

@@ -3330,13 +3330,13 @@ restore_full_setup.bat
 
 The script executes 8 automated phases:
 1. Permanently removes carrier telemetry & remote backdoors.
-2. Freezes Jio bloatware and ad services.
-3. Sets Monet Launcher as permanent default TV home.
+2. Freezes Jio bloatware, hotel launcher, and ad services.
+3. Sets Monet Launcher as permanent default TV home (with screensaver/sleep disabled).
 4. Enforces zero-latency volume hold-to-ramp (`accessibility_enabled: 0`).
 5. Installs Google Cast ARMv7 v1.68 + Cast Discovery Switch.
-6. Installs SmartRemoteService v2.39 + `input_helper.dex` voice bridge.
+6. Installs SmartRemoteService **v2.40** (`EqualizerView`, Hotstar Hold-to-Talk & Mic Key, Android 11 `--M` foreground mic promotion, Wi-Fi boot fast-sync + `TimeKeeper` RTC recovery without captive portal bypass) + `input_helper.dex`.
 7. Configures encrypted AdGuard Private DNS over TLS (DoT on port 853).
-8. Installs SmartTube Stable, Universal Live TV, Castle TV, Screen Recorder, and Aurora Play Store Leanback edition.
+8. Installs SmartTube Stable, Universal Live TV (`JTV`), Castle TV, Pause-Free Screen Recorder, Aurora Play Store Leanback, and utilities (AnExplorer, VLC, Fossify Gallery, SFTTV, RustDesk).
 
 ---
 
@@ -3366,7 +3366,7 @@ D:\jio stb\
 │   ├── install_google_cast.bat / .ps1  <-- Sideloads Cast v1.68 + Discovery Switch, grants permissions, sets device name
 │   └── uninstall_google_cast.bat / .ps1
 ├── Voice_Assistant\
-│   ├── install_voice_assistant.bat / .ps1 <-- Deploys SmartRemoteService v2.39 + input_helper.dex, binds mic & zero-a11y
+│   ├── install_voice_assistant.bat / .ps1 <-- Deploys SmartRemoteService v2.40 + input_helper.dex, Wi-Fi fast scan, --M capability & zero-a11y
 │   └── uninstall_voice_assistant.bat / .ps1
 ├── AdGuard_DNS\
 │   ├── install_adguard_dns.bat / .ps1   <-- Configures Private DNS DoT on Port 853 (dns.adguard-dns.com)

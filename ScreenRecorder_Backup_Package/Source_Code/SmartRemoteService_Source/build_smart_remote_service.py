@@ -78,9 +78,14 @@ cmd_sign = [
 ]
 subprocess.run(cmd_sign, shell=True, check=True)
 
+va_apk = os.path.join(OUTPUT_DIR, "Voice_Assistant", "SmartRemoteService.apk")
+if os.path.exists(os.path.dirname(va_apk)):
+    shutil.copyfile(aligned_apk, va_apk)
+    print(f"[OK] Synced to: {va_apk}")
+
 try:
     shutil.rmtree(work_dir)
 except Exception:
     pass
 
-print(f"[OK] Built and signed v2.21: {aligned_apk}")
+print(f"[OK] Built and signed: {aligned_apk}")
