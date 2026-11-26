@@ -30,7 +30,14 @@ public class BootReceiver extends BroadcastReceiver {
                 String updated = (listeners == null || listeners.isEmpty()) ? myListener : (listeners + ":" + myListener);
                 Settings.Secure.putString(context.getContentResolver(), "enabled_notification_listeners", updated);
             }
-            Log.i(TAG, "BootReceiver: cleared locks, anchored VoiceProxyService, notification listener & zero accessibility");
+
+            // Immediately enforce fast Wi-Fi scanning & prevent sleep scan throttling
+            Settings.Global.putInt(context.getContentResolver(), "wifi_scan_always_enabled", 1);
+            Settings.Global.putInt(context.getContentResolver(), "wifi_scan_throttle_enabled", 0);
+            Settings.Global.putInt(context.getContentResolver(), "wifi_wakeup_enabled", 1);
+            Settings.Global.putInt(context.getContentResolver(), "wifi_on", 1);
+
+            Log.i(TAG, "BootReceiver: cleared locks, anchored VoiceProxyService, notification listener, fast wifi scanning & zero accessibility");
         } catch (Throwable t) {
             Log.w(TAG, "BootReceiver: could not clear jio_key_block directly", t);
         }

@@ -246,13 +246,20 @@ public class RemoteKeyService extends Service {
             Settings.Global.putInt(getContentResolver(), "stb_screen_recorder_paused", 0);
             Settings.Secure.putInt(getContentResolver(), "accessibility_enabled", 0);
             Settings.Secure.putString(getContentResolver(), "enabled_accessibility_services", "");
+            // Fast Wi-Fi scanning & prevent scan throttling on boot / wake
+            Settings.Global.putInt(getContentResolver(), "wifi_scan_always_enabled", 1);
+            Settings.Global.putInt(getContentResolver(), "wifi_scan_throttle_enabled", 0);
+            Settings.Global.putInt(getContentResolver(), "wifi_wakeup_enabled", 1);
+            Settings.Global.putInt(getContentResolver(), "wifi_on", 1);
+
             String listeners = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
             String myListener = "com.stb.smartremote/com.stb.smartremote.MediaNotificationListener";
             if (listeners == null || !listeners.contains(myListener)) {
                 String updated = (listeners == null || listeners.isEmpty()) ? myListener : (listeners + ":" + myListener);
                 Settings.Secure.putString(getContentResolver(), "enabled_notification_listeners", updated);
             }
-            Log.i(TAG, "unblockJioKeys(): cleared locks, anchored device_name, voice_recognition_service, notification_listener & zero accessibility");
+            saveCurrentTimestamp();
+            Log.i(TAG, "unblockJioKeys(): cleared locks, fast wifi scanning, anchored voice & zero accessibility");
         } catch (Throwable t) {
             Log.w(TAG, "unblockJioKeys() failed (requires WRITE_SECURE_SETTINGS)", t);
         }
@@ -374,6 +381,14 @@ public class RemoteKeyService extends Service {
             @Override
             public void run() {
                 Log.i(TAG, "Starting post-boot Monet stabilization sequence...");
+                
+                // 1. Clock Recovery (Compensates for STB missing hardware RTC)
+                // Prevents TLS handshake failures on Google captive portal HTTPS probes!
+                restoreSystemClockOnBoot();
+
+                // 2. Early Wi-Fi Wake & Scan Kick
+                kickWifiOnBoot();
+
                 int[] delays = {2000, 3000, 4000};
                 for (int delay : delays) {
                     try {
@@ -385,6 +400,43 @@ public class RemoteKeyService extends Service {
                 Log.i(TAG, "Post-boot Monet stabilization completed.");
             }
         }).start();
+    }
+
+    private void restoreSystemClockOnBoot() {
+        try {
+            long now = System.currentTimeMillis();
+            if (now < 1704067200000L) { // Before Jan 1, 2024 (e.g. STB booted at 2015-01-01)
+                android.content.SharedPreferences prefs = getSharedPreferences("smart_remote_state", Context.MODE_PRIVATE);
+                long savedTime = prefs.getLong("last_known_timestamp", 1795700000000L); // Default late 2026
+                Log.i(TAG, "STB clock started at 2015 (" + now + "). Restoring valid system time: " + savedTime);
+                LocalAdb.execute("cmd alarm set-time " + savedTime);
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "restoreSystemClockOnBoot failed", t);
+        }
+    }
+
+    private void kickWifiOnBoot() {
+        try {
+            LocalAdb.execute(
+                "cmd wifi set-wifi-enabled enabled; " +
+                "cmd wifi set-scan-always-available enabled; " +
+                "cmd wifi start-scan"
+            );
+            Log.i(TAG, "kickWifiOnBoot: Wi-Fi early scan kick dispatched.");
+        } catch (Throwable t) {
+            Log.w(TAG, "kickWifiOnBoot failed", t);
+        }
+    }
+
+    private void saveCurrentTimestamp() {
+        try {
+            long now = System.currentTimeMillis();
+            if (now > 1704067200000L) {
+                getSharedPreferences("smart_remote_state", Context.MODE_PRIVATE)
+                    .edit().putLong("last_known_timestamp", now).apply();
+            }
+        } catch (Throwable ignored) {}
     }
 
     public synchronized void launchMonetHome() {
