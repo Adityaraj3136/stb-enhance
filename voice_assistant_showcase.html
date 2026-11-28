@@ -1626,7 +1626,7 @@
           <button type="button" class="showcase-nav-btn showcase-nav-prev" onclick="event.stopPropagation(); prevShowcaseSlide();" aria-label="Previous Interface">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
           </button>
-          <img id="display-img" class="screenshot-img" src="./showcase_images/home_launcher.png" alt="Interface Screenshot">
+          <img id="display-img" loading="lazy" decoding="async" class="screenshot-img" src="./showcase_images/home_launcher.png" alt="Interface Screenshot">
           <button type="button" class="showcase-nav-btn showcase-nav-next" onclick="event.stopPropagation(); nextShowcaseSlide();" aria-label="Next Interface">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </button>
@@ -1668,8 +1668,8 @@
       <!-- Video 1: Castle App Voice Launch & Search -->
       <div class="video-card">
         <div class="video-player-wrap">
-          <video class="showcase-video" controls preload="metadata" poster="./showcase_images/castle_va_active.png">
-            <source src="./showcase_videos/REC_20261128_225335.mp4" type="video/mp4">
+          <video class="showcase-video" controls preload="none" poster="./showcase_images/castle_va_active.png">
+            <source data-src="./showcase_videos/REC_20261128_225335.mp4" type="video/mp4">
             Your browser does not support the video tag.
           </video>
           <span class="video-card-badge">Castle TV Voice</span>
@@ -1693,8 +1693,8 @@
       <!-- Video 2: SmartTube Voice Search & Internal Mic -->
       <div class="video-card">
         <div class="video-player-wrap">
-          <video class="showcase-video" controls preload="metadata" poster="./showcase_images/smarttube_home.png">
-            <source src="./showcase_videos/REC_20261128_234838.mp4" type="video/mp4">
+          <video class="showcase-video" controls preload="none" poster="./showcase_images/smarttube_home.png">
+            <source data-src="./showcase_videos/REC_20261128_234838.mp4" type="video/mp4">
             Your browser does not support the video tag.
           </video>
           <span class="video-card-badge">SmartTube Voice</span>
@@ -1718,8 +1718,8 @@
       <!-- Video 3: JTV Live TV Voice Search -->
       <div class="video-card">
         <div class="video-player-wrap">
-          <video class="showcase-video" controls preload="metadata" poster="./showcase_images/jtv_voice_search_results.png">
-            <source src="./showcase_videos/REC_20261128_234914.mp4" type="video/mp4">
+          <video class="showcase-video" controls preload="none" poster="./showcase_images/jtv_voice_search_results.png">
+            <source data-src="./showcase_videos/REC_20261128_234914.mp4" type="video/mp4">
             Your browser does not support the video tag.
           </video>
           <span class="video-card-badge">JTV Live TV</span>
@@ -1743,8 +1743,8 @@
       <!-- Video 4: Private DNS Manager -->
       <div class="video-card">
         <div class="video-player-wrap">
-          <video class="showcase-video" controls preload="metadata" poster="./showcase_images/adguard_dns_ui.png">
-            <source src="./showcase_videos/REC_20261128_235015.mp4" type="video/mp4">
+          <video class="showcase-video" controls preload="none" poster="./showcase_images/adguard_dns_ui.png">
+            <source data-src="./showcase_videos/REC_20261128_235015.mp4" type="video/mp4">
             Your browser does not support the video tag.
           </video>
           <span class="video-card-badge">Private DNS</span>
@@ -1768,8 +1768,8 @@
       <!-- Video 5: Google Cast Demo -->
       <div class="video-card">
         <div class="video-player-wrap">
-          <video class="showcase-video" controls preload="metadata">
-            <source src="./showcase_videos/REC_20261129_000859.mp4" type="video/mp4">
+          <video class="showcase-video" controls preload="none">
+            <source data-src="./showcase_videos/REC_20261129_000859.mp4" type="video/mp4">
             Your browser does not support the video tag.
           </video>
           <span class="video-card-badge">Google Cast</span>
@@ -1792,8 +1792,8 @@
       <!-- Video 6: Custom Remote Key Mapper -->
       <div class="video-card">
         <div class="video-player-wrap">
-          <video class="showcase-video" controls preload="metadata">
-            <source src="./showcase_videos/REC_20261129_001032.mp4" type="video/mp4">
+          <video class="showcase-video" controls preload="none">
+            <source data-src="./showcase_videos/REC_20261129_001032.mp4" type="video/mp4">
             Your browser does not support the video tag.
           </video>
           <span class="video-card-badge">Key Mapper</span>
@@ -1817,8 +1817,8 @@
       <!-- Video 7: Voice Assistant App Not Available Response -->
       <div class="video-card">
         <div class="video-player-wrap">
-          <video class="showcase-video" controls preload="metadata">
-            <source src="./showcase_videos/REC_20261129_002618.mp4" type="video/mp4">
+          <video class="showcase-video" controls preload="none">
+            <source data-src="./showcase_videos/REC_20261129_002618.mp4" type="video/mp4">
             Your browser does not support the video tag.
           </video>
           <span class="video-card-badge">Smart Fallback</span>
@@ -1841,8 +1841,8 @@
       <!-- Video 8: Aurora Store App Install & Update -->
       <div class="video-card">
         <div class="video-player-wrap">
-          <video class="showcase-video" controls preload="metadata">
-            <source src="./showcase_videos/REC_20261129_002658.mp4" type="video/mp4">
+          <video class="showcase-video" controls preload="none">
+            <source data-src="./showcase_videos/REC_20261129_002658.mp4" type="video/mp4">
             Your browser does not support the video tag.
           </video>
           <span class="video-card-badge">Aurora Store</span>
@@ -1865,8 +1865,8 @@
       <!-- Video 9: SmartTube Screen Play -->
       <div class="video-card">
         <div class="video-player-wrap">
-          <video class="showcase-video" controls preload="metadata" poster="./showcase_images/smarttube_home.png">
-            <source src="./showcase_videos/REC_20261129_005145.mp4" type="video/mp4">
+          <video class="showcase-video" controls preload="none" poster="./showcase_images/smarttube_home.png">
+            <source data-src="./showcase_videos/REC_20261129_005145.mp4" type="video/mp4">
             Your browser does not support the video tag.
           </video>
           <span class="video-card-badge">SmartTube Play</span>
@@ -1889,8 +1889,8 @@
       <!-- Video 10: JioHotstar Voice + Terminator Search + Ad-Free Doraemon -->
       <div class="video-card">
         <div class="video-player-wrap">
-          <video class="showcase-video" controls preload="metadata" poster="./showcase_images/hotstar_listening.png">
-            <source src="./showcase_videos/REC_20261129_005301.mp4" type="video/mp4">
+          <video class="showcase-video" controls preload="none" poster="./showcase_images/hotstar_listening.png">
+            <source data-src="./showcase_videos/REC_20261129_005301.mp4" type="video/mp4">
             Your browser does not support the video tag.
           </video>
           <span class="video-card-badge">JioHotstar Ad-Free</span>
@@ -1936,7 +1936,7 @@
           <button type="button" class="showcase-nav-btn showcase-nav-prev" onclick="event.stopPropagation(); prevGallerySlide();" aria-label="Previous Gallery Screenshot">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
           </button>
-          <img id="gallery-display-img" class="screenshot-img" src="./showcase_images/home_launcher.png" alt="Gallery Screenshot">
+          <img id="gallery-display-img" loading="lazy" decoding="async" class="screenshot-img" src="./showcase_images/home_launcher.png" alt="Gallery Screenshot">
           <button type="button" class="showcase-nav-btn showcase-nav-next" onclick="event.stopPropagation(); nextGallerySlide();" aria-label="Next Gallery Screenshot">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </button>
@@ -2877,8 +2877,19 @@
     // Initialize UI on load
     document.addEventListener('DOMContentLoaded', () => {
       renderTabs();
-      renderGallery();
       switchTab(0, false);
+      const galleryEl = document.getElementById('gallery-compact-viewer');
+      if (galleryEl && 'IntersectionObserver' in window) {
+        const gObs = new IntersectionObserver((entries, obs) => {
+          if (entries.some(e => e.isIntersecting)) {
+            renderGallery();
+            obs.disconnect();
+          }
+        }, { rootMargin: '300px 0px' });
+        gObs.observe(galleryEl);
+      } else {
+        renderGallery();
+      }
       setupTabScrollInteractions();
       // Exclusive video playback: pause other videos when one starts
       document.querySelectorAll('.showcase-video').forEach(video => {
@@ -3253,6 +3264,40 @@ const modal = document.getElementById('lightbox-modal');
       const nextIdx = (currentTabIndex + 1) % currentFilteredList.length;
       switchTab(nextIdx, false);
     }
+
+    // Lazy-load videos & offscreen sections via IntersectionObserver
+    (function setupLazyLoading() {
+      function hydrateVideo(video) {
+        if (!video || video.dataset.loaded === '1') return;
+        const source = video.querySelector('source[data-src]');
+        if (source && source.dataset.src) {
+          source.src = source.dataset.src;
+          source.removeAttribute('data-src');
+          video.preload = 'metadata';
+          video.load();
+        }
+        video.dataset.loaded = '1';
+      }
+
+      const videos = document.querySelectorAll('video.showcase-video');
+      videos.forEach(v => {
+        v.addEventListener('play', () => hydrateVideo(v), { once: true });
+      });
+
+      if ('IntersectionObserver' in window) {
+        const videoObserver = new IntersectionObserver((entries, obs) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              hydrateVideo(entry.target);
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { rootMargin: '200px 0px' });
+        videos.forEach(v => videoObserver.observe(v));
+      } else {
+        videos.forEach(hydrateVideo);
+      }
+    })();
 
     // Keep initial load at the top section
     if ('scrollRestoration' in history) {
