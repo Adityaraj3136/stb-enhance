@@ -1291,6 +1291,121 @@
       padding-top: 12px;
       border-top: 1px solid var(--border-color);
     }
+
+    /* Full Setup Guide Video Banner */
+    .setup-guide-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 42px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .setup-video-banner {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 440px;
+      background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.14), rgba(7, 11, 18, 0.96) 70%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .uploading-soon-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 50px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .setup-play-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.12);
+      border: 2px solid rgba(56, 189, 248, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: #38bdf8;
+    }
+
+    .setup-guide-body {
+      padding: clamp(18px, 2.4vw, 26px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .setup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .disabled-download-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .btn-disabled-download {
+      padding: 10px 22px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    .disabled-download-wrap::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      background: #0f172a;
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      z-index: 20;
+    }
+
+    .disabled-download-wrap:hover::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
@@ -1361,6 +1476,36 @@
         </div>
       </div>
     </section>
+
+    <!-- Full Setup Guide Video Section (Hero) -->
+    <div id="setup-guide" class="section-header">
+      <div>
+        <h2 class="section-title">📺 Full Setup Guide Video</h2>
+        <p class="section-desc">Complete post-factory-reset walkthrough covering TR-069 ADB unlock, 1-Click All-in-One Suite, Remote Key Mapper, and Voice Assistant setup.</p>
+      </div>
+    </div>
+
+    <div class="setup-guide-card">
+      <div class="setup-video-banner">
+        <span class="uploading-soon-header">⏳ Uploading Soon</span>
+        <div class="setup-play-circle">▶</div>
+        <div class="video-card-title" style="margin-bottom: 0;">Full Setup Guide Video &mdash; Uploading Soon</div>
+        <div class="video-card-desc" style="max-width: 560px;">The complete step-by-step video walkthrough is being finalized and will be embedded here shortly.</div>
+      </div>
+      <div class="setup-guide-body">
+        <div>
+          <div class="video-card-title" style="margin-bottom: 4px;">All-in-One Setup Pack (By Sparky)</div>
+          <div class="video-card-desc">Setup files and video walkthrough package.</div>
+        </div>
+        <div class="setup-actions">
+          <div class="disabled-download-wrap" data-tooltip="Will be available soon">
+            <button type="button" class="btn-disabled-download" disabled aria-disabled="true" title="Will be available soon">
+              <span>⬇️ Download Setup Pack</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- Interactive Showcase Section -->
     <div id="showcase" class="section-header">
@@ -2935,6 +3080,32 @@ const modal = document.getElementById('lightbox-modal');
         row.style.display = text.includes(input) ? '' : 'none';
       });
     }
+
+    // Basic UI Content Deterrents (Right-Click, Video Download Button, DevTools Shortcuts)
+    document.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+    });
+    document.addEventListener('dragstart', function (e) {
+      if (e.target && (e.target.tagName === 'VIDEO' || e.target.tagName === 'IMG')) {
+        e.preventDefault();
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      const key = (e.key || '').toUpperCase();
+      if (
+        e.key === 'F12' ||
+        (e.ctrlKey && e.shiftKey && (key === 'I' || key === 'J' || key === 'C')) ||
+        (e.ctrlKey && (key === 'U' || key === 'S'))
+      ) {
+        e.preventDefault();
+        return false;
+      }
+    });
+    document.querySelectorAll('video').forEach(function (v) {
+      v.setAttribute('controlsList', 'nodownload');
+      v.setAttribute('disablePictureInPicture', 'true');
+      v.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    });
   </script>
 </body>
 </html>
