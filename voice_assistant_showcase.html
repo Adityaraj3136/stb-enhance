@@ -2953,12 +2953,12 @@
 
       renderTabs();
       if (currentFilteredList.length > 0) {
-        switchTab(0);
+        switchTab(0, false);
       }
     }
 
     // Switch Showcase Tab
-    function switchTab(index) {
+    function switchTab(index, shouldScroll = true) {
       if (!currentFilteredList[index]) return;
       currentTabIndex = index;
       const data = currentFilteredList[index];
@@ -2968,7 +2968,9 @@
       buttons.forEach((btn, idx) => {
         if (idx === index) {
           btn.classList.add('active');
-          btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+          if (shouldScroll) {
+            btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+          }
         } else {
           btn.classList.remove('active');
         }
@@ -3079,6 +3081,14 @@ const modal = document.getElementById('lightbox-modal');
         const text = row.innerText.toLowerCase();
         row.style.display = text.includes(input) ? '' : 'none';
       });
+    }
+
+    // Keep initial load at the top section
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+    if (!window.location.hash) {
+      window.scrollTo(0, 0);
     }
 
     // Basic UI Content Deterrents (Right-Click, Video Download Button, DevTools Shortcuts)
