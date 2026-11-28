@@ -145,6 +145,62 @@ public class AudioRecorderEngine {
         Log.i(TAG, "pauseMic: Mic paused and queue flushed");
     }
 
+    private synchronized boolean initInternalRecord() {
+        if (!mCaptureInternal || mMediaProjection == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            return false;
+        }
+        try {
+            AudioPlaybackCaptureConfiguration config = new AudioPlaybackCaptureConfiguration.Builder(mMediaProjection)
+                .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
+                .addMatchingUsage(AudioAttributes.USAGE_GAME)
+                .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
+                .excludeUid(android.os.Process.myUid())
+                .build();
+
+            AudioFormat internalFormat = new AudioFormat.Builder()
+                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                .setSampleRate(SAMPLE_RATE)
+                .setChannelMask(AudioFormat.CHANNEL_IN_STEREO)
+                .build();
+
+            int minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_STEREO, AudioFormat.ENCODING_PCM_16BIT);
+            int bufSize = Math.max(minBuf * 2, 16384);
+
+            mInternalRecord = new AudioRecord.Builder()
+                .setAudioFormat(internalFormat)
+                .setBufferSizeInBytes(bufSize)
+                .setAudioPlaybackCaptureConfig(config)
+                .build();
+
+            if (mInternalRecord.getState() == AudioRecord.STATE_INITIALIZED) {
+                Log.i(TAG, "Internal Audio (AudioPlaybackCapture) initialized at 48000Hz Stereo");
+                return true;
+            }
+            Log.w(TAG, "Internal AudioRecord failed to initialize");
+            mInternalRecord = null;
+        } catch (Exception e) {
+            Log.w(TAG, "Error creating Internal AudioRecord", e);
+            mInternalRecord = null;
+        }
+        return false;
+    }
+
+    private synchronized void reinitInternalRecord() {
+        try {
+            if (mInternalRecord != null) {
+                try { mInternalRecord.stop(); } catch (Exception ignored) {}
+                try { mInternalRecord.release(); } catch (Exception ignored) {}
+                mInternalRecord = null;
+            }
+            if (initInternalRecord() && mIsRecording && mInternalRecord != null) {
+                mInternalRecord.startRecording();
+                Log.i(TAG, "reinitInternalRecord: recovered internal AudioPlaybackCapture");
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "reinitInternalRecord failed", e);
+        }
+    }
+
     private void initMicRecord() {
         try {
             // For Bluetooth SCO headset, 16000Hz is the hardware standard
@@ -211,45 +267,8 @@ public class AudioRecorderEngine {
         if (mIsRecording) return true;
 
         try {
-            boolean hasInternal = false;
-
             // 1. Initialize Internal Audio Capture (AudioPlaybackCapture)
-            if (mCaptureInternal && mMediaProjection != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                try {
-                    AudioPlaybackCaptureConfiguration config = new AudioPlaybackCaptureConfiguration.Builder(mMediaProjection)
-                        .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
-                        .addMatchingUsage(AudioAttributes.USAGE_GAME)
-                        .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
-                        .excludeUid(android.os.Process.myUid())
-                        .build();
-
-                    AudioFormat internalFormat = new AudioFormat.Builder()
-                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                        .setSampleRate(SAMPLE_RATE)
-                        .setChannelMask(AudioFormat.CHANNEL_IN_STEREO)
-                        .build();
-
-                    int minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_STEREO, AudioFormat.ENCODING_PCM_16BIT);
-                    int bufSize = Math.max(minBuf * 2, 16384);
-
-                    mInternalRecord = new AudioRecord.Builder()
-                        .setAudioFormat(internalFormat)
-                        .setBufferSizeInBytes(bufSize)
-                        .setAudioPlaybackCaptureConfig(config)
-                        .build();
-
-                    if (mInternalRecord.getState() == AudioRecord.STATE_INITIALIZED) {
-                        hasInternal = true;
-                        Log.i(TAG, "Internal Audio (AudioPlaybackCapture) initialized at 48000Hz Stereo");
-                    } else {
-                        Log.w(TAG, "Internal AudioRecord failed to initialize");
-                        mInternalRecord = null;
-                    }
-                } catch (Exception e) {
-                    Log.w(TAG, "Error creating Internal AudioRecord", e);
-                    mInternalRecord = null;
-                }
-            }
+            boolean hasInternal = initInternalRecord();
 
             // 2. Initialize Microphone if active mode is MODE_BLUETOOTH_MIC_AND_INTERNAL or mCaptureMic
             if (mActiveAudioMode == MODE_BLUETOOTH_MIC_AND_INTERNAL || mCaptureMic) {
@@ -429,6 +448,8 @@ public class AudioRecorderEngine {
         long totalFramesEncoded = 0;
 
         final boolean hasInternal = (mInternalRecord != null);
+        long lastInternalLogTime = System.currentTimeMillis();
+        int consecutiveInternalErrors = 0;
 
         while (mIsRecording) {
             int framesRead = 0;
@@ -436,6 +457,17 @@ public class AudioRecorderEngine {
             if (hasInternal) {
                 // Synchronous read from AudioPlaybackCapture (48000Hz Stereo)
                 int readShorts = mInternalRecord.read(internalStereoBuf, 0, internalStereoBuf.length);
+                if (readShorts < 0) {
+                    consecutiveInternalErrors++;
+                    Log.w(TAG, "mInternalRecord.read error=" + readShorts + " (count=" + consecutiveInternalErrors + ")");
+                    if (consecutiveInternalErrors >= 3) {
+                        reinitInternalRecord();
+                        consecutiveInternalErrors = 0;
+                    }
+                    readShorts = 0;
+                } else {
+                    consecutiveInternalErrors = 0;
+                }
                 if (readShorts <= 0) {
                     // When no media is playing, deliver silence calibrated to wall-clock time
                     long nowNs = System.nanoTime();
@@ -451,6 +483,16 @@ public class AudioRecorderEngine {
                     try { Thread.sleep(10); } catch (InterruptedException ignored) {}
                 } else {
                     framesRead = readShorts / 2;
+                    long nowMs = System.currentTimeMillis();
+                    if (nowMs - lastInternalLogTime >= 4000) {
+                        short maxIntAmp = 0;
+                        for (int i = 0; i < readShorts; i++) {
+                            short a = (short) Math.abs(internalStereoBuf[i]);
+                            if (a > maxIntAmp) maxIntAmp = a;
+                        }
+                        Log.i(TAG, "Internal audio capturing: readShorts=" + readShorts + ", maxAmp=" + maxIntAmp);
+                        lastInternalLogTime = nowMs;
+                    }
                 }
             } else if (mMicRecord != null && mMicQueue != null) {
                 // Mic only fallback mode: pull from mMicQueue

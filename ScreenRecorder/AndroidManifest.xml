@@ -52,6 +52,9 @@
         <activity
             android:name=".ProjectionTrampolineActivity"
             android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:taskAffinity=""
+            android:launchMode="singleInstance"
+            android:noHistory="true"
             android:excludeFromRecents="true"
             android:exported="true" />
 

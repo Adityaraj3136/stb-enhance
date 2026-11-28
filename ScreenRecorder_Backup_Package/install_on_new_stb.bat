@@ -78,7 +78,6 @@ adb %ADB_DEV% shell "pm grant com.stb.smartremote android.permission.READ_LOGS"
 adb %ADB_DEV% shell "cmd appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow"
 adb %ADB_DEV% shell "cmd appops set com.stb.smartremote RUN_IN_BACKGROUND allow"
 adb %ADB_DEV% shell "cmd appops set com.stb.smartremote START_FOREGROUND allow"
-adb %ADB_DEV% shell "cmd appops set com.stb.smartremote SYSTEM_EXEMPT_FROM_SUSPENSION allow"
 adb %ADB_DEV% shell "cmd appops set com.stb.smartremote PROJECT_MEDIA allow"
 adb %ADB_DEV% shell "cmd appops set com.stb.smartremote RECORD_AUDIO allow"
 adb %ADB_DEV% shell "cmd appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow"
@@ -108,13 +107,13 @@ echo =====================================================================
 echo [*] Verifying System Safety Invariants:
 echo ---------------------------------------------------------------------
 for /f "tokens=*" %%a in ('adb %ADB_DEV% shell "settings get secure accessibility_enabled"') do (
-    echo     accessibility_enabled: %%a  (MUST BE 0)
+    echo     accessibility_enabled: %%a  ^(MUST BE 0^)
 )
 for /f "tokens=*" %%a in ('adb %ADB_DEV% shell "dumpsys input | grep InputFilterEnabled"') do (
-    echo     %%a (MUST BE false)
+    echo     %%a ^(MUST BE false^)
 )
 for /f "tokens=*" %%a in ('adb %ADB_DEV% shell "dumpsys activity processes com.stb.smartremote | grep curCapability"') do (
-    echo     %%a (MUST BE --M)
+    echo     %%a ^(MUST BE --M^)
 )
 echo =====================================================================
 

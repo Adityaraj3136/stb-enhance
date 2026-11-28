@@ -47,11 +47,9 @@ adb install -r -g $toggleApk
 
 Write-Host ""
 Write-Host "[4/6] Granting Permissions & System Privileges..." -ForegroundColor Green
-adb shell pm grant com.stb.casttoggle android.permission.WRITE_SECURE_SETTINGS 2>$null
 adb shell appops set com.stb.casttoggle SYSTEM_ALERT_WINDOW allow
 adb shell appops set com.stb.casttoggle RUN_IN_BACKGROUND allow
 adb shell appops set com.stb.casttoggle START_FOREGROUND allow
-adb shell appops set com.stb.casttoggle SYSTEM_EXEMPT_FROM_SUSPENSION allow
 adb shell dumpsys deviceidle whitelist +com.google.android.apps.mediashell | Out-Null
 adb shell dumpsys deviceidle whitelist +com.stb.casttoggle | Out-Null
 adb shell am set-standby-bucket com.google.android.apps.mediashell active | Out-Null
@@ -59,7 +57,7 @@ adb shell am set-standby-bucket com.stb.casttoggle active | Out-Null
 
 Write-Host ""
 Write-Host "[5/6] Setting Friendly Device Name & Starting Cast Proxy Service..." -ForegroundColor Green
-adb shell settings put global device_name "Jio 4K TV"
+adb shell settings put global device_name '\"Jio 4K TV\"'
 adb shell am startservice com.google.android.apps.mediashell/com.google.android.apps.cast.CastReceiverProxyService
 
 Write-Host ""

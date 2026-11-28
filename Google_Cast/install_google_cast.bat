@@ -1,10 +1,10 @@
 @echo off
 setlocal enabledelayedexpansion
-title Google Cast & Cast Discovery Switch Installer
+title Google Cast ^& Cast Discovery Switch Installer
 
 echo =====================================================================
-echo    Google Cast (Chromecast built-in) & Discovery Switch Installer
-echo    Target: Reliance Jio STB (JMSB200A) / Android TV (32-bit ARMv7)
+echo    Google Cast ^(Chromecast built-in^) ^& Discovery Switch Installer
+echo    Target: Reliance Jio STB ^(JMSB200A^) / Android TV ^(32-bit ARMv7^)
 echo =====================================================================
 echo.
 
@@ -27,7 +27,7 @@ echo Checking connected ADB devices:
 adb devices
 echo.
 
-echo [1/6] Checking Hardware Architecture & Enabling MediaShell...
+echo [1/6] Checking Hardware Architecture ^& Enabling MediaShell...
 adb shell getprop ro.product.cpu.abi
 adb shell pm enable com.google.android.apps.mediashell
 
@@ -50,24 +50,22 @@ if %ERRORLEVEL% neq 0 (
 )
 
 echo.
-echo [4/6] Granting Permissions & System Privileges...
-adb shell pm grant com.stb.casttoggle android.permission.WRITE_SECURE_SETTINGS 2>nul
+echo [4/6] Granting Permissions ^& System Privileges...
 adb shell appops set com.stb.casttoggle SYSTEM_ALERT_WINDOW allow
 adb shell appops set com.stb.casttoggle RUN_IN_BACKGROUND allow
 adb shell appops set com.stb.casttoggle START_FOREGROUND allow
-adb shell appops set com.stb.casttoggle SYSTEM_EXEMPT_FROM_SUSPENSION allow
 adb shell dumpsys deviceidle whitelist +com.google.android.apps.mediashell
 adb shell dumpsys deviceidle whitelist +com.stb.casttoggle
 adb shell am set-standby-bucket com.google.android.apps.mediashell active
 adb shell am set-standby-bucket com.stb.casttoggle active
 
 echo.
-echo [5/6] Setting Friendly Device Name & Starting Cast Proxy Service...
-adb shell settings put global device_name "Jio 4K TV"
+echo [5/6] Setting Friendly Device Name ^& Starting Cast Proxy Service...
+adb shell settings put global device_name \"Jio 4K TV\"
 adb shell am startservice com.google.android.apps.mediashell/com.google.android.apps.cast.CastReceiverProxyService
 
 echo.
-echo [6/6] Verifying Cast Discovery & Port Status...
+echo [6/6] Verifying Cast Discovery ^& Port Status...
 adb shell dumpsys activity services com.google.android.apps.mediashell/.apps.cast.CastReceiverProxyService | findstr /i "ServiceRecord"
 
 echo.
@@ -76,6 +74,6 @@ echo    GOOGLE CAST INSTALLATION COMPLETE!
 echo =====================================================================
 echo  1. Chromecast built-in is active and advertising as "Jio 4K TV".
 echo  2. Open 'Google Cast' on your TV launcher anytime to toggle discovery.
-echo  3. Screen Sleep Guard & anti-spam confirmation popups are enabled.
+echo  3. Screen Sleep Guard ^& anti-spam confirmation popups are enabled.
 echo.
 pause

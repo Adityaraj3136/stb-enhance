@@ -76,7 +76,6 @@ Write-Host "`n[*] Granting permissions for SmartRemoteService..." -ForegroundCol
 & adb @AdbArgs shell "cmd appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow"
 & adb @AdbArgs shell "cmd appops set com.stb.smartremote RUN_IN_BACKGROUND allow"
 & adb @AdbArgs shell "cmd appops set com.stb.smartremote START_FOREGROUND allow"
-& adb @AdbArgs shell "cmd appops set com.stb.smartremote SYSTEM_EXEMPT_FROM_SUSPENSION allow"
 & adb @AdbArgs shell "cmd appops set com.stb.smartremote PROJECT_MEDIA allow"
 & adb @AdbArgs shell "cmd appops set com.stb.smartremote RECORD_AUDIO allow"
 & adb @AdbArgs shell "cmd appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow"

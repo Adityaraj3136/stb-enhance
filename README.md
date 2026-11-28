@@ -3220,118 +3220,110 @@ I SmartRemote: Post-boot Monet stabilization completed.
 
 ## 41. Post-Factory Reset Bootstrap & USB Debugging Activation Guide
 
-### 41.1 Overview
-When a factory reset is executed on the Jio STB (`JMSB200A`), the user data partition (`/data`) is formatted to factory defaults. This wipes sideloaded APKs, user settings, and turns off developer options. However, the core Android TV OS (`/system_ext/priv-app/DroidTvSettings/DroidTvSettings.apk`) remains 100% intact. Re-enabling USB debugging and restoring the entire optimized setup takes less than 2 minutes.
+### 41.1 Why Stock UI 7-Tap & Browser APK Sideloading Fail on `user` Builds
+When setting up a brand-new or factory-reset Jio STB (`JMSB200A` / `JMSD200A`, Android 11 `user` build), `/data` is blank and **ADB (`5555`) is OFF** by default (`Device.JioSTB.USB.USBDebugging = 0`). Three common assumptions fail on stock firmware:
+1. **The 10-OK Easter Egg Only Opens AOSP Settings (Does NOT Unlock ADB):**
+   Through bytecode disassembly of `/system/priv-app/JioSettings/JioSettings.apk` (`classes3.dex`, `Lcom/rjil/jiostbsetting/fragments/about/DetailsFragment;`), pressing **OK (`KEYCODE_DPAD_CENTER` / `23`) 10 times within 4 seconds** on `General ➔ About ➔ Details` triggers `MainActivity.Companion.setShowHiddenOptions(true)` and reveals **`Android Setting`** (`com.android.tv.settings/.MainSettings`) at the bottom of **System Settings**.
+2. **Pressing OK 7 Times on `Android TV OS build` Exits Early in `DroidTvSettings.apk`:**
+   Bytecode inspection of `DroidTvSettings.apk` (`com.android.tv.settings.about.AboutFragment.onPreferenceTreeClick`) shows that before `mDevHitCountdown` or `DevelopmentSettingsEnabler.setDevelopmentSettingsEnabled(...)` can run, Android checks:
+   ```java
+   if ("user".equals(Build.TYPE)) {
+       return true;
+   }
+   ```
+   Because stock Jio STBs ship as `[ro.build.type]: [user]`, tapping **Build / Android TV OS build** 7 times returns immediately without showing *"You are now a developer!"* or revealing **Developer options**.
+3. **Browser / File Manager APK Sideloading Is Suppressed:**
+   `JioSphere` (`com.jio.web`) lacks `REQUEST_INSTALL_PACKAGES`, and stock `PackageInstaller.apk` hardcodes `mSuppressAppInstall = true`, blocking third-party APK installation prompts.
 
-### 41.2 Step-by-Step Activation Procedure
-
-```
-[ Power On & Connect ] ──▶ [ Pair Remote & Wi-Fi ] ──▶ [ Settings > Device Preferences > About ]
-                                                                      │
-[ Click Build 7 Times ] ◀─────────────────────────────────────────────┘
-          │
-          ▼
-[ Developer Options Appeared ] ──▶ [ Enable USB Debugging ] ──▶ [ adb connect <IP>:5555 ]
-                                                                          │
-[ restore_full_setup.bat ] ◀── [ Accept RSA Prompt on TV (Always Allow) ] ┘
-```
-
-#### Step 1: Initial Boot & Wi-Fi/Ethernet Connection
-1. Power on the Jio STB connected to TV via HDMI.
-2. Pair the remote by holding `OK` + `Home` (or following on-screen animation).
-3. Connect to your home Wi-Fi network, or plug in an **Ethernet cable** (Ethernet connects immediately with zero configuration).
-
-### 41.2 The Decompiled Secret: Unlocking Stock Android TV Settings from JioSettings
-
-In stock Jio firmware, the launcher only provides access to **Jio Settings** (`com.rjil.jiostbsetting`). AOSP Android TV Settings (`com.android.tv.settings`) has no launcher banner and cannot be launched directly from the stock home screen.
-
-Through bytecode disassembly of `/system/priv-app/JioSettings/JioSettings.apk` (`classes3.dex`), we reverse-engineered the exact hidden developer backdoor built into JioOS:
-* In `Lcom/rjil/jiostbsetting/fragments/about/DetailsFragment;` (`bindLegacyDisplayService`), a key listener tracks consecutive remote keypresses.
-* Pressing the **OK button (`KEYCODE_DPAD_CENTER` / keycode 23) 10 times consecutively** (`"23232323232323232323"`) within 4 seconds triggers:
-  ```kotlin
-  LoggerKt.logger("activate show hidden options")
-  MainActivity.Companion.setShowHiddenOptions(true)
-  ```
-* When `setShowHiddenOptions(true)` is activated, `MenuUtilsKt.getSysSettingsPageMenu()` unlocks two hidden system menu entries in **System Settings**:
-  1. `Factory Setup`
-  2. **`Android Setting`** (`com.rjil.jiostbsetting:string/android_setting` - *"To launch Android Setting"*)
-* Clicking **`Android Setting`** directly executes:
-  ```java
-  Intent intent = new Intent();
-  intent.setComponent(new ComponentName("com.android.tv.settings", "com.android.tv.settings.MainSettings"));
-  startActivity(intent);
-  ```
-  launching the genuine AOSP Android TV Settings where Developer Options and USB Debugging reside!
+> ✅ **Working Solution (Verified Live on `JMSD200A`, `JioSTB-JMSD200A-24.2.15`):** Use the STB's built-in **TR-069 (`com.jio.tr069client`)** provisioning agent against a local DNS + TLS + CWMP server on your PC to push `Device.JioSTB.USB.USBDebugging = true`. Adapted from [`ramneet4002/STB-Comprehensive-Guide`](https://github.com/ramneet4002/STB-Comprehensive-Guide) into [`ADB_Unlock/`](file:///D:/jio%20stb/ADB_Unlock/) using **pure Python — zero Docker Desktop required**.
 
 ---
 
-### 41.3 Step-by-Step Activation Procedure
+### 41.2 Architecture of the Docker-Free TR-069 Unlock (`ADB_Unlock/`)
 
 ```
-[ Stock Home Screen ] ──▶ [ Open Jio Settings ] ──▶ [ General ➔ About ➔ Details ]
-                                                                   │
-                                                [ Press Remote OK 10 Times Rapidly ]
-                                                                   │
-                                                                   ▼
-[ AOSP TV Settings ] ◀── [ Click 'Android Setting' ] ◀── [ Go to System Settings ]
-         │
-         ▼
-[ Device Preferences ➔ About ➔ Build (Click 7 times) ] ──▶ [ Enable USB Debugging ]
-                                                                   │
-[ Run restore_full_setup.bat ] ◀── [ adb connect <IP>:5555 + Accept RSA on TV ] ───┘
+[ Jio STB (Static DNS = PC LAN IP) ]
+        │
+        ├── DNS UDP :53 (acs.oss.jio.com) ──▶ [ fake_dns.py ] ──▶ Returns <PC_LAN_IP>
+        │
+        └── HTTPS :8443 / :9443 ────────────▶ [ pass_front.py + acs_chain.pem (RILROOTCA) ]
+                                                     │
+                                                     ├─ /common/v1/network/check ──▶ AES-CBC "FTTH"
+                                                     └─ CWMP SOAP ──▶ [ cwmp_acs.py (127.0.0.1:7547) ]
+                                                                          ├─ GetParameterValues(Device.JioSTB.)
+                                                                          ├─ SetParameterValues(USBDebugging = true)  ──▶ Status 0 (ADB ON!)
+                                                                          └─ SetParameterValues(FOTA.Disable = true)  ──▶ Status 0
 ```
 
-#### Step 1: Initial Boot & Pairing
-1. Power on the Jio STB connected to TV via HDMI.
-2. Pair the remote by holding `OK` + `Home` (or following on-screen animation).
-3. Connect to your home Wi-Fi network, or plug in an **Ethernet cable** (Ethernet connects immediately with zero configuration).
+* **Why [`cwmp_acs.py`](file:///D:/jio%20stb/ADB_Unlock/cwmp_acs.py) splits RPCs:** Sending `DebugValidityDate` together with `USBDebugging` can trigger a CWMP `9007 Invalid parameter Value` fault on some firmware builds (`JMSD200A 24.2.15`) and abort the whole batch. Sending `USBDebugging` (`xsd:boolean`), `DebugValidityDate`, and `FOTA.Disable` (`xsd:string`) as separate RPCs guarantees `USBDebugging = true` succeeds even if `DebugValidityDate` faults.
+* **No Docker Required:** [`cwmp_acs.py`](file:///D:/jio%20stb/ADB_Unlock/cwmp_acs.py) speaks CWMP SOAP directly on `127.0.0.1:7547`, replacing the Docker GenieACS + MongoDB stack.
 
-#### Step 2: Unlock the Hidden "Android Setting" Menu (The 10-OK Easter Egg)
-1. Open **Settings** (Jio Settings) from the top-right gear icon of the stock Jio launcher.
-2. Go to: **`General` ➔ `About` ➔ `Details`** (scroll down to the bottom item of the About list).
-3. On the **`Details`** screen (which shows Ethernet MAC, Serial Number, Netflix ESN):
-   * Rapidly press the remote's **OK (Center D-pad) button 10 times consecutively**.
-   *(Keep clicking OK quickly — this satisfies the internal `"23232323232323232323"` key combination check within 4 seconds).*
-4. Press the **Back** button on the remote **twice** to return to the main Jio Settings menu.
+---
 
-#### Step 3: Launch Genuine Android TV Settings
-1. On the main Jio Settings menu, scroll down to **`System Settings`** and press **OK**.
-2. Scroll all the way down to the bottom of the System Settings list.
-3. You will see a newly unlocked secret entry:
-   > ⚙️ **`Android Setting`** *(Subtitle: "To launch Android Setting")*
-4. Click **`Android Setting`** — **stock AOSP Android TV Settings (`com.android.tv.settings`) will instantly launch on the TV!**
+### 41.3 Step-by-Step ADB Unlock & Bootstrap Procedure
 
-#### Step 4: Unlock Developer Options & Enable USB Debugging
-1. In Android TV Settings, select: **`Device Preferences` ➔ `About`**.
-2. Scroll down to **`Android TV OS build`** (or **`Build`**).
-3. Click the remote **OK** button **7 times consecutively**.
-   * Toast appears: **"You are now a developer!"**
-4. Press **Back** once ➔ open **`Developer options`** ➔ toggle **`USB debugging` to ON** ➔ click **OK**.
+```
+[ PC LAN + STB LAN on Router (Router Internet OFF) ]
+        │
+        ▼
+[ Run ADB_Unlock\unlock_adb.bat ] ──▶ Starts cwmp_acs.py (:7547) + fake_dns.py (:53) + pass_front.py (:8443/:9443)
+        │
+        ▼
+[ On STB: Ethernet -> Static IP -> DNS 1 = <PC_LAN_IP> ] ──▶ [ Restart STB ]
+        │
+        ▼
+[ CWMP SetParameterValues(USBDebugging=true) Status 0 ] ──▶ [ adb connect <STB_IP>:5555 + Accept TV RSA ]
+        │
+        ▼
+[ Script sets development_settings_enabled=1 & adb_allowed_connection_time=0, stops servers ]
+        │
+        ▼
+[ On STB: Switch Ethernet back to DHCP ] ──▶ [ Run restore_full_setup.bat BEFORE turning Router Internet ON ]
+```
 
-#### Step 5: Connect ADB & Accept RSA Authorization on TV
-1. Note STB IP under: `Network and internet` ➔ [Your Wi-Fi or Ethernet].
-2. On your PC terminal (`D:\jio stb\`):
+#### Step 1: Prepare Network Topology
+1. Connect **both** your Windows PC (via Ethernet) and the Jio STB (via Ethernet) to the **same router**.
+2. **Disable internet (WAN)** on that router so the STB stays on an isolated LAN and cannot reach real Jio servers. *(If your PC needs internet, keep PC Wi-Fi connected to a separate hotspot/network.)*
+3. Ensure **Python 3.x** and **ADB platform-tools** are in your PC `PATH`, Windows Mobile Hotspot is **OFF** (so UDP port `53` is free), and Windows Firewall allows `python.exe` on Private/LAN networks.
+
+#### Step 2: Run the 1-Click ADB Unlocker on PC
+From `D:\jio stb\`, launch:
+```cmd
+ADB_Unlock\unlock_adb.bat
+```
+*(Or `./ADB_Unlock/unlock_adb.ps1` in PowerShell. It automatically checks/installs `pycryptodome`, detects your PC Ethernet IP, and starts `cwmp_acs.py`, `fake_dns.py`, and `pass_front.py`.)*
+
+#### Step 3: Point STB DNS to Your PC & Reboot
+1. On the STB, open **Jio Settings ➔ Network ➔ Ethernet ➔ IP settings ➔ Static**.
+2. Keep the STB's existing IP address, Gateway, and Network prefix length as shown, and change **DNS 1** to your **PC Ethernet LAN IP** (leave DNS 2 blank or also set to your PC LAN IP).
+3. **Restart the STB** (`System Settings ➔ Restart`, or power cycle).
+4. Within ~20–40 seconds of boot, `unlock_adb.bat` detects `[CWMP] *** SUCCESS on set_usb_only! ***` and prompts for the STB's IP address (auto-filled if captured in `pass_front.log`).
+
+#### Step 4: Authorize ADB & Lock Persistent Flags
+1. `unlock_adb.bat` runs `adb connect <STB_IP>:5555`.
+2. Look at your TV screen: check **`[✓] Always allow from this computer`** and click **OK**.
+3. The script automatically executes and verifies:
    ```cmd
-   adb connect <STB_IP>:5555
+   adb -s <STB_IP>:5555 shell settings put global development_settings_enabled 1
+   adb -s <STB_IP>:5555 shell settings put global adb_allowed_connection_time 0
    ```
-3. Look at your TV screen: check **[✓] Always allow from this computer** and select **OK**.
-4. Verify on PC:
-   ```cmd
-   adb devices
-   ```
-   Output will report `<STB_IP>:5555    device` (authorized).
+   Verifying: `adb_enabled = 1`, `development_settings_enabled = 1`, `adb_allowed_connection_time = 0` (RSA authorization never expires), and then cleanly shuts down the temporary DNS/CWMP/TLS servers.
+
+#### Step 5: Restore DHCP on STB (Before Going Online!)
+1. On the STB, switch **Ethernet IP settings** back from **Static** to **DHCP**.
+2. **Do NOT turn router internet back ON yet** if you plan to run the full setup — `com.jio.tr069client` and `com.jio.httpupdate` are still active on a fresh STB and Jio's ACS could push OTAs or re-lock ADB once online.
 
 #### Step 6: 1-Click Master Restoration (<60 Seconds)
 Run the master restore script from `D:\jio stb\`:
 ```cmd
 restore_full_setup.bat
 ```
-*(Or `./restore_full_setup.ps1` in PowerShell)*
+*(Or `./restore_full_setup.ps1` in PowerShell — once Phase 1 completes and removes `com.jio.tr069client` / `com.jio.httpupdate`, it is safe to reconnect router internet!)*
 
 The script executes 8 automated phases:
-1. Permanently removes carrier telemetry & remote backdoors.
+1. Permanently removes carrier telemetry, OTA daemons, and TR-069 (`com.jio.tr069client`) remote backdoors.
 2. Freezes Jio bloatware, hotel launcher, and ad services.
-3. Sets Monet Launcher as permanent default TV home (with screensaver/sleep disabled).
+3. Sets Monet Launcher as permanent default TV home (with screensaver/sleep disabled) and preserves `development_settings_enabled=1` / `adb_allowed_connection_time=0`.
 4. Enforces zero-latency volume hold-to-ramp (`accessibility_enabled: 0`).
 5. Installs Google Cast ARMv7 v1.68 + Cast Discovery Switch.
 6. Installs SmartRemoteService **v2.40** (`EqualizerView`, Hotstar Hold-to-Talk & Mic Key, Android 11 `--M` foreground mic promotion, Wi-Fi boot fast-sync + `TimeKeeper` RTC recovery without captive portal bypass) + `input_helper.dex`.
@@ -3340,16 +3332,14 @@ The script executes 8 automated phases:
 
 ---
 
-### 41.4 Timing Breakdown & Input Alternatives
+### 41.4 Useful Post-Unlock Shortcuts & Diagnostic Notes
 
-| Method | Speed / Mechanism | Notes |
+| Tip / Trick | Behavior / Purpose | Notes |
 | :--- | :--- | :--- |
-| **Physical Remote OK Button** | **2.5 clicks/sec (400 ms per click)** | In `DetailsFragment`, the timeout window is 4,000 ms. A standard user tapping the remote's OK button with their thumb easily hits 10 clicks in **2.0 to 2.5 seconds**, well within the 4-second limit. No need to wait for on-screen animation. |
-| **USB Computer Keyboard** | **~1.2 seconds total** | Plug any standard USB keyboard into the STB's USB port. In `General ➔ About ➔ Details`, tap **`Enter` 10 times** rapidly. Because keyboard switches have minimal travel distance, 10 presses take ~1 second. |
-| **Zero-Click Network ADB (Port 5555)** | **0.06 seconds (60 ms)** | On Jio STB, `service.adb.tcp.port=5555` is permanently listening in `/default.prop`. Connect an **Ethernet cable**, check your router for STB IP, and run `adb connect <STB_IP>:5555`. You can send 10 clicks instantly via `adb shell "input keyevent 23 23 23 23 23 23 23 23 23 23"`, or launch settings directly with `adb shell am start -n com.android.tv.settings/.MainSettings`. |
-| **USB Mouse / Remote ESC** | Onboarding modal bypass | If a stock onboarding/login wizard blocks the screen, pressing `ESC` or right-clicking dismisses onboarding modals and reveals the top bar Settings gear. |
-| **USB A-to-A Male Cable** | Direct hardware connection | Connect PC to STB via Male-to-Male USB cable. Hardware controller `init.amlogic.usb.rc` exposes USB gadget ADB peripheral endpoint directly. |
-| **Why 'i' key won't work yet** | Requires SmartRemoteService | Physical 'i' button (`scanCode=66`) originally showed Jio TV program info. It only launched Android TV Settings because `SmartRemoteService` redirected it. After factory reset, `/data` is wiped so `SmartRemoteService` must be restored first. |
+| **10-OK `DetailsFragment` Easter Egg** | Unlocks hidden **`Android Setting`** menu | In `Jio Settings ➔ General ➔ About ➔ Details`, pressing OK (`KEYCODE_DPAD_CENTER`) 10 times within 4s (or sending `adb shell "input keyevent 23 ..."` ×10) reveals **System Settings ➔ Android Setting** (`com.android.tv.settings/.MainSettings`). Still useful *after* ADB/Developer Options unlock! |
+| **USB Computer Keyboard / `ESC` Bypass** | Dismisses onboarding modals | Pressing `ESC` or right-clicking a USB mouse dismisses stock onboarding/login modals so you can reach **Jio Settings ➔ Network ➔ Ethernet**. |
+| **Why `adb connect` fails before Step 3** | Stock `USBDebugging = 0` | On factory-fresh/reset `user` builds, port `5555` is closed until TR-069 (`Device.JioSTB.USB.USBDebugging = true`) flips it on. |
+| **Why `'i'` key won't open Android Settings before Step 6** | Requires `SmartRemoteService` | Physical `'i'` button (`scanCode=66`) only launches AOSP TV Settings once `SmartRemoteService` is installed in Step 6. |
 
 ---
 
@@ -3359,6 +3349,10 @@ To make testing, deployment on new STBs, and emergency rollbacks modular, each m
 
 ```
 D:\jio stb\
+├── ADB_Unlock\
+│   ├── unlock_adb.bat / .ps1            <-- Pure-Python TR-069 ADB Unlocker (No Docker)
+│   ├── cwmp_acs.py / pass_front.py      <-- Local CWMP ACS (:7547) & TLS proxy (:8443/:9443)
+│   └── fake_dns.py / acs_chain.pem      <-- UDP :53 DNS spoofer & RILROOTCA cert chain
 ├── restore_full_setup.bat / .ps1       <-- Master 8-phase automated full restore (<60s)
 ├── backup_full_system.bat / .ps1       <-- Master full state & settings backup
 ├── backup_stb.py                       <-- Python core pulling state, dumps & device APKs

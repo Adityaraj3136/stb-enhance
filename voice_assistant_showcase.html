@@ -1311,7 +1311,7 @@
         <span class="pill pill-green">● Zero Accessibility Services</span>
         <span class="pill pill-blue">100% Volume Hold-to-Ramp</span>
         <span class="pill pill-purple">Official Cast v1.68 Restored</span>
-        <span class="pill" style="border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;">🎬 4 Live Video Demos</span>
+        <span class="pill" style="border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;">🎬 10 Live Video Demos</span>
         <span class="pill">📸 23 Live STB Captures</span>
         <span class="pill">Cold Boot Persistent</span>
       </div>
@@ -1327,7 +1327,7 @@
 
       <div class="cta-bar">
         <a href="#showcase" class="cta-btn cta-primary"><span>📺 Interactive Showcase</span></a>
-        <a href="#recordings" class="cta-btn cta-secondary"><span>🎬 Live Video Demos (4)</span></a>
+        <a href="#recordings" class="cta-btn cta-secondary"><span>🎬 Live Video Demos (10)</span></a>
         <a href="#gallery" class="cta-btn cta-secondary"><span>🖼️ Screenshot Gallery (23)</span></a>
         <a href="#commands" class="cta-btn cta-secondary"><span>🗣️ Spoken Voice Commands</span></a>
       </div>
@@ -1340,9 +1340,9 @@
           <div class="metric-sub">InputFilterEnabled: false (Zero latency)</div>
         </div>
         <div class="metric-card">
-          <div class="metric-value">4 Demos</div>
+          <div class="metric-value">10 Demos</div>
           <div class="metric-label">Live Video Recordings</div>
-          <div class="metric-sub">Home, Hotstar, Castle TV & AdGuard</div>
+          <div class="metric-sub">Castle, SmartTube, JTV, Hotstar, Cast, Key Mapper & Aurora</div>
         </div>
         <div class="metric-card">
           <div class="metric-value">23 Screens</div>
@@ -1436,101 +1436,247 @@
     </div>
 
     <div class="video-grid">
-      <!-- Video 1: Home & Hotstar -->
-      <div class="video-card">
-        <div class="video-player-wrap">
-          <video class="showcase-video" controls preload="metadata" poster="./showcase_images/hotstar_listening.png">
-            <source src="./showcase_videos/rec_20261123_153629.mp4" type="video/mp4">
-            Your browser does not support the video tag.
-          </video>
-          <span class="video-card-badge">Home + Hotstar</span>
-        </div>
-        <div class="video-card-body">
-          <div>
-            <div class="video-card-title">Monet Home & Hotstar In-App Voice Bridge</div>
-            <div class="video-card-desc">Full screen recording capturing smooth Monet Launcher cold boot navigation, jumping into Disney+ Hotstar, and activating the custom Hold-to-Talk speech recognition bridge with live audio waveforms.</div>
-          </div>
-          <div class="video-card-footer">
-            <div class="tech-pill-row" style="margin-top: 0;">
-              <span class="tech-tag">Monet Launcher</span>
-              <span class="tech-tag">Disney+ Hotstar</span>
-              <span class="tech-tag">Hold-to-Talk Mic</span>
-              <span class="tech-tag">Live Waveform</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Video 2: Castle TV -->
+      <!-- Video 1: Castle App Voice Launch & Search -->
       <div class="video-card">
         <div class="video-player-wrap">
           <video class="showcase-video" controls preload="metadata" poster="./showcase_images/castle_va_active.png">
-            <source src="./showcase_videos/rec_20261123_154227.mp4" type="video/mp4">
+            <source src="./showcase_videos/REC_20261128_225335.mp4" type="video/mp4">
             Your browser does not support the video tag.
           </video>
           <span class="video-card-badge">Castle TV Voice</span>
         </div>
         <div class="video-card-body">
           <div>
-            <div class="video-card-title">Castle TV Cinema Automated Voice Search</div>
-            <div class="video-card-desc">Real-time recording showing context-aware voice search automation: detecting the search activity, typing the recognized movie query without typing lag, dismissing the soft keyboard, and focusing content banners.</div>
+            <div class="video-card-title">Castle TV: Voice Launch &amp; In-App Mic Search</div>
+            <div class="video-card-desc">Demo of opening the Castle app using Voice Assistant, followed by searching movies via the mic inside Castle with tuned typing speed so search suggestions load properly.</div>
           </div>
           <div class="video-card-footer">
             <div class="tech-pill-row" style="margin-top: 0;">
               <span class="tech-tag">Castle TV</span>
-              <span class="tech-tag">Automated Search</span>
-              <span class="tech-tag">UTF-8 Type Injection</span>
-              <span class="tech-tag">Banner Landing</span>
+              <span class="tech-tag">Voice Launch</span>
+              <span class="tech-tag">Mic Search</span>
+              <span class="tech-tag">Suggestion Sync</span>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Video 3: Live TV -->
+      <!-- Video 2: SmartTube Voice Search & Internal Mic -->
+      <div class="video-card">
+        <div class="video-player-wrap">
+          <video class="showcase-video" controls preload="metadata" poster="./showcase_images/smarttube_home.png">
+            <source src="./showcase_videos/REC_20261128_234838.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <span class="video-card-badge">SmartTube Voice</span>
+        </div>
+        <div class="video-card-body">
+          <div>
+            <div class="video-card-title">SmartTube: Song Voice Search &amp; Internal Mic Listening</div>
+            <div class="video-card-desc">Searching for a song using Voice Assistant and showcasing internal mic listening directly inside SmartTube without Google Play Services.</div>
+          </div>
+          <div class="video-card-footer">
+            <div class="tech-pill-row" style="margin-top: 0;">
+              <span class="tech-tag">SmartTube</span>
+              <span class="tech-tag">Song Search</span>
+              <span class="tech-tag">Internal Mic</span>
+              <span class="tech-tag">Zero GMS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video 3: JTV Live TV Voice Search -->
       <div class="video-card">
         <div class="video-player-wrap">
           <video class="showcase-video" controls preload="metadata" poster="./showcase_images/jtv_voice_search_results.png">
-            <source src="./showcase_videos/rec_20261123_154655.mp4" type="video/mp4">
+            <source src="./showcase_videos/REC_20261128_234914.mp4" type="video/mp4">
             Your browser does not support the video tag.
           </video>
-          <span class="video-card-badge">Live TV (Universal)</span>
+          <span class="video-card-badge">JTV Live TV</span>
         </div>
         <div class="video-card-body">
           <div>
-            <div class="video-card-title">Universal Live TV In-App Voice Bridge (Works on Any ISP)</div>
-            <div class="video-card-desc">Live capture verifying universal voice search in Live TV. Streams 550+ live channels over any Wi-Fi or broadband network with zero Jio Fiber carrier restrictions, filtering channels dynamically as you speak.</div>
+            <div class="video-card-title">JTV Live TV: Voice Launch &amp; Channel Search</div>
+            <div class="video-card-desc">Opening JTV via voice and searching channels with the mic, showing live filtered results including Zee TV and Zee Cinema.</div>
           </div>
           <div class="video-card-footer">
             <div class="tech-pill-row" style="margin-top: 0;">
-              <span class="tech-tag">Universal Live TV (Any ISP)</span>
-              <span class="tech-tag">startActivityForResult</span>
-              <span class="tech-tag">Zero-Enter Filter</span>
-              <span class="tech-tag">Instant Tuning</span>
+              <span class="tech-tag">JTV Live TV</span>
+              <span class="tech-tag">Zee TV / Zee Cinema</span>
+              <span class="tech-tag">Mic Search</span>
+              <span class="tech-tag">Any ISP</span>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Video 4: AdGuard DNS -->
+      <!-- Video 4: Private DNS Manager -->
       <div class="video-card">
         <div class="video-player-wrap">
           <video class="showcase-video" controls preload="metadata" poster="./showcase_images/adguard_dns_ui.png">
-            <source src="./showcase_videos/rec_20261123_155521.mp4" type="video/mp4">
+            <source src="./showcase_videos/REC_20261128_235015.mp4" type="video/mp4">
             Your browser does not support the video tag.
           </video>
-          <span class="video-card-badge">AdGuard DNS</span>
+          <span class="video-card-badge">Private DNS</span>
         </div>
         <div class="video-card-body">
           <div>
-            <div class="video-card-title">AdGuard DNS TV Toggle & Network Shield</div>
-            <div class="video-card-desc">Hardware capture demonstrating the custom AdGuard DNS Leanback application. Toggles system-wide encrypted private DNS to block carrier boot ads, tracker telemetry, and in-app banner advertisements across the STB.</div>
+            <div class="video-card-title">Private DNS Manager (AdGuard Encrypted DoT)</div>
+            <div class="video-card-desc">Live demonstration of the Private DNS Manager functioning — toggling system-wide encrypted DNS-over-TLS (`dns.adguard-dns.com`) to block ads and carrier telemetry.</div>
           </div>
           <div class="video-card-footer">
             <div class="tech-pill-row" style="margin-top: 0;">
-              <span class="tech-tag">com.adguard.dnstoggle</span>
-              <span class="tech-tag">Encrypted DNS</span>
-              <span class="tech-tag">Zero Boot Ads</span>
-              <span class="tech-tag">System-Wide Shield</span>
+              <span class="tech-tag">Private DNS</span>
+              <span class="tech-tag">AdGuard DoT</span>
+              <span class="tech-tag">Ad Blocking</span>
+              <span class="tech-tag">Port 853</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video 5: Google Cast Demo -->
+      <div class="video-card">
+        <div class="video-player-wrap">
+          <video class="showcase-video" controls preload="metadata">
+            <source src="./showcase_videos/REC_20261129_000859.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <span class="video-card-badge">Google Cast</span>
+        </div>
+        <div class="video-card-body">
+          <div>
+            <div class="video-card-title">Google Cast Receiver Streaming Demo</div>
+            <div class="video-card-desc">Demonstrating live wireless casting to the Jio 4K TV STB using the restored Google Cast v1.68 receiver and discovery toggle.</div>
+          </div>
+          <div class="video-card-footer">
+            <div class="tech-pill-row" style="margin-top: 0;">
+              <span class="tech-tag">Google Cast v1.68</span>
+              <span class="tech-tag">Jio 4K TV</span>
+              <span class="tech-tag">Discovery Switch</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video 6: Custom Remote Key Mapper -->
+      <div class="video-card">
+        <div class="video-player-wrap">
+          <video class="showcase-video" controls preload="metadata">
+            <source src="./showcase_videos/REC_20261129_001032.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <span class="video-card-badge">Key Mapper</span>
+        </div>
+        <div class="video-card-body">
+          <div>
+            <div class="video-card-title">Custom Remote Key Mapper UI</div>
+            <div class="video-card-desc">Custom Android TV app allowing users to view current key settings and remap physical remote shortcut buttons (JioHotstar, Netflix, YouTube, JioCinema, etc.) to any installed app.</div>
+          </div>
+          <div class="video-card-footer">
+            <div class="tech-pill-row" style="margin-top: 0;">
+              <span class="tech-tag">Remote Key Mapper</span>
+              <span class="tech-tag">Hotstar / Netflix</span>
+              <span class="tech-tag">YouTube / JioCinema</span>
+              <span class="tech-tag">Instant Apply</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video 7: Voice Assistant App Not Available Response -->
+      <div class="video-card">
+        <div class="video-player-wrap">
+          <video class="showcase-video" controls preload="metadata">
+            <source src="./showcase_videos/REC_20261129_002618.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <span class="video-card-badge">Smart Fallback</span>
+        </div>
+        <div class="video-card-body">
+          <div>
+            <div class="video-card-title">Voice Assistant: Unavailable App Response</div>
+            <div class="video-card-desc">Showcasing how the custom Voice Assistant handles a request cleanly when a requested application is not installed on the STB.</div>
+          </div>
+          <div class="video-card-footer">
+            <div class="tech-pill-row" style="margin-top: 0;">
+              <span class="tech-tag">Voice Assistant</span>
+              <span class="tech-tag">Graceful Handling</span>
+              <span class="tech-tag">Status Feedback</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video 8: Aurora Store App Install & Update -->
+      <div class="video-card">
+        <div class="video-player-wrap">
+          <video class="showcase-video" controls preload="metadata">
+            <source src="./showcase_videos/REC_20261129_002658.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <span class="video-card-badge">Aurora Store</span>
+        </div>
+        <div class="video-card-body">
+          <div>
+            <div class="video-card-title">Aurora Store: Silent App Install &amp; JioHotstar Update</div>
+            <div class="video-card-desc">Showcasing Aurora Store powered by Shizuku auto-start to install and update apps seamlessly — demonstrating a live update of JioHotstar in the video.</div>
+          </div>
+          <div class="video-card-footer">
+            <div class="tech-pill-row" style="margin-top: 0;">
+              <span class="tech-tag">Aurora Store</span>
+              <span class="tech-tag">Shizuku Silent Install</span>
+              <span class="tech-tag">JioHotstar Update</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video 9: SmartTube Screen Play -->
+      <div class="video-card">
+        <div class="video-player-wrap">
+          <video class="showcase-video" controls preload="metadata" poster="./showcase_images/smarttube_home.png">
+            <source src="./showcase_videos/REC_20261129_005145.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <span class="video-card-badge">SmartTube Play</span>
+        </div>
+        <div class="video-card-body">
+          <div>
+            <div class="video-card-title">SmartTube: Smooth Playback &amp; Hardware Capture</div>
+            <div class="video-card-desc">Live screen play inside SmartTube demonstrating smooth ad-free YouTube playback with captured internal audio.</div>
+          </div>
+          <div class="video-card-footer">
+            <div class="tech-pill-row" style="margin-top: 0;">
+              <span class="tech-tag">SmartTube</span>
+              <span class="tech-tag">Ad-Free Playback</span>
+              <span class="tech-tag">Internal Audio</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video 10: JioHotstar Voice + Terminator Search + Ad-Free Doraemon -->
+      <div class="video-card">
+        <div class="video-player-wrap">
+          <video class="showcase-video" controls preload="metadata" poster="./showcase_images/hotstar_listening.png">
+            <source src="./showcase_videos/REC_20261129_005301.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <span class="video-card-badge">JioHotstar Ad-Free</span>
+        </div>
+        <div class="video-card-body">
+          <div>
+            <div class="video-card-title">JioHotstar: Mic Launch, Search &amp; Ad-Free Streaming</div>
+            <div class="video-card-desc">Opening JioHotstar using the mic, searching &ldquo;Terminator&rdquo; via voice to show results, and playing Doraemon to demonstrate ad-free streaming powered by Private DNS Manager.</div>
+          </div>
+          <div class="video-card-footer">
+            <div class="tech-pill-row" style="margin-top: 0;">
+              <span class="tech-tag">JioHotstar</span>
+              <span class="tech-tag">Voice Search</span>
+              <span class="tech-tag">Terminator / Doraemon</span>
+              <span class="tech-tag">Ad-Free via DNS</span>
             </div>
           </div>
         </div>

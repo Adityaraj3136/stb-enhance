@@ -75,5 +75,14 @@ AdGuardToggleApp_v1.1_backup/
 !ScreenRecorder_Backup_Package/**
 !Google_Cast/CastDiscoverySwitch*.apk
 
-# Temporary scratch scripts
+# Temporary scratch scripts & personal SSO backups
 inspect_castle*.py
+scratch/
+ADB_Unlock/*.log
+new stb/JioSTB_Complete_AllInOne_Suite/adb_unlock/*.log
+new stb/my_personal_sso/
+**/sso_backup.ab
+new stb/last_voice*.wav
+new stb/boosted_voice.wav
+!new stb/JioSTB_Complete_AllInOne_Suite/input_helper.dex
+!new stb/AllInOne_VoiceHelper_Setup/input_helper.dex

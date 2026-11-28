@@ -37,18 +37,43 @@ $telemetryApps = @(
     "com.jio.appoptimizer",
     "com.rjil.podlogservice",
     "com.jio.adc.aka",
-    "com.teamviewer.quicksupport.addon.jio_stb"
+    "com.teamviewer.quicksupport.addon.jio_stb",
+    "com.teamviewer.quicksupport.addon.jio",
+    "com.jio.backgroundscheduler",
+    "com.jio.jiosmartsecurityserver",
+    "com.jiostb.inactivitytimer",
+    "com.bluebank.resetservice"
 )
 foreach ($pkg in $telemetryApps) {
-    adb shell pm uninstall -k --user 0 $pkg 2>$null | Out-Null
+    adb shell pm uninstall -k --user 0 $pkg 2>&1 | Out-Null
 }
 
-Write-Host "[PHASE 2/8] Freezing Carrier Bloatware & Background Ad Services..." -ForegroundColor Green
+Write-Host "[PHASE 2/8] Removing & Freezing Carrier Bloatware & Preinstalled OTTs..." -ForegroundColor Green
+$uninstallBloat = @(
+    "com.jio.media.livetv",
+    "com.jio.myhome.mediasharedmp",
+    "com.jio.jiocall",
+    "com.jio.jiocloudpc",
+    "com.jio.media.jionewsstb",
+    "com.jio.media.stb.ondemand.patchwall",
+    "com.jiostb.jiogames",
+    "com.aksys.jiogamepad",
+    "com.discoveryplus.tv.jiotv",
+    "com.etvwin.androidtv",
+    "com.hoichoi.mitv",
+    "com.jiotv.sonyliv",
+    "com.suntv.sunnxt",
+    "com.zee5.aosp",
+    "com.amazon.amazonvideo.livingroom",
+    "com.netflix.ninja",
+    "com.netflix.partnertoken"
+)
+foreach ($pkg in $uninstallBloat) {
+    adb shell pm uninstall -k --user 0 $pkg 2>&1 | Out-Null
+}
 $bloatApps = @(
     "com.jio.store",
-    "com.jio.media.livetv",
     "com.jio.stb.catv",
-    "com.jio.backgroundscheduler",
     "com.jio.bioscopecontentservice",
     "com.jio.adc.embedded",
     "com.jio.smartmemorymanager",
@@ -58,31 +83,55 @@ $bloatApps = @(
     "com.jio.systemstats",
     "com.jio.stb.hotellauncher",
     "com.android.gallery3d",
+    "com.android.camera2",
     "com.jio.yt"
 )
 foreach ($pkg in $bloatApps) {
-    adb shell pm disable-user --user 0 $pkg 2>$null | Out-Null
-    adb shell pm suspend --user 0 $pkg 2>$null | Out-Null
+    adb shell pm disable-user --user 0 $pkg 2>&1 | Out-Null
+    adb shell pm suspend --user 0 $pkg 2>&1 | Out-Null
 }
 
-Write-Host "[PHASE 3/8] Setting Up Monet Home Launcher & Eliminating Boot Ads..." -ForegroundColor Green
+Write-Host "[PHASE 3/8] Removing Jio Launcher, Locking Monet Home & Syncing Old STB State..." -ForegroundColor Green
 $monetApk = Join-Path $PSScriptRoot "MonetLauncher.apk"
 if (Test-Path $monetApk) {
     adb install -r -g $monetApk | Out-Null
 }
-adb shell pm disable-user --user 0 com.iwedia.ui.rjio.launcher.reliance 2>$null | Out-Null
+adb shell am force-stop com.iwedia.ui.rjio.launcher.reliance 2>&1 | Out-Null
+adb shell pm uninstall -k --user 0 com.iwedia.ui.rjio.launcher.reliance 2>&1 | Out-Null
+adb shell pm uninstall -k --user 0 com.iwedia.ui.rjio.launcher.reliance 2>&1 | Out-Null
+adb shell pm disable-user --user 0 com.iwedia.ui.rjio.launcher.reliance 2>&1 | Out-Null
 adb shell cmd package set-home-activity com.klevico.monet/.HomeActivity | Out-Null
 adb shell settings put secure screensaver_enabled 0
 adb shell settings put secure screensaver_activate_on_dock 0
 adb shell settings put secure screensaver_activate_on_sleep 0
 adb shell settings put global stb_dream_service 0
+adb shell settings put global stb_dream_service_timeout 2147483647
+adb shell settings put secure jio_dream_service 1800000
+adb shell settings put secure sleep_timeout -1
+adb shell settings put global stay_on_while_plugged_in 1
 adb shell settings put system screen_off_timeout 2147483647
+adb shell settings put secure lockscreen.disabled 1
+adb shell settings put secure install_non_market_apps 1
+adb shell settings put secure unknown_sources_default_reversed 1
+adb shell settings put global window_animation_scale 0.5
+adb shell settings put global transition_animation_scale 0.5
+adb shell settings put global animator_duration_scale 0.5
+adb shell settings put global auto_time 1
+adb shell settings put global ntp_server time.google.com
+adb shell settings put global ntp_server_list in.pool.ntp.org,time.google.com
+adb shell settings put global hdmi_control_enabled 1
+adb shell settings put global hdmi_control_one_touch_play_enabled 1
+adb shell settings put global jio_talkback_enabled 0
+adb shell settings put system sound_effects_enabled 1
+adb shell settings put secure media_button_receiver '\"\"'
+adb shell settings put secure enabled_notification_listeners com.jio.controlcentre/com.jio.controlcentre.services.notification.SystemNotificationListener:com.klevico.monet/com.klevico.monet.LauncherNotificationListenerService:com.stb.smartremote/com.stb.smartremote.MediaNotificationListener
+adb shell settings put global development_settings_enabled 1
 adb shell settings put global adb_allowed_connection_time 0
 adb shell am start -n com.klevico.monet/.HomeActivity | Out-Null
 
 Write-Host "[PHASE 4/8] Enforcing Zero Accessibility for Instant Volume Ramping..." -ForegroundColor Green
 adb shell settings put secure accessibility_enabled 0
-adb shell settings put secure enabled_accessibility_services '""'
+adb shell settings put secure enabled_accessibility_services '\"\"'
 
 Write-Host "[PHASE 5/8] Installing Google Cast Receiver & Discovery Switch..." -ForegroundColor Green
 adb shell pm enable com.google.android.apps.mediashell 2>$null | Out-Null
@@ -90,16 +139,14 @@ $castApk = Join-Path $PSScriptRoot "Google_Cast\GoogleCast_v1.68.410410_armeabi-
 $toggleApk = Join-Path $PSScriptRoot "Google_Cast\CastDiscoverySwitch.apk"
 adb install -r -g $castApk | Out-Null
 adb install -r -g $toggleApk | Out-Null
-adb shell pm grant com.stb.casttoggle android.permission.WRITE_SECURE_SETTINGS 2>$null
 adb shell appops set com.stb.casttoggle SYSTEM_ALERT_WINDOW allow
 adb shell appops set com.stb.casttoggle RUN_IN_BACKGROUND allow
 adb shell appops set com.stb.casttoggle START_FOREGROUND allow
-adb shell appops set com.stb.casttoggle SYSTEM_EXEMPT_FROM_SUSPENSION allow
 adb shell dumpsys deviceidle whitelist +com.google.android.apps.mediashell | Out-Null
 adb shell dumpsys deviceidle whitelist +com.stb.casttoggle | Out-Null
 adb shell am set-standby-bucket com.google.android.apps.mediashell active | Out-Null
 adb shell am set-standby-bucket com.stb.casttoggle active | Out-Null
-adb shell settings put global device_name "Jio 4K TV"
+adb shell settings put global device_name '\"Jio 4K TV\"'
 adb shell am startservice com.google.android.apps.mediashell/com.google.android.apps.cast.CastReceiverProxyService | Out-Null
 
 Write-Host "[PHASE 6/8] Installing SmartRemoteService v2.40, VoiceProxy & Wi-Fi Sync..." -ForegroundColor Green
@@ -114,7 +161,6 @@ adb shell pm grant com.stb.smartremote android.permission.WRITE_SECURE_SETTINGS
 adb shell appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow
 adb shell appops set com.stb.smartremote RUN_IN_BACKGROUND allow
 adb shell appops set com.stb.smartremote START_FOREGROUND allow
-adb shell appops set com.stb.smartremote SYSTEM_EXEMPT_FROM_SUSPENSION allow
 adb shell appops set com.stb.smartremote PROJECT_MEDIA allow
 adb shell appops set com.stb.smartremote WRITE_SETTINGS allow
 adb shell appops set com.stb.smartremote RECORD_AUDIO allow
@@ -122,8 +168,8 @@ adb shell appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow
 adb shell appops set com.stb.smartremote WRITE_CLIPBOARD allow
 adb shell dumpsys deviceidle whitelist +com.stb.smartremote | Out-Null
 adb shell am set-standby-bucket com.stb.smartremote active | Out-Null
-adb shell settings put secure jio_key_block '""'
-adb shell settings put secure jio_block_activity '""'
+adb shell settings put secure jio_key_block '\"\"'
+adb shell settings put secure jio_block_activity '\"\"'
 adb shell settings put secure voice_recognition_service com.stb.smartremote/.VoiceProxyService
 adb shell settings put global wifi_scan_always_enabled 1
 adb shell settings put global wifi_scan_throttle_enabled 0
@@ -177,7 +223,11 @@ adb shell appops set com.stb.screenrecorder MANAGE_EXTERNAL_STORAGE allow
 adb shell appops set com.stb.screenrecorder SYSTEM_ALERT_WINDOW allow
 adb shell appops set com.stb.screenrecorder RECORD_AUDIO allow
 adb shell appops set com.stb.screenrecorder PROJECT_MEDIA allow
+adb shell dumpsys deviceidle whitelist +org.smarttube.stable | Out-Null
+adb shell dumpsys deviceidle whitelist +com.stb.screenrecorder | Out-Null
+adb shell dumpsys deviceidle whitelist +com.carriez.flutter_hbb | Out-Null
 
+$homeAct = (adb shell "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -n 1").Trim()
 $acc = (adb shell settings get secure accessibility_enabled).Trim()
 $voiceSvc = (adb shell settings get secure voice_recognition_service).Trim()
 $cap = (adb shell "dumpsys activity processes com.stb.smartremote | grep curCapability").Trim()
@@ -187,7 +237,7 @@ Write-Host ""
 Write-Host "=====================================================================" -ForegroundColor Cyan
 Write-Host "   FULL RECOVERY & SETUP RESTORATION COMPLETED! (v2.40)              " -ForegroundColor Cyan
 Write-Host "=====================================================================" -ForegroundColor Cyan
-Write-Host "- Launcher:         Monet Home Activity (Active default, screensaver OFF)" -ForegroundColor White
+Write-Host "- Default Home:     $homeAct (MUST BE com.klevico.monet/.HomeActivity)" -ForegroundColor $(if ($homeAct -match "com.klevico.monet") { "Green" } else { "Red" })
 Write-Host "- Voice AI:         v2.40 (EqualizerView, Hotstar Hold-to-Talk & Mic Key)" -ForegroundColor White
 Write-Host "- Wi-Fi:            Fast Boot Scan + TimeKeeper RTC (No Captive Bypass)" -ForegroundColor White
 Write-Host "- Google Cast:      32-bit v1.68 Receiver running with Sleep Guard" -ForegroundColor White

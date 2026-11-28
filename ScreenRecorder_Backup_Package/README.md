@@ -68,10 +68,8 @@ ScreenRecorder_Backup_Package/
 
 ### Quick Setup on a New Jio STB:
 1. **Enable Developer Options & USB Debugging:**
-   - On the STB, navigate to: **Settings → Device Preferences → About → Build Number**.
-   - Click the **OK** button on your remote 7 times until it says *"You are now a developer!"*.
-   - Return to **Device Preferences → Developer Options** and enable **USB Debugging**.
-   - Note the STB's Wi-Fi IP address (found in **Settings → Network & Internet → Wi-Fi Details**).
+   - On stock Reliance `user` firmware (`ro.build.type=user`), tapping `Build` / `Android TV OS build` 7 times is **blocked in `DroidTvSettings.apk`** (`AboutFragment.onPreferenceTreeClick` exits immediately on `"user".equals(Build.TYPE)`).
+   - Run our 1-click Docker-free TR-069 unlocker `D:\jio stb\ADB_Unlock\unlock_adb.bat` (see main [README Section 41](../README.md#41-post-factory-reset-bootstrap--usb-debugging-activation-guide) for full steps), or if ADB is already unlocked, note the STB's LAN IP under **Settings → Network & Internet**.
 2. **Run the Automated Installer:**
    - On your Windows PC, double-click:
      `D:\jio stb\ScreenRecorder_Backup_Package\install_on_new_stb.bat`

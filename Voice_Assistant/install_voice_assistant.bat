@@ -1,9 +1,9 @@
 @echo off
 setlocal enabledelayedexpansion
-title Smart Voice Assistant & Multi-Key Remote Service Installer
+title Smart Voice Assistant ^& Multi-Key Remote Service Installer
 
 echo =====================================================================
-echo    Smart Voice Assistant & Remote Multi-Key Dispatcher Installer
+echo    Smart Voice Assistant ^& Remote Multi-Key Dispatcher Installer
 echo    Target: Reliance Jio STB (JMSB200A) / Android TV (Android 9/11)
 echo =====================================================================
 echo.
@@ -51,7 +51,6 @@ echo [4/7] Configuring AppOps Privileges ^& Background Policies...
 adb shell appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow
 adb shell appops set com.stb.smartremote RUN_IN_BACKGROUND allow
 adb shell appops set com.stb.smartremote START_FOREGROUND allow
-adb shell appops set com.stb.smartremote SYSTEM_EXEMPT_FROM_SUSPENSION allow
 adb shell appops set com.stb.smartremote PROJECT_MEDIA allow
 adb shell appops set com.stb.smartremote WRITE_SETTINGS allow
 adb shell appops set com.stb.smartremote RECORD_AUDIO allow
@@ -62,8 +61,8 @@ adb shell am set-standby-bucket com.stb.smartremote active
 
 echo.
 echo [5/7] Registering VoiceProxyService, Fast Wi-Fi Scan ^& Carrier Unlocks...
-adb shell settings put secure jio_key_block ""
-adb shell settings put secure jio_block_activity ""
+adb shell settings put secure jio_key_block \"\"
+adb shell settings put secure jio_block_activity \"\"
 adb shell settings put secure voice_recognition_service com.stb.smartremote/.VoiceProxyService
 adb shell settings put global wifi_scan_always_enabled 1
 adb shell settings put global wifi_scan_throttle_enabled 0
@@ -71,9 +70,9 @@ adb shell settings put global wifi_wakeup_enabled 1
 adb shell settings put global wifi_sleep_policy 2
 
 echo.
-echo [6/7] Ensuring Accessibility is OFF (Smooth Instant Volume Hold-to-Ramp)...
+echo [6/7] Ensuring Accessibility is OFF ^(Smooth Instant Volume Hold-to-Ramp^)...
 adb shell settings put secure accessibility_enabled 0
-adb shell settings put secure enabled_accessibility_services '""'
+adb shell settings put secure enabled_accessibility_services \"\"
 
 echo.
 echo [7/7] Starting MainActivity ^(grants Android 11 foreground mic capability --M^)...
@@ -86,12 +85,12 @@ echo =====================================================================
 echo    SMART VOICE ASSISTANT v2.40 INSTALLATION COMPLETE!
 echo =====================================================================
 echo  1. VoiceProxyService bound with Android 11 mic capability (--M).
-echo  2. Hotstar Hold-to-Talk, Mic key, SmartTube, Castle & Home AI ready.
-echo  3. Custom Canvas EqualizerView & fast boot Wi-Fi auto-connect enabled.
+echo  2. Hotstar Hold-to-Talk, Mic key, SmartTube, Castle ^& Home AI ready.
+echo  3. Custom Canvas EqualizerView ^& fast boot Wi-Fi auto-connect enabled.
 echo  4. Remote buttons mapped:
-echo     - Mic Key: Contextual AI Voice Search & Home Assistant
+echo     - Mic Key: Contextual AI Voice Search ^& Home Assistant
 echo     - Live TV / Guide: Direct 550+ TV channels (JTV)
-echo     - Record (167) / Profile (63): Screen Recorder Start/Stop & Audio Mode
+echo     - Record (167) / Profile (63): Screen Recorder Start/Stop ^& Audio Mode
 echo     - Back in Cast / Media: Clean recovery to Monet Home
 echo  5. Zero Accessibility overhead maintains 100%% instant volume ramping.
 echo.

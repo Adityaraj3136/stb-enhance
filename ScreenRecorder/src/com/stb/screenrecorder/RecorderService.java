@@ -290,7 +290,9 @@ public class RecorderService extends Service {
         int frameRate = intent != null && intent.hasExtra("frameRate") ? intent.getIntExtra("frameRate", 60) : prefs.getInt("frameRate", 60);
         mFrameRate = frameRate;
         mStereoAudio = intent != null && intent.hasExtra("stereoAudio") ? intent.getBooleanExtra("stereoAudio", true) : prefs.getBoolean("stereoAudio", true);
-        mMicSourceIndex = intent != null && intent.hasExtra("micSourceIndex") ? intent.getIntExtra("micSourceIndex", 0) : prefs.getInt("micSourceIndex", 0);
+        // Always default to Mic: 0 (Mute / Internal Sound Only) when a new recording starts
+        mMicSourceIndex = 0;
+        prefs.edit().putInt("micSourceIndex", 0).putBoolean("recordAudio", false).apply();
         mRecordAudio = true; // Always record audio (internal system/app audio + mic if enabled)
         mOverlayMode = intent != null && intent.hasExtra("overlayMode") ? intent.getIntExtra("overlayMode", 0) : prefs.getInt("overlay_mode", 0);
         mUseOverlay = (mOverlayMode != 2);
@@ -307,9 +309,8 @@ public class RecorderService extends Service {
             targetDir.mkdirs();
         }
 
-        if (sMediaProjection == null) {
+        if (sMediaProjection == null && !hasProjectionData()) {
             checkOrAcquireProjection(this);
-            try { Thread.sleep(150); } catch (InterruptedException ignored) {}
         }
 
         String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
@@ -450,6 +451,7 @@ public class RecorderService extends Service {
                             am.adjustStreamVolume(AudioManager.STREAM_VOICE_CALL, AudioManager.ADJUST_UNMUTE, 0);
                         } catch (Exception ignored) {}
                         Log.i(TAG, "Activated Bluetooth SCO link & MODE_IN_COMMUNICATION for headset capture/playback");
+                        try { Thread.sleep(450); } catch (InterruptedException ignored) {}
                     } catch (Exception e) {
                         Log.w(TAG, "Could not start Bluetooth SCO", e);
                     }
@@ -479,6 +481,11 @@ public class RecorderService extends Service {
                 }
             }
 
+            if (sMediaProjection == null && !hasProjectionData()) {
+                for (int i = 0; i < 30 && !hasProjectionData(); i++) {
+                    try { Thread.sleep(50); } catch (InterruptedException ignored) { break; }
+                }
+            }
             if (sMediaProjection == null && hasProjectionData()) {
                 try {
                     android.media.projection.MediaProjectionManager mpm = (android.media.projection.MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);

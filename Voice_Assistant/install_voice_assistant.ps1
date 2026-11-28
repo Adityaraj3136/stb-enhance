@@ -48,7 +48,6 @@ Write-Host "[4/7] Configuring AppOps Privileges & Background Policies..." -Foreg
 adb shell appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow
 adb shell appops set com.stb.smartremote RUN_IN_BACKGROUND allow
 adb shell appops set com.stb.smartremote START_FOREGROUND allow
-adb shell appops set com.stb.smartremote SYSTEM_EXEMPT_FROM_SUSPENSION allow
 adb shell appops set com.stb.smartremote PROJECT_MEDIA allow
 adb shell appops set com.stb.smartremote WRITE_SETTINGS allow
 adb shell appops set com.stb.smartremote RECORD_AUDIO allow
@@ -59,8 +58,8 @@ adb shell am set-standby-bucket com.stb.smartremote active | Out-Null
 
 Write-Host ""
 Write-Host "[5/7] Registering VoiceProxyService, Fast Wi-Fi Scan & Carrier Unlocks..." -ForegroundColor Green
-adb shell settings put secure jio_key_block '""'
-adb shell settings put secure jio_block_activity '""'
+adb shell settings put secure jio_key_block '\"\"'
+adb shell settings put secure jio_block_activity '\"\"'
 adb shell settings put secure voice_recognition_service com.stb.smartremote/.VoiceProxyService
 adb shell settings put global wifi_scan_always_enabled 1
 adb shell settings put global wifi_scan_throttle_enabled 0
@@ -70,7 +69,7 @@ adb shell settings put global wifi_sleep_policy 2
 Write-Host ""
 Write-Host "[6/7] Ensuring Accessibility is OFF (Smooth Instant Volume Hold-to-Ramp)..." -ForegroundColor Green
 adb shell settings put secure accessibility_enabled 0
-adb shell settings put secure enabled_accessibility_services '""'
+adb shell settings put secure enabled_accessibility_services '\"\"'
 
 Write-Host ""
 Write-Host "[7/7] Starting MainActivity (grants Android 11 foreground mic capability --M)..." -ForegroundColor Green
