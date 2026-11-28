@@ -1463,6 +1463,43 @@
       font-weight: 700;
       font-family: monospace;
     }
+
+    @media (max-width: 900px) {
+      .showcase-display {
+        grid-template-columns: 1fr !important;
+      }
+      .setup-guide-body {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .video-grid {
+        grid-template-columns: 1fr !important;
+      }
+      .showcase-nav-btn {
+        width: 32px;
+        height: 32px;
+      }
+      .showcase-nav-prev { left: 6px; }
+      .showcase-nav-next { right: 6px; }
+      .setup-actions,
+      .disabled-download-wrap,
+      .btn-disabled-download {
+        width: 100%;
+        justify-content: center;
+      }
+      .setup-video-banner {
+        min-height: 220px;
+        padding: 18px 14px;
+      }
+      .setup-play-circle {
+        width: 56px;
+        height: 56px;
+        font-size: 22px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -3009,7 +3046,7 @@
       if (descEl) descEl.textContent = data.desc;
 
       const featureList = document.getElementById('gallery-display-features');
-      if (featureList) {
+      if (featureList && Array.isArray(data.features)) {
         featureList.innerHTML = '';
         data.features.forEach(feat => {
           const li = document.createElement('li');
@@ -3017,8 +3054,8 @@
           li.innerHTML = `
             <div class="feature-icon">✓</div>
             <div class="feature-text">
-              <strong>${feat.title}</strong>
-              <span>${feat.detail}</span>
+              <strong>${feat.strong || ''}</strong>
+              <span>${feat.desc || ''}</span>
             </div>
           `;
           featureList.appendChild(li);
@@ -3026,9 +3063,9 @@
       }
 
       const tagsRow = document.getElementById('gallery-display-tags');
-      if (tagsRow) {
+      if (tagsRow && Array.isArray(data.tags)) {
         tagsRow.innerHTML = '';
-        data.tech.forEach(t => {
+        data.tags.forEach(t => {
           const span = document.createElement('span');
           span.className = 'tech-tag';
           span.textContent = t;
