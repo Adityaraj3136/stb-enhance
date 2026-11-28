@@ -1893,8 +1893,32 @@
       <button class="filter-pill-btn gallery-filter" onclick="filterGalleryCategory('castle', event)">Castle TV Movies (4)</button>
     </div>
 
-    <div class="gallery-grid" id="gallery-grid">
-      <!-- Dynamically injected gallery cards -->
+    <div class="showcase-display" id="gallery-compact-viewer">
+      <div class="screenshot-viewer">
+        <div class="screenshot-frame" onclick="openLightboxFromGallery()">
+          <button type="button" class="showcase-nav-btn showcase-nav-prev" onclick="event.stopPropagation(); prevGallerySlide();" aria-label="Previous Gallery Screenshot">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <img id="gallery-display-img" class="screenshot-img" src="./showcase_images/home_launcher.png" alt="Gallery Screenshot">
+          <button type="button" class="showcase-nav-btn showcase-nav-next" onclick="event.stopPropagation(); nextGallerySlide();" aria-label="Next Gallery Screenshot">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+          <div class="zoom-hint-pill">🔍 Click to Zoom Fullscreen</div>
+        </div>
+        <div class="showcase-meta-bar">
+          <div id="gallery-display-tag" class="screenshot-tag" style="margin-top: 0;">MODE: MONET_HOME_CLEAN</div>
+          <div id="gallery-counter" class="showcase-counter-pill">1 / 23</div>
+        </div>
+      </div>
+
+      <div class="details-pane">
+        <div>
+          <h3 id="gallery-display-title" class="pane-title">Monet Launcher Home Interface</h3>
+          <p id="gallery-display-desc" class="pane-desc"></p>
+          <ul id="gallery-display-features" class="feature-list"></ul>
+        </div>
+        <div id="gallery-display-tags" class="tech-pill-row"></div>
+      </div>
     </div>
 
     <!-- Multi-Player Content Fallback Section -->
@@ -2817,7 +2841,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       renderTabs();
       renderGallery();
-      switchTab(0);
+      switchTab(0, false);
       setupTabScrollInteractions();
       // Exclusive video playback: pause other videos when one starts
       document.querySelectorAll('.showcase-video').forEach(video => {
@@ -2948,38 +2972,84 @@
       renderGallery();
     }
 
-    // Render Visual Gallery Grid
+    let currentGalleryList = [...interfacesData];
+    let currentGalleryIndex = 0;
+
+    // Render Compact Gallery Viewer (Left/Right Navigation)
     function renderGallery() {
-      const grid = document.getElementById('gallery-grid');
-      grid.innerHTML = '';
-
-      const list = currentGalleryCategory === 'all' 
-        ? interfacesData 
+      currentGalleryList = currentGalleryCategory === 'all'
+        ? [...interfacesData]
         : interfacesData.filter(item => item.category === currentGalleryCategory);
+      currentGalleryIndex = 0;
+      showGallerySlide(0);
+    }
 
-      list.forEach((item) => {
-        const globalIndex = interfacesData.findIndex(i => i.id === item.id);
-        const card = document.createElement('div');
-        card.className = 'gallery-card';
-        card.setAttribute('onclick', `openLightbox(${globalIndex})`);
-        card.innerHTML = `
-          <div class="gallery-thumb-wrap">
-            <img class="gallery-thumb" src="${item.img}" alt="${item.title}" loading="lazy">
-            <span class="gallery-card-badge">${item.badge}</span>
-          </div>
-          <div class="gallery-card-body">
-            <div>
-              <div class="gallery-card-title">${item.title}</div>
-              <div class="gallery-card-desc">${item.shortDesc}</div>
+    function showGallerySlide(index) {
+      if (!currentGalleryList.length) return;
+      currentGalleryIndex = (index + currentGalleryList.length) % currentGalleryList.length;
+      const data = currentGalleryList[currentGalleryIndex];
+
+      const img = document.getElementById('gallery-display-img');
+      if (img) {
+        img.style.opacity = '0';
+        setTimeout(() => {
+          img.src = data.img;
+          img.alt = data.title;
+          img.style.opacity = '1';
+        }, 120);
+      }
+
+      const tagEl = document.getElementById('gallery-display-tag');
+      if (tagEl) tagEl.textContent = data.tag;
+      const counterEl = document.getElementById('gallery-counter');
+      if (counterEl) counterEl.textContent = (currentGalleryIndex + 1) + ' / ' + currentGalleryList.length;
+      const titleEl = document.getElementById('gallery-display-title');
+      if (titleEl) titleEl.textContent = data.title;
+      const descEl = document.getElementById('gallery-display-desc');
+      if (descEl) descEl.textContent = data.desc;
+
+      const featureList = document.getElementById('gallery-display-features');
+      if (featureList) {
+        featureList.innerHTML = '';
+        data.features.forEach(feat => {
+          const li = document.createElement('li');
+          li.className = 'feature-item';
+          li.innerHTML = `
+            <div class="feature-icon">✓</div>
+            <div class="feature-text">
+              <strong>${feat.title}</strong>
+              <span>${feat.detail}</span>
             </div>
-            <div class="gallery-card-footer">
-              <span>${item.tag.replace('MODE: ', '')}</span>
-              <span class="gallery-card-action">View Fullscreen ↗</span>
-            </div>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
+          `;
+          featureList.appendChild(li);
+        });
+      }
+
+      const tagsRow = document.getElementById('gallery-display-tags');
+      if (tagsRow) {
+        tagsRow.innerHTML = '';
+        data.tech.forEach(t => {
+          const span = document.createElement('span');
+          span.className = 'tech-tag';
+          span.textContent = t;
+          tagsRow.appendChild(span);
+        });
+      }
+    }
+
+    function prevGallerySlide() {
+      showGallerySlide(currentGalleryIndex - 1);
+    }
+
+    function nextGallerySlide() {
+      showGallerySlide(currentGalleryIndex + 1);
+    }
+
+    function openLightboxFromGallery() {
+      if (!currentGalleryList.length) return;
+      const item = currentGalleryList[currentGalleryIndex];
+      const globalIndex = interfacesData.findIndex(i => i.id === item.id);
+      if (globalIndex >= 0) openLightbox(globalIndex);
     }
 
     // Filter Showcase Category
