@@ -141,9 +141,19 @@ Yes, easily. If you ever want to return the box to its original out-of-the-box s
 
 ---
 
+## ☕ Support the Project
+
+A lot of time and research went into reverse engineering, building the automated scripts, and recording the guide. If this project helped revive your set-top box or saved you money, you can support my work:
+
+- **UPI ID:** `adityaraj3136@ptyes` *(GPay / PhonePe / Paytm / BHIM)*
+
+*(Support is completely voluntary! A like on the video and a star on the GitHub repo mean the world too. ❤️)*
+
+---
+
 ## ⚖️ Disclaimer
 
-*This project is created strictly for educational, personal research, and device interoperability purposes. All product names, logos, and brands are property of their respective owners. Please support official content creators and streaming platforms.*
+*This project and guide are strictly for educational, interoperability, and personal research purposes. No copyright infringement is intended. All third-party trademarks, logos, and brand names belong to their respective owners. Please support official creators and streaming services.*
 
 ---
 
