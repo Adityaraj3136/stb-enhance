@@ -1,7 +1,5 @@
 # Jio STB 1-Click Complete Enhancement Suite
 
-[![Noncoder Tech](noncoder_tech_banner.png)](https://adityaraj3136.github.io/stb-enhance/)
-
 [![YouTube Video](https://img.shields.io/badge/YouTube-Watch%20Full%20Guide-red?style=for-the-badge&logo=youtube)](https://youtu.be/6sfLAoI6ivs)
 [![Live Showcase](https://img.shields.io/badge/Web%20Showcase-Interactive%20Preview-blue?style=for-the-badge)](https://adityaraj3136.github.io/stb-enhance/)
 [![License](https://img.shields.io/badge/License-Free%20%2F%20Personal%20Use-green?style=for-the-badge)](#disclaimer)
@@ -10,7 +8,7 @@
 > 🌐 **Interactive Web Showcase & Interface Demos:** [https://adityaraj3136.github.io/stb-enhance/](https://adityaraj3136.github.io/stb-enhance/)  
 > 🎥 **Official YouTube Channel:** [Noncoder Tech](https://www.youtube.com/@NonCoderTech)
 
-[![Watch Setup Video](youtube_thumbnail_720p.png)](https://youtu.be/6sfLAoI6ivs)
+[![Watch Setup Video](https://img.youtube.com/vi/6sfLAoI6ivs/maxresdefault.jpg)](https://youtu.be/6sfLAoI6ivs)
 
 ---
 

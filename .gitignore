@@ -61,14 +61,12 @@ jiovoice_badging.txt
 *.mp4
 !showcase_videos/*.mp4
 
-# Screen captures at root (keep showcase_images/ and branding)
+# Screen captures & branding assets at root (kept locally, only showcase_images tracked)
 /*.png
 /*.jpg
 !showcase_images/**
-!noncoder_tech_logo.png
-!noncoder_tech_banner.png
-!youtube_thumbnail_1080p.png
-!youtube_thumbnail_720p.png
+REDDIT_POST.md
+README.txt
 
 # Large APKs (>100MB exceeds GitHub push limit) & Deprecated APKs
 *GoogleCast_v1.68*.apk
