@@ -35,6 +35,7 @@ SmartRemoteService_Source_v2.*_backup/
 *.py
 scratch/
 scratch_dex/
+README_TECHNICAL_BACKUP.md
 backup_*.txt
 backup_*.bat
 backup_*.ps1
