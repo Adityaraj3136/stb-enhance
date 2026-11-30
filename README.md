@@ -1,8 +1,31 @@
-# Jio STB (JMSB200A) - Setup, Debloat & Optimization Guide
+# Jio STB Complete Overhaul & 1-Click Enhancement Suite
 
-> 🌐 **Live Web Showcase & Interactive Guide:** **[https://adityaraj3136.github.io/stb-enhance/](https://adityaraj3136.github.io/stb-enhance/)**
+[![Noncoder Tech](noncoder_tech_banner.png)](https://adityaraj3136.github.io/stb-enhance/)
 
-This document provides a comprehensive summary of all diagnostics, debloating, optimizations, backups, and configurations applied to the **Reliance Jio Set-Top Box (JMSB200A)**.
+> 🌐 **Interactive Web Showcase & Demos:** [https://adityaraj3136.github.io/stb-enhance/](https://adityaraj3136.github.io/stb-enhance/)  
+> 📺 **YouTube Channel:** [Noncoder Tech](https://www.youtube.com/@NonCoderTech)
+
+Transform your **Reliance Jio Set-Top Box (JMSB200A / JMSD200A)** into a clean, ultra-fast Android TV streaming box with zero carrier ads, 550+ Live TV channels working freely over **ANY Wi-Fi or broadband**, system-wide AdGuard DoT ad-blocking, in-app smart voice search, and seamless Google Cast.
+
+---
+
+## ⚡ 1-Click Automated Setup (Fastest Method)
+
+If your Jio STB already has USB Debugging (ADB) enabled:
+
+1. Connect your PC and Jio STB to the same Wi-Fi / LAN network.
+2. Open this folder on your PC.
+3. Double-click **`1_CLICK_FULL_SETUP.bat`** (or right-click **`1_CLICK_FULL_SETUP.ps1`** -> *Run with PowerShell*).
+4. Enter your STB IP address (or leave blank to auto-scan).
+5. Sit back and watch — the script handles everything automatically:
+   - ✅ Disables 25+ carrier bloatware and telemetry services
+   - ✅ Installs & sets **Monet Launcher** as default ad-free Home
+   - ✅ Configures **AdGuard Encrypted DNS (Port 853 DoT)** system-wide
+   - ✅ Sideloads **SmartTube (Ad-Free 4K YouTube)**, **Universal Live TV (550+ channels on any Wi-Fi)**, **Castle TV**, and **Shizuku**
+   - ✅ Activates **SmartRemoteService** (Voice Assistant + Key Remapper + In-App Voice Search)
+   - ✅ Configures Google Cast receiver as `'Jio 4K TV'`
+
+*If your box is still stock locked without ADB, run **`UNLOCK_ADB.bat`** first.*
 
 ---
 

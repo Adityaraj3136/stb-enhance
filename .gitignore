@@ -1,88 +1,76 @@
 # ==============================================================================
-# Jio STB Enhancement Suite (.gitignore)
+# Jio STB Enhancement Suite - Public Release (.gitignore)
 # ==============================================================================
 
-# Compiled Bytecode & Build Artifacts
+# Compiled Bytecode & Python Cache
 *.class
-*.dex
-!Voice_Assistant/input_helper.dex
-!backup_current_state/input_helper.dex
-**/bin/
-**/obj/
-scratch_dex/
-__pycache__/
 *.py[cod]
-
-# Video & Audio Recordings
-*.mp4
-*.m4a
-!showcase_videos/*.mp4
-
-# Root diagnostic screencaps & adb dumps
-/*.png
-ui_*.xml
-
-# APK Signatures
+__pycache__/
 *.idsig
 
-# Large Vendor APK Dumps & Third-Party Binaries (>10MB)
-GoogleCast_v1.68*.apk
-Google_Cast/GoogleCast_v1.68*.apk
-GoogleCast_stub_backup.apk
-Google_Cast/GoogleCast_stub_backup.apk
-Netflix_backup_*.apk
-hotstar.apk
-JioSettings.apk
-VLC-Android-*.apk
-JioVoice_*.apk
-framework-res.apk
-JioTVPlus_backup_*.apk
-JioLauncher_base.apk
-RustDesk*.apk
-rustdesk-*.exe
-smarttube*.apk
-SmartTube_*.apk
-!SmartTubeButtonRedirector.apk
-PODLogService_*.apk
-MonetLauncher.apk
-YouTube_backup_*.apk
-Fossify-Gallery.apk
-castle.apk
-CastleTV_*.apk
-DroidTvSettings.apk
-JioSaavn.apk
-services.jar
-JioMrServer.apk
-com.jio.myjiotv.apk
-JioRemoteDiagnostics.apk
-TeamViewerAddon_*.apk
-Bluetooth.apk
-JioLiveTV_*.apk
-ButtonMapper.apk
-*.xapk
-SFTTV_*.apk
-JTV-*.apk
-AnExplorer.apk
-JioHttpUpdate.apk
-AKA_backup_*.apk
+# DEX bytecode (keep only root input_helper.dex)
+*.dex
+!input_helper.dex
 
-# Historical incremental snapshot folders & backup APKs
-backup_current_state/*.apk
-SmartRemoteService_Source_v2.*_backup/
-AdGuardToggleApp_v1.1_backup/
-*device_backup.apk
-*_backup.apk
-!ScreenRecorder_Backup_Package/**
-!Google_Cast/CastDiscoverySwitch*.apk
-
-# Temporary scratch scripts & personal SSO backups
-inspect_castle*.py
-scratch/
-ADB_Unlock/*.log
-new stb/JioSTB_Complete_AllInOne_Suite/adb_unlock/*.log
-new stb/my_personal_sso/
+# Android Backups (keep only monet_backup.ab)
+*.ab
+!monet_backup.ab
 **/sso_backup.ab
-new stb/last_voice*.wav
-new stb/boosted_voice.wav
-!new stb/JioSTB_Complete_AllInOne_Suite/input_helper.dex
-!new stb/AllInOne_VoiceHelper_Setup/input_helper.dex
+
+# Local Source Code & Development Backups (Preserved on local disk, excluded from Git)
+SmartRemoteService_Source/
+AdGuardToggleApp/
+AdGuard_DNS/
+Google_Cast/
+Play_Store/
+ScreenRecorder/
+ScreenRecorder_Backup_Package/
+Voice_Assistant/
+backup_current_state/
+new stb/
+AdGuardToggleApp_v1.1_backup/
+SmartRemoteService_Source_v2.*_backup/
+
+# Build scripts & scratch files
+*.py
+scratch/
+scratch_dex/
+backup_*.txt
+backup_*.bat
+backup_*.ps1
+restore_full_setup.*
+revert_all_to_stock.*
+apply_all_optimizations.bat
+home_redirect.sh
+jiovoice_badging.txt
+*.log
+
+# Audio & Temporary Test Captures
+*.wav
+*.m4a
+
+# Ignore all loose APKs/EXEs/JARs at root (Only apks/ is tracked)
+/*.apk
+/*.exe
+/*.xapk
+/*.jar
+!apks/*.apk
+
+# Screen captures at root (keep showcase_images/ and branding)
+*.mp4
+!showcase_videos/*.mp4
+
+# Screen captures at root (keep showcase_images/ and branding)
+/*.png
+/*.jpg
+!showcase_images/**
+!noncoder_tech_logo.png
+!noncoder_tech_banner.png
+!youtube_thumbnail_1080p.png
+!youtube_thumbnail_720p.png
+
+# Large APKs (>100MB exceeds GitHub push limit) & Deprecated APKs
+*GoogleCast_v1.68*.apk
+apks/*GoogleCast_v1.68*.apk
+*ScreenRecorder*.apk
+apks/*ScreenRecorder*.apk
