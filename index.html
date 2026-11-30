@@ -1302,6 +1302,24 @@
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
     }
 
+    .setup-video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 520px;
+      background: #000;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .setup-video-wrap iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
     .setup-video-banner {
       position: relative;
       width: 100%;
@@ -1535,10 +1553,10 @@
       </p>
 
       <div class="cta-bar">
-        <a href="#showcase" class="cta-btn cta-primary"><span>📺 Interactive Showcase</span></a>
+        <a href="#setup-guide" class="cta-btn cta-primary" style="background: linear-gradient(135deg, #ef4444, #dc2626); box-shadow: 0 4px 18px rgba(239, 68, 68, 0.4);"><span>📺 Watch Setup Video</span></a>
+        <a href="#showcase" class="cta-btn cta-secondary"><span>📺 Interactive Showcase</span></a>
         <a href="#recordings" class="cta-btn cta-secondary"><span>🎬 Live Video Demos (10)</span></a>
         <a href="#gallery" class="cta-btn cta-secondary"><span>🖼️ Screenshot Gallery (23)</span></a>
-        <a href="#commands" class="cta-btn cta-secondary"><span>🗣️ Spoken Voice Commands</span></a>
       </div>
 
       <!-- Metrics -->
@@ -1580,23 +1598,26 @@
     </div>
 
     <div class="setup-guide-card">
-      <div class="setup-video-banner">
-        <span class="uploading-soon-header">⏳ Uploading Soon</span>
-        <div class="setup-play-circle">▶</div>
-        <div class="video-card-title" style="margin-bottom: 0;">Full Setup Guide Video &mdash; Uploading Soon</div>
-        <div class="video-card-desc" style="max-width: 560px;">The complete step-by-step video walkthrough is being finalized and will be embedded here shortly.</div>
+      <div class="setup-video-wrap">
+        <iframe 
+          src="https://www.youtube.com/embed/6sfLAoI6ivs?rel=0" 
+          title="Jio STB 1-Click Complete Setup & Overhaul Guide" 
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+          allowfullscreen>
+        </iframe>
       </div>
       <div class="setup-guide-body">
         <div>
-          <div class="video-card-title" style="margin-bottom: 4px;">All-in-One Setup Pack (By Sparky)</div>
-          <div class="video-card-desc">Setup files and video walkthrough package.</div>
+          <div class="video-card-title" style="margin-bottom: 4px;">1-Click All-in-One Setup Suite (By Noncoder Tech)</div>
+          <div class="video-card-desc">Step-by-step video walkthrough covering ADB unlock, 1-Click setup, Monet Launcher, AdGuard DoT, and Live TV.</div>
         </div>
         <div class="setup-actions">
-          <div class="disabled-download-wrap" data-tooltip="Will be available soon">
-            <button type="button" class="btn-disabled-download" disabled aria-disabled="true" title="Will be available soon">
-              <span>⬇️ Download Setup Pack</span>
-            </button>
-          </div>
+          <a href="https://github.com/Adityaraj3136/stb-enhance/archive/refs/heads/main.zip" class="cta-btn cta-primary" style="text-decoration: none;">
+            <span>⬇️ Download Setup Pack (ZIP)</span>
+          </a>
+          <a href="https://youtu.be/6sfLAoI6ivs" class="cta-btn cta-secondary" target="_blank" rel="noopener" style="text-decoration: none; border-color: rgba(239, 68, 68, 0.4); color: #f87171;">
+            <span>▶️ Watch on YouTube</span>
+          </a>
         </div>
       </div>
     </div>

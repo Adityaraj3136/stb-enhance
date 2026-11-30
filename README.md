@@ -2,8 +2,11 @@
 
 [![Noncoder Tech](noncoder_tech_banner.png)](https://adityaraj3136.github.io/stb-enhance/)
 
+> 📺 **Watch Full Video Guide:** [https://youtu.be/6sfLAoI6ivs](https://youtu.be/6sfLAoI6ivs)  
 > 🌐 **Interactive Web Showcase & Demos:** [https://adityaraj3136.github.io/stb-enhance/](https://adityaraj3136.github.io/stb-enhance/)  
-> 📺 **YouTube Channel:** [Noncoder Tech](https://www.youtube.com/@NonCoderTech)
+> 🎥 **YouTube Channel:** [Noncoder Tech](https://www.youtube.com/@NonCoderTech)
+
+[![Watch Full Video Guide](youtube_thumbnail_720p.png)](https://youtu.be/6sfLAoI6ivs)
 
 Transform your **Reliance Jio Set-Top Box (JMSB200A / JMSD200A)** into a clean, ultra-fast Android TV streaming box with zero carrier ads, 550+ Live TV channels working freely over **ANY Wi-Fi or broadband**, system-wide AdGuard DoT ad-blocking, in-app smart voice search, and seamless Google Cast.
 
