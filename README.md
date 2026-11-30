@@ -34,8 +34,14 @@ The stock setup locks you into slow menus, unskippable boot ads, and restricts L
 ## 🚀 Quick Start Guide
 
 ### 📦 Prerequisites
-- Windows PC and your Jio Set-Top Box connected to the **same Wi-Fi or LAN router**.
-- Your STB's local IP address (find it under TV *Settings → Network → Status*, e.g., `192.168.1.xxx`).
+
+Before starting, make sure you have:
+1. **Windows PC:** Windows 10 or Windows 11 (64-bit).
+2. **Same Local Network:** Both your PC and Jio STB must be connected to the **same Wi-Fi router or Ethernet switch** (disable any VPN on your PC during setup).
+3. **STB Local IP Address:** Find it on your TV under:
+   > *Settings → Network & Internet → [Your Connected Wi-Fi/Ethernet] → IP Address* (e.g. `192.168.1.150`).
+4. **TV Remote Handy:** To click "Allow" on the TV screen when the ADB authorization prompt appears.
+5. *(Optional for locked boxes)* **Python 3.9+:** Only needed if running `UNLOCK_ADB.bat` to unlock a factory-stock box for the first time. The script will offer to install it automatically via Windows Package Manager (`winget`) if missing. Portable ADB is already bundled.
 
 ---
 
@@ -79,21 +85,47 @@ If USB Debugging is not yet enabled on your device:
 ## ❓ Frequently Asked Questions
 
 <details>
-<summary><b>Does this require root access?</b></summary>
+<summary><b>1. A popup saying "Allow USB debugging?" appeared on my TV. What should I do?</b></summary>
 <br>
-No root is required. All customizations use sanctioned Android TV package management, accessibility-free input injection, and system properties over standard ADB.
+Using your remote D-pad, check the box that says <b>"Always allow from this computer"</b> and click <b>OK / Allow</b>. This grants your PC permission to complete the automated setup.
 </details>
 
 <details>
-<summary><b>Will this void my warranty or brick my box?</b></summary>
+<summary><b>2. Do I need an active JioFiber connection to watch Live TV after this?</b></summary>
 <br>
-No. The modifications are non-destructive, write to standard user settings, and can be fully reverted at any time by performing a factory reset from the stock TV recovery menu.
+No! That is one of the primary features of this setup. Live TV (550+ channels via JTV) streams freely over <b>ANY home broadband</b> (Airtel, ACT, Tata Play, BSNL, local fiber) or even your phone's 4G/5G mobile hotspot.
 </details>
 
 <details>
-<summary><b>Does Live TV require a paid subscription?</b></summary>
+<summary><b>3. What happens if I restart the STB or turn off the power?</b></summary>
 <br>
-Live TV utilizes the open-source JTV Leanback client with self-hosted / OTP authentication, allowing free streaming of 550+ channels on any broadband network.
+All optimizations are <b>100% reboot-persistent</b>. Monet Launcher remains your default home screen, system-wide AdGuard private DNS stays active, and physical remote voice shortcuts continue working after restarts and cold power cycles.
+</details>
+
+<details>
+<summary><b>4. Does this setup require root access?</b></summary>
+<br>
+No root is required. All enhancements use official Android TV package management, non-destructive user settings, and standard ADB commands.
+</details>
+
+<details>
+<summary><b>5. Can I still log into JioHotstar, JioCinema, and JioSaavn?</b></summary>
+<br>
+Yes. All official streaming apps remain fully functional. You can simply log in with your mobile number and OTP as usual.
+</details>
+
+<details>
+<summary><b>6. What if the script says "Connection refused" or cannot find my STB?</b></summary>
+<br>
+- Verify both your PC and STB are connected to the exact same Wi-Fi router (not a guest network).<br>
+- Turn off any active VPN or proxy software on your PC.<br>
+- Double-check the IP address displayed on your TV in <i>Settings → Network</i>.
+</details>
+
+<details>
+<summary><b>7. Can I restore the STB back to 100% stock factory settings?</b></summary>
+<br>
+Yes, easily. If you ever want to return the box to its original out-of-the-box state, simply navigate to <i>Settings → Device Preferences → Reset → Factory data reset</i> on your TV.
 </details>
 
 ---
