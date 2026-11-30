@@ -2,7 +2,7 @@
 
 [![YouTube Video](https://img.shields.io/badge/YouTube-Watch%20Full%20Guide-red?style=for-the-badge&logo=youtube)](https://youtu.be/6sfLAoI6ivs)
 [![Live Showcase](https://img.shields.io/badge/Web%20Showcase-Interactive%20Preview-blue?style=for-the-badge)](https://adityaraj3136.github.io/stb-enhance/)
-[![License](https://img.shields.io/badge/License-Free%20%2F%20Personal%20Use-green?style=for-the-badge)](#disclaimer)
+[![License](https://img.shields.io/badge/License-All%20Rights%20Reserved%20(Personal%20Use)-red?style=for-the-badge)](LICENSE)
 
 > 📺 **Watch Full Step-by-Step Video Guide:** [https://youtu.be/6sfLAoI6ivs](https://youtu.be/6sfLAoI6ivs)  
 > 🌐 **Interactive Web Showcase & Interface Demos:** [https://adityaraj3136.github.io/stb-enhance/](https://adityaraj3136.github.io/stb-enhance/)  
