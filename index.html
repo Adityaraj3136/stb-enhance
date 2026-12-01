@@ -1517,6 +1517,269 @@
         height: 56px;
         font-size: 22px;
       }
+      .os-tabs {
+        width: 100%;
+      }
+      .os-tab-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+      .guide-steps-grid {
+        grid-template-columns: 1fr !important;
+      }
+      .support-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    /* Windows & Linux Written Setup Guide */
+    .guide-shell {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: clamp(18px, 2.5vw, 28px);
+      margin-bottom: 46px;
+      box-shadow: var(--shadow-card);
+      max-width: 100%;
+    }
+
+    .guide-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .os-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    .os-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .os-tab-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .os-tab-btn.active {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(6, 182, 212, 0.2));
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.18);
+    }
+
+    .guide-panel {
+      display: none;
+    }
+
+    .guide-panel.active {
+      display: block;
+    }
+
+    .guide-prereq-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .guide-prereq-chip {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 7px 12px;
+      line-height: 1.45;
+      max-width: 100%;
+    }
+
+    .guide-prereq-chip strong {
+      color: var(--accent-sky);
+    }
+
+    .guide-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .guide-step-card {
+      background: rgba(7, 11, 18, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .guide-step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 50px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent-sky);
+    }
+
+    .guide-step-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .guide-step-list {
+      padding-left: 18px;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .guide-step-list code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      background: rgba(56, 189, 248, 0.1);
+      color: #7dd3fc;
+      padding: 1px 6px;
+      border-radius: 4px;
+      word-break: break-word;
+    }
+
+    .guide-code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #05080f;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: auto;
+      min-width: 0;
+    }
+
+    .guide-code-box code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #34d399;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: thin;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .guide-copy-btn {
+      flex-shrink: 0;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .guide-copy-btn:hover {
+      border-color: var(--accent-sky);
+      color: var(--accent-sky);
+    }
+
+    .guide-alt-note {
+      font-size: 13px;
+      color: var(--text-secondary);
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+
+    .guide-alt-note code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    /* Support & Disclaimer Strip */
+    .support-card {
+      margin-top: 38px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 59, 0.65));
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: var(--radius-md);
+      padding: clamp(18px, 2.5vw, 26px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .support-upi-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(7, 11, 18, 0.75);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 10px;
+      padding: 10px 14px;
+      max-width: 100%;
+    }
+
+    .disclaimer-box {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.55;
     }
   </style>
 </head>
@@ -1618,6 +1881,136 @@
           <a href="https://youtu.be/6sfLAoI6ivs" class="cta-btn cta-secondary" target="_blank" rel="noopener" style="text-decoration: none; border-color: rgba(239, 68, 68, 0.4); color: #f87171;">
             <span>▶️ Watch on YouTube</span>
           </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step-by-Step Setup Guide (Windows & Linux) -->
+    <div id="written-guide" class="section-header">
+      <div>
+        <h2 class="section-title">🛠️ Step-by-Step Setup Guide (Windows &amp; Linux)</h2>
+        <p class="section-desc">Follow the written walkthrough below for your operating system — supports both ADB-locked stock boxes and already-unlocked devices (JMSB200A / JMSD200A / JHSD200 v5).</p>
+      </div>
+    </div>
+
+    <div class="guide-shell">
+      <div class="guide-topbar">
+        <div>
+          <div style="font-size: 16px; font-weight: 700; color: var(--text-primary);">Choose Your PC Operating System</div>
+          <div style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;">Same 1-Click automation available natively for Windows (.bat / .ps1) and Linux (.sh)</div>
+        </div>
+        <div class="os-tabs" role="tablist" aria-label="Operating System Guide Selector">
+          <button class="os-tab-btn active" onclick="switchGuideOS('windows', this)" type="button">🪟 Windows Guide</button>
+          <button class="os-tab-btn" onclick="switchGuideOS('linux', this)" type="button">🐧 Linux Guide</button>
+        </div>
+      </div>
+
+      <!-- Windows Panel -->
+      <div id="guide-panel-windows" class="guide-panel active">
+        <div class="guide-prereq-strip">
+          <div class="guide-prereq-chip"><strong>1. Same Network:</strong> Connect PC &amp; Jio STB to the same router (disable PC VPN)</div>
+          <div class="guide-prereq-chip"><strong>2. STB IP:</strong> TV <em>Settings → Network → IP Address</em></div>
+          <div class="guide-prereq-chip"><strong>3. Remote Ready:</strong> Click <em>"Allow USB debugging?"</em> on TV</div>
+          <div class="guide-prereq-chip"><strong>4. Python 3.9+:</strong> Only required if box is locked (auto-installs via <code>winget</code>)</div>
+        </div>
+
+        <div class="guide-steps-grid">
+          <div class="guide-step-card">
+            <span class="guide-step-badge">STEP 1 • DOWNLOAD</span>
+            <div class="guide-step-title">Download &amp; Extract Pack</div>
+            <ol class="guide-step-list">
+              <li>Download the latest ZIP pack from GitHub using the button above (or clone the repo).</li>
+              <li>Right-click the downloaded ZIP → <strong>Extract All</strong> into a normal folder (e.g. <code>C:\stb-enhance</code>).</li>
+              <li>Portable Windows <code>adb.exe</code> is already bundled in <code>tools\platform-tools\</code>.</li>
+            </ol>
+          </div>
+
+          <div class="guide-step-card">
+            <span class="guide-step-badge">STEP 2 • LOCKED BOXES ONLY</span>
+            <div class="guide-step-title">Unlock ADB via TR-069</div>
+            <ol class="guide-step-list">
+              <li>Skip this step if ADB is already enabled on your STB.</li>
+              <li>Double-click <code>UNLOCK_ADB.bat</code>, unplug router WAN internet temporarily, and set STB <strong>DNS 1</strong> to your PC IP shown on screen.</li>
+              <li>Restart STB and wait for <code>USBDebugging=true SUCCEEDED!</code>, then switch STB back to DHCP.</li>
+            </ol>
+            <div class="guide-code-box">
+              <code>UNLOCK_ADB.bat</code>
+              <button class="guide-copy-btn" type="button" onclick="copyGuideCmd(this, 'UNLOCK_ADB.bat')">Copy</button>
+            </div>
+          </div>
+
+          <div class="guide-step-card">
+            <span class="guide-step-badge">STEP 3 • 1-CLICK SETUP</span>
+            <div class="guide-step-title">Run Automated Suite</div>
+            <ol class="guide-step-list">
+              <li>Double-click <code>1_CLICK_FULL_SETUP.bat</code> (or right-click <code>1_CLICK_FULL_SETUP.ps1</code> → <em>Run with PowerShell</em>).</li>
+              <li>Enter your STB IP address when prompted and accept the TV debugging popup if shown.</li>
+              <li>Wait ~2 minutes while Monet Launcher, AdGuard DoT, Cast, Voice Helper v2.69 &amp; apps install!</li>
+            </ol>
+            <div class="guide-code-box">
+              <code>1_CLICK_FULL_SETUP.bat</code>
+              <button class="guide-copy-btn" type="button" onclick="copyGuideCmd(this, '1_CLICK_FULL_SETUP.bat')">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-alt-note">
+          <strong>🎙️ Want ONLY Voice Assistant &amp; Remote Key Mapping?</strong> Keep your existing launcher &amp; apps untouched by running <code>INSTALL_VOICE_AND_REMOTE_MAPPER.bat</code> instead (keep <code>input_helper.dex</code> in the same folder). For quick debloat only, run <code>APPLY_DEBLOAT_AND_OPTIMIZATIONS.bat</code>.
+        </div>
+      </div>
+
+      <!-- Linux Panel -->
+      <div id="guide-panel-linux" class="guide-panel">
+        <div class="guide-prereq-strip">
+          <div class="guide-prereq-chip"><strong>1. Same Network:</strong> Connect PC &amp; STB to same router (no VPN)</div>
+          <div class="guide-prereq-chip"><strong>2. ADB Auto-Setup:</strong> Scripts auto-download Linux <code>platform-tools</code> if <code>adb</code> isn't installed</div>
+          <div class="guide-prereq-chip"><strong>3. Locked Box Unlocker:</strong> <code>UNLOCK_ADB.sh</code> uses <code>python3</code> + <code>sudo</code> (for UDP port 53)</div>
+        </div>
+
+        <div class="guide-steps-grid">
+          <div class="guide-step-card">
+            <span class="guide-step-badge">STEP 1 • CLONE &amp; CHMOD</span>
+            <div class="guide-step-title">Prepare Terminal Scripts</div>
+            <ol class="guide-step-list">
+              <li>Clone or extract the GitHub pack, then open a terminal inside the <code>stb-enhance</code> directory.</li>
+              <li>Grant execute permissions to the Bash scripts once:</li>
+            </ol>
+            <div class="guide-code-box">
+              <code>chmod +x *.sh adb_unlock/*.sh</code>
+              <button class="guide-copy-btn" type="button" onclick="copyGuideCmd(this, 'chmod +x *.sh adb_unlock/*.sh')">Copy</button>
+            </div>
+          </div>
+
+          <div class="guide-step-card">
+            <span class="guide-step-badge">STEP 2 • LOCKED BOXES ONLY</span>
+            <div class="guide-step-title">Unlock ADB (Pure Python)</div>
+            <ol class="guide-step-list">
+              <li>Skip if ADB is already unlocked. Requires <code>python3</code> (auto-installs <code>pycryptodome</code> if missing).</li>
+              <li>Script re-runs with <code>sudo</code> cleanly to bind local DNS port 53, then triggers TR-069 unlock on STB restart.</li>
+            </ol>
+            <div class="guide-code-box">
+              <code>./UNLOCK_ADB.sh</code>
+              <button class="guide-copy-btn" type="button" onclick="copyGuideCmd(this, './UNLOCK_ADB.sh')">Copy</button>
+            </div>
+          </div>
+
+          <div class="guide-step-card">
+            <span class="guide-step-badge">STEP 3 • 1-CLICK SETUP</span>
+            <div class="guide-step-title">Run Full Overhaul</div>
+            <ol class="guide-step-list">
+              <li>Run <code>./1_CLICK_FULL_SETUP.sh</code> and type your STB IP address when prompted.</li>
+              <li>Click <strong>"Always allow from this computer"</strong> on TV if prompted.</li>
+              <li>Everything configures automatically across 10 phases cleanly from your terminal.</li>
+            </ol>
+            <div class="guide-code-box">
+              <code>./1_CLICK_FULL_SETUP.sh</code>
+              <button class="guide-copy-btn" type="button" onclick="copyGuideCmd(this, './1_CLICK_FULL_SETUP.sh')">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-alt-note">
+          <strong>🎙️ Voice Assistant &amp; Remote Mapper Only (Linux):</strong> Run <code>./INSTALL_VOICE_AND_REMOTE_MAPPER.sh</code> to keep your existing launcher and apps untouched (keep <code>input_helper.dex</code> in the folder). For debloat/optimizations only, run <code>./APPLY_DEBLOAT_AND_OPTIMIZATIONS.sh</code>.
         </div>
       </div>
     </div>
@@ -2138,6 +2531,25 @@
           </tbody>
         </table>
       </div>
+    </div>
+
+    <!-- Support & Disclaimer -->
+    <div class="support-card">
+      <div style="flex: 1; min-width: 240px;">
+        <div style="font-size: 17px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">☕ Support the Project</div>
+        <div style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.55;">
+          A lot of time and research went into reverse engineering, building the automated scripts, and recording the guide. If this project helped revive your set-top box or saved you money, you can support my work (completely voluntary — a like on the video and a star on GitHub mean the world too! ❤️).
+        </div>
+      </div>
+      <div class="support-upi-box">
+        <span style="font-size: 12.5px; color: var(--text-secondary);">UPI ID <span style="opacity:0.7;">(GPay / PhonePe / Paytm / BHIM)</span>:</span>
+        <code style="font-family:'JetBrains Mono', monospace; font-size: 13.5px; color: #34d399; font-weight: 700;">adityaraj3136@ptyes</code>
+        <button class="guide-copy-btn" type="button" onclick="copyGuideCmd(this, 'adityaraj3136@ptyes')">Copy UPI</button>
+      </div>
+    </div>
+
+    <div class="disclaimer-box">
+      <strong style="color: var(--text-secondary);">⚖️ Disclaimer:</strong> This project and guide are strictly for educational, interoperability, and personal research purposes. No copyright infringement is intended. All third-party trademarks, logos, and brand names belong to their respective owners. Please support official creators and streaming services.
     </div>
 
     <!-- Footer -->
@@ -3284,6 +3696,35 @@ const modal = document.getElementById('lightbox-modal');
       if (!currentFilteredList.length) return;
       const nextIdx = (currentTabIndex + 1) % currentFilteredList.length;
       switchTab(nextIdx, false);
+    }
+
+    function switchGuideOS(os, btn) {
+      document.querySelectorAll('.os-tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.querySelectorAll('.guide-panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('guide-panel-' + os);
+      if (target) target.classList.add('active');
+    }
+
+    function copyGuideCmd(btn, text) {
+      if (!btn || !text) return;
+      const orig = btn.textContent;
+      const done = () => {
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {});
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
     }
 
     // Lazy-load videos & offscreen sections via IntersectionObserver
