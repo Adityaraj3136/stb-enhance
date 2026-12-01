@@ -214,7 +214,7 @@ if (Test-Path $backupAb) {
 }
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
-Write-Host "[PHASE 6/10] Installing SmartRemoteService v2.68 (Hidden System Voice Helper)..." -ForegroundColor Green
+Write-Host "[PHASE 6/10] Installing SmartRemoteService v2.69 (Hidden System Voice Helper)..." -ForegroundColor Green
 Write-Host "===============================================================================" -ForegroundColor Cyan
 $smartRemoteApk = Join-Path $apksDir "SmartRemoteService.apk"
 if (Test-Path $smartRemoteApk) {
@@ -255,7 +255,7 @@ adb shell settings put global wifi_on 1
 adb shell settings put global network_avoid_bad_wifi 0
 
 adb shell am start-foreground-service -n com.stb.smartremote/.RemoteKeyService 2>$null | Out-Null
-Write-Host "[OK] Hidden Voice Helper v2.68 active as system background service." -ForegroundColor Green
+Write-Host "[OK] Hidden Voice Helper v2.69 active as system background service." -ForegroundColor Green
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
 Write-Host "[PHASE 7/10] Installing Google Cast Receiver & Discovery Switch..." -ForegroundColor Green
@@ -274,7 +274,8 @@ adb shell dumpsys deviceidle whitelist +com.stb.casttoggle | Out-Null
 adb shell am set-standby-bucket com.google.android.apps.mediashell active | Out-Null
 adb shell am set-standby-bucket com.stb.casttoggle active | Out-Null
 adb shell settings put global device_name "Jio 4K TV"
-adb shell am startservice com.google.android.apps.mediashell/com.google.android.apps.cast.CastReceiverProxyService | Out-Null
+adb shell settings put global google_cast_status 1 | Out-Null
+adb shell "am startservice com.google.android.apps.mediashell/.CastReceiverProxyService || am startservice com.google.android.apps.mediashell/com.google.android.apps.cast.CastReceiverProxyService" 2>$null | Out-Null
 Write-Host "[OK] Google Cast receiver active as 'Jio 4K TV'." -ForegroundColor Green
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan

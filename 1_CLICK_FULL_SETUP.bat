@@ -3,12 +3,12 @@
 :: DISCLAIMER: For personal/educational use only. Do not misuse.
 :: Do not modify or redistribute without permission from the owner [Sparky].
 setlocal enabledelayedexpansion
-title Jio STB - Complete All-In-One Full Setup ^& Carrier Unlock (v2.68) - By Sparky
+title Jio STB - Complete All-In-One Full Setup ^& Carrier Unlock (v2.69) - By Sparky
 color 0B
 
 echo ===============================================================================
 echo     RELIANCE JIO STB [JMSB200A / JMSD200A] - COMPLETE ALL-IN-ONE MASTER SETUP
-echo     Debloat ^| Monet Home ^| Google Cast ^| Voice Helper v2.68 ^| Jio SSO ^| AdGuard
+echo     Debloat ^| Monet Home ^| Google Cast ^| Voice Helper v2.69 ^| Jio SSO ^| AdGuard
 echo     Created by Sparky
 echo     DISCLAIMER: Do not misuse. Do not modify without permission from owner.
 echo ===============================================================================
@@ -194,7 +194,7 @@ if exist "%~dp0sso_backup.ab" (
 
 echo.
 echo ===============================================================================
-echo [PHASE 6/10] Installing SmartRemoteService v2.68 (Hidden System Voice Helper)...
+echo [PHASE 6/10] Installing SmartRemoteService v2.69 (Hidden System Voice Helper)...
 echo ===============================================================================
 if exist "%~dp0apks\SmartRemoteService.apk" (
     adb install -r -g "%~dp0apks\SmartRemoteService.apk"
@@ -233,7 +233,7 @@ adb shell settings put global wifi_on 1
 adb shell settings put global network_avoid_bad_wifi 0
 
 adb shell am start-foreground-service -n com.stb.smartremote/.RemoteKeyService >nul 2>&1
-echo [OK] Hidden Voice Helper v2.68 active as system background service.
+echo [OK] Hidden Voice Helper v2.69 active as system background service.
 
 echo.
 echo ===============================================================================
@@ -254,7 +254,8 @@ adb shell dumpsys deviceidle whitelist +com.stb.casttoggle >nul
 adb shell am set-standby-bucket com.google.android.apps.mediashell active >nul
 adb shell am set-standby-bucket com.stb.casttoggle active >nul
 adb shell settings put global device_name "Jio 4K TV"
-adb shell am startservice com.google.android.apps.mediashell/com.google.android.apps.cast.CastReceiverProxyService >nul 2>&1
+adb shell settings put global google_cast_status 1 >nul 2>&1
+adb shell "am startservice com.google.android.apps.mediashell/.CastReceiverProxyService || am startservice com.google.android.apps.mediashell/com.google.android.apps.cast.CastReceiverProxyService" >nul 2>&1
 echo [OK] Google Cast receiver active as 'Jio 4K TV'.
 
 echo.

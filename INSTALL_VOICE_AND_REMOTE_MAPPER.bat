@@ -7,7 +7,7 @@ color 0B
 
 echo ===============================================================================
 echo   RELIANCE JIO STB - VOICE ASSISTANT ^& REMOTE KEY MAPPER ONLY INSTALLER
-echo   Installs: Jio Voice Assistant Engine + SmartRemoteService v2.68 + input_helper.dex
+echo   Installs: Jio Voice Assistant Engine + SmartRemoteService v2.69 + input_helper.dex
 echo   Leaves launcher, bloatware, DNS, and other apps completely untouched.
 echo ===============================================================================
 echo.
@@ -135,7 +135,7 @@ if %ERRORLEVEL% neq 0 (
 echo Pushing input_helper.dex to /data/local/tmp/input_helper.dex...
 adb push "%~dp0input_helper.dex" /data/local/tmp/input_helper.dex >nul
 adb shell chmod 777 /data/local/tmp/input_helper.dex
-echo [OK] SmartRemoteService v2.68 and input_helper.dex installed.
+echo [OK] SmartRemoteService v2.69 and input_helper.dex installed.
 
 :: ===============================================================================
 :: [STEP 3/4] Grant Permissions, AppOps, Battery Whitelist & Notification Listener
@@ -194,7 +194,7 @@ echo.
 echo ===============================================================================
 echo   VOICE ASSISTANT, REMOTE MAPPING ^& SERVICE HELPER INSTALLED SUCCESSFULLY!
 echo ===============================================================================
-echo   [+] Voice Engine: Jio Voice Assistant + SmartRemote v2.68 active
+echo   [+] Voice Engine: Jio Voice Assistant + SmartRemote v2.69 active
 echo   [+] Input Helper: /data/local/tmp/input_helper.dex ready (chmod 777)
 echo   [+] Remote Mapper: All key blocks removed ^& RemoteKeyService running
 echo   [+] Config UI: Open "Remote Key Mapper" from your TV Apps to customize keys
