@@ -46,12 +46,12 @@ The stock setup locks you into slow menus, unskippable boot ads, and restricts L
 ### 📦 Prerequisites
 
 Before starting, make sure you have:
-1. **Windows PC:** Windows 10 or Windows 11 (64-bit).
+1. **PC OS:** Windows 10/11 (64-bit) **or Linux** (Ubuntu, Debian, Fedora, Arch, etc.).
 2. **Same Local Network:** Both your PC and Jio STB must be connected to the **same Wi-Fi router or Ethernet switch** (disable any VPN on your PC during setup).
 3. **STB Local IP Address:** Find it on your TV under:
    > *Settings → Network & Internet → [Your Connected Wi-Fi/Ethernet] → IP Address* (e.g. `192.168.1.150`).
 4. **TV Remote Handy:** To click "Allow" on the TV screen when the ADB authorization prompt appears.
-5. *(Optional for locked boxes)* **Python 3.9+:** Only needed if running `UNLOCK_ADB.bat` to unlock a factory-stock box for the first time. The script will offer to install it automatically via Windows Package Manager (`winget`) if missing. Portable ADB is already bundled.
+5. *(Optional for locked boxes)* **Python 3.9+:** Only needed if running `UNLOCK_ADB.bat` / `UNLOCK_ADB.sh` to unlock a factory-stock box for the first time. On Windows, the script offers `winget` install if missing; Portable ADB is already bundled (Linux scripts auto-download official Google `platform-tools` if `adb` isn't installed).
 
 ---
 
@@ -59,7 +59,11 @@ Before starting, make sure you have:
 
 1. Download or clone this repository:
    - Click the green **`Code`** button above → **`Download ZIP`**, then extract it.
-2. Double-click **`1_CLICK_FULL_SETUP.bat`** (or right-click `1_CLICK_FULL_SETUP.ps1` → *Run with PowerShell*).
+2. **Windows:** Double-click **`1_CLICK_FULL_SETUP.bat`** (or right-click `1_CLICK_FULL_SETUP.ps1` → *Run with PowerShell*).  
+   **Linux:** Open a terminal in the extracted folder and run:
+   ```bash
+   chmod +x *.sh adb_unlock/*.sh && ./1_CLICK_FULL_SETUP.sh
+   ```
 3. Type your STB IP address when prompted (or leave blank to auto-scan).
 4. Sit back and relax! The automated script will:
    - Debloat 25+ background carrier tracking services
@@ -75,9 +79,10 @@ Before starting, make sure you have:
 
 If USB Debugging is not yet enabled on your device:
 
-1. Double-click **`UNLOCK_ADB.bat`** in this folder.
+1. **Windows:** Double-click **`UNLOCK_ADB.bat`** in this folder.  
+   **Linux:** Run `./UNLOCK_ADB.sh` (it automatically prompts for `sudo` to bind UDP port 53 for the local TR-069 DNS redirector).
 2. Follow the on-screen instructions to bridge the box to your PC Ethernet / Wi-Fi.
-3. Once ADB is unlocked, run **`1_CLICK_FULL_SETUP.bat`** to apply the complete overhaul.
+3. Once ADB is unlocked, run **`1_CLICK_FULL_SETUP.bat`** (Windows) or **`./1_CLICK_FULL_SETUP.sh`** (Linux) to apply the complete overhaul.
 
 ---
 
@@ -85,8 +90,8 @@ If USB Debugging is not yet enabled on your device:
 
 If you already have your own launcher/apps set up and only want **Smart Voice Assistant + Remote Key Mapper** (requires ADB unlocked):
 
-1. Keep **`apks\SmartRemoteService.apk`** and **`input_helper.dex`** in the extracted folder (`input_helper.dex` is required for fast search-box clearing during in-app voice typing).
-2. Double-click **`INSTALL_VOICE_AND_REMOTE_MAPPER.bat`**.
+1. Keep **`apks/SmartRemoteService.apk`** and **`input_helper.dex`** in the extracted folder (`input_helper.dex` is required for fast search-box clearing during in-app voice typing).
+2. Run **`INSTALL_VOICE_AND_REMOTE_MAPPER.bat`** (Windows) or **`./INSTALL_VOICE_AND_REMOTE_MAPPER.sh`** (Linux).
 3. Enter your STB IP when prompted — it sets up the voice engine, remote key mapping, and permissions without touching your launcher, DNS, or other apps.
 
 > 💡 **Detailed Video Walkthrough:** Follow the step-by-step video on YouTube: **[https://youtu.be/6sfLAoI6ivs](https://youtu.be/6sfLAoI6ivs)**
