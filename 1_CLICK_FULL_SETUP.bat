@@ -170,6 +170,7 @@ echo.
 echo ===============================================================================
 echo [PHASE 5/10] Setting Up Jio SSO Login ^& Voice Services...
 echo ===============================================================================
+adb shell pm trim-caches 512M >nul 2>&1
 adb shell pm path com.media.jio.sso.stb >nul 2>&1
 if %ERRORLEVEL% neq 0 (
     if exist "%~dp0apks\jio_sso_base.apk" (
@@ -196,6 +197,13 @@ echo.
 echo ===============================================================================
 echo [PHASE 6/10] Installing SmartRemoteService v2.69 (Hidden System Voice Helper)...
 echo ===============================================================================
+adb get-state >nul 2>&1
+if !ERRORLEVEL! neq 0 (
+    if not "!STB_IP!"=="" adb connect !STB_IP!:5555 >nul 2>&1
+)
+adb shell am force-stop com.stb.smartremote >nul 2>&1
+adb shell pm trim-caches 512M >nul 2>&1
+timeout /t 1 /nobreak >nul
 if exist "%~dp0apks\SmartRemoteService.apk" (
     adb install -r -g "%~dp0apks\SmartRemoteService.apk"
 )
@@ -231,14 +239,16 @@ adb shell settings put global wifi_wakeup_enabled 1
 adb shell settings put global wifi_sleep_policy 2
 adb shell settings put global wifi_on 1
 adb shell settings put global network_avoid_bad_wifi 0
-
-adb shell am start-foreground-service -n com.stb.smartremote/.RemoteKeyService >nul 2>&1
-echo [OK] Hidden Voice Helper v2.69 active as system background service.
+echo [OK] Hidden Voice Helper v2.69 installed ^& configured (service starts in Phase 10).
 
 echo.
 echo ===============================================================================
 echo [PHASE 7/10] Installing Google Cast Receiver ^& Discovery Switch...
 echo ===============================================================================
+adb get-state >nul 2>&1
+if !ERRORLEVEL! neq 0 (
+    if not "!STB_IP!"=="" adb connect !STB_IP!:5555 >nul 2>&1
+)
 adb shell pm enable com.google.android.apps.mediashell >nul 2>&1
 if exist "%~dp0apks\GoogleCast_v1.68.410410_armeabi-v7a.apk" (
     adb install -r -g "%~dp0apks\GoogleCast_v1.68.410410_armeabi-v7a.apk"
@@ -331,8 +341,13 @@ if exist "%~dp0apks\JioSaavn.apk" (
 
 echo.
 echo ===============================================================================
-echo [PHASE 10/10] Launching Monet Home Launcher...
+echo [PHASE 10/10] Starting SmartRemoteService ^& Launching Monet Home Launcher...
 echo ===============================================================================
+adb get-state >nul 2>&1
+if !ERRORLEVEL! neq 0 (
+    if not "!STB_IP!"=="" adb connect !STB_IP!:5555 >nul 2>&1
+)
+adb shell am start-foreground-service -n com.stb.smartremote/.RemoteKeyService >nul 2>&1
 adb shell am start -n com.klevico.monet/.HomeActivity >nul 2>&1
 
 echo.

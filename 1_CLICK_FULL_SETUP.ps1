@@ -188,6 +188,7 @@ Write-Host "[OK] Accessibility overhead disabled (volume button hold ramps insta
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
 Write-Host "[PHASE 5/10] Setting Up Jio SSO Login & Voice Services..." -ForegroundColor Green
 Write-Host "===============================================================================" -ForegroundColor Cyan
+adb shell pm trim-caches 512M 2>$null | Out-Null
 $ssoPath = adb shell pm path com.media.jio.sso.stb
 if (-not $ssoPath -or $ssoPath -notmatch "package:") {
     $ssoApk = Join-Path $apksDir "jio_sso_base.apk"
@@ -216,6 +217,13 @@ if (Test-Path $backupAb) {
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
 Write-Host "[PHASE 6/10] Installing SmartRemoteService v2.69 (Hidden System Voice Helper)..." -ForegroundColor Green
 Write-Host "===============================================================================" -ForegroundColor Cyan
+adb get-state 2>$null | Out-Null
+if ($LASTEXITCODE -ne 0 -and -not [string]::IsNullOrWhiteSpace($stbIp)) {
+    adb connect "${stbIp}:5555" 2>$null | Out-Null
+}
+adb shell am force-stop com.stb.smartremote 2>$null | Out-Null
+adb shell pm trim-caches 512M 2>$null | Out-Null
+Start-Sleep -Seconds 1
 $smartRemoteApk = Join-Path $apksDir "SmartRemoteService.apk"
 if (Test-Path $smartRemoteApk) {
     adb install -r -g $smartRemoteApk
@@ -253,13 +261,15 @@ adb shell settings put global wifi_wakeup_enabled 1
 adb shell settings put global wifi_sleep_policy 2
 adb shell settings put global wifi_on 1
 adb shell settings put global network_avoid_bad_wifi 0
-
-adb shell am start-foreground-service -n com.stb.smartremote/.RemoteKeyService 2>$null | Out-Null
-Write-Host "[OK] Hidden Voice Helper v2.69 active as system background service." -ForegroundColor Green
+Write-Host "[OK] Hidden Voice Helper v2.69 installed & configured (service starts in Phase 10)." -ForegroundColor Green
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
 Write-Host "[PHASE 7/10] Installing Google Cast Receiver & Discovery Switch..." -ForegroundColor Green
 Write-Host "===============================================================================" -ForegroundColor Cyan
+adb get-state 2>$null | Out-Null
+if ($LASTEXITCODE -ne 0 -and -not [string]::IsNullOrWhiteSpace($stbIp)) {
+    adb connect "${stbIp}:5555" 2>$null | Out-Null
+}
 adb shell pm enable com.google.android.apps.mediashell | Out-Null
 $castApk = Join-Path $apksDir "GoogleCast_v1.68.410410_armeabi-v7a.apk"
 if (Test-Path $castApk) { adb install -r -g $castApk }
@@ -359,8 +369,13 @@ if (Test-Path $saavnApk) {
 }
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
-Write-Host "[PHASE 10/10] Launching Monet Home Launcher..." -ForegroundColor Green
+Write-Host "[PHASE 10/10] Starting SmartRemoteService & Launching Monet Home Launcher..." -ForegroundColor Green
 Write-Host "===============================================================================" -ForegroundColor Cyan
+adb get-state 2>$null | Out-Null
+if ($LASTEXITCODE -ne 0 -and -not [string]::IsNullOrWhiteSpace($stbIp)) {
+    adb connect "${stbIp}:5555" 2>$null | Out-Null
+}
+adb shell am start-foreground-service -n com.stb.smartremote/.RemoteKeyService 2>$null | Out-Null
 adb shell am start -n com.klevico.monet/.HomeActivity | Out-Null
 
 Write-Host "`n===============================================================================" -ForegroundColor Green
