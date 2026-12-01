@@ -14,9 +14,19 @@
 
 ## 📖 Overview
 
-Transform your **Reliance Jio Set-Top Box (JMSB200A / JMSD200A)** into a super-fast, clean Android TV streaming device. 
+Transform your **Reliance Jio Set-Top Box (JMSB200A / JMSD200A / JHSD200)** into a super-fast, clean Android TV streaming device. 
 
 The stock setup locks you into slow menus, unskippable boot ads, and restricts Live TV to JioFiber connections only. This suite frees your box with an automated **1-Click Setup** — delivering ad-free streaming, universal voice search from the remote mic, and 550+ live channels over **ANY home broadband or mobile hotspot**.
+
+---
+
+## 🆕 What's New in v2.69
+
+- **Standalone Voice & Remote Mapper Installer ([`INSTALL_VOICE_AND_REMOTE_MAPPER.bat`](INSTALL_VOICE_AND_REMOTE_MAPPER.bat)):** Installs **only** the Jio/Offline Voice Engine, `SmartRemoteService v2.69` (`Remote Key Mapper`), and `input_helper.dex` — leaving your existing launcher, bloatware, DNS, and apps completely untouched.
+- **Google Cast Receiver & Ethernet Fixes (`CastDiscoverySwitch v1.8`):** Now auto-detects both newer stock `mediashell` receivers (`.CastReceiverProxyService` on JHSD200 v5) and legacy builds, enables `google_cast_status`, and reads `eth0` IPs when `wlan0` is down.
+- **Exact App Name Voice Matching + Offline Fallback:** Voice commands prioritize exact installed app names (no longer hijacking *"Open Netflix"* to Castle), include improved SmartTube matching, and automatically fall back to the bundled offline Vosk STT engine if no Jio account is signed in.
+- **AdGuard DoT + Jio Connection Boot Guard:** On cold reboot (before NTP sync), `SmartRemoteService v2.69` syncs the system clock and temporarily relaxes strict DoT during early boot before re-enabling `dns.adguard-dns.com` — keeping AdGuard active without triggering *"Jio connection is not connected"*.
+- **Non-Monet Launcher Compatibility & Setup Stability:** Supports stock or third-party launchers alongside Monet Home, trims app caches before large APK installs, defers background service startup to Phase 10, and adds automatic ADB reconnect guards.
 
 ---
 
@@ -69,6 +79,16 @@ If USB Debugging is not yet enabled on your device:
 2. Follow the on-screen instructions to bridge the box to your PC Ethernet / Wi-Fi.
 3. Once ADB is unlocked, run **`1_CLICK_FULL_SETUP.bat`** to apply the complete overhaul.
 
+---
+
+### Method C: Install ONLY Voice Assistant & Remote Key Mapper
+
+If you already have your own launcher/apps set up and only want **Smart Voice Assistant + Remote Key Mapper** (requires ADB unlocked):
+
+1. Keep **`apks\SmartRemoteService.apk`** and **`input_helper.dex`** in the extracted folder (`input_helper.dex` is required for fast search-box clearing during in-app voice typing).
+2. Double-click **`INSTALL_VOICE_AND_REMOTE_MAPPER.bat`**.
+3. Enter your STB IP when prompted — it sets up the voice engine, remote key mapping, and permissions without touching your launcher, DNS, or other apps.
+
 > 💡 **Detailed Video Walkthrough:** Follow the step-by-step video on YouTube: **[https://youtu.be/6sfLAoI6ivs](https://youtu.be/6sfLAoI6ivs)**
 
 ---
@@ -79,6 +99,7 @@ If USB Debugging is not yet enabled on your device:
 | :--- | :--- | :--- |
 | **JMSB200A** | Amlogic S905X2 (Android 9 / 11) | ✅ Fully Supported |
 | **JMSD200A** | Amlogic S905X2 (Android 9 / 11) | ✅ Fully Supported |
+| **JHSD200 / v5** | Amlogic S905X2 (Android 11) | ✅ Supported (v2.69+) |
 
 ---
 
@@ -126,6 +147,18 @@ Yes. All official streaming apps remain fully functional. You can simply log in 
 <summary><b>7. Can I restore the STB back to 100% stock factory settings?</b></summary>
 <br>
 Yes, easily. If you ever want to return the box to its original out-of-the-box state, simply navigate to <i>Settings → Device Preferences → Reset → Factory data reset</i> on your TV.
+</details>
+
+<details>
+<summary><b>8. Can I install ONLY the Voice Assistant and Remote Key Mapper without changing my launcher or apps?</b></summary>
+<br>
+Yes! Run <b><code>INSTALL_VOICE_AND_REMOTE_MAPPER.bat</code></b> instead of <code>1_CLICK_FULL_SETUP.bat</code>. Make sure <code>input_helper.dex</code> stays in the same folder — it clears existing text before typing spoken search queries inside streaming apps. Note that <code>SmartRemoteService</code> intentionally disables Android Accessibility services (<code>accessibility_enabled=0</code>) so remote volume hold-to-ramp stays lag-free.
+</details>
+
+<details>
+<summary><b>9. An app installed from Aurora Store says "Check that Google Play is enabled on your device" — did the script disable Google Play?</b></summary>
+<br>
+No. The debloat script does not uninstall or freeze any Google Play Store / GMS packages (Jio STBs ship as AOSP without Google Play Services). That error comes from the app itself checking for <code>com.android.vending</code> or incomplete Play App Bundle split APKs. Installing the full universal APK instead of split APKs (or using MicroG / FakeStore if the app enforces Play Store presence) resolves this.
 </details>
 
 ---
