@@ -22,9 +22,9 @@ The stock setup locks you into slow menus, unskippable boot ads, and restricts L
 
 ## 🆕 What's New in v2.69
 
-- **Standalone Voice & Remote Mapper Installer ([`INSTALL_VOICE_AND_REMOTE_MAPPER.bat`](INSTALL_VOICE_AND_REMOTE_MAPPER.bat)):** Installs **only** the Jio/Offline Voice Engine, `SmartRemoteService v2.69` (`Remote Key Mapper`), and `input_helper.dex` — leaving your existing launcher, bloatware, DNS, and apps completely untouched.
+- **Standalone Voice & Remote Mapper Installer ([`INSTALL_VOICE_AND_REMOTE_MAPPER.bat`](INSTALL_VOICE_AND_REMOTE_MAPPER.bat)):** Installs **only** the Jio Voice Engine, `SmartRemoteService v2.69` (`Remote Key Mapper`), and `input_helper.dex` — leaving your existing launcher, bloatware, DNS, and apps completely untouched.
 - **Google Cast Receiver & Ethernet Fixes (`CastDiscoverySwitch v1.8`):** Now auto-detects both newer stock `mediashell` receivers (`.CastReceiverProxyService` on JHSD200 v5) and legacy builds, enables `google_cast_status`, and reads `eth0` IPs when `wlan0` is down.
-- **Exact App Name Voice Matching + Offline Fallback:** Voice commands prioritize exact installed app names (no longer hijacking *"Open Netflix"* to Castle), include improved SmartTube matching, and automatically fall back to the bundled offline Vosk STT engine if no Jio account is signed in.
+- **Exact App Name Voice Matching + Clear SSO Prompt:** Voice commands prioritize exact installed app names (no longer hijacking *"Open Netflix"* to Castle), include improved SmartTube matching, and show a clear *"Jio SSO Login Required"* prompt on screen if you haven't signed in to Jio SSO yet.
 - **AdGuard DoT + Jio Connection Boot Guard:** On cold reboot (before NTP sync), `SmartRemoteService v2.69` syncs the system clock and temporarily relaxes strict DoT during early boot before re-enabling `dns.adguard-dns.com` — keeping AdGuard active without triggering *"Jio connection is not connected"*.
 - **Non-Monet Launcher Compatibility & Setup Stability:** Supports stock or third-party launchers alongside Monet Home, trims app caches before large APK installs, defers background service startup to Phase 10, and adds automatic ADB reconnect guards.
 
