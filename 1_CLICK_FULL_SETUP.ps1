@@ -79,6 +79,15 @@ if ($stbIp -and $stbIp.Trim() -ne "") {
 Write-Host "`nChecking connected ADB devices:" -ForegroundColor Yellow
 adb devices
 
+adb get-state 2>$null | Out-Null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "`n[ERROR] No authorized ADB device detected!" -ForegroundColor Red
+    Write-Host "        If ADB is not unlocked yet, run UNLOCK_ADB.bat first." -ForegroundColor Yellow
+    Write-Host "        Also check the 'Allow USB debugging?' prompt on your TV screen." -ForegroundColor Yellow
+    Read-Host "Press ENTER to exit..."
+    exit 1
+}
+
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
 Write-Host "[PHASE 1/10] Disabling Carrier Telemetry, OTAs & Remote Exploits..." -ForegroundColor Green
 Write-Host "===============================================================================" -ForegroundColor Cyan

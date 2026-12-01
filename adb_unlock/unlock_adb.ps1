@@ -214,13 +214,15 @@ try {
 
     $target = "${stbIp}:5555"
     $finalState = (& adb devices | Select-String $target)
-    if ($finalState -notmatch "\tdevice$") {
-        Write-Host "[WARN] STB is not in 'device' state yet: $finalState" -ForegroundColor Red
+    if (-not $finalState -or $finalState.Line -notmatch "\tdevice$") {
+        $stateText = if ($finalState) { $finalState.Line } else { "not connected" }
+        Write-Host "[WARN] STB is not in 'device' state yet ($stateText)" -ForegroundColor Red
+        Write-Host "       Wait for '[OK] TR-069 SetParameterValues(USBDebugging=true) SUCCEEDED!' or allow USB debugging on TV." -ForegroundColor Yellow
     } else {
         & adb -s $target shell "settings put global development_settings_enabled 1 && settings put global adb_allowed_connection_time 0"
-        $adbOn  = (& adb -s $target shell settings get global adb_enabled).Trim()
-        $devOn  = (& adb -s $target shell settings get global development_settings_enabled).Trim()
-        $adbExp = (& adb -s $target shell settings get global adb_allowed_connection_time).Trim()
+        $adbOn  = (& adb -s $target shell settings get global adb_enabled | Out-String).Trim()
+        $devOn  = (& adb -s $target shell settings get global development_settings_enabled | Out-String).Trim()
+        $adbExp = (& adb -s $target shell settings get global adb_allowed_connection_time | Out-String).Trim()
         Write-Host ""
         Write-Host "=====================================================================" -ForegroundColor Cyan
         Write-Host " ADB UNLOCK & PERSISTENCE VERIFIED ON $target" -ForegroundColor Cyan
@@ -239,7 +241,7 @@ finally {
 Write-Host "=====================================================================" -ForegroundColor Yellow
 Write-Host " IMPORTANT POST-UNLOCK STEPS:" -ForegroundColor Yellow
 Write-Host " 1. On STB, switch Ethernet IP settings back from Static to DHCP." -ForegroundColor White
-Write-Host " 2. Keep router internet OFF until you run ..\restore_full_setup.bat" -ForegroundColor White
+Write-Host " 2. Keep router internet OFF until you run ..\1_CLICK_FULL_SETUP.bat" -ForegroundColor White
 Write-Host "    (so Jio TR-069/FOTA cannot push updates or re-lock ADB)." -ForegroundColor White
 Write-Host "=====================================================================" -ForegroundColor Yellow
 Read-Host "Press Enter to exit..."

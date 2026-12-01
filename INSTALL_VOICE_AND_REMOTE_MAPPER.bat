@@ -119,12 +119,15 @@ if exist "%~dp0apks\voiceassist_base.apk" (
 echo [OK] Voice engine ready ^& accessibility lag disabled.
 
 :: ===============================================================================
-:: [STEP 2/4] Install SmartRemoteService v2.68 & Input Helper DEX
+:: [STEP 2/4] Install SmartRemoteService v2.69 & Input Helper DEX
 :: ===============================================================================
 echo.
 echo ===============================================================================
 echo [STEP 2/4] Installing Remote Key Mapper / Service Helper ^& input_helper.dex...
 echo ===============================================================================
+adb shell am force-stop com.stb.smartremote >nul 2>&1
+adb shell pm trim-caches 512M >nul 2>&1
+timeout /t 1 /nobreak >nul
 adb install -r -g "%~dp0apks\SmartRemoteService.apk"
 if %ERRORLEVEL% neq 0 (
     echo [ERROR] Failed to install apks\SmartRemoteService.apk!

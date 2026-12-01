@@ -84,6 +84,15 @@ echo Checking connected ADB devices:
 adb devices
 echo.
 
+adb get-state >nul 2>&1
+if %ERRORLEVEL% neq 0 (
+    echo [ERROR] No authorized ADB device detected!
+    echo         If ADB is not unlocked yet, run UNLOCK_ADB.bat first.
+    echo         Also check the "Allow USB debugging?" prompt on your TV screen.
+    pause
+    exit /b 1
+)
+
 echo ===============================================================================
 echo [PHASE 1/10] Disabling Carrier Telemetry, OTAs ^& Remote Exploits...
 echo ===============================================================================
@@ -128,6 +137,7 @@ if exist "%~dp0monet_backup.ab" (
     start /b "" adb restore "%~dp0monet_backup.ab"
     timeout /t 2 /nobreak >nul
     adb shell input tap 1440 1032
+    timeout /t 2 /nobreak >nul
     adb shell am force-stop com.klevico.monet >nul 2>&1
     adb shell am start -n com.klevico.monet/.HomeActivity >nul 2>&1
     echo [OK] Monet Launcher preferences applied ^(Jio Voice Assistant hidden^).
