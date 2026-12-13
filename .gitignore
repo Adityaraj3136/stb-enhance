@@ -68,8 +68,7 @@ jiovoice_badging.txt
 REDDIT_POST.md
 README.txt
 
-# Large APKs (>100MB exceeds GitHub push limit) & Deprecated APKs
-*GoogleCast_v1.68*.apk
-apks/*GoogleCast_v1.68*.apk
+# Deprecated APKs & loose root large APKs (apks/GoogleCast_v1.68.410410_armeabi-v7a.apk is 96.7 MiB < 100 MiB GitHub limit)
+/*GoogleCast_v1.68*.apk
 *ScreenRecorder*.apk
 apks/*ScreenRecorder*.apk
