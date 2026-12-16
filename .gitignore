@@ -72,3 +72,23 @@ README.txt
 /*GoogleCast_v1.68*.apk
 *ScreenRecorder*.apk
 apks/*ScreenRecorder*.apk
+
+# Jio App Store codebase & store-only binaries moved to dedicated Jio-App-Store repo
+.wrangler/
+JioAppStore/
+JioStoreBackend/
+PackageInstaller/
+apks/*.xapk
+apks/*.apkm
+apks/JioAppStore.apk
+apks/UniversalAppInstaller.apk
+apks/CxFileExplorer_v2.8.3.apk
+apks/GbaEmu_v1.5.85.apk
+apks/JioGames.apk
+apks/MXPlayerTV_v1.19.0J.apk
+apks/NetMirrorTV.apk
+apks/OTTNavigator_v1.7.3.3.apk
+apks/SFTTV_122.apk
+apks/SonyLIV.apk
+apks/WiFiman_v1.5.2.apk
+apks/ZEE5.apk
