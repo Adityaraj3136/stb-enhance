@@ -768,6 +768,21 @@
       "sourceLabel": "stb-enhance",
       "summary": "Official 3D kart racing game for Android TV with full remote, gamepad, and split-screen multiplayer.",
       "accentHex": "#EA580C"
+    },
+    {
+      "id": "jiogames",
+      "packageName": "com.jiostb.jiogames",
+      "name": "JioGames",
+      "category": "Games",
+      "sourceType": "direct",
+      "versionName": "3.0.0.1f",
+      "versionCode": 316,
+      "sizeText": "47.6 MB",
+      "downloadUrl": "https://raw.githubusercontent.com/Adityaraj3136/stb-enhance/main/apks/JioGames.apk",
+      "sha256": "5e7ea072635d96fd281cf2cddcdb13554b011b8c839c99d1388be6d2a565206b",
+      "sourceLabel": "stb-enhance",
+      "summary": "Official Jio STB cloud gaming, casual arcade games, and esports hub for TV remotes and gamepads.",
+      "accentHex": "#16A34A"
     }
   ]
 }
