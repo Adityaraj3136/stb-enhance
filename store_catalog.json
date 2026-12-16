@@ -740,7 +740,7 @@
       "id": "gbaemu",
       "packageName": "com.explusalpha.GbaEmu",
       "name": "GBA.emu (GBA Emulator)",
-      "category": "Utilities",
+      "category": "Games",
       "sourceType": "direct",
       "versionName": "1.5.85",
       "versionCode": 16010585,
@@ -753,6 +753,21 @@
       "postCommands": [
         "cmd appops set com.explusalpha.GbaEmu MANAGE_EXTERNAL_STORAGE allow"
       ]
+    },
+    {
+      "id": "beachbuggy",
+      "packageName": "com.vectorunit.purple.googleplay",
+      "name": "Beach Buggy Racing",
+      "category": "Games",
+      "sourceType": "direct",
+      "versionName": "2026.11.02",
+      "versionCode": 220,
+      "sizeText": "98.0 MB",
+      "downloadUrl": "https://raw.githubusercontent.com/Adityaraj3136/stb-enhance/main/apks/BeachBuggyRacing.xapk",
+      "sha256": "3492186230b963b15f5b8d6ee05ef5c8ca1cd5de5beea1e39e580f2dc2e0b419",
+      "sourceLabel": "stb-enhance",
+      "summary": "Official 3D kart racing game for Android TV with full remote, gamepad, and split-screen multiplayer.",
+      "accentHex": "#EA580C"
     }
   ]
 }
