@@ -22,7 +22,7 @@
     {
       "id": "smartremote",
       "packageName": "com.stb.smartremote",
-      "name": "Smart Remote Service",
+      "name": "Smart Remote (Key Mapper)",
       "category": "Essentials",
       "sourceType": "direct",
       "versionName": "2.70",
@@ -30,7 +30,7 @@
       "sizeText": "40.6 MB",
       "downloadUrl": "https://raw.githubusercontent.com/Adityaraj3136/stb-enhance/main/apks/SmartRemoteService.apk",
       "sourceLabel": "stb-enhance",
-      "summary": "Remaps Jio remote buttons, offline voice mic relay, and Record / Profile / Help actions.",
+      "summary": "Jio STB Remote Key Mapper: remaps Jio remote buttons, offline voice mic relay, and Record / Profile / Help actions.",
       "accentHex": "#2563EB",
       "postCommands": [
         "pm grant com.stb.smartremote android.permission.RECORD_AUDIO",
