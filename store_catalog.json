@@ -735,6 +735,24 @@
       "sourceLabel": "stb-enhance",
       "summary": "Unified streaming guide for Android TV showing where any movie or show streams across OTT apps.",
       "accentHex": "#EAB308"
+    },
+    {
+      "id": "gbaemu",
+      "packageName": "com.explusalpha.GbaEmu",
+      "name": "GBA.emu (GBA Emulator)",
+      "category": "Utilities",
+      "sourceType": "direct",
+      "versionName": "1.5.85",
+      "versionCode": 16010585,
+      "sizeText": "4.8 MB",
+      "downloadUrl": "https://raw.githubusercontent.com/Adityaraj3136/stb-enhance/main/apks/GbaEmu_v1.5.85.apk",
+      "sha256": "6bbf49e7197dcc504ee945b9696ffae032b37e649660e45ef9b2e16908dea8ee",
+      "sourceLabel": "GitHub Releases",
+      "summary": "Open-source Game Boy Advance emulator built for Android TV remotes, gamepads, and save states.",
+      "accentHex": "#2563EB",
+      "postCommands": [
+        "cmd appops set com.explusalpha.GbaEmu MANAGE_EXTERNAL_STORAGE allow"
+      ]
     }
   ]
 }
