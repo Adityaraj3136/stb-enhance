@@ -593,6 +593,73 @@
       "sourceLabel": "stb-enhance",
       "summary": "Turns your 4K TV into a wireless secondary monitor for Windows laptops and PCs over Wi-Fi.",
       "accentHex": "#16A34A"
+    },
+    {
+      "id": "ottnavigator",
+      "packageName": "studio.scillarium.ottnavigator",
+      "name": "OTT Navigator",
+      "category": "Media & TV",
+      "sourceType": "direct",
+      "versionName": "1.7.3.3",
+      "versionCode": 25110201,
+      "sizeText": "20.8 MB",
+      "downloadUrl": "https://raw.githubusercontent.com/Adityaraj3136/stb-enhance/main/apks/OTTNavigator_v1.7.3.3.apk",
+      "sha256": "b964c27457b43be633ee5828a2dabeb09d7f56a3d39b82172e110ed26039b6fd",
+      "sourceLabel": "stb-enhance",
+      "summary": "Feature-rich Android TV live-TV M3U and Xtream player with multi-view, catch-up, and EPG guide.",
+      "accentHex": "#475569"
+    },
+    {
+      "id": "implayer",
+      "packageName": "com.myiptvonline.implayer",
+      "name": "iMPlayer",
+      "category": "Media & TV",
+      "sourceType": "direct",
+      "versionName": "3.6.5",
+      "versionCode": 371,
+      "sizeText": "20.1 MB",
+      "downloadUrl": "https://raw.githubusercontent.com/Adityaraj3136/stb-enhance/main/apks/iMPlayer_v3.6.5.apk",
+      "sha256": "99e10cdce8293674b3da2805370248ea570876e513ff596ddee14c71f38742b2",
+      "sourceLabel": "stb-enhance",
+      "summary": "Modern Android TV IPTV player supporting M3U, Stalker, Xtream Codes, catch-up, and EPG.",
+      "accentHex": "#DC2626"
+    },
+    {
+      "id": "cxexplorer",
+      "packageName": "com.cxinventor.file.explorer",
+      "name": "Cx File Explorer",
+      "category": "Utilities",
+      "sourceType": "direct",
+      "versionName": "2.8.3",
+      "versionCode": 2831,
+      "sizeText": "18.0 MB",
+      "downloadUrl": "https://raw.githubusercontent.com/Adityaraj3136/stb-enhance/main/apks/CxFileExplorer_v2.8.3.apk",
+      "sha256": "81d8739c62842f3d4350daedbf35747d7e9ae8ce68c07e3b8242aeb3b4c98b07",
+      "sourceLabel": "stb-enhance",
+      "summary": "Clean ad-free file manager with Storage Analyzer plus 1-click access to SMB shares, FTP, and USB.",
+      "accentHex": "#0284C7",
+      "postCommands": [
+        "cmd appops set com.cxinventor.file.explorer MANAGE_EXTERNAL_STORAGE allow",
+        "cmd appops set com.cxinventor.file.explorer REQUEST_INSTALL_PACKAGES allow"
+      ]
+    },
+    {
+      "id": "wifiman",
+      "packageName": "com.ubnt.usurvey",
+      "name": "WiFiman",
+      "category": "Utilities",
+      "sourceType": "direct",
+      "versionName": "1.5.2",
+      "versionCode": 10502000,
+      "sizeText": "14.7 MB",
+      "downloadUrl": "https://raw.githubusercontent.com/Adityaraj3136/stb-enhance/main/apks/WiFiman_v1.5.2.apk",
+      "sha256": "44fc12554ac22be95fdb0a7018d709c1818b1f52c7535c53633a4b3b159d9b5c",
+      "sourceLabel": "stb-enhance",
+      "summary": "Ubiquiti LAN & Wi-Fi analyzer: inspect 2.4/5 GHz channels, scan subnet devices, and check mDNS.",
+      "accentHex": "#0EA5E9",
+      "postCommands": [
+        "pm grant com.ubnt.usurvey android.permission.ACCESS_FINE_LOCATION"
+      ]
     }
   ]
 }
