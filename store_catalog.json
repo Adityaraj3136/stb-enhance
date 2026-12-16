@@ -660,6 +660,81 @@
       "postCommands": [
         "pm grant com.ubnt.usurvey android.permission.ACCESS_FINE_LOCATION"
       ]
+    },
+    {
+      "id": "xstreamplay",
+      "packageName": "tv.airtel.xstream.tvapp",
+      "name": "Airtel Xstream Play",
+      "category": "Media & TV",
+      "sourceType": "direct",
+      "versionName": "1.38.3",
+      "versionCode": 318,
+      "sizeText": "17.8 MB",
+      "downloadUrl": "https://raw.githubusercontent.com/Adityaraj3136/stb-enhance/main/apks/XstreamPlay_v1.38.3.xapk",
+      "sha256": "9aa1620e4232710d060926823412d94721e1b6511f8bee08dd7fa02b42fabad4",
+      "sourceLabel": "stb-enhance",
+      "summary": "Airtel Xstream Play for Android TV: aggregated live TV, movies, shows, and 20+ OTT channels.",
+      "accentHex": "#DC2626"
+    },
+    {
+      "id": "spotifytv",
+      "packageName": "com.spotify.tv.android",
+      "name": "Spotify",
+      "category": "Media & TV",
+      "sourceType": "direct",
+      "versionName": "9.2.4.2658",
+      "versionCode": 148916406,
+      "sizeText": "29.7 MB",
+      "downloadUrl": "https://raw.githubusercontent.com/Adityaraj3136/stb-enhance/main/apks/SpotifyTV_v9.2.4.2658.xapk",
+      "sha256": "bb9e1d03eb56ccfbd164c701e8c938c2bdb7ec13d3257de4f45010cde2199b64",
+      "sourceLabel": "stb-enhance",
+      "summary": "Official Spotify Android TV app with big-screen lyrics view and Spotify Connect phone queueing.",
+      "accentHex": "#16A34A"
+    },
+    {
+      "id": "mxplayertv",
+      "packageName": "com.mxtech.videoplayer.television",
+      "name": "MX Player TV",
+      "category": "Media & TV",
+      "sourceType": "direct",
+      "versionName": "1.19.0J",
+      "versionCode": 150,
+      "sizeText": "20.2 MB",
+      "downloadUrl": "https://raw.githubusercontent.com/Adityaraj3136/stb-enhance/main/apks/MXPlayerTV_v1.19.0J.apk",
+      "sha256": "5f31c9b9c1555c9cd079da5b861d17366fbd7740489b68ed7971ef64bbad73f9",
+      "sourceLabel": "stb-enhance",
+      "summary": "Free Hindi-dubbed K-dramas, VDesi shows, web series, and movies built for Jio & Android TV.",
+      "accentHex": "#2563EB"
+    },
+    {
+      "id": "m3uiptv",
+      "packageName": "de.herber_edevelopment.m3uiptv",
+      "name": "M3U IPTV",
+      "category": "Media & TV",
+      "sourceType": "direct",
+      "versionName": "3.1.6",
+      "versionCode": 165,
+      "sizeText": "13.3 MB",
+      "downloadUrl": "https://raw.githubusercontent.com/Adityaraj3136/stb-enhance/main/apks/M3U_IPTV_v3.1.6.apkm",
+      "sha256": "99b0925e887a4e60f80d94fb97d7c20dc37e5f5f4618123d65464b32eb8459c0",
+      "sourceLabel": "stb-enhance",
+      "summary": "Clean Android TV M3U/Xtream live IPTV player with EPG guide, favorites, and Leanback UI.",
+      "accentHex": "#D97706"
+    },
+    {
+      "id": "justwatch",
+      "packageName": "com.justwatch.justwatch",
+      "name": "JustWatch",
+      "category": "Media & TV",
+      "sourceType": "direct",
+      "versionName": "26.49.8",
+      "versionCode": 2649008,
+      "sizeText": "32.0 MB",
+      "downloadUrl": "https://raw.githubusercontent.com/Adityaraj3136/stb-enhance/main/apks/JustWatchTV_v26.49.8.apkm",
+      "sha256": "f914b7fbd6904097db0831faa1fd2566ed3192a09809a56b8f5f674ec1c78f60",
+      "sourceLabel": "stb-enhance",
+      "summary": "Unified streaming guide for Android TV showing where any movie or show streams across OTT apps.",
+      "accentHex": "#EAB308"
     }
   ]
 }
