@@ -16,7 +16,7 @@ NC='\033[0m'
 
 echo -e "${CYAN}===============================================================================${NC}"
 echo -e "${CYAN}  RELIANCE JIO STB - VOICE ASSISTANT & REMOTE KEY MAPPER ONLY INSTALLER${NC}"
-echo -e "${CYAN}  Installs: Jio Voice Assistant Engine + SmartRemoteService v2.69 + input_helper.dex${NC}"
+echo -e "${CYAN}  Installs: Jio Voice Assistant Engine + SmartRemoteService v2.70 + input_helper.dex${NC}"
 echo -e "${CYAN}  Leaves launcher, bloatware, DNS, and other apps completely untouched.${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
 echo ""
@@ -137,7 +137,7 @@ adb install -r -g "$APKS_DIR/SmartRemoteService.apk"
 echo "Pushing input_helper.dex to /data/local/tmp/input_helper.dex..."
 adb push "$SCRIPT_DIR/input_helper.dex" /data/local/tmp/input_helper.dex >/dev/null
 adb shell chmod 777 /data/local/tmp/input_helper.dex
-echo "[OK] SmartRemoteService v2.69 and input_helper.dex installed."
+echo "[OK] SmartRemoteService v2.70 and input_helper.dex installed."
 
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"
@@ -184,7 +184,7 @@ echo ""
 echo -e "${GREEN}===============================================================================${NC}"
 echo -e "${GREEN}  VOICE ASSISTANT, REMOTE MAPPING & SERVICE HELPER INSTALLED SUCCESSFULLY!${NC}"
 echo -e "${GREEN}===============================================================================${NC}"
-echo "  [+] Voice Engine: Jio Voice Assistant + SmartRemote v2.69 active"
+echo "  [+] Voice Engine: Jio Voice Assistant + SmartRemote v2.70 active"
 echo "  [+] Input Helper: /data/local/tmp/input_helper.dex ready (chmod 777)"
 echo "  [+] Remote Mapper: All key blocks removed & RemoteKeyService running"
 echo "  [+] Config UI: Open 'Remote Key Mapper' from your TV Apps to customize keys"

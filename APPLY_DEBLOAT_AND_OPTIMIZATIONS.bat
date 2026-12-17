@@ -39,21 +39,35 @@ adb shell settings put secure jio_software_update_download 0
 adb shell settings put global development_settings_enabled 1
 adb shell settings put global adb_allowed_connection_time 0
 for %%p in (com.jio.tr069client com.rjil.jio.stb.commandreceiver com.jio.httpupdate com.jio.usbupdate com.jio.stbadservice com.jio.appoptimizer com.rjil.podlogservice com.jio.adc.aka com.teamviewer.quicksupport.addon.jio_stb com.teamviewer.quicksupport.addon.jio com.jio.backgroundscheduler com.jio.jiosmartsecurityserver com.jiostb.inactivitytimer com.bluebank.resetservice) do (
-    adb shell pm uninstall -k --user 0 %%p >nul 2>&1
+    adb shell pm path %%p >nul 2>&1
+    if !ERRORLEVEL! equ 0 (
+        adb shell pm uninstall -k --user 0 %%p >nul 2>&1
+        adb shell pm disable-user --user 0 %%p >nul 2>&1
+    )
 )
 
-echo [2/5] Freezing Bloatware ^& Preinstalled OTT Junk...
-for %%p in (com.jio.media.livetv com.jio.myhome.mediasharedmp com.jio.jiocall com.jio.jiocloudpc com.jio.media.jionewsstb com.jio.media.stb.ondemand.patchwall com.jiostb.jiogames com.aksys.jiogamepad com.discoveryplus.tv.jiotv com.etvwin.androidtv com.hoichoi.mitv com.jiotv.sonyliv com.suntv.sunnxt com.zee5.aosp com.amazon.amazonvideo.livingroom com.netflix.ninja com.netflix.partnertoken) do (
-    adb shell pm uninstall -k --user 0 %%p >nul 2>&1
-)
+echo [2/5] Disabling Non-Required Carrier Bloatware ^(Preserving OTT ^& User Apps^)...
 for %%p in (com.jio.store com.jio.stb.catv com.jio.bioscopecontentservice com.jio.adc.embedded com.jio.smartmemorymanager com.jio.product.exploremyremote com.jio.stb.bot com.jio.screensaver com.jio.systemstats com.jio.stb.hotellauncher com.android.gallery3d com.android.camera2 com.jio.yt) do (
-    adb shell pm disable-user --user 0 %%p >nul 2>&1
-    adb shell pm suspend --user 0 %%p >nul 2>&1
+    adb shell pm path %%p >nul 2>&1
+    if !ERRORLEVEL! equ 0 (
+        adb shell pm disable-user --user 0 %%p >nul 2>&1
+        adb shell pm suspend --user 0 %%p >nul 2>&1
+        adb shell pm uninstall -k --user 0 %%p >nul 2>&1
+    )
 )
 
 echo [3/5] Disabling Default Jio Launcher Ads...
-adb shell pm disable-user --user 0 com.iwedia.ui.rjio.launcher.reliance >nul 2>&1
-adb shell cmd package set-home-activity com.klevico.monet/.HomeActivity >nul 2>&1
+adb shell pm path com.iwedia.ui.rjio.launcher.reliance >nul 2>&1
+if !ERRORLEVEL! equ 0 (
+    adb shell pm disable-user --user 0 com.iwedia.ui.rjio.launcher.reliance >nul 2>&1
+)
+adb shell pm path com.gathin.tvhome >nul 2>&1
+if !ERRORLEVEL! equ 0 (
+    adb shell cmd package set-home-activity com.gathin.tvhome/.MainActivity >nul 2>&1
+) else (
+    adb shell pm path com.klevico.monet >nul 2>&1
+    if !ERRORLEVEL! equ 0 adb shell cmd package set-home-activity com.klevico.monet/.HomeActivity >nul 2>&1
+)
 
 echo [4/5] Keeping Accessibility OFF for Instant Volume Ramping...
 adb shell settings put secure accessibility_enabled 0

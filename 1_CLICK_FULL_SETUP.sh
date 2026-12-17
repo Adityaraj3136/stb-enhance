@@ -219,8 +219,8 @@ echo ""
 
 reconnect_adb_if_needed() {
     if ! adb get-state >/dev/null 2>&1; then
-        if [ -n "$STB_IP" ]; then
-            adb connect "${STB_IP}:5555" >/dev/null 2>&1 || true
+        if [ -n "$TARGET_SERIAL" ] && [[ "$TARGET_SERIAL" == *:* ]]; then
+            adb connect "$TARGET_SERIAL" >/dev/null 2>&1 || true
         fi
     fi
 }

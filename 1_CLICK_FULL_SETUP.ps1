@@ -337,8 +337,8 @@ Write-Host "`n==================================================================
 Write-Host "[PHASE 6/10] Installing SmartRemoteService v2.70 (Remote Key Mapper & Voice)..." -ForegroundColor Green
 Write-Host "===============================================================================" -ForegroundColor Cyan
 adb get-state 2>$null | Out-Null
-if ($LASTEXITCODE -ne 0 -and -not [string]::IsNullOrWhiteSpace($stbIp)) {
-    adb connect "${stbIp}:5555" 2>$null | Out-Null
+if ($LASTEXITCODE -ne 0 -and $targetSerial -match ":") {
+    adb connect $targetSerial 2>$null | Out-Null
 }
 if ((Get-InstalledVersionCode -Pkg "com.stb.smartremote") -lt 61) {
     adb shell am force-stop com.stb.smartremote 2>$null | Out-Null
@@ -386,8 +386,8 @@ Write-Host "`n==================================================================
 Write-Host "[PHASE 7/10] Installing Google Cast Receiver & Discovery Switch..." -ForegroundColor Green
 Write-Host "===============================================================================" -ForegroundColor Cyan
 adb get-state 2>$null | Out-Null
-if ($LASTEXITCODE -ne 0 -and -not [string]::IsNullOrWhiteSpace($stbIp)) {
-    adb connect "${stbIp}:5555" 2>$null | Out-Null
+if ($LASTEXITCODE -ne 0 -and $targetSerial -match ":") {
+    adb connect $targetSerial 2>$null | Out-Null
 }
 adb shell pm enable com.google.android.apps.mediashell | Out-Null
 $castApk = Join-Path $apksDir "GoogleCast_v1.68.410410_armeabi-v7a.apk"
@@ -481,8 +481,8 @@ Write-Host "`n==================================================================
 Write-Host "[PHASE 10/10] Starting SmartRemoteService & Launching Home Launcher..." -ForegroundColor Green
 Write-Host "===============================================================================" -ForegroundColor Cyan
 adb get-state 2>$null | Out-Null
-if ($LASTEXITCODE -ne 0 -and -not [string]::IsNullOrWhiteSpace($stbIp)) {
-    adb connect "${stbIp}:5555" 2>$null | Out-Null
+if ($LASTEXITCODE -ne 0 -and $targetSerial -match ":") {
+    adb connect $targetSerial 2>$null | Out-Null
 }
 adb shell am start-foreground-service -n com.stb.smartremote/.RemoteKeyService 2>$null | Out-Null
 if ($launcherInput -eq "2") {

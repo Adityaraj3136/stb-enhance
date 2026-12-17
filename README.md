@@ -102,6 +102,15 @@ If you already have your own launcher/apps set up and only want **Smart Voice As
 2. Run **`INSTALL_VOICE_AND_REMOTE_MAPPER.bat`** (Windows) or **`./INSTALL_VOICE_AND_REMOTE_MAPPER.sh`** (Linux).
 3. Enter your STB IP when prompted — it sets up the voice engine, remote key mapping, and permissions without touching your launcher, DNS, or other apps.
 
+---
+
+### Method D: Install ONLY Jio App Store (Any Unlocked Device)
+
+If you want **only Jio App Store (`v2.28`)** on an already unlocked Jio STB or Android TV without altering your launcher, DNS, telemetry, or installed apps:
+
+1. Double-click **`INSTALL_JIO_APP_STORE.bat`** (uses local `apks/JioAppStore.apk`, or downloads the official release APK automatically if copied standalone).
+2. Enter your device IP or pick from connected ADB devices — it installs or updates `com.stb.appstore`, grants storage/install permissions, and leaves the rest of your setup completely untouched.
+
 > 💡 **Detailed Video Walkthrough:** Follow the step-by-step video on YouTube: **[https://youtu.be/6sfLAoI6ivs](https://youtu.be/6sfLAoI6ivs)**
 
 ---

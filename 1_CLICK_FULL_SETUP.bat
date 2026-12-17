@@ -314,7 +314,7 @@ echo [PHASE 6/10] Installing SmartRemoteService v2.70 ^(Remote Key Mapper ^& Voi
 echo ===============================================================================
 adb get-state >nul 2>&1
 if !ERRORLEVEL! neq 0 (
-    if not "!STB_IP!"=="" adb connect !STB_IP!:5555 >nul 2>&1
+    if defined ANDROID_SERIAL echo "!ANDROID_SERIAL!" | findstr ":" >nul && adb connect !ANDROID_SERIAL! >nul 2>&1
 )
 call :get_installed_ver "com.stb.smartremote"
 if !INST_VER! lss 61 (
@@ -363,7 +363,7 @@ echo [PHASE 7/10] Installing Google Cast Receiver ^& Discovery Switch...
 echo ===============================================================================
 adb get-state >nul 2>&1
 if !ERRORLEVEL! neq 0 (
-    if not "!STB_IP!"=="" adb connect !STB_IP!:5555 >nul 2>&1
+    if defined ANDROID_SERIAL echo "!ANDROID_SERIAL!" | findstr ":" >nul && adb connect !ANDROID_SERIAL! >nul 2>&1
 )
 adb shell pm enable com.google.android.apps.mediashell >nul 2>&1
 call :install_if_needed "%~dp0apks\GoogleCast_v1.68.410410_armeabi-v7a.apk" "com.google.android.apps.mediashell" 410410110 "Google Cast Receiver [v1.68]"
@@ -450,7 +450,7 @@ echo [PHASE 10/10] Starting SmartRemoteService ^& Launching Home Launcher...
 echo ===============================================================================
 adb get-state >nul 2>&1
 if !ERRORLEVEL! neq 0 (
-    if not "!STB_IP!"=="" adb connect !STB_IP!:5555 >nul 2>&1
+    if defined ANDROID_SERIAL echo "!ANDROID_SERIAL!" | findstr ":" >nul && adb connect !ANDROID_SERIAL! >nul 2>&1
 )
 adb shell am start-foreground-service -n com.stb.smartremote/.RemoteKeyService >nul 2>&1
 if "!LAUNCHER_CHOICE!"=="2" (
