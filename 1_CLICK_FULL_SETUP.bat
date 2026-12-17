@@ -76,7 +76,7 @@ echo.
 set "ANDROID_SERIAL="
 set "STB_IP="
 set /p STB_IP="Enter STB IP Address (leave blank if already connected via Wi-Fi/USB): "
-set "STB_IP=!STB_IP: =!"
+if defined STB_IP set "STB_IP=!STB_IP: =!"
 if not "!STB_IP!"=="" (
     echo "!STB_IP!" | findstr ":" >nul
     if errorlevel 1 (
@@ -105,13 +105,13 @@ if "!ANDROID_SERIAL!"=="" (
         set "ANDROID_SERIAL=!DEV_1!"
         echo  [+] Target STB selected: !ANDROID_SERIAL!
     ) else if !DEV_COUNT! gtr 1 (
-        echo  [!] Multiple authorized ADB devices detected:
+        echo  [*] Multiple authorized ADB devices detected:
         for /l %%i in (1,1,!DEV_COUNT!) do (
             echo      [%%i] !DEV_%%i!
         )
         set "DEV_CHOICE="
         set /p DEV_CHOICE="Select target STB [1-!DEV_COUNT!, default 1]: "
-        set "DEV_CHOICE=!DEV_CHOICE: =!"
+        if defined DEV_CHOICE set "DEV_CHOICE=!DEV_CHOICE: =!"
         if "!DEV_CHOICE!"=="" set "DEV_CHOICE=1"
         for %%k in (!DEV_CHOICE!) do set "ANDROID_SERIAL=!DEV_%%k!"
         if "!ANDROID_SERIAL!"=="" set "ANDROID_SERIAL=!DEV_1!"
@@ -128,8 +128,8 @@ if "!ANDROID_SERIAL!"=="" (
 )
 
 adb -s !ANDROID_SERIAL! get-state >nul 2>&1
-if %ERRORLEVEL% neq 0 (
-    echo [!] Target !ANDROID_SERIAL! is waiting for authorization or offline.
+if !ERRORLEVEL! neq 0 (
+    echo [*] Target !ANDROID_SERIAL! is waiting for authorization or offline.
     echo     Check "Always allow from this computer" -^> OK on TV if prompted.
     pause
     adb -s !ANDROID_SERIAL! get-state >nul 2>&1
@@ -149,10 +149,10 @@ echo     [2] Monet Launcher       ^(Classic Monet Home + Clean App Preferences^)
 echo ===============================================================================
 set "LAUNCHER_CHOICE="
 set /p LAUNCHER_CHOICE="Select launcher [1 or 2, default 1]: "
-set "LAUNCHER_CHOICE=!LAUNCHER_CHOICE: =!"
+if defined LAUNCHER_CHOICE set "LAUNCHER_CHOICE=!LAUNCHER_CHOICE: =!"
 if "!LAUNCHER_CHOICE!"=="" set "LAUNCHER_CHOICE=1"
 if not "!LAUNCHER_CHOICE!"=="1" if not "!LAUNCHER_CHOICE!"=="2" (
-    echo [!] Invalid choice '!LAUNCHER_CHOICE!', defaulting to CleanYourTV Launcher [1].
+    echo [*] Invalid choice '!LAUNCHER_CHOICE!', defaulting to CleanYourTV Launcher [1].
     set "LAUNCHER_CHOICE=1"
 )
 if "!LAUNCHER_CHOICE!"=="1" (
@@ -205,7 +205,7 @@ adb shell pm disable-user --user 0 com.klevico.monet >nul 2>&1
 if exist "%~dp0apks\CleanYourTV.apk" (
     adb install -r -g "%~dp0apks\CleanYourTV.apk"
 ) else (
-    echo [!] CleanYourTV.apk not found in apks\ folder!
+    echo [*] CleanYourTV.apk not found in apks\ folder!
 )
 adb shell pm enable com.gathin.tvhome >nul 2>&1
 adb shell cmd package set-home-activity com.gathin.tvhome/.MainActivity
