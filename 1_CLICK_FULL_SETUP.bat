@@ -203,7 +203,7 @@ adb shell am force-stop com.klevico.monet >nul 2>&1
 adb shell pm uninstall -k --user 0 com.klevico.monet >nul 2>&1
 adb shell pm disable-user --user 0 com.klevico.monet >nul 2>&1
 if exist "%~dp0apks\CleanYourTV.apk" (
-    adb install -r -g "%~dp0apks\CleanYourTV.apk"
+    call :install_if_needed "%~dp0apks\CleanYourTV.apk" "com.gathin.tvhome" 15 "CleanYourTV Launcher [v3.6]"
 ) else (
     echo [*] CleanYourTV.apk not found in apks\ folder!
 )
@@ -217,7 +217,7 @@ adb shell am force-stop com.gathin.tvhome >nul 2>&1
 adb shell pm uninstall -k --user 0 com.gathin.tvhome >nul 2>&1
 adb shell pm disable-user --user 0 com.gathin.tvhome >nul 2>&1
 if exist "%~dp0apks\MonetLauncher.apk" (
-    adb install -r -g "%~dp0apks\MonetLauncher.apk"
+    call :install_if_needed "%~dp0apks\MonetLauncher.apk" "com.klevico.monet" 134 "Monet Launcher [v1.1.0]"
     adb shell pm grant com.klevico.monet android.permission.ACCESS_COARSE_LOCATION >nul 2>&1
     adb shell pm grant com.klevico.monet android.permission.READ_EXTERNAL_STORAGE >nul 2>&1
 )
@@ -279,17 +279,8 @@ echo ===========================================================================
 echo [PHASE 5/10] Setting Up Jio SSO Login ^& Voice Services...
 echo ===============================================================================
 adb shell pm trim-caches 512M >nul 2>&1
-adb shell pm path com.media.jio.sso.stb >nul 2>&1
-if %ERRORLEVEL% neq 0 (
-    if exist "%~dp0apks\jio_sso_base.apk" (
-        echo Installing Jio SSO Account component...
-        adb install -r -g "%~dp0apks\jio_sso_base.apk"
-    )
-)
-if exist "%~dp0apks\voiceassist_base.apk" (
-    echo Installing/Updating Jio Voice Assistant engine [v4.2.0.1]...
-    adb install -r -g "%~dp0apks\voiceassist_base.apk" >nul 2>&1
-)
+call :install_if_needed "%~dp0apks\jio_sso_base.apk" "com.media.jio.sso.stb" 6116 "Jio SSO Account [v6.1.16]"
+call :install_if_needed "%~dp0apks\voiceassist_base.apk" "com.android.app.jio.voiceassist" 482 "Jio Voice Assistant [v4.2.0.1]"
 if exist "%~dp0sso_backup.ab" (
     echo Restoring custom subscriber login session...
     start /b "" adb restore "%~dp0sso_backup.ab"
@@ -309,12 +300,13 @@ adb get-state >nul 2>&1
 if !ERRORLEVEL! neq 0 (
     if not "!STB_IP!"=="" adb connect !STB_IP!:5555 >nul 2>&1
 )
-adb shell am force-stop com.stb.smartremote >nul 2>&1
-adb shell pm trim-caches 512M >nul 2>&1
-timeout /t 1 /nobreak >nul
-if exist "%~dp0apks\SmartRemoteService.apk" (
-    adb install -r -g "%~dp0apks\SmartRemoteService.apk"
+call :get_installed_ver "com.stb.smartremote"
+if !INST_VER! lss 61 (
+    adb shell am force-stop com.stb.smartremote >nul 2>&1
+    adb shell pm trim-caches 512M >nul 2>&1
+    timeout /t 1 /nobreak >nul
 )
+call :install_if_needed "%~dp0apks\SmartRemoteService.apk" "com.stb.smartremote" 61 "SmartRemoteService [v2.70]"
 if exist "%~dp0input_helper.dex" (
     adb push "%~dp0input_helper.dex" /data/local/tmp/input_helper.dex >nul
     adb shell chmod 777 /data/local/tmp/input_helper.dex
@@ -358,12 +350,8 @@ if !ERRORLEVEL! neq 0 (
     if not "!STB_IP!"=="" adb connect !STB_IP!:5555 >nul 2>&1
 )
 adb shell pm enable com.google.android.apps.mediashell >nul 2>&1
-if exist "%~dp0apks\GoogleCast_v1.68.410410_armeabi-v7a.apk" (
-    adb install -r -g "%~dp0apks\GoogleCast_v1.68.410410_armeabi-v7a.apk"
-)
-if exist "%~dp0apks\CastDiscoverySwitch.apk" (
-    adb install -r -g "%~dp0apks\CastDiscoverySwitch.apk"
-)
+call :install_if_needed "%~dp0apks\GoogleCast_v1.68.410410_armeabi-v7a.apk" "com.google.android.apps.mediashell" 410410110 "Google Cast Receiver [v1.68]"
+call :install_if_needed "%~dp0apks\CastDiscoverySwitch.apk" "com.stb.casttoggle" 9 "Cast Discovery Switch [v1.8]"
 adb shell appops set com.stb.casttoggle SYSTEM_ALERT_WINDOW allow
 adb shell appops set com.stb.casttoggle RUN_IN_BACKGROUND allow
 adb shell appops set com.stb.casttoggle START_FOREGROUND allow
@@ -381,7 +369,7 @@ echo ===========================================================================
 echo [PHASE 8/10] Installing AdGuard Encrypted Private DNS [Port 853 DoT]...
 echo ===============================================================================
 if exist "%~dp0apks\AdGuardDNS.apk" (
-    adb install -r -g "%~dp0apks\AdGuardDNS.apk"
+    call :install_if_needed "%~dp0apks\AdGuardDNS.apk" "com.adguard.dnstoggle" 5 "AdGuard DNS Toggle [v2.2]"
     adb shell pm grant com.adguard.dnstoggle android.permission.WRITE_SECURE_SETTINGS
     adb shell appops set com.adguard.dnstoggle SYSTEM_ALERT_WINDOW allow
     adb shell appops set com.adguard.dnstoggle RUN_IN_BACKGROUND allow
@@ -396,28 +384,19 @@ echo ===========================================================================
 echo [PHASE 9/10] Installing Essential Apps [SmartTube, Live TV, Castle, Tools]...
 echo ===============================================================================
 if exist "%~dp0apks\smarttube.apk" (
-    echo Sideloading SmartTube TV...
-    adb install -r -g "%~dp0apks\smarttube.apk"
+    call :install_if_needed "%~dp0apks\smarttube.apk" "org.smarttube.stable" 2470 "SmartTube TV [v32.80]"
     adb shell dumpsys deviceidle whitelist +org.smarttube.stable >nul
 )
-if exist "%~dp0apks\JTV-v2.0-beta.34.apk" (
-    echo Sideloading Universal Live TV [JTV]...
-    adb install -r -g "%~dp0apks\JTV-v2.0-beta.34.apk"
-)
-if exist "%~dp0apks\castle.apk" (
-    echo Sideloading Castle TV...
-    adb install -r -g "%~dp0apks\castle.apk"
-)
+call :install_if_needed "%~dp0apks\JTV-v2.0-beta.34.apk" "com.fenyx.jtv" 234 "Universal Live TV [JTV v2.0-beta.34]"
+call :install_if_needed "%~dp0apks\castle.apk" "com.gxnet.castle.indiatv" 38 "Castle TV [v1.1.6]"
 if exist "%~dp0apks\Shizuku.apk" (
-    echo Sideloading Shizuku Privileged API Provider...
     adb uninstall com.hamondev.shevery >nul 2>&1
-    adb install -r -g "%~dp0apks\Shizuku.apk"
+    call :install_if_needed "%~dp0apks\Shizuku.apk" "moe.shizuku.privileged.api" 1086 "Shizuku [v13.6.0]"
     adb shell dumpsys deviceidle whitelist +moe.shizuku.privileged.api >nul
 )
 adb shell "lib=$(dirname $(pm path moe.shizuku.privileged.api | cut -d: -f2))/lib/arm/libshizuku.so; [ -f \"$lib\" ] && $lib" >nul 2>&1
 if exist "%~dp0apks\AuroraStore.apk" (
-    echo Sideloading Aurora Store [Google Play Store]...
-    adb install -r -g "%~dp0apks\AuroraStore.apk"
+    call :install_if_needed "%~dp0apks\AuroraStore.apk" "com.aurora.store" 76 "Aurora Store [v4.8.4]"
     adb shell appops set com.aurora.store REQUEST_INSTALL_PACKAGES allow
     adb shell appops set com.aurora.store MANAGE_EXTERNAL_STORAGE allow
     adb shell appops set com.aurora.store SYSTEM_ALERT_WINDOW allow
@@ -427,8 +406,7 @@ if exist "%~dp0apks\AuroraStore.apk" (
     adb shell dumpsys deviceidle whitelist +com.aurora.store >nul
 )
 if exist "%~dp0apks\UniversalAppInstaller.apk" (
-    echo Sideloading Universal App Installer [v1.3]...
-    adb install -r -g "%~dp0apks\UniversalAppInstaller.apk"
+    call :install_if_needed "%~dp0apks\UniversalAppInstaller.apk" "com.stb.pkginstaller" 4 "Universal App Installer [v1.3]"
     adb shell appops set com.stb.pkginstaller MANAGE_EXTERNAL_STORAGE allow
     adb shell appops set com.stb.pkginstaller REQUEST_INSTALL_PACKAGES allow
     adb shell pm grant com.stb.pkginstaller moe.shizuku.manager.permission.API_V23 >nul 2>&1
@@ -437,8 +415,7 @@ if exist "%~dp0apks\UniversalAppInstaller.apk" (
     adb shell dumpsys deviceidle whitelist +com.stb.pkginstaller >nul
 )
 if exist "%~dp0apks\JioAppStore.apk" (
-    echo Sideloading Jio App Store [v2.28]...
-    adb install -r -g "%~dp0apks\JioAppStore.apk"
+    call :install_if_needed "%~dp0apks\JioAppStore.apk" "com.stb.appstore" 30 "Jio App Store [v2.28]"
     adb shell appops set com.stb.appstore MANAGE_EXTERNAL_STORAGE allow
     adb shell appops set com.stb.appstore REQUEST_INSTALL_PACKAGES allow
     adb shell pm grant com.stb.appstore moe.shizuku.manager.permission.API_V23 >nul 2>&1
@@ -446,26 +423,11 @@ if exist "%~dp0apks\JioAppStore.apk" (
     adb shell pm grant com.stb.appstore android.permission.WRITE_EXTERNAL_STORAGE >nul 2>&1
     adb shell dumpsys deviceidle whitelist +com.stb.appstore >nul
 )
-if exist "%~dp0apks\AnExplorer.apk" (
-    echo Sideloading AnExplorer File Manager...
-    adb install -r -g "%~dp0apks\AnExplorer.apk"
-)
-if exist "%~dp0apks\MyJio.apk" (
-    echo Sideloading MyJio / JioCinema...
-    adb install -r -g "%~dp0apks\MyJio.apk"
-)
-if exist "%~dp0apks\JioTVPlus.apk" (
-    echo Sideloading JioTV+...
-    adb install -r -g "%~dp0apks\JioTVPlus.apk"
-)
-if exist "%~dp0apks\JioHotstar.apk" (
-    echo Sideloading JioHotstar...
-    adb install -r -g "%~dp0apks\JioHotstar.apk"
-)
-if exist "%~dp0apks\JioSaavn.apk" (
-    echo Sideloading JioSaavn...
-    adb install -r -g "%~dp0apks\JioSaavn.apk"
-)
+call :install_if_needed "%~dp0apks\AnExplorer.apk" "dev.dworks.apps.anexplorer.pro" 64 "AnExplorer File Manager [v3.9]"
+call :install_if_needed "%~dp0apks\MyJio.apk" "com.jio.myjiotv" 207 "MyJio / JioCinema [v6.0.38]"
+call :install_if_needed "%~dp0apks\JioTVPlus.apk" "com.jio.media.jiotvplus" 321 "JioTV+ [v2.6.7]"
+call :install_if_needed "%~dp0apks\JioHotstar.apk" "in.startv.hotstar" 4727 "JioHotstar [v26.10.26.1]"
+call :install_if_needed "%~dp0apks\JioSaavn.apk" "com.jio.media.jiobeats" 30000049 "JioSaavn [v5.9.1]"
 
 echo.
 echo ===============================================================================
@@ -502,3 +464,42 @@ echo   [+] AdGuard Private Encrypted DNS ^(Port 853 DoT^) active
 echo   [+] Jio App Store, Universal App Installer, SmartTube, JTV ^& Tools ready
 echo.
 pause
+goto :eof
+
+:get_installed_ver
+set "INST_VER=-1"
+adb shell pm path %~1 >nul 2>&1
+if !ERRORLEVEL! neq 0 goto :eof
+set "INST_VER=0"
+for /f "tokens=1,2,3,4 delims=: " %%a in ('adb shell pm list packages --show-versioncode %~1 2^>nul') do (
+    if "%%b"=="%~1" if "%%c"=="versionCode" (
+        set "INST_VER=%%d"
+        goto :eof
+    )
+)
+for /f "tokens=*" %%l in ('adb shell "dumpsys package %~1 2>/dev/null | grep -oE 'versionCode=[0-9]+'" 2^>nul') do (
+    if "!INST_VER!"=="0" (
+        set "VSTR=%%l"
+        if defined VSTR set "INST_VER=!VSTR:versionCode=!"
+    )
+)
+goto :eof
+
+:install_if_needed
+set "WAS_INSTALLED=0"
+if not exist "%~1" goto :eof
+call :get_installed_ver "%~2"
+if !INST_VER! lss 0 (
+    echo [+] Installing %~4...
+    adb install -r -g "%~1"
+    if !ERRORLEVEL! equ 0 set "WAS_INSTALLED=1"
+    goto :eof
+)
+if !INST_VER! geq %~3 (
+    echo [SKIP] %~4 already up to date ^(installed vCode !INST_VER! ^>= %~3^).
+    goto :eof
+)
+echo [*] Updating %~4 ^(vCode !INST_VER! -^> %~3^)...
+adb install -r -g "%~1"
+if !ERRORLEVEL! equ 0 set "WAS_INSTALLED=1"
+goto :eof

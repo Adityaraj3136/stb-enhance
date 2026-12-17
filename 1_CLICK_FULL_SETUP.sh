@@ -162,6 +162,39 @@ if ! adb -s "$TARGET_SERIAL" get-state >/dev/null 2>&1; then
 fi
 echo -e " ${GREEN}[+] Active ADB Target: ${TARGET_SERIAL}${NC}"
 
+get_installed_version_code() {
+    local pkg="$1"
+    if ! adb shell pm path "$pkg" >/dev/null 2>&1; then
+        echo "-1"
+        return
+    fi
+    local ver
+    ver=$(adb shell pm list packages --show-versioncode "$pkg" 2>/dev/null | tr -d '\r' | awk -v p="package:$pkg" '$1 == p && $2 ~ /^versionCode:[0-9]+$/ { sub(/^versionCode:/, "", $2); print $2; exit }')
+    if [ -n "$ver" ]; then
+        echo "$ver"
+        return
+    fi
+    ver=$(adb shell dumpsys package "$pkg" 2>/dev/null | tr -d '\r' | grep -oE 'versionCode=[0-9]+' | head -n1 | cut -d= -f2 || true)
+    echo "${ver:-0}"
+}
+
+install_if_needed() {
+    local apk_path="$1" pkg="$2" target_code="$3" label="$4"
+    WAS_INSTALLED=0
+    [ ! -f "$apk_path" ] && return 0
+    local cur
+    cur=$(get_installed_version_code "$pkg")
+    if [ "$cur" -lt 0 ]; then
+        echo -e "${YELLOW}[+] Installing ${label}...${NC}"
+        adb install -r -g "$apk_path" && WAS_INSTALLED=1 || true
+    elif [ "$cur" -ge "$target_code" ]; then
+        echo -e "${GRAY}[SKIP] ${label} already up to date (installed vCode ${cur} >= ${target_code}).${NC}"
+    else
+        echo -e "${YELLOW}[*] Updating ${label} (vCode ${cur} -> ${target_code})...${NC}"
+        adb install -r -g "$apk_path" && WAS_INSTALLED=1 || true
+    fi
+}
+
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"
 echo -e "${YELLOW}  Choose Default Home Launcher:${NC}"
@@ -246,7 +279,7 @@ if [ "$LAUNCHER_CHOICE" = "2" ]; then
     adb shell pm uninstall -k --user 0 com.gathin.tvhome >/dev/null 2>&1 || true
     adb shell pm disable-user --user 0 com.gathin.tvhome >/dev/null 2>&1 || true
     if [ -f "$APKS_DIR/MonetLauncher.apk" ]; then
-        adb install -r -g "$APKS_DIR/MonetLauncher.apk"
+        install_if_needed "$APKS_DIR/MonetLauncher.apk" "com.klevico.monet" 134 "Monet Launcher (v1.1.0)"
         adb shell pm grant com.klevico.monet android.permission.ACCESS_COARSE_LOCATION >/dev/null 2>&1 || true
         adb shell pm grant com.klevico.monet android.permission.READ_EXTERNAL_STORAGE >/dev/null 2>&1 || true
     fi
@@ -271,7 +304,7 @@ else
     adb shell pm uninstall -k --user 0 com.klevico.monet >/dev/null 2>&1 || true
     adb shell pm disable-user --user 0 com.klevico.monet >/dev/null 2>&1 || true
     if [ -f "$APKS_DIR/CleanYourTV.apk" ]; then
-        adb install -r -g "$APKS_DIR/CleanYourTV.apk"
+        install_if_needed "$APKS_DIR/CleanYourTV.apk" "com.gathin.tvhome" 15 "CleanYourTV Launcher (v3.6)"
     else
         echo -e "${YELLOW}[!] CleanYourTV.apk not found in apks/ folder!${NC}"
     fi
@@ -322,16 +355,8 @@ echo -e "${CYAN}================================================================
 echo -e "${GREEN}[PHASE 5/10] Setting Up Jio SSO Login & Voice Services...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
 adb shell pm trim-caches 512M >/dev/null 2>&1 || true
-if ! adb shell pm path com.media.jio.sso.stb >/dev/null 2>&1; then
-    if [ -f "$APKS_DIR/jio_sso_base.apk" ]; then
-        echo "Installing Jio SSO Account component..."
-        adb install -r -g "$APKS_DIR/jio_sso_base.apk"
-    fi
-fi
-if [ -f "$APKS_DIR/voiceassist_base.apk" ]; then
-    echo "Installing/Updating Jio Voice Assistant engine [v4.2.0.1]..."
-    adb install -r -g "$APKS_DIR/voiceassist_base.apk" >/dev/null 2>&1 || true
-fi
+install_if_needed "$APKS_DIR/jio_sso_base.apk" "com.media.jio.sso.stb" 6116 "Jio SSO Account (v6.1.16)"
+install_if_needed "$APKS_DIR/voiceassist_base.apk" "com.android.app.jio.voiceassist" 482 "Jio Voice Assistant (v4.2.0.1)"
 if [ -f "$SCRIPT_DIR/sso_backup.ab" ]; then
     echo "Restoring custom subscriber login session..."
     adb restore "$SCRIPT_DIR/sso_backup.ab" >/dev/null 2>&1 &
@@ -352,12 +377,12 @@ echo -e "${CYAN}================================================================
 echo -e "${GREEN}[PHASE 6/10] Installing SmartRemoteService v2.70 (Remote Key Mapper & Voice)...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
 reconnect_adb_if_needed
-adb shell am force-stop com.stb.smartremote >/dev/null 2>&1 || true
-adb shell pm trim-caches 512M >/dev/null 2>&1 || true
-sleep 1
-if [ -f "$APKS_DIR/SmartRemoteService.apk" ]; then
-    adb install -r -g "$APKS_DIR/SmartRemoteService.apk"
+if [ "$(get_installed_version_code com.stb.smartremote)" -lt 61 ]; then
+    adb shell am force-stop com.stb.smartremote >/dev/null 2>&1 || true
+    adb shell pm trim-caches 512M >/dev/null 2>&1 || true
+    sleep 1
 fi
+install_if_needed "$APKS_DIR/SmartRemoteService.apk" "com.stb.smartremote" 61 "SmartRemoteService (v2.70)"
 if [ -f "$SCRIPT_DIR/input_helper.dex" ]; then
     adb push "$SCRIPT_DIR/input_helper.dex" /data/local/tmp/input_helper.dex >/dev/null
     adb shell chmod 777 /data/local/tmp/input_helper.dex
@@ -398,12 +423,8 @@ echo -e "${GREEN}[PHASE 7/10] Installing Google Cast Receiver & Discovery Switch
 echo -e "${CYAN}===============================================================================${NC}"
 reconnect_adb_if_needed
 adb shell pm enable com.google.android.apps.mediashell >/dev/null 2>&1 || true
-if [ -f "$APKS_DIR/GoogleCast_v1.68.410410_armeabi-v7a.apk" ]; then
-    adb install -r -g "$APKS_DIR/GoogleCast_v1.68.410410_armeabi-v7a.apk"
-fi
-if [ -f "$APKS_DIR/CastDiscoverySwitch.apk" ]; then
-    adb install -r -g "$APKS_DIR/CastDiscoverySwitch.apk"
-fi
+install_if_needed "$APKS_DIR/GoogleCast_v1.68.410410_armeabi-v7a.apk" "com.google.android.apps.mediashell" 410410110 "Google Cast Receiver (v1.68)"
+install_if_needed "$APKS_DIR/CastDiscoverySwitch.apk" "com.stb.casttoggle" 9 "Cast Discovery Switch (v1.8)"
 adb shell appops set com.stb.casttoggle SYSTEM_ALERT_WINDOW allow
 adb shell appops set com.stb.casttoggle RUN_IN_BACKGROUND allow
 adb shell appops set com.stb.casttoggle START_FOREGROUND allow
@@ -421,7 +442,7 @@ echo -e "${CYAN}================================================================
 echo -e "${GREEN}[PHASE 8/10] Installing AdGuard Encrypted Private DNS [Port 853 DoT]...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
 if [ -f "$APKS_DIR/AdGuardDNS.apk" ]; then
-    adb install -r -g "$APKS_DIR/AdGuardDNS.apk"
+    install_if_needed "$APKS_DIR/AdGuardDNS.apk" "com.adguard.dnstoggle" 5 "AdGuard DNS Toggle (v2.2)"
     adb shell pm grant com.adguard.dnstoggle android.permission.WRITE_SECURE_SETTINGS
     adb shell appops set com.adguard.dnstoggle SYSTEM_ALERT_WINDOW allow
     adb shell appops set com.adguard.dnstoggle RUN_IN_BACKGROUND allow
@@ -436,28 +457,19 @@ echo -e "${CYAN}================================================================
 echo -e "${GREEN}[PHASE 9/10] Installing Essential Apps [SmartTube, Live TV, Castle, Tools]...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
 if [ -f "$APKS_DIR/smarttube.apk" ]; then
-    echo "Sideloading SmartTube TV..."
-    adb install -r -g "$APKS_DIR/smarttube.apk"
+    install_if_needed "$APKS_DIR/smarttube.apk" "org.smarttube.stable" 2470 "SmartTube TV (v32.80)"
     adb shell dumpsys deviceidle whitelist +org.smarttube.stable >/dev/null
 fi
-if [ -f "$APKS_DIR/JTV-v2.0-beta.34.apk" ]; then
-    echo "Sideloading Universal Live TV [JTV]..."
-    adb install -r -g "$APKS_DIR/JTV-v2.0-beta.34.apk"
-fi
-if [ -f "$APKS_DIR/castle.apk" ]; then
-    echo "Sideloading Castle TV..."
-    adb install -r -g "$APKS_DIR/castle.apk"
-fi
+install_if_needed "$APKS_DIR/JTV-v2.0-beta.34.apk" "com.fenyx.jtv" 234 "Universal Live TV [JTV v2.0-beta.34]"
+install_if_needed "$APKS_DIR/castle.apk" "com.gxnet.castle.indiatv" 38 "Castle TV (v1.1.6)"
 if [ -f "$APKS_DIR/Shizuku.apk" ]; then
-    echo "Sideloading Shizuku Privileged API Provider..."
     adb uninstall com.hamondev.shevery >/dev/null 2>&1 || true
-    adb install -r -g "$APKS_DIR/Shizuku.apk"
+    install_if_needed "$APKS_DIR/Shizuku.apk" "moe.shizuku.privileged.api" 1086 "Shizuku (v13.6.0)"
     adb shell dumpsys deviceidle whitelist +moe.shizuku.privileged.api >/dev/null
 fi
 adb shell 'lib=$(dirname $(pm path moe.shizuku.privileged.api | cut -d: -f2))/lib/arm/libshizuku.so; [ -f "$lib" ] && $lib' >/dev/null 2>&1 || true
 if [ -f "$APKS_DIR/AuroraStore.apk" ]; then
-    echo "Sideloading Aurora Store [Google Play Store]..."
-    adb install -r -g "$APKS_DIR/AuroraStore.apk"
+    install_if_needed "$APKS_DIR/AuroraStore.apk" "com.aurora.store" 76 "Aurora Store (v4.8.4)"
     adb shell appops set com.aurora.store REQUEST_INSTALL_PACKAGES allow
     adb shell appops set com.aurora.store MANAGE_EXTERNAL_STORAGE allow
     adb shell appops set com.aurora.store SYSTEM_ALERT_WINDOW allow
@@ -467,8 +479,7 @@ if [ -f "$APKS_DIR/AuroraStore.apk" ]; then
     adb shell dumpsys deviceidle whitelist +com.aurora.store >/dev/null
 fi
 if [ -f "$APKS_DIR/UniversalAppInstaller.apk" ]; then
-    echo "Sideloading Universal App Installer [v1.3]..."
-    adb install -r -g "$APKS_DIR/UniversalAppInstaller.apk"
+    install_if_needed "$APKS_DIR/UniversalAppInstaller.apk" "com.stb.pkginstaller" 4 "Universal App Installer (v1.3)"
     adb shell appops set com.stb.pkginstaller MANAGE_EXTERNAL_STORAGE allow
     adb shell appops set com.stb.pkginstaller REQUEST_INSTALL_PACKAGES allow
     adb shell pm grant com.stb.pkginstaller moe.shizuku.manager.permission.API_V23 >/dev/null 2>&1 || true
@@ -477,8 +488,7 @@ if [ -f "$APKS_DIR/UniversalAppInstaller.apk" ]; then
     adb shell dumpsys deviceidle whitelist +com.stb.pkginstaller >/dev/null
 fi
 if [ -f "$APKS_DIR/JioAppStore.apk" ]; then
-    echo "Sideloading Jio App Store [v2.28]..."
-    adb install -r -g "$APKS_DIR/JioAppStore.apk"
+    install_if_needed "$APKS_DIR/JioAppStore.apk" "com.stb.appstore" 30 "Jio App Store (v2.28)"
     adb shell appops set com.stb.appstore MANAGE_EXTERNAL_STORAGE allow
     adb shell appops set com.stb.appstore REQUEST_INSTALL_PACKAGES allow
     adb shell pm grant com.stb.appstore moe.shizuku.manager.permission.API_V23 >/dev/null 2>&1 || true
@@ -486,26 +496,11 @@ if [ -f "$APKS_DIR/JioAppStore.apk" ]; then
     adb shell pm grant com.stb.appstore android.permission.WRITE_EXTERNAL_STORAGE >/dev/null 2>&1 || true
     adb shell dumpsys deviceidle whitelist +com.stb.appstore >/dev/null
 fi
-if [ -f "$APKS_DIR/AnExplorer.apk" ]; then
-    echo "Sideloading AnExplorer File Manager..."
-    adb install -r -g "$APKS_DIR/AnExplorer.apk"
-fi
-if [ -f "$APKS_DIR/MyJio.apk" ]; then
-    echo "Sideloading MyJio / JioCinema..."
-    adb install -r -g "$APKS_DIR/MyJio.apk"
-fi
-if [ -f "$APKS_DIR/JioTVPlus.apk" ]; then
-    echo "Sideloading JioTV+..."
-    adb install -r -g "$APKS_DIR/JioTVPlus.apk"
-fi
-if [ -f "$APKS_DIR/JioHotstar.apk" ]; then
-    echo "Sideloading JioHotstar..."
-    adb install -r -g "$APKS_DIR/JioHotstar.apk"
-fi
-if [ -f "$APKS_DIR/JioSaavn.apk" ]; then
-    echo "Sideloading JioSaavn..."
-    adb install -r -g "$APKS_DIR/JioSaavn.apk"
-fi
+install_if_needed "$APKS_DIR/AnExplorer.apk" "dev.dworks.apps.anexplorer.pro" 64 "AnExplorer File Manager (v3.9)"
+install_if_needed "$APKS_DIR/MyJio.apk" "com.jio.myjiotv" 207 "MyJio / JioCinema (v6.0.38)"
+install_if_needed "$APKS_DIR/JioTVPlus.apk" "com.jio.media.jiotvplus" 321 "JioTV+ (v2.6.7)"
+install_if_needed "$APKS_DIR/JioHotstar.apk" "in.startv.hotstar" 4727 "JioHotstar (v26.10.26.1)"
+install_if_needed "$APKS_DIR/JioSaavn.apk" "com.jio.media.jiobeats" 30000049 "JioSaavn (v5.9.1)"
 
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"
@@ -537,5 +532,4 @@ echo "  [+] Remote Key Mapper v2.70: Smart Voice Helper & key remapping active"
 echo "  [+] Google Cast Receiver active as 'Jio 4K TV'"
 echo "  [+] AdGuard Private Encrypted DNS (Port 853 DoT) active"
 echo "  [+] Jio App Store, Universal App Installer, SmartTube, JTV & Tools ready"
-echo "  [+] SmartTube, JTV Live TV, Castle, Shizuku, AnExplorer & Aurora Store ready"
 echo ""

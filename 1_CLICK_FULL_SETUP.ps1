@@ -127,6 +127,39 @@ if ($LASTEXITCODE -ne 0) {
 }
 Write-Host " [+] Active ADB Target: $targetSerial" -ForegroundColor Green
 
+function Get-InstalledVersionCode {
+    param([string]$Pkg)
+    $pathOut = (adb shell pm path $Pkg 2>$null | Out-String)
+    if ($pathOut -notmatch "package:") { return -1 }
+    $showOut = (adb shell pm list packages --show-versioncode $Pkg 2>$null | Out-String)
+    if ($showOut -match "(?m)^package:$([regex]::Escape($Pkg))\s+versionCode:(\d+)") {
+        return [int64]$matches[1]
+    }
+    $dumpOut = (adb shell dumpsys package $Pkg 2>$null | Out-String)
+    if ($dumpOut -match "versionCode=(\d+)") {
+        return [int64]$matches[1]
+    }
+    return 0
+}
+
+function Install-ApkIfNeeded {
+    param([string]$ApkPath, [string]$Pkg, [int64]$TargetCode, [string]$Label)
+    if (-not (Test-Path $ApkPath)) { return $false }
+    $cur = Get-InstalledVersionCode -Pkg $Pkg
+    if ($cur -lt 0) {
+        Write-Host "[+] Installing $Label..." -ForegroundColor Yellow
+        adb install -r -g $ApkPath
+        return ($LASTEXITCODE -eq 0)
+    }
+    if ($cur -ge $TargetCode) {
+        Write-Host "[SKIP] $Label already up to date (installed vCode $cur >= $TargetCode)." -ForegroundColor DarkGray
+        return $false
+    }
+    Write-Host "[*] Updating $Label (vCode $cur -> $TargetCode)..." -ForegroundColor Yellow
+    adb install -r -g $ApkPath
+    return ($LASTEXITCODE -eq 0)
+}
+
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
 Write-Host "  Choose Default Home Launcher:" -ForegroundColor Yellow
 Write-Host "    [1] CleanYourTV Launcher (Minimal Lightweight TV Home - No Backup Needed)" -ForegroundColor White
@@ -205,7 +238,7 @@ if ($launcherInput -eq "2") {
     adb shell pm disable-user --user 0 com.gathin.tvhome 2>$null | Out-Null
     $monetApk = Join-Path $apksDir "MonetLauncher.apk"
     if (Test-Path $monetApk) {
-        adb install -r -g $monetApk
+        Install-ApkIfNeeded -ApkPath $monetApk -Pkg "com.klevico.monet" -TargetCode 134 -Label "Monet Launcher (v1.1.0)" | Out-Null
         adb shell pm grant com.klevico.monet android.permission.ACCESS_COARSE_LOCATION | Out-Null
         adb shell pm grant com.klevico.monet android.permission.READ_EXTERNAL_STORAGE | Out-Null
     }
@@ -230,7 +263,7 @@ if ($launcherInput -eq "2") {
     adb shell pm disable-user --user 0 com.klevico.monet 2>$null | Out-Null
     $cleanYourTvApk = Join-Path $apksDir "CleanYourTV.apk"
     if (Test-Path $cleanYourTvApk) {
-        adb install -r -g $cleanYourTvApk
+        Install-ApkIfNeeded -ApkPath $cleanYourTvApk -Pkg "com.gathin.tvhome" -TargetCode 15 -Label "CleanYourTV Launcher (v3.6)" | Out-Null
     } else {
         Write-Host "[!] CleanYourTV.apk not found in apks\ folder!" -ForegroundColor Yellow
     }
@@ -279,19 +312,10 @@ Write-Host "`n==================================================================
 Write-Host "[PHASE 5/10] Setting Up Jio SSO Login & Voice Services..." -ForegroundColor Green
 Write-Host "===============================================================================" -ForegroundColor Cyan
 adb shell pm trim-caches 512M 2>$null | Out-Null
-$ssoPath = adb shell pm path com.media.jio.sso.stb
-if (-not $ssoPath -or $ssoPath -notmatch "package:") {
-    $ssoApk = Join-Path $apksDir "jio_sso_base.apk"
-    if (Test-Path $ssoApk) {
-        Write-Host "Installing Jio SSO Account component..." -ForegroundColor Yellow
-        adb install -r -g $ssoApk
-    }
-}
+$ssoApk = Join-Path $apksDir "jio_sso_base.apk"
+Install-ApkIfNeeded -ApkPath $ssoApk -Pkg "com.media.jio.sso.stb" -TargetCode 6116 -Label "Jio SSO Account (v6.1.16)" | Out-Null
 $vaApk = Join-Path $apksDir "voiceassist_base.apk"
-if (Test-Path $vaApk) {
-    Write-Host "Installing/Updating Jio Voice Assistant engine (v4.2.0.1)..." -ForegroundColor Yellow
-    adb install -r -g $vaApk | Out-Null
-}
+Install-ApkIfNeeded -ApkPath $vaApk -Pkg "com.android.app.jio.voiceassist" -TargetCode 482 -Label "Jio Voice Assistant (v4.2.0.1)" | Out-Null
 $backupAb = Join-Path $scriptDir "sso_backup.ab"
 if (Test-Path $backupAb) {
     Write-Host "Restoring custom subscriber login session..." -ForegroundColor Yellow
@@ -311,13 +335,13 @@ adb get-state 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0 -and -not [string]::IsNullOrWhiteSpace($stbIp)) {
     adb connect "${stbIp}:5555" 2>$null | Out-Null
 }
-adb shell am force-stop com.stb.smartremote 2>$null | Out-Null
-adb shell pm trim-caches 512M 2>$null | Out-Null
-Start-Sleep -Seconds 1
-$smartRemoteApk = Join-Path $apksDir "SmartRemoteService.apk"
-if (Test-Path $smartRemoteApk) {
-    adb install -r -g $smartRemoteApk
+if ((Get-InstalledVersionCode -Pkg "com.stb.smartremote") -lt 61) {
+    adb shell am force-stop com.stb.smartremote 2>$null | Out-Null
+    adb shell pm trim-caches 512M 2>$null | Out-Null
+    Start-Sleep -Seconds 1
 }
+$smartRemoteApk = Join-Path $apksDir "SmartRemoteService.apk"
+Install-ApkIfNeeded -ApkPath $smartRemoteApk -Pkg "com.stb.smartremote" -TargetCode 61 -Label "SmartRemoteService (v2.70)" | Out-Null
 $inputHelper = Join-Path $scriptDir "input_helper.dex"
 if (Test-Path $inputHelper) {
     adb push $inputHelper /data/local/tmp/input_helper.dex | Out-Null
@@ -362,9 +386,9 @@ if ($LASTEXITCODE -ne 0 -and -not [string]::IsNullOrWhiteSpace($stbIp)) {
 }
 adb shell pm enable com.google.android.apps.mediashell | Out-Null
 $castApk = Join-Path $apksDir "GoogleCast_v1.68.410410_armeabi-v7a.apk"
-if (Test-Path $castApk) { adb install -r -g $castApk }
+Install-ApkIfNeeded -ApkPath $castApk -Pkg "com.google.android.apps.mediashell" -TargetCode 410410110 -Label "Google Cast Receiver (v1.68)" | Out-Null
 $switchApk = Join-Path $apksDir "CastDiscoverySwitch.apk"
-if (Test-Path $switchApk) { adb install -r -g $switchApk }
+Install-ApkIfNeeded -ApkPath $switchApk -Pkg "com.stb.casttoggle" -TargetCode 9 -Label "Cast Discovery Switch (v1.8)" | Out-Null
 
 adb shell appops set com.stb.casttoggle SYSTEM_ALERT_WINDOW allow
 adb shell appops set com.stb.casttoggle RUN_IN_BACKGROUND allow
@@ -383,7 +407,7 @@ Write-Host "[PHASE 8/10] Installing AdGuard Encrypted Private DNS (Port 853 DoT)
 Write-Host "===============================================================================" -ForegroundColor Cyan
 $dnsApk = Join-Path $apksDir "AdGuardDNS.apk"
 if (Test-Path $dnsApk) {
-    adb install -r -g $dnsApk
+    Install-ApkIfNeeded -ApkPath $dnsApk -Pkg "com.adguard.dnstoggle" -TargetCode 5 -Label "AdGuard DNS Toggle (v2.2)" | Out-Null
     adb shell pm grant com.adguard.dnstoggle android.permission.WRITE_SECURE_SETTINGS
     adb shell appops set com.adguard.dnstoggle SYSTEM_ALERT_WINDOW allow
     adb shell appops set com.adguard.dnstoggle RUN_IN_BACKGROUND allow
@@ -398,32 +422,23 @@ Write-Host "[PHASE 9/10] Installing Essential Apps (SmartTube, Live TV, Castle, 
 Write-Host "===============================================================================" -ForegroundColor Cyan
 $tubeApk = Join-Path $apksDir "smarttube.apk"
 if (Test-Path $tubeApk) {
-    Write-Host "Sideloading SmartTube TV..." -ForegroundColor Yellow
-    adb install -r -g $tubeApk
+    Install-ApkIfNeeded -ApkPath $tubeApk -Pkg "org.smarttube.stable" -TargetCode 2470 -Label "SmartTube TV (v32.80)" | Out-Null
     adb shell dumpsys deviceidle whitelist +org.smarttube.stable | Out-Null
 }
 $jtvApk = Join-Path $apksDir "JTV-v2.0-beta.34.apk"
-if (Test-Path $jtvApk) {
-    Write-Host "Sideloading Universal Live TV (JTV)..." -ForegroundColor Yellow
-    adb install -r -g $jtvApk
-}
+Install-ApkIfNeeded -ApkPath $jtvApk -Pkg "com.fenyx.jtv" -TargetCode 234 -Label "Universal Live TV (JTV v2.0-beta.34)" | Out-Null
 $castleApk = Join-Path $apksDir "castle.apk"
-if (Test-Path $castleApk) {
-    Write-Host "Sideloading Castle TV..." -ForegroundColor Yellow
-    adb install -r -g $castleApk
-}
+Install-ApkIfNeeded -ApkPath $castleApk -Pkg "com.gxnet.castle.indiatv" -TargetCode 38 -Label "Castle TV (v1.1.6)" | Out-Null
 $shizukuApk = Join-Path $apksDir "Shizuku.apk"
 if (Test-Path $shizukuApk) {
-    Write-Host "Sideloading Shizuku Privileged API Provider..." -ForegroundColor Yellow
     adb uninstall com.hamondev.shevery 2>$null | Out-Null
-    adb install -r -g $shizukuApk
+    Install-ApkIfNeeded -ApkPath $shizukuApk -Pkg "moe.shizuku.privileged.api" -TargetCode 1086 -Label "Shizuku (v13.6.0)" | Out-Null
     adb shell dumpsys deviceidle whitelist +moe.shizuku.privileged.api | Out-Null
     adb shell 'lib=$(dirname $(pm path moe.shizuku.privileged.api | cut -d: -f2))/lib/arm/libshizuku.so; [ -f "$lib" ] && $lib' | Out-Null
 }
 $auroraApk = Join-Path $apksDir "AuroraStore.apk"
 if (Test-Path $auroraApk) {
-    Write-Host "Sideloading Aurora Store (Google Play Store)..." -ForegroundColor Yellow
-    adb install -r -g $auroraApk
+    Install-ApkIfNeeded -ApkPath $auroraApk -Pkg "com.aurora.store" -TargetCode 76 -Label "Aurora Store (v4.8.4)" | Out-Null
     adb shell appops set com.aurora.store REQUEST_INSTALL_PACKAGES allow
     adb shell appops set com.aurora.store MANAGE_EXTERNAL_STORAGE allow
     adb shell appops set com.aurora.store SYSTEM_ALERT_WINDOW allow
@@ -434,8 +449,7 @@ if (Test-Path $auroraApk) {
 }
 $installerApk = Join-Path $apksDir "UniversalAppInstaller.apk"
 if (Test-Path $installerApk) {
-    Write-Host "Sideloading Universal App Installer (v1.3)..." -ForegroundColor Yellow
-    adb install -r -g $installerApk
+    Install-ApkIfNeeded -ApkPath $installerApk -Pkg "com.stb.pkginstaller" -TargetCode 4 -Label "Universal App Installer (v1.3)" | Out-Null
     adb shell appops set com.stb.pkginstaller MANAGE_EXTERNAL_STORAGE allow
     adb shell appops set com.stb.pkginstaller REQUEST_INSTALL_PACKAGES allow
     adb shell pm grant com.stb.pkginstaller moe.shizuku.manager.permission.API_V23 2>$null | Out-Null
@@ -445,8 +459,7 @@ if (Test-Path $installerApk) {
 }
 $storeApk = Join-Path $apksDir "JioAppStore.apk"
 if (Test-Path $storeApk) {
-    Write-Host "Sideloading Jio App Store (v2.28)..." -ForegroundColor Yellow
-    adb install -r -g $storeApk
+    Install-ApkIfNeeded -ApkPath $storeApk -Pkg "com.stb.appstore" -TargetCode 30 -Label "Jio App Store (v2.28)" | Out-Null
     adb shell appops set com.stb.appstore MANAGE_EXTERNAL_STORAGE allow
     adb shell appops set com.stb.appstore REQUEST_INSTALL_PACKAGES allow
     adb shell pm grant com.stb.appstore moe.shizuku.manager.permission.API_V23 2>$null | Out-Null
@@ -454,31 +467,11 @@ if (Test-Path $storeApk) {
     adb shell pm grant com.stb.appstore android.permission.WRITE_EXTERNAL_STORAGE 2>$null | Out-Null
     adb shell dumpsys deviceidle whitelist +com.stb.appstore | Out-Null
 }
-$explorerApk = Join-Path $apksDir "AnExplorer.apk"
-if (Test-Path $explorerApk) {
-    Write-Host "Sideloading AnExplorer File Manager..." -ForegroundColor Yellow
-    adb install -r -g $explorerApk
-}
-$myJioApk = Join-Path $apksDir "MyJio.apk"
-if (Test-Path $myJioApk) {
-    Write-Host "Sideloading MyJio / JioCinema..." -ForegroundColor Yellow
-    adb install -r -g $myJioApk
-}
-$jioTvApk = Join-Path $apksDir "JioTVPlus.apk"
-if (Test-Path $jioTvApk) {
-    Write-Host "Sideloading JioTV+..." -ForegroundColor Yellow
-    adb install -r -g $jioTvApk
-}
-$hotstarApk = Join-Path $apksDir "JioHotstar.apk"
-if (Test-Path $hotstarApk) {
-    Write-Host "Sideloading JioHotstar..." -ForegroundColor Yellow
-    adb install -r -g $hotstarApk
-}
-$saavnApk = Join-Path $apksDir "JioSaavn.apk"
-if (Test-Path $saavnApk) {
-    Write-Host "Sideloading JioSaavn..." -ForegroundColor Yellow
-    adb install -r -g $saavnApk
-}
+Install-ApkIfNeeded -ApkPath (Join-Path $apksDir "AnExplorer.apk") -Pkg "dev.dworks.apps.anexplorer.pro" -TargetCode 64 -Label "AnExplorer File Manager (v3.9)" | Out-Null
+Install-ApkIfNeeded -ApkPath (Join-Path $apksDir "MyJio.apk") -Pkg "com.jio.myjiotv" -TargetCode 207 -Label "MyJio / JioCinema (v6.0.38)" | Out-Null
+Install-ApkIfNeeded -ApkPath (Join-Path $apksDir "JioTVPlus.apk") -Pkg "com.jio.media.jiotvplus" -TargetCode 321 -Label "JioTV+ (v2.6.7)" | Out-Null
+Install-ApkIfNeeded -ApkPath (Join-Path $apksDir "JioHotstar.apk") -Pkg "in.startv.hotstar" -TargetCode 4727 -Label "JioHotstar (v26.10.26.1)" | Out-Null
+Install-ApkIfNeeded -ApkPath (Join-Path $apksDir "JioSaavn.apk") -Pkg "com.jio.media.jiobeats" -TargetCode 30000049 -Label "JioSaavn (v5.9.1)" | Out-Null
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
 Write-Host "[PHASE 10/10] Starting SmartRemoteService & Launching Home Launcher..." -ForegroundColor Green
