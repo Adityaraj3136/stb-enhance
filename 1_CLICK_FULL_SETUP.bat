@@ -238,10 +238,7 @@ adb shell "pm unsuspend --user 0 com.klevico.monet; pm enable com.klevico.monet;
 if exist "%~dp0monet_backup.ab" (
     echo Restoring Monet Launcher clean preferences ^(hidden apps^)...
     start /b "" adb restore "%~dp0monet_backup.ab"
-    timeout /t 2 /nobreak >nul
-    adb shell input tap 1440 1032
-    timeout /t 2 /nobreak >nul
-    adb shell "am force-stop com.klevico.monet; am start -n com.klevico.monet/.HomeActivity" >nul 2>&1
+    adb shell "i=0; seen=0; while [ $i -lt 80 ]; do out=$(dumpsys window displays windows 2>/dev/null); case $out in *mCurrentFocus=*BackupRestoreConfirmation*) seen=1; input tap 1440 1032; break ;; esac; i=$((i+1)); usleep 50000; done; if [ $seen -eq 1 ]; then j=0; while [ $j -lt 40 ]; do out=$(dumpsys window displays windows 2>/dev/null); case $out in *BackupRestoreConfirmation*) ;; *) break ;; esac; if [ $j -eq 8 ]; then input tap 1440 1032; fi; j=$((j+1)); usleep 80000; done; fi; am force-stop com.klevico.monet; am start -n com.klevico.monet/.HomeActivity" >nul 2>&1
     echo [OK] Monet Launcher preferences applied ^(Jio Voice Assistant hidden^).
 )
 goto :launcher_ui_prefs
@@ -288,8 +285,7 @@ adb shell "pm unsuspend --user 0 com.media.jio.sso.stb; pm enable com.media.jio.
 if exist "%~dp0sso_backup.ab" (
     echo Restoring custom subscriber login session...
     start /b "" adb restore "%~dp0sso_backup.ab"
-    timeout /t 2 /nobreak >nul
-    adb shell input tap 1440 1032
+    adb shell "i=0; seen=0; while [ $i -lt 80 ]; do out=$(dumpsys window displays windows 2>/dev/null); case $out in *mCurrentFocus=*BackupRestoreConfirmation*) seen=1; input tap 1440 1032; break ;; esac; i=$((i+1)); usleep 50000; done; if [ $seen -eq 1 ]; then j=0; while [ $j -lt 40 ]; do out=$(dumpsys window displays windows 2>/dev/null); case $out in *BackupRestoreConfirmation*) ;; *) break ;; esac; if [ $j -eq 8 ]; then input tap 1440 1032; fi; j=$((j+1)); usleep 80000; done; fi" >nul 2>&1
     echo [OK] Auto-confirmed 'RESTORE MY DATA' on TV screen.
 ) else (
     echo [OK] Jio SSO and Voice Assistant components ready.

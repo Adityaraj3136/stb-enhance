@@ -246,14 +246,13 @@ if ($launcherInput -eq "3") {
     $monetBackup = Join-Path $scriptDir "monet_backup.ab"
     if (Test-Path $monetBackup) {
         Write-Host "Restoring Monet Launcher clean preferences (hidden apps)..." -ForegroundColor Yellow
-        $job = Start-Job -ScriptBlock { param($p) adb restore $p } -ArgumentList $monetBackup
-        Start-Sleep -Milliseconds 1500
-        adb shell input tap 1440 1032
-        $job | Wait-Job -Timeout 10 | Out-Null
-        $job | Receive-Job | Out-Null
-        $job | Stop-Job -ErrorAction SilentlyContinue
-        $job | Remove-Job -Force -ErrorAction SilentlyContinue
-        adb shell 'am force-stop com.klevico.monet; am start -n com.klevico.monet/.HomeActivity' 2>$null | Out-Null
+        $restoreProc = Start-Process -FilePath "adb" -ArgumentList "restore `"$monetBackup`"" -PassThru -NoNewWindow
+        adb shell 'i=0; seen=0; while [ $i -lt 80 ]; do out=$(dumpsys window displays windows 2>/dev/null); case $out in *mCurrentFocus=*BackupRestoreConfirmation*) seen=1; input tap 1440 1032; break ;; esac; i=$((i+1)); usleep 50000; done; if [ $seen -eq 1 ]; then j=0; while [ $j -lt 40 ]; do out=$(dumpsys window displays windows 2>/dev/null); case $out in *BackupRestoreConfirmation*) ;; *) break ;; esac; if [ $j -eq 8 ]; then input tap 1440 1032; fi; j=$((j+1)); usleep 80000; done; fi; am force-stop com.klevico.monet; am start -n com.klevico.monet/.HomeActivity' 2>$null | Out-Null
+        if ($restoreProc -and -not $restoreProc.HasExited) {
+            if (-not $restoreProc.WaitForExit(1500)) {
+                Stop-Process -Id $restoreProc.Id -Force -ErrorAction SilentlyContinue
+            }
+        }
         Write-Host "   [+] Monet Launcher preferences restored (Jio Voice Assistant hidden)." -ForegroundColor Gray
     }
 } else {
@@ -317,9 +316,13 @@ adb shell 'pm unsuspend --user 0 com.media.jio.sso.stb; pm enable com.media.jio.
 $backupAb = Join-Path $scriptDir "sso_backup.ab"
 if (Test-Path $backupAb) {
     Write-Host "Restoring custom subscriber login session..." -ForegroundColor Yellow
-    Start-Process -FilePath "adb" -ArgumentList "restore `"$backupAb`"" -NoNewWindow
-    Start-Sleep -Seconds 2
-    adb shell input tap 1440 1032
+    $ssoProc = Start-Process -FilePath "adb" -ArgumentList "restore `"$backupAb`"" -PassThru -NoNewWindow
+    adb shell 'i=0; seen=0; while [ $i -lt 80 ]; do out=$(dumpsys window displays windows 2>/dev/null); case $out in *mCurrentFocus=*BackupRestoreConfirmation*) seen=1; input tap 1440 1032; break ;; esac; i=$((i+1)); usleep 50000; done; if [ $seen -eq 1 ]; then j=0; while [ $j -lt 40 ]; do out=$(dumpsys window displays windows 2>/dev/null); case $out in *BackupRestoreConfirmation*) ;; *) break ;; esac; if [ $j -eq 8 ]; then input tap 1440 1032; fi; j=$((j+1)); usleep 80000; done; fi' 2>$null | Out-Null
+    if ($ssoProc -and -not $ssoProc.HasExited) {
+        if (-not $ssoProc.WaitForExit(1500)) {
+            Stop-Process -Id $ssoProc.Id -Force -ErrorAction SilentlyContinue
+        }
+    }
     Write-Host "[OK] Auto-confirmed 'RESTORE MY DATA' on TV screen." -ForegroundColor Green
 } else {
     Write-Host "[OK] Jio SSO and Voice Assistant components ready." -ForegroundColor Green

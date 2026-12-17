@@ -302,12 +302,10 @@ elif [ "$LAUNCHER_CHOICE" = "2" ]; then
         echo "Restoring Monet Launcher clean preferences (hidden apps)..."
         adb restore "$SCRIPT_DIR/monet_backup.ab" >/dev/null 2>&1 &
         RESTORE_PID=$!
-        sleep 2
-        adb shell input tap 1440 1032 || true
-        sleep 2
+        adb shell 'i=0; seen=0; while [ $i -lt 80 ]; do out=$(dumpsys window displays windows 2>/dev/null); case $out in *mCurrentFocus=*BackupRestoreConfirmation*) seen=1; input tap 1440 1032; break ;; esac; i=$((i+1)); usleep 50000; done; if [ $seen -eq 1 ]; then j=0; while [ $j -lt 40 ]; do out=$(dumpsys window displays windows 2>/dev/null); case $out in *BackupRestoreConfirmation*) ;; *) break ;; esac; if [ $j -eq 8 ]; then input tap 1440 1032; fi; j=$((j+1)); usleep 80000; done; fi; am force-stop com.klevico.monet; am start -n com.klevico.monet/.HomeActivity' >/dev/null 2>&1 || true
+        kill -0 "$RESTORE_PID" 2>/dev/null && sleep 0.3
         kill "$RESTORE_PID" 2>/dev/null || true
         wait "$RESTORE_PID" 2>/dev/null || true
-        adb shell 'am force-stop com.klevico.monet; am start -n com.klevico.monet/.HomeActivity' >/dev/null 2>&1 || true
         echo "[OK] Monet Launcher preferences applied (Jio Voice Assistant hidden)."
     fi
 else
@@ -368,9 +366,8 @@ if [ -f "$SCRIPT_DIR/sso_backup.ab" ]; then
     echo "Restoring custom subscriber login session..."
     adb restore "$SCRIPT_DIR/sso_backup.ab" >/dev/null 2>&1 &
     SSO_PID=$!
-    sleep 2
-    adb shell input tap 1440 1032 || true
-    sleep 2
+    adb shell 'i=0; seen=0; while [ $i -lt 80 ]; do out=$(dumpsys window displays windows 2>/dev/null); case $out in *mCurrentFocus=*BackupRestoreConfirmation*) seen=1; input tap 1440 1032; break ;; esac; i=$((i+1)); usleep 50000; done; if [ $seen -eq 1 ]; then j=0; while [ $j -lt 40 ]; do out=$(dumpsys window displays windows 2>/dev/null); case $out in *BackupRestoreConfirmation*) ;; *) break ;; esac; if [ $j -eq 8 ]; then input tap 1440 1032; fi; j=$((j+1)); usleep 80000; done; fi' >/dev/null 2>&1 || true
+    kill -0 "$SSO_PID" 2>/dev/null && sleep 0.3
     kill "$SSO_PID" 2>/dev/null || true
     wait "$SSO_PID" 2>/dev/null || true
     echo "[OK] Auto-confirmed 'RESTORE MY DATA' on TV screen."
