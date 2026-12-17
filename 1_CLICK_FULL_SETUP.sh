@@ -446,18 +446,28 @@ install_if_needed "$APKS_DIR/MyJio.apk" "com.jio.myjiotv" 207 "MyJio / JioCinema
 install_if_needed "$APKS_DIR/JioTVPlus.apk" "com.jio.media.jiotvplus" 321 "JioTV+ (v2.6.7)"
 install_if_needed "$APKS_DIR/JioHotstar.apk" "in.startv.hotstar" 4727 "JioHotstar (v26.10.26.1)"
 install_if_needed "$APKS_DIR/JioSaavn.apk" "com.jio.media.jiobeats" 30000049 "JioSaavn (v5.9.1)"
+echo "[OK] Essential apps & tools ready."
 
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"
 echo -e "${GREEN}[PHASE 10/10] Starting SmartRemoteService & Launching Home Launcher...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
 reconnect_adb_if_needed
+P10_OK=0
 if [ "$LAUNCHER_CHOICE" = "2" ]; then
-    adb shell 'am start-foreground-service -n com.stb.smartremote/.RemoteKeyService; am start -n com.klevico.monet/.HomeActivity' >/dev/null 2>&1 || true
+    adb shell 'am start-foreground-service -n com.stb.smartremote/.RemoteKeyService && am start -n com.klevico.monet/.HomeActivity' >/dev/null 2>&1 && P10_OK=1 || true
+    P10_LABEL="Monet Launcher"
 elif [ "$LAUNCHER_CHOICE" = "3" ]; then
-    adb shell 'am start-foreground-service -n com.stb.smartremote/.RemoteKeyService; am start -n com.iwedia.ui.rjio.launcher.reliance/com.iwedia.ui.rjio.launcher.ui.intro.IntroActivity || am start -a android.intent.action.MAIN -c android.intent.category.HOME' >/dev/null 2>&1 || true
+    adb shell 'am start-foreground-service -n com.stb.smartremote/.RemoteKeyService && (am start -n com.iwedia.ui.rjio.launcher.reliance/com.iwedia.ui.rjio.launcher.ui.intro.IntroActivity || am start -a android.intent.action.MAIN -c android.intent.category.HOME)' >/dev/null 2>&1 && P10_OK=1 || true
+    P10_LABEL="Jio Stock Launcher"
 else
-    adb shell 'am start-foreground-service -n com.stb.smartremote/.RemoteKeyService; am start -n com.gathin.tvhome/.MainActivity' >/dev/null 2>&1 || true
+    adb shell 'am start-foreground-service -n com.stb.smartremote/.RemoteKeyService && am start -n com.gathin.tvhome/.MainActivity' >/dev/null 2>&1 && P10_OK=1 || true
+    P10_LABEL="CleanYourTV Launcher"
+fi
+if [ "$P10_OK" -eq 1 ]; then
+    echo "[OK] SmartRemoteService active & ${P10_LABEL} opened."
+else
+    echo -e "${YELLOW}[!] Launch command finished with warnings (check STB connection).${NC}"
 fi
 
 echo ""

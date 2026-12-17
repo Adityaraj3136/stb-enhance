@@ -412,6 +412,7 @@ Install-ApkIfNeeded -ApkPath (Join-Path $apksDir "MyJio.apk") -Pkg "com.jio.myji
 Install-ApkIfNeeded -ApkPath (Join-Path $apksDir "JioTVPlus.apk") -Pkg "com.jio.media.jiotvplus" -TargetCode 321 -Label "JioTV+ (v2.6.7)" | Out-Null
 Install-ApkIfNeeded -ApkPath (Join-Path $apksDir "JioHotstar.apk") -Pkg "in.startv.hotstar" -TargetCode 4727 -Label "JioHotstar (v26.10.26.1)" | Out-Null
 Install-ApkIfNeeded -ApkPath (Join-Path $apksDir "JioSaavn.apk") -Pkg "com.jio.media.jiobeats" -TargetCode 30000049 -Label "JioSaavn (v5.9.1)" | Out-Null
+Write-Host "[OK] Essential apps & tools ready." -ForegroundColor Green
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
 Write-Host "[PHASE 10/10] Starting SmartRemoteService & Launching Home Launcher..." -ForegroundColor Green
@@ -422,11 +423,19 @@ if ($LASTEXITCODE -ne 0 -and $targetSerial -match ":") {
     adb connect $targetSerial 2>$null | Out-Null
 }
 if ($launcherInput -eq "2") {
-    adb shell 'am start-foreground-service -n com.stb.smartremote/.RemoteKeyService; am start -n com.klevico.monet/.HomeActivity' 2>$null | Out-Null
+    adb shell 'am start-foreground-service -n com.stb.smartremote/.RemoteKeyService && am start -n com.klevico.monet/.HomeActivity' 2>$null | Out-Null
+    $p10Label = "Monet Launcher"
 } elseif ($launcherInput -eq "3") {
-    adb shell 'am start-foreground-service -n com.stb.smartremote/.RemoteKeyService; am start -n com.iwedia.ui.rjio.launcher.reliance/com.iwedia.ui.rjio.launcher.ui.intro.IntroActivity || am start -a android.intent.action.MAIN -c android.intent.category.HOME' 2>$null | Out-Null
+    adb shell 'am start-foreground-service -n com.stb.smartremote/.RemoteKeyService && (am start -n com.iwedia.ui.rjio.launcher.reliance/com.iwedia.ui.rjio.launcher.ui.intro.IntroActivity || am start -a android.intent.action.MAIN -c android.intent.category.HOME)' 2>$null | Out-Null
+    $p10Label = "Jio Stock Launcher"
 } else {
-    adb shell 'am start-foreground-service -n com.stb.smartremote/.RemoteKeyService; am start -n com.gathin.tvhome/.MainActivity' 2>$null | Out-Null
+    adb shell 'am start-foreground-service -n com.stb.smartremote/.RemoteKeyService && am start -n com.gathin.tvhome/.MainActivity' 2>$null | Out-Null
+    $p10Label = "CleanYourTV Launcher"
+}
+if ($LASTEXITCODE -eq 0) {
+    Write-Host "[OK] SmartRemoteService active & $p10Label opened." -ForegroundColor Green
+} else {
+    Write-Host "[!] Launch command finished with warnings (check STB connection)." -ForegroundColor Yellow
 }
 
 Write-Host "`n===============================================================================" -ForegroundColor Green

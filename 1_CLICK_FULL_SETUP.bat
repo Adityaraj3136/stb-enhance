@@ -366,6 +366,7 @@ call :install_if_needed "%~dp0apks\MyJio.apk" "com.jio.myjiotv" 207 "MyJio / Jio
 call :install_if_needed "%~dp0apks\JioTVPlus.apk" "com.jio.media.jiotvplus" 321 "JioTV+ [v2.6.7]"
 call :install_if_needed "%~dp0apks\JioHotstar.apk" "in.startv.hotstar" 4727 "JioHotstar [v26.10.26.1]"
 call :install_if_needed "%~dp0apks\JioSaavn.apk" "com.jio.media.jiobeats" 30000049 "JioSaavn [v5.9.1]"
+echo [OK] Essential apps ^& tools ready.
 
 echo.
 echo ===============================================================================
@@ -373,11 +374,26 @@ echo [PHASE 10/10] Starting SmartRemoteService ^& Launching Home Launcher...
 echo ===============================================================================
 call :reconnect_adb
 if "!LAUNCHER_CHOICE!"=="2" (
-    adb shell "am start-foreground-service -n com.stb.smartremote/.RemoteKeyService; am start -n com.klevico.monet/.HomeActivity" >nul 2>&1
+    adb shell "am start-foreground-service -n com.stb.smartremote/.RemoteKeyService && am start -n com.klevico.monet/.HomeActivity" >nul 2>&1
+    if !ERRORLEVEL! equ 0 (
+        echo [OK] SmartRemoteService active ^& Monet Launcher opened.
+    ) else (
+        echo [!] Launch command finished with warnings ^(check STB connection^).
+    )
 ) else if "!LAUNCHER_CHOICE!"=="3" (
-    adb shell "am start-foreground-service -n com.stb.smartremote/.RemoteKeyService; am start -n com.iwedia.ui.rjio.launcher.reliance/com.iwedia.ui.rjio.launcher.ui.intro.IntroActivity || am start -a android.intent.action.MAIN -c android.intent.category.HOME" >nul 2>&1
+    adb shell "am start-foreground-service -n com.stb.smartremote/.RemoteKeyService && (am start -n com.iwedia.ui.rjio.launcher.reliance/com.iwedia.ui.rjio.launcher.ui.intro.IntroActivity || am start -a android.intent.action.MAIN -c android.intent.category.HOME)" >nul 2>&1
+    if !ERRORLEVEL! equ 0 (
+        echo [OK] SmartRemoteService active ^& Jio Stock Launcher opened.
+    ) else (
+        echo [!] Launch command finished with warnings ^(check STB connection^).
+    )
 ) else (
-    adb shell "am start-foreground-service -n com.stb.smartremote/.RemoteKeyService; am start -n com.gathin.tvhome/.MainActivity" >nul 2>&1
+    adb shell "am start-foreground-service -n com.stb.smartremote/.RemoteKeyService && am start -n com.gathin.tvhome/.MainActivity" >nul 2>&1
+    if !ERRORLEVEL! equ 0 (
+        echo [OK] SmartRemoteService active ^& CleanYourTV Launcher opened.
+    ) else (
+        echo [!] Launch command finished with warnings ^(check STB connection^).
+    )
 )
 if defined PKG_CACHE del /f /q "!PKG_CACHE!" >nul 2>&1
 
