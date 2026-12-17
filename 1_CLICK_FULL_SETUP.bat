@@ -214,6 +214,18 @@ if exist "%~dp0apks\CleanYourTV.apk" (
     echo [*] CleanYourTV.apk not found in apks\ folder!
 )
 adb shell pm enable com.gathin.tvhome >nul 2>&1
+if exist "%~dp0cleanyourtv_config.json" (
+    adb shell "test -f /sdcard/Android/data/com.gathin.tvhome/files/config.json" >nul 2>&1
+    if !ERRORLEVEL! neq 0 (
+        echo Applying CleanYourTV hidden-apps configuration ^(PartnerToken ^& CastDialServer hidden^)...
+        adb push "%~dp0cleanyourtv_config.json" /data/local/tmp/cleanyourtv_config.json >nul
+        adb shell "content write --uri content://com.gathin.tvhome.theme/config.json < /data/local/tmp/cleanyourtv_config.json && rm -f /data/local/tmp/cleanyourtv_config.json" >nul 2>&1
+        adb shell am force-stop com.gathin.tvhome >nul 2>&1
+        echo [OK] CleanYourTV hidden-apps configuration applied.
+    ) else (
+        echo [SKIP] Existing CleanYourTV config.json preserved on STB.
+    )
+)
 adb shell cmd package set-home-activity com.gathin.tvhome/.MainActivity
 goto :launcher_ui_prefs
 

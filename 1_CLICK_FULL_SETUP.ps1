@@ -260,6 +260,19 @@ if ($launcherInput -eq "2") {
         Write-Host "[!] CleanYourTV.apk not found in apks\ folder!" -ForegroundColor Yellow
     }
     adb shell pm enable com.gathin.tvhome 2>$null | Out-Null
+    $cleanConfig = Join-Path $scriptDir "cleanyourtv_config.json"
+    if (Test-Path $cleanConfig) {
+        $hasCfg = (adb shell "if [ -f /sdcard/Android/data/com.gathin.tvhome/files/config.json ]; then echo EXISTS; fi" 2>$null | Out-String).Trim()
+        if ($hasCfg -ne "EXISTS") {
+            Write-Host "Applying CleanYourTV hidden-apps configuration (PartnerToken & CastDialServer hidden)..." -ForegroundColor Yellow
+            adb push $cleanConfig /data/local/tmp/cleanyourtv_config.json | Out-Null
+            adb shell "content write --uri content://com.gathin.tvhome.theme/config.json < /data/local/tmp/cleanyourtv_config.json && rm -f /data/local/tmp/cleanyourtv_config.json" 2>$null | Out-Null
+            adb shell am force-stop com.gathin.tvhome 2>$null | Out-Null
+            Write-Host "   [+] CleanYourTV hidden-apps configuration applied." -ForegroundColor Gray
+        } else {
+            Write-Host "[SKIP] Existing CleanYourTV config.json preserved on STB." -ForegroundColor DarkGray
+        }
+    }
     adb shell cmd package set-home-activity com.gathin.tvhome/.MainActivity
 }
 
