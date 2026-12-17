@@ -57,7 +57,7 @@ if exist "%~dp0apks\JioAppStore.apk" (
     set "STORE_APK=%~dp0JioAppStore.apk"
 ) else (
     echo  [*] Local apks\JioAppStore.apk not found. Downloading official Jio App Store v2.44...
-    powershell -NoProfile -Command "try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -Uri 'https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jioappstore/JioAppStore.apk' -Headers @{ 'User-Agent' = 'JioAppStore-Installer/2.37' } -OutFile '%TEMP%\JioAppStore.apk' } catch { exit 1 }"
+    powershell -NoProfile -Command "try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -Uri 'https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jioappstore/JioAppStore.apk' -Headers @{ 'User-Agent' = 'JioAppStore-Installer/2.44' } -OutFile '%TEMP%\JioAppStore.apk' } catch { exit 1 }"
     if exist "%TEMP%\JioAppStore.apk" (
         set "STORE_APK=%TEMP%\JioAppStore.apk"
         set "TEMP_APK=1"
@@ -87,6 +87,7 @@ if not "!STB_IP!"=="" (
         set "ANDROID_SERIAL=!STB_IP!"
     )
     echo Connecting to !ANDROID_SERIAL!...
+    adb -s !ANDROID_SERIAL! get-state >nul 2>&1 || adb disconnect !ANDROID_SERIAL! >nul 2>&1
     adb connect !ANDROID_SERIAL!
 )
 
@@ -130,7 +131,15 @@ if "!ANDROID_SERIAL!"=="" (
 )
 
 adb -s !ANDROID_SERIAL! get-state >nul 2>&1
-if %ERRORLEVEL% neq 0 (
+if !ERRORLEVEL! neq 0 (
+    echo "!ANDROID_SERIAL!" | findstr ":" >nul
+    if !ERRORLEVEL! equ 0 (
+        adb disconnect !ANDROID_SERIAL! >nul 2>&1
+        adb connect !ANDROID_SERIAL! >nul 2>&1
+        adb -s !ANDROID_SERIAL! get-state >nul 2>&1
+    )
+)
+if !ERRORLEVEL! neq 0 (
     echo [*] Target !ANDROID_SERIAL! is waiting for authorization or offline.
     echo     Check "Always allow from this computer" -^> OK on TV if prompted.
     pause
@@ -154,6 +163,11 @@ if !ERRORLEVEL! equ 0 (
     set "INST_VER=0"
     for /f "tokens=1,2,3,4 delims=: " %%a in ('adb -s !ANDROID_SERIAL! shell pm list packages --show-versioncode com.stb.appstore 2^>nul') do (
         if "%%b"=="com.stb.appstore" if "%%c"=="versionCode" set "INST_VER=%%d"
+    )
+    if "!INST_VER!"=="0" (
+        for /f "tokens=2 delims==" %%l in ('adb -s !ANDROID_SERIAL! shell "dumpsys package com.stb.appstore 2>/dev/null | grep -oE 'versionCode=[0-9]+'" 2^>nul') do (
+            if "!INST_VER!"=="0" set "INST_VER=%%l"
+        )
     )
 )
 
@@ -194,20 +208,7 @@ if !INST_VER! geq 46 (
 :: ===============================================================================
 echo.
 echo [2/2] Configuring Jio App Store permissions ^(no other apps or settings altered^)...
-adb -s !ANDROID_SERIAL! shell pm unsuspend --user 0 com.stb.appstore >nul 2>&1
-adb -s !ANDROID_SERIAL! shell pm enable com.stb.appstore >nul 2>&1
-adb -s !ANDROID_SERIAL! shell appops set com.stb.appstore MANAGE_EXTERNAL_STORAGE allow >nul 2>&1
-adb -s !ANDROID_SERIAL! shell appops set com.stb.appstore REQUEST_INSTALL_PACKAGES allow >nul 2>&1
-adb -s !ANDROID_SERIAL! shell appops set com.stb.appstore RUN_IN_BACKGROUND allow >nul 2>&1
-adb -s !ANDROID_SERIAL! shell appops set com.stb.appstore RUN_ANY_IN_BACKGROUND allow >nul 2>&1
-adb -s !ANDROID_SERIAL! shell appops set com.stb.appstore START_FOREGROUND allow >nul 2>&1
-adb -s !ANDROID_SERIAL! shell pm grant com.stb.appstore android.permission.READ_EXTERNAL_STORAGE >nul 2>&1
-adb -s !ANDROID_SERIAL! shell pm grant com.stb.appstore android.permission.WRITE_EXTERNAL_STORAGE >nul 2>&1
-adb -s !ANDROID_SERIAL! shell pm grant com.stb.appstore moe.shizuku.manager.permission.API_V23 >nul 2>&1
-adb -s !ANDROID_SERIAL! shell dumpsys deviceidle whitelist +com.stb.appstore >nul 2>&1
-adb -s !ANDROID_SERIAL! shell am set-standby-bucket com.stb.appstore active >nul 2>&1
-adb -s !ANDROID_SERIAL! shell settings put global adb_allowed_connection_time 0 >nul 2>&1
-adb -s !ANDROID_SERIAL! shell am start -n com.stb.appstore/.MainActivity >nul 2>&1
+adb -s !ANDROID_SERIAL! shell "pm unsuspend --user 0 com.stb.appstore; pm enable com.stb.appstore; appops set com.stb.appstore MANAGE_EXTERNAL_STORAGE allow; appops set com.stb.appstore REQUEST_INSTALL_PACKAGES allow; appops set com.stb.appstore RUN_IN_BACKGROUND allow; appops set com.stb.appstore RUN_ANY_IN_BACKGROUND allow; appops set com.stb.appstore START_FOREGROUND allow; pm grant com.stb.appstore android.permission.READ_EXTERNAL_STORAGE; pm grant com.stb.appstore android.permission.WRITE_EXTERNAL_STORAGE; pm grant com.stb.appstore moe.shizuku.manager.permission.API_V23; dumpsys deviceidle whitelist +com.stb.appstore; am set-standby-bucket com.stb.appstore active; settings put global adb_allowed_connection_time 0; am start -n com.stb.appstore/.MainActivity" >nul 2>&1
 
 if "!TEMP_APK!"=="1" del /f /q "%TEMP%\JioAppStore.apk" >nul 2>&1
 

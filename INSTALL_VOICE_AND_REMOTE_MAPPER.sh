@@ -84,11 +84,19 @@ fi
 echo -e " ${GREEN}[+] Package: SmartRemoteService.apk and input_helper.dex verified.${NC}"
 echo ""
 
+unset ANDROID_SERIAL || true
 read -r -p "Enter STB IP Address (leave blank if already connected via Wi-Fi/USB): " STB_IP
 STB_IP="$(echo "${STB_IP:-}" | tr -d '[:space:]')"
+TARGET_SERIAL=""
 if [ -n "$STB_IP" ]; then
-    echo "Connecting to ${STB_IP}:5555..."
-    adb connect "${STB_IP}:5555"
+    if [[ "$STB_IP" == *:* ]]; then
+        TARGET_SERIAL="$STB_IP"
+    else
+        TARGET_SERIAL="${STB_IP}:5555"
+    fi
+    echo "Connecting to ${TARGET_SERIAL}..."
+    adb -s "${TARGET_SERIAL}" get-state >/dev/null 2>&1 || adb disconnect "${TARGET_SERIAL}" >/dev/null 2>&1 || true
+    adb connect "${TARGET_SERIAL}"
 fi
 
 echo ""
@@ -96,102 +104,135 @@ echo "Checking connected ADB devices:"
 adb devices
 echo ""
 
-if ! adb get-state >/dev/null 2>&1; then
+if [ -z "$TARGET_SERIAL" ]; then
+    READY_DEVS=()
+    while IFS= read -r line; do
+        serial=$(echo "$line" | awk '$2=="device"{print $1}')
+        [ -n "$serial" ] && READY_DEVS+=("$serial")
+    done < <(adb devices 2>/dev/null)
+    if [ "${#READY_DEVS[@]}" -eq 1 ]; then
+        TARGET_SERIAL="${READY_DEVS[0]}"
+        echo -e " ${GREEN}[+] Target STB selected: ${TARGET_SERIAL}${NC}"
+    elif [ "${#READY_DEVS[@]}" -gt 1 ]; then
+        echo -e " ${YELLOW}[!] Multiple authorized ADB devices detected:${NC}"
+        for idx in "${!READY_DEVS[@]}"; do
+            echo "     [$((idx + 1))] ${READY_DEVS[$idx]}"
+        done
+        read -r -p "Select target STB [1-${#READY_DEVS[@]}, default 1]: " DEV_CHOICE
+        DEV_CHOICE="$(echo "${DEV_CHOICE:-1}" | tr -d '[:space:]')"
+        if [[ "$DEV_CHOICE" =~ ^[0-9]+$ ]] && [ "$DEV_CHOICE" -ge 1 ] && [ "$DEV_CHOICE" -le "${#READY_DEVS[@]}" ]; then
+            TARGET_SERIAL="${READY_DEVS[$((DEV_CHOICE - 1))]}"
+        else
+            TARGET_SERIAL="${READY_DEVS[0]}"
+        fi
+        echo -e " ${GREEN}[+] Target STB selected: ${TARGET_SERIAL}${NC}"
+    fi
+fi
+
+if [ -z "$TARGET_SERIAL" ]; then
     echo -e "${RED}[ERROR] No authorized ADB device detected!${NC}"
     echo "        Make sure ADB is unlocked (run ./UNLOCK_ADB.sh first) and accept"
     echo "        the 'Allow USB debugging?' prompt on your TV screen."
     exit 1
 fi
 
+export ANDROID_SERIAL="$TARGET_SERIAL"
+if ! adb -s "$TARGET_SERIAL" get-state >/dev/null 2>&1 && [[ "$TARGET_SERIAL" == *:* ]]; then
+    adb disconnect "$TARGET_SERIAL" >/dev/null 2>&1 || true
+    adb connect "$TARGET_SERIAL" >/dev/null 2>&1 || true
+fi
+if ! adb -s "$TARGET_SERIAL" get-state >/dev/null 2>&1; then
+    echo -e "${RED}[ERROR] Could not connect to authorized ADB device ${TARGET_SERIAL}!${NC}"
+    exit 1
+fi
+echo -e " ${GREEN}[+] Active ADB Target: ${TARGET_SERIAL}${NC}"
+echo ""
+
+PKG_VERS_CACHE="$(adb shell pm list packages --show-versioncode 2>/dev/null | tr -d '\r' || true)"
+
+get_installed_version_code() {
+    local pkg="$1"
+    if [ -n "$PKG_VERS_CACHE" ]; then
+        local cached
+        cached=$(printf '%s\n' "$PKG_VERS_CACHE" | awk -v p="package:$pkg" '$1 == p && $2 ~ /^versionCode:[0-9]+$/ { sub(/^versionCode:/, "", $2); print $2; exit }')
+        if [ -n "$cached" ]; then
+            echo "$cached"
+        else
+            echo "-1"
+        fi
+        return
+    fi
+    if ! adb shell pm path "$pkg" >/dev/null 2>&1; then
+        echo "-1"
+        return
+    fi
+    local ver
+    ver=$(adb shell pm list packages --show-versioncode "$pkg" 2>/dev/null | tr -d '\r' | awk -v p="package:$pkg" '$1 == p && $2 ~ /^versionCode:[0-9]+$/ { sub(/^versionCode:/, "", $2); print $2; exit }')
+    if [ -n "$ver" ]; then
+        echo "$ver"
+        return
+    fi
+    ver=$(adb shell dumpsys package "$pkg" 2>/dev/null | tr -d '\r' | grep -oE 'versionCode=[0-9]+' | head -n1 | cut -d= -f2 || true)
+    echo "${ver:-0}"
+}
+
+install_if_needed() {
+    local apk_path="$1" pkg="$2" target_code="$3" label="$4"
+    [ ! -f "$apk_path" ] && return 0
+    local cur
+    cur=$(get_installed_version_code "$pkg")
+    if [ "$cur" -lt 0 ]; then
+        echo -e "${YELLOW}[+] Installing ${label}...${NC}"
+        adb install -r -g "$apk_path"
+    elif [ "$cur" -ge "$target_code" ]; then
+        echo "[SKIP] ${label} already up to date (installed vCode ${cur} >= ${target_code})."
+    else
+        echo -e "${YELLOW}[*] Updating ${label} (vCode ${cur} -> ${target_code})...${NC}"
+        adb install -r -g "$apk_path"
+    fi
+}
+
 echo -e "${CYAN}===============================================================================${NC}"
 echo -e "${GREEN}[STEP 1/4] Setting Up Jio Voice Assistant & Zero Accessibility Lag...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
-adb shell settings put secure accessibility_enabled 0
-adb shell settings delete secure enabled_accessibility_services >/dev/null 2>&1 || true
-
-if ! adb shell pm path com.media.jio.sso.stb >/dev/null 2>&1; then
-    if [ -f "$APKS_DIR/jio_sso_base.apk" ]; then
-        echo "Installing Jio SSO Account component..."
-        adb install -r -g "$APKS_DIR/jio_sso_base.apk"
-    fi
-fi
-
-adb shell pm unsuspend --user 0 com.media.jio.sso.stb >/dev/null 2>&1 || true
-adb shell pm enable com.media.jio.sso.stb >/dev/null 2>&1 || true
-adb shell pm unsuspend --user 0 com.android.app.jio.voiceassist >/dev/null 2>&1 || true
-adb shell pm enable com.android.app.jio.voiceassist >/dev/null 2>&1 || true
+install_if_needed "$APKS_DIR/jio_sso_base.apk" "com.media.jio.sso.stb" 6116 "Jio SSO Account (v6.1.16)"
 if [ -f "$APKS_DIR/voiceassist_base.apk" ]; then
-    echo "Installing/Updating Jio Voice Assistant engine [v4.2.0.1]..."
-    adb install -r -g "$APKS_DIR/voiceassist_base.apk" >/dev/null 2>&1 || true
+    install_if_needed "$APKS_DIR/voiceassist_base.apk" "com.android.app.jio.voiceassist" 482 "Jio Voice Assistant (v4.2.0.1)"
 else
     echo "[!] Optional apks/voiceassist_base.apk not found; skipping update."
 fi
-adb shell pm grant com.android.app.jio.voiceassist android.permission.RECORD_AUDIO >/dev/null 2>&1 || true
-adb shell appops set com.android.app.jio.voiceassist RECORD_AUDIO allow >/dev/null 2>&1 || true
-adb shell appops set com.android.app.jio.voiceassist RUN_IN_BACKGROUND allow >/dev/null 2>&1 || true
-adb shell appops set com.android.app.jio.voiceassist RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1 || true
-adb shell dumpsys deviceidle whitelist +com.android.app.jio.voiceassist >/dev/null 2>&1 || true
-adb shell am set-standby-bucket com.android.app.jio.voiceassist active >/dev/null 2>&1 || true
+adb shell 'settings put secure accessibility_enabled 0; settings delete secure enabled_accessibility_services; pm unsuspend --user 0 com.media.jio.sso.stb; pm enable com.media.jio.sso.stb; dumpsys deviceidle whitelist +com.media.jio.sso.stb; pm unsuspend --user 0 com.android.app.jio.voiceassist; pm enable com.android.app.jio.voiceassist; pm grant com.android.app.jio.voiceassist android.permission.RECORD_AUDIO; appops set com.android.app.jio.voiceassist RECORD_AUDIO allow; appops set com.android.app.jio.voiceassist RUN_IN_BACKGROUND allow; appops set com.android.app.jio.voiceassist RUN_ANY_IN_BACKGROUND allow; dumpsys deviceidle whitelist +com.android.app.jio.voiceassist; am set-standby-bucket com.android.app.jio.voiceassist active' >/dev/null 2>&1 || true
 echo "[OK] Voice engine ready & accessibility lag disabled."
 
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"
 echo -e "${GREEN}[STEP 2/4] Installing Remote Key Mapper / Service Helper & input_helper.dex...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
-adb shell am force-stop com.stb.smartremote >/dev/null 2>&1 || true
-adb shell pm trim-caches 512M >/dev/null 2>&1 || true
-sleep 1
-adb install -r -g "$APKS_DIR/SmartRemoteService.apk"
+if [ "$(get_installed_version_code com.stb.smartremote)" -lt 64 ]; then
+    adb shell 'am force-stop com.stb.smartremote; pm trim-caches 512M' >/dev/null 2>&1 || true
+    sleep 1
+    adb install -r -g "$APKS_DIR/SmartRemoteService.apk"
+else
+    echo "[SKIP] SmartRemoteService (v2.73) already up to date (vCode >= 64)."
+fi
 
 echo "Pushing input_helper.dex to /data/local/tmp/input_helper.dex..."
 adb push "$SCRIPT_DIR/input_helper.dex" /data/local/tmp/input_helper.dex >/dev/null
-adb shell chmod 777 /data/local/tmp/input_helper.dex
 echo "[OK] SmartRemoteService v2.73 and input_helper.dex installed."
 
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"
 echo -e "${GREEN}[STEP 3/4] Granting Runtime Permissions, AppOps & Background Privileges...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
-adb shell pm grant com.stb.smartremote android.permission.RECORD_AUDIO >/dev/null 2>&1 || true
-adb shell pm grant com.stb.smartremote android.permission.READ_LOGS >/dev/null 2>&1 || true
-adb shell pm grant com.stb.smartremote android.permission.WRITE_SECURE_SETTINGS >/dev/null 2>&1 || true
-adb shell pm grant com.stb.smartremote android.permission.READ_EXTERNAL_STORAGE >/dev/null 2>&1 || true
-adb shell pm grant com.stb.smartremote android.permission.WRITE_EXTERNAL_STORAGE >/dev/null 2>&1 || true
-
-adb shell pm unsuspend --user 0 com.stb.smartremote >/dev/null 2>&1 || true
-adb shell pm enable com.stb.smartremote >/dev/null 2>&1 || true
-adb shell appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow >/dev/null 2>&1 || true
-adb shell appops set com.stb.smartremote MANAGE_EXTERNAL_STORAGE allow >/dev/null 2>&1 || true
-adb shell appops set com.stb.smartremote RUN_IN_BACKGROUND allow >/dev/null 2>&1 || true
-adb shell appops set com.stb.smartremote RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1 || true
-adb shell appops set com.stb.smartremote START_FOREGROUND allow >/dev/null 2>&1 || true
-adb shell appops set com.stb.smartremote PROJECT_MEDIA allow >/dev/null 2>&1 || true
-adb shell appops set com.stb.smartremote WRITE_SETTINGS allow >/dev/null 2>&1 || true
-adb shell appops set com.stb.smartremote RECORD_AUDIO allow >/dev/null 2>&1 || true
-adb shell appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow >/dev/null 2>&1 || true
-adb shell appops set com.stb.smartremote WRITE_CLIPBOARD allow >/dev/null 2>&1 || true
-
-adb shell dumpsys deviceidle whitelist +com.stb.smartremote >/dev/null 2>&1 || true
-adb shell am set-standby-bucket com.stb.smartremote active >/dev/null 2>&1 || true
-
-SM_LISTENER="com.stb.smartremote/com.stb.smartremote.MediaNotificationListener"
-CUR_LISTENERS="$(adb shell settings get secure enabled_notification_listeners 2>/dev/null | tr -d '\r')"
-if [ -z "$CUR_LISTENERS" ] || [ "$CUR_LISTENERS" = "null" ]; then
-    adb shell settings put secure enabled_notification_listeners "$SM_LISTENER"
-elif [[ "$CUR_LISTENERS" != *"$SM_LISTENER"* ]]; then
-    adb shell settings put secure enabled_notification_listeners "${CUR_LISTENERS}:${SM_LISTENER}"
-fi
+adb shell 'chmod 777 /data/local/tmp/input_helper.dex 2>/dev/null; pm unsuspend --user 0 com.stb.smartremote; pm enable com.stb.smartremote; pm grant com.stb.smartremote android.permission.RECORD_AUDIO; pm grant com.stb.smartremote android.permission.READ_LOGS; pm grant com.stb.smartremote android.permission.WRITE_SECURE_SETTINGS; pm grant com.stb.smartremote android.permission.READ_EXTERNAL_STORAGE; pm grant com.stb.smartremote android.permission.WRITE_EXTERNAL_STORAGE; appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow; appops set com.stb.smartremote MANAGE_EXTERNAL_STORAGE allow; appops set com.stb.smartremote RUN_IN_BACKGROUND allow; appops set com.stb.smartremote RUN_ANY_IN_BACKGROUND allow; appops set com.stb.smartremote START_FOREGROUND allow' >/dev/null 2>&1 || true
+adb shell 'appops set com.stb.smartremote PROJECT_MEDIA allow; appops set com.stb.smartremote WRITE_SETTINGS allow; appops set com.stb.smartremote RECORD_AUDIO allow; appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow; appops set com.stb.smartremote WRITE_CLIPBOARD allow; dumpsys deviceidle whitelist +com.stb.smartremote; am set-standby-bucket com.stb.smartremote active; SM=com.stb.smartremote/com.stb.smartremote.MediaNotificationListener; CUR=$(settings get secure enabled_notification_listeners 2>/dev/null); case :$CUR: in *:$SM:*) ;; :|:null:) settings put secure enabled_notification_listeners $SM;; *) settings put secure enabled_notification_listeners $CUR:$SM;; esac' >/dev/null 2>&1 || true
 echo "[OK] Permissions, AppOps, and Doze exemptions configured."
 
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"
 echo -e "${GREEN}[STEP 4/4] Activating Voice Service & Remote Key Mapper Background Service...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
-adb shell settings put global adb_allowed_connection_time 0 >/dev/null 2>&1 || true
-adb shell settings put secure voice_recognition_service com.android.app.jio.voiceassist/com.android.app.jio.voiceassist.voice.VoiceService.VoiceServiceWrapper
-adb shell settings delete secure jio_key_block >/dev/null 2>&1 || true
-adb shell settings delete secure jio_block_activity >/dev/null 2>&1 || true
-adb shell am start-foreground-service -n com.stb.smartremote/.RemoteKeyService >/dev/null 2>&1 || true
+adb shell 'settings put global adb_allowed_connection_time 0; settings put secure voice_recognition_service com.android.app.jio.voiceassist/com.android.app.jio.voiceassist.voice.VoiceService.VoiceServiceWrapper; settings delete secure jio_key_block; settings delete secure jio_block_activity; am start-foreground-service -n com.stb.smartremote/.RemoteKeyService' >/dev/null 2>&1 || true
 
 echo ""
 echo -e "${GREEN}===============================================================================${NC}"
