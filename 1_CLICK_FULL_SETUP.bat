@@ -198,11 +198,12 @@ echo [PHASE 3/10] Installing Selected Home Launcher ^& System UI Optimizations..
 echo ===============================================================================
 if "!LAUNCHER_CHOICE!"=="3" goto :setup_jio_stock_launcher
 
-adb shell "settings put global stb_launcher_mode custom; pm path com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1 && { am force-stop com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1; pm uninstall -k --user 0 com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1; pm disable-user --user 0 com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1; }" >nul 2>&1
-
+adb shell settings put global stb_launcher_mode custom >nul 2>&1
 if "!LAUNCHER_CHOICE!"=="2" goto :setup_monet_launcher
 
 :setup_cleanyourtv_launcher
+set "TARGET_LAUNCHER_PKG=com.gathin.tvhome"
+set "TARGET_HOME_COMPONENT=com.gathin.tvhome/.MainActivity"
 echo [+] Configuring CleanYourTV Launcher ^(com.gathin.tvhome^)...
 if exist "%~dp0apks\CleanYourTV.apk" (
     call :install_if_needed "%~dp0apks\CleanYourTV.apk" "com.gathin.tvhome" 15 "CleanYourTV Launcher [v3.6]"
@@ -221,16 +222,16 @@ if exist "%~dp0cleanyourtv_config.json" (
         echo [SKIP] Existing CleanYourTV config.json preserved on STB.
     )
 )
-adb shell cmd package set-home-activity com.gathin.tvhome/.MainActivity
 goto :launcher_ui_prefs
 
 :setup_monet_launcher
+set "TARGET_LAUNCHER_PKG=com.klevico.monet"
+set "TARGET_HOME_COMPONENT=com.klevico.monet/.HomeActivity"
 echo Configuring Monet Launcher...
 if exist "%~dp0apks\MonetLauncher.apk" (
     call :install_if_needed "%~dp0apks\MonetLauncher.apk" "com.klevico.monet" 134 "Monet Launcher [v1.1.0]"
 )
 adb shell "pm unsuspend --user 0 com.klevico.monet; pm enable com.klevico.monet; pm grant com.klevico.monet android.permission.ACCESS_COARSE_LOCATION; pm grant com.klevico.monet android.permission.READ_EXTERNAL_STORAGE; pm grant com.klevico.monet android.permission.WRITE_EXTERNAL_STORAGE; appops set com.klevico.monet RUN_IN_BACKGROUND allow; appops set com.klevico.monet RUN_ANY_IN_BACKGROUND allow; dumpsys deviceidle whitelist +com.klevico.monet; am set-standby-bucket com.klevico.monet active" >nul 2>&1
-adb shell cmd package set-home-activity com.klevico.monet/.HomeActivity
 
 if exist "%~dp0monet_backup.ab" (
     echo Restoring Monet Launcher clean preferences ^(hidden apps^)...
@@ -244,11 +245,15 @@ if exist "%~dp0monet_backup.ab" (
 goto :launcher_ui_prefs
 
 :setup_jio_stock_launcher
+set "TARGET_LAUNCHER_PKG=com.iwedia.ui.rjio.launcher.reliance"
+set "TARGET_HOME_COMPONENT=com.iwedia.ui.rjio.launcher.reliance/com.iwedia.ui.rjio.launcher.ui.intro.IntroActivity"
 echo [+] Keeping Default Jio Stock Launcher ^(com.iwedia.ui.rjio.launcher.reliance^)...
-adb shell "settings put global stb_launcher_mode stock; for j in com.iwedia.ui.rjio.launcher.reliance com.jio.controlcentre com.jio.stbwidget; do cmd package install-existing $j; pm unsuspend --user 0 $j; pm enable $j; done; appops set com.iwedia.ui.rjio.launcher.reliance RUN_IN_BACKGROUND allow; appops set com.iwedia.ui.rjio.launcher.reliance RUN_ANY_IN_BACKGROUND allow; dumpsys deviceidle whitelist +com.iwedia.ui.rjio.launcher.reliance; am set-standby-bucket com.iwedia.ui.rjio.launcher.reliance active; cmd package set-home-activity com.iwedia.ui.rjio.launcher.reliance/com.iwedia.ui.rjio.launcher.ui.intro.IntroActivity" >nul 2>&1
+adb shell "settings put global stb_launcher_mode stock; for j in com.iwedia.ui.rjio.launcher.reliance com.jio.controlcentre com.jio.stbwidget; do cmd package install-existing $j; pm unsuspend --user 0 $j; pm enable $j; done; appops set com.iwedia.ui.rjio.launcher.reliance RUN_IN_BACKGROUND allow; appops set com.iwedia.ui.rjio.launcher.reliance RUN_ANY_IN_BACKGROUND allow; dumpsys deviceidle whitelist +com.iwedia.ui.rjio.launcher.reliance; am set-standby-bucket com.iwedia.ui.rjio.launcher.reliance active" >nul 2>&1
 echo [OK] Jio Stock Launcher restored ^& set as default HOME.
 
 :launcher_ui_prefs
+echo Removing conflicting launchers and locking !TARGET_LAUNCHER_PKG! as default HOME...
+adb shell "TARGET=!TARGET_LAUNCHER_PKG!; COMP=!TARGET_HOME_COMPONENT!; SEEN=; for p in com.gathin.tvhome com.klevico.monet com.iwedia.ui.rjio.launcher.reliance com.spocky.projeng me.efesser.flauncher com.wolf.firelauncher ca.dstudio.atvlauncher.pro ca.dstudio.atvlauncher.free com.google.android.tvlauncher $(cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME 2>/dev/null | grep / | cut -d/ -f1); do case $SEEN in *:$p:*) continue;; esac; SEEN=$SEEN:$p:; case $p in $TARGET|com.android.tv.settings|com.android.settings|com.android.provision|com.google.android.setupwizard|android) continue;; esac; pm path $p >/dev/null 2>&1 || continue; am force-stop $p >/dev/null 2>&1; cmd role remove-role-holder --user 0 android.app.role.HOME $p >/dev/null 2>&1; if pm uninstall $p >/dev/null 2>&1; then echo  [OK] Removed conflicting launcher: $p; elif pm list packages -e 2>/dev/null | grep -Fx package:$p >/dev/null 2>&1; then pm uninstall -k --user 0 $p >/dev/null 2>&1; pm disable-user --user 0 $p >/dev/null 2>&1; echo  [OK] Disabled conflicting launcher: $p; else pm disable-user --user 0 $p >/dev/null 2>&1; fi; done; cmd role clear-role-holders --user 0 android.app.role.HOME >/dev/null 2>&1; cmd role add-role-holder --user 0 android.app.role.HOME $TARGET >/dev/null 2>&1; cmd package set-home-activity --user 0 $COMP >/dev/null 2>&1 || cmd package set-home-activity $COMP >/dev/null 2>&1"
 echo Applying snappy UI animations, HDMI CEC ^& display settings...
 adb shell "settings put secure screensaver_enabled 0; settings put secure screensaver_activate_on_dock 0; settings put secure screensaver_activate_on_sleep 0; settings put global stb_dream_service 0; settings put global stb_dream_service_timeout 2147483647; settings put secure jio_dream_service 1800000; settings put secure sleep_timeout -1; settings put global stay_on_while_plugged_in 1; settings put system screen_off_timeout 2147483647; settings put secure lockscreen.disabled 1; settings put secure install_non_market_apps 1; settings put secure unknown_sources_default_reversed 1" >nul 2>&1
 adb shell "settings put global window_animation_scale 0.5; settings put global transition_animation_scale 0.5; settings put global animator_duration_scale 0.5; settings put global auto_time 1; settings put global ntp_server time.google.com; settings put global ntp_server_list in.pool.ntp.org,time.google.com; settings put global hdmi_control_enabled 1; settings put global hdmi_control_one_touch_play_enabled 1; settings put global jio_talkback_enabled 0; settings put system sound_effects_enabled 1" >nul 2>&1
