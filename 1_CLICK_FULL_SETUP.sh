@@ -575,7 +575,7 @@ if [ -f "$APKS_DIR/UniversalAppInstaller.apk" ]; then
     adb shell am set-standby-bucket com.stb.pkginstaller active >/dev/null 2>&1 || true
 fi
 if [ -f "$APKS_DIR/JioAppStore.apk" ]; then
-    install_if_needed "$APKS_DIR/JioAppStore.apk" "com.stb.appstore" 44 "Jio App Store (v2.42)"
+    install_if_needed "$APKS_DIR/JioAppStore.apk" "com.stb.appstore" 45 "Jio App Store (v2.43)"
     adb shell pm unsuspend --user 0 com.stb.appstore >/dev/null 2>&1 || true
     adb shell pm enable com.stb.appstore >/dev/null 2>&1 || true
     adb shell appops set com.stb.appstore MANAGE_EXTERNAL_STORAGE allow
