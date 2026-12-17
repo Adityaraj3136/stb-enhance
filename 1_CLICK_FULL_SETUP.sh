@@ -423,7 +423,16 @@ if [ -f "$APKS_DIR/smarttube.apk" ]; then
     install_if_needed "$APKS_DIR/smarttube.apk" "org.smarttube.stable" 2470 "SmartTube TV (v32.80)"
     adb shell dumpsys deviceidle whitelist +org.smarttube.stable >/dev/null
 fi
-install_if_needed "$APKS_DIR/JTV-v2.0-beta.34.apk" "com.fenyx.jtv" 234 "Universal Live TV [JTV v2.0-beta.34]"
+if [ -f "$APKS_DIR/JTV-v1.5.12.apk" ]; then
+    cur_jtv=$(get_installed_version_code "com.fenyx.jtv")
+    if [ "${cur_jtv:-0}" -gt 23 ] 2>/dev/null; then
+        echo "[*] Replacing JTV beta (vCode $cur_jtv) with stable Universal Live TV (JTV v1.5.12)..."
+        adb shell pm uninstall com.fenyx.jtv >/dev/null 2>&1 || true
+        push_install_apk "$APKS_DIR/JTV-v1.5.12.apk" || true
+    else
+        install_if_needed "$APKS_DIR/JTV-v1.5.12.apk" "com.fenyx.jtv" 23 "Universal Live TV [JTV v1.5.12]"
+    fi
+fi
 install_if_needed "$APKS_DIR/castle.apk" "com.gxnet.castle.indiatv" 38 "Castle TV (v1.1.6)"
 if [ -f "$APKS_DIR/Shizuku.apk" ]; then
     install_if_needed "$APKS_DIR/Shizuku.apk" "moe.shizuku.privileged.api" 1086 "Shizuku (v13.6.0)"
