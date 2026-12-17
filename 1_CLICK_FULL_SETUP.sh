@@ -18,7 +18,7 @@ NC='\033[0m'
 
 echo -e "${CYAN}===============================================================================${NC}"
 echo -e "${CYAN}    RELIANCE JIO STB [JMSB200A / JMSD200A / JHSD200] - COMPLETE MASTER SETUP${NC}"
-echo -e "${CYAN}    Debloat | CleanYourTV / Monet | Cast | Voice v2.72 | Jio App Store${NC}"
+echo -e "${CYAN}    Debloat | CleanYourTV / Monet / Jio Stock | Cast | Voice v2.73 | Store${NC}"
 echo -e "${GRAY}    Created by Sparky | Linux Edition${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
 echo ""
@@ -244,6 +244,7 @@ echo ""
 reconnect_adb_if_needed() {
     if ! adb get-state >/dev/null 2>&1; then
         if [ -n "$TARGET_SERIAL" ] && [[ "$TARGET_SERIAL" == *:* ]]; then
+            adb disconnect "$TARGET_SERIAL" >/dev/null 2>&1 || true
             adb connect "$TARGET_SERIAL" >/dev/null 2>&1 || true
         fi
     fi

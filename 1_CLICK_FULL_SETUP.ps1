@@ -240,6 +240,8 @@ if ($launcherInput -eq "3") {
         adb shell input tap 1440 1032
         $job | Wait-Job -Timeout 10 | Out-Null
         $job | Receive-Job | Out-Null
+        $job | Stop-Job -ErrorAction SilentlyContinue
+        $job | Remove-Job -Force -ErrorAction SilentlyContinue
         adb shell 'am force-stop com.klevico.monet; am start -n com.klevico.monet/.HomeActivity' 2>$null | Out-Null
         Write-Host "   [+] Monet Launcher preferences restored (Jio Voice Assistant hidden)." -ForegroundColor Gray
     }
@@ -318,6 +320,7 @@ Write-Host "[PHASE 6/10] Installing SmartRemoteService v2.73 (Remote Key Mapper 
 Write-Host "===============================================================================" -ForegroundColor Cyan
 adb get-state 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0 -and $targetSerial -match ":") {
+    adb disconnect $targetSerial 2>$null | Out-Null
     adb connect $targetSerial 2>$null | Out-Null
 }
 if ((Get-InstalledVersionCode -Pkg "com.stb.smartremote") -lt 64) {
@@ -339,6 +342,7 @@ Write-Host "[PHASE 7/10] Installing Google Cast Receiver & Discovery Switch..." 
 Write-Host "===============================================================================" -ForegroundColor Cyan
 adb get-state 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0 -and $targetSerial -match ":") {
+    adb disconnect $targetSerial 2>$null | Out-Null
     adb connect $targetSerial 2>$null | Out-Null
 }
 adb shell 'pm unsuspend --user 0 com.google.android.apps.mediashell; pm enable com.google.android.apps.mediashell' 2>$null | Out-Null
@@ -404,6 +408,7 @@ Write-Host "[PHASE 10/10] Starting SmartRemoteService & Launching Home Launcher.
 Write-Host "===============================================================================" -ForegroundColor Cyan
 adb get-state 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0 -and $targetSerial -match ":") {
+    adb disconnect $targetSerial 2>$null | Out-Null
     adb connect $targetSerial 2>$null | Out-Null
 }
 if ($launcherInput -eq "2") {

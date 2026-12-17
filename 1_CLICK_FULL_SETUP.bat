@@ -298,10 +298,7 @@ echo.
 echo ===============================================================================
 echo [PHASE 6/10] Installing SmartRemoteService v2.73 ^(Remote Key Mapper ^& Voice^)...
 echo ===============================================================================
-adb get-state >nul 2>&1
-if !ERRORLEVEL! neq 0 (
-    if defined ANDROID_SERIAL echo "!ANDROID_SERIAL!" | findstr ":" >nul && adb connect !ANDROID_SERIAL! >nul 2>&1
-)
+call :reconnect_adb
 call :get_installed_ver "com.stb.smartremote"
 if !INST_VER! lss 64 (
     adb shell "am force-stop com.stb.smartremote; pm trim-caches 512M" >nul 2>&1
@@ -319,10 +316,7 @@ echo.
 echo ===============================================================================
 echo [PHASE 7/10] Installing Google Cast Receiver ^& Discovery Switch...
 echo ===============================================================================
-adb get-state >nul 2>&1
-if !ERRORLEVEL! neq 0 (
-    if defined ANDROID_SERIAL echo "!ANDROID_SERIAL!" | findstr ":" >nul && adb connect !ANDROID_SERIAL! >nul 2>&1
-)
+call :reconnect_adb
 adb shell "pm unsuspend --user 0 com.google.android.apps.mediashell; pm enable com.google.android.apps.mediashell" >nul 2>&1
 call :install_if_needed "%~dp0apks\GoogleCast_v1.68.410410_armeabi-v7a.apk" "com.google.android.apps.mediashell" 410410110 "Google Cast Receiver [v1.68]"
 call :install_if_needed "%~dp0apks\CastDiscoverySwitch.apk" "com.stb.casttoggle" 9 "Cast Discovery Switch [v1.8]"
@@ -377,10 +371,7 @@ echo.
 echo ===============================================================================
 echo [PHASE 10/10] Starting SmartRemoteService ^& Launching Home Launcher...
 echo ===============================================================================
-adb get-state >nul 2>&1
-if !ERRORLEVEL! neq 0 (
-    if defined ANDROID_SERIAL echo "!ANDROID_SERIAL!" | findstr ":" >nul && adb connect !ANDROID_SERIAL! >nul 2>&1
-)
+call :reconnect_adb
 if "!LAUNCHER_CHOICE!"=="2" (
     adb shell "am start-foreground-service -n com.stb.smartremote/.RemoteKeyService; am start -n com.klevico.monet/.HomeActivity" >nul 2>&1
 ) else if "!LAUNCHER_CHOICE!"=="3" (
@@ -418,6 +409,15 @@ echo.
 pause
 goto :eof
 
+:reconnect_adb
+adb get-state >nul 2>&1
+if !ERRORLEVEL! neq 0 (
+    if defined ANDROID_SERIAL echo "!ANDROID_SERIAL!" | findstr ":" >nul && (
+        adb disconnect !ANDROID_SERIAL! >nul 2>&1
+        adb connect !ANDROID_SERIAL! >nul 2>&1
+    )
+)
+goto :eof
 :get_installed_ver
 set "INST_VER=-1"
 if "!HAS_PKG_CACHE!"=="1" (
@@ -438,11 +438,8 @@ for /f "tokens=1,2,3,4 delims=: " %%a in ('adb shell pm list packages --show-ver
         goto :eof
     )
 )
-for /f "tokens=*" %%l in ('adb shell "dumpsys package %~1 2>/dev/null | grep -oE 'versionCode=[0-9]+'" 2^>nul') do (
-    if "!INST_VER!"=="0" (
-        set "VSTR=%%l"
-        if defined VSTR set "INST_VER=!VSTR:versionCode=!"
-    )
+for /f "tokens=2 delims==" %%l in ('adb shell "dumpsys package %~1 2>/dev/null | grep -oE 'versionCode=[0-9]+'" 2^>nul') do (
+    if "!INST_VER!"=="0" set "INST_VER=%%l"
 )
 goto :eof
 
