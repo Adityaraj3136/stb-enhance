@@ -340,16 +340,7 @@ if exist "%~dp0apks\smarttube.apk" (
     call :install_if_needed "%~dp0apks\smarttube.apk" "org.smarttube.stable" 2470 "SmartTube TV [v32.80]"
     adb shell dumpsys deviceidle whitelist +org.smarttube.stable >nul
 )
-if exist "%~dp0apks\JTV-v1.5.12.apk" (
-    call :get_installed_ver "com.fenyx.jtv"
-    if !INST_VER! gtr 23 (
-        echo [*] Replacing JTV beta [vCode !INST_VER!] with stable Universal Live TV [JTV v1.5.12]...
-        adb shell pm uninstall com.fenyx.jtv >nul 2>&1
-        call :push_install_apk "%~dp0apks\JTV-v1.5.12.apk"
-    ) else (
-        call :install_if_needed "%~dp0apks\JTV-v1.5.12.apk" "com.fenyx.jtv" 23 "Universal Live TV [JTV v1.5.12]"
-    )
-)
+call :install_if_needed "%~dp0apks\JTV-v2.0-beta.37.apk" "com.fenyx.jtv" 237 "Universal Live TV [JTV v2.0-beta.37]"
 call :install_if_needed "%~dp0apks\castle.apk" "com.gxnet.castle.indiatv" 38 "Castle TV [v1.1.6]"
 if exist "%~dp0apks\Shizuku.apk" (
     call :install_if_needed "%~dp0apks\Shizuku.apk" "moe.shizuku.privileged.api" 1086 "Shizuku [v13.6.0]"

@@ -386,18 +386,8 @@ if (Test-Path $tubeApk) {
     Install-ApkIfNeeded -ApkPath $tubeApk -Pkg "org.smarttube.stable" -TargetCode 2470 -Label "SmartTube TV (v32.80)" | Out-Null
     adb shell dumpsys deviceidle whitelist +org.smarttube.stable | Out-Null
 }
-$jtvApk = Join-Path $apksDir "JTV-v1.5.12.apk"
-if (Test-Path $jtvApk) {
-    $curJtv = Get-InstalledVersionCode -Pkg "com.fenyx.jtv"
-    if ($curJtv -gt 23) {
-        Write-Host "[*] Replacing JTV beta (vCode $curJtv) with stable Universal Live TV (JTV v1.5.12)..." -ForegroundColor Yellow
-        adb shell pm uninstall com.fenyx.jtv 2>$null | Out-Null
-        if ($script:PkgVersionMap -and $script:PkgVersionMap.ContainsKey("com.fenyx.jtv")) { $script:PkgVersionMap.Remove("com.fenyx.jtv") }
-        Invoke-PushInstallApk -ApkPath $jtvApk | Out-Null
-    } else {
-        Install-ApkIfNeeded -ApkPath $jtvApk -Pkg "com.fenyx.jtv" -TargetCode 23 -Label "Universal Live TV (JTV v1.5.12)" | Out-Null
-    }
-}
+$jtvApk = Join-Path $apksDir "JTV-v2.0-beta.37.apk"
+Install-ApkIfNeeded -ApkPath $jtvApk -Pkg "com.fenyx.jtv" -TargetCode 237 -Label "Universal Live TV (JTV v2.0-beta.37)" | Out-Null
 $castleApk = Join-Path $apksDir "castle.apk"
 Install-ApkIfNeeded -ApkPath $castleApk -Pkg "com.gxnet.castle.indiatv" -TargetCode 38 -Label "Castle TV (v1.1.6)" | Out-Null
 $shizukuApk = Join-Path $apksDir "Shizuku.apk"
