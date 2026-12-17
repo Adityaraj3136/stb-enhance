@@ -522,7 +522,7 @@ if (Test-Path $installerApk) {
 }
 $storeApk = Join-Path $apksDir "JioAppStore.apk"
 if (Test-Path $storeApk) {
-    Install-ApkIfNeeded -ApkPath $storeApk -Pkg "com.stb.appstore" -TargetCode 39 -Label "Jio App Store (v2.37)" | Out-Null
+    Install-ApkIfNeeded -ApkPath $storeApk -Pkg "com.stb.appstore" -TargetCode 40 -Label "Jio App Store (v2.38)" | Out-Null
     adb shell pm unsuspend --user 0 com.stb.appstore 2>$null | Out-Null
     adb shell pm enable com.stb.appstore 2>$null | Out-Null
     adb shell appops set com.stb.appstore MANAGE_EXTERNAL_STORAGE allow
