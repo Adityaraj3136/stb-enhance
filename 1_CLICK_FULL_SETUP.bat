@@ -85,6 +85,7 @@ if not "!STB_IP!"=="" (
         set "ANDROID_SERIAL=!STB_IP!"
     )
     echo Connecting to !ANDROID_SERIAL!...
+    adb -s !ANDROID_SERIAL! get-state >nul 2>&1 || adb disconnect !ANDROID_SERIAL! >nul 2>&1
     adb connect !ANDROID_SERIAL!
 )
 
@@ -128,6 +129,14 @@ if "!ANDROID_SERIAL!"=="" (
 )
 
 adb -s !ANDROID_SERIAL! get-state >nul 2>&1
+if !ERRORLEVEL! neq 0 (
+    echo "!ANDROID_SERIAL!" | findstr ":" >nul
+    if !ERRORLEVEL! equ 0 (
+        adb disconnect !ANDROID_SERIAL! >nul 2>&1
+        adb connect !ANDROID_SERIAL! >nul 2>&1
+        adb -s !ANDROID_SERIAL! get-state >nul 2>&1
+    )
+)
 if !ERRORLEVEL! neq 0 (
     echo [*] Target !ANDROID_SERIAL! is waiting for authorization or offline.
     echo     Check "Always allow from this computer" -^> OK on TV if prompted.

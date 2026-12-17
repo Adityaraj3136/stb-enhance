@@ -110,6 +110,7 @@ if [ -n "$STB_IP" ]; then
         TARGET_SERIAL="${STB_IP}:5555"
     fi
     echo "Connecting to ${TARGET_SERIAL}..."
+    adb -s "${TARGET_SERIAL}" get-state >/dev/null 2>&1 || adb disconnect "${TARGET_SERIAL}" >/dev/null 2>&1 || true
     adb connect "${TARGET_SERIAL}"
 fi
 
@@ -152,6 +153,10 @@ if [ -z "$TARGET_SERIAL" ]; then
 fi
 
 export ANDROID_SERIAL="$TARGET_SERIAL"
+if ! adb -s "$TARGET_SERIAL" get-state >/dev/null 2>&1 && [[ "$TARGET_SERIAL" == *:* ]]; then
+    adb disconnect "$TARGET_SERIAL" >/dev/null 2>&1 || true
+    adb connect "$TARGET_SERIAL" >/dev/null 2>&1 || true
+fi
 if ! adb -s "$TARGET_SERIAL" get-state >/dev/null 2>&1; then
     echo -e "${YELLOW}[!] Target ${TARGET_SERIAL} is waiting for authorization or offline.${NC}"
     read -r -p "    Check 'Always allow from this computer' -> OK on TV, then press ENTER..."

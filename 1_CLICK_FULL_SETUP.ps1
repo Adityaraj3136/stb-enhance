@@ -76,6 +76,8 @@ $targetSerial = ""
 if (-not [string]::IsNullOrWhiteSpace($stbIp)) {
     $targetSerial = if ($stbIp -match ":") { $stbIp } else { "${stbIp}:5555" }
     Write-Host "Connecting to $targetSerial..." -ForegroundColor Yellow
+    adb -s $targetSerial get-state 2>$null | Out-Null
+    if ($LASTEXITCODE -ne 0) { adb disconnect $targetSerial 2>$null | Out-Null }
     adb connect $targetSerial
 }
 
@@ -115,6 +117,11 @@ if ([string]::IsNullOrWhiteSpace($targetSerial)) {
 
 $env:ANDROID_SERIAL = $targetSerial
 adb -s $targetSerial get-state 2>$null | Out-Null
+if ($LASTEXITCODE -ne 0 -and $targetSerial -match ":") {
+    adb disconnect $targetSerial 2>$null | Out-Null
+    adb connect $targetSerial 2>$null | Out-Null
+    adb -s $targetSerial get-state 2>$null | Out-Null
+}
 if ($LASTEXITCODE -ne 0) {
     Write-Host "`n[!] Target $targetSerial is waiting for authorization or offline." -ForegroundColor Yellow
     Read-Host "    Check 'Always allow from this computer' -> OK on TV, then press ENTER..."
