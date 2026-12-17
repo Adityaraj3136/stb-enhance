@@ -3,12 +3,12 @@
 :: DISCLAIMER: For personal/educational use only. Do not misuse.
 :: Do not modify or redistribute without permission from the owner [Sparky].
 setlocal enabledelayedexpansion
-title Jio STB - Complete All-In-One Full Setup ^& Carrier Unlock (v2.71) - By Sparky
+title Jio STB - Complete All-In-One Full Setup ^& Carrier Unlock (v2.72) - By Sparky
 color 0B
 
 echo ===============================================================================
 echo     RELIANCE JIO STB [JMSB200A / JMSD200A] - COMPLETE ALL-IN-ONE MASTER SETUP
-echo     Debloat ^| CleanYourTV / Monet ^| Cast ^| Voice v2.71 ^| Jio App Store
+echo     Debloat ^| CleanYourTV / Monet ^| Cast ^| Voice v2.72 ^| Jio App Store
 echo     Created by Sparky
 echo     DISCLAIMER: Do not misuse. Do not modify without permission from owner.
 echo ===============================================================================
@@ -336,19 +336,19 @@ if exist "%~dp0sso_backup.ab" (
 
 echo.
 echo ===============================================================================
-echo [PHASE 6/10] Installing SmartRemoteService v2.71 ^(Remote Key Mapper ^& Voice^)...
+echo [PHASE 6/10] Installing SmartRemoteService v2.72 ^(Remote Key Mapper ^& Voice^)...
 echo ===============================================================================
 adb get-state >nul 2>&1
 if !ERRORLEVEL! neq 0 (
     if defined ANDROID_SERIAL echo "!ANDROID_SERIAL!" | findstr ":" >nul && adb connect !ANDROID_SERIAL! >nul 2>&1
 )
 call :get_installed_ver "com.stb.smartremote"
-if !INST_VER! lss 62 (
+if !INST_VER! lss 63 (
     adb shell am force-stop com.stb.smartremote >nul 2>&1
     adb shell pm trim-caches 512M >nul 2>&1
     timeout /t 1 /nobreak >nul
 )
-call :install_if_needed "%~dp0apks\SmartRemoteService.apk" "com.stb.smartremote" 62 "SmartRemoteService [v2.71]"
+call :install_if_needed "%~dp0apks\SmartRemoteService.apk" "com.stb.smartremote" 63 "SmartRemoteService [v2.72]"
 adb shell pm unsuspend --user 0 com.stb.smartremote >nul 2>&1
 adb shell pm enable com.stb.smartremote >nul 2>&1
 if exist "%~dp0input_helper.dex" (
@@ -384,7 +384,7 @@ adb shell settings put global wifi_wakeup_enabled 1
 adb shell settings put global wifi_sleep_policy 2
 adb shell settings put global wifi_on 1
 adb shell settings put global network_avoid_bad_wifi 0
-echo [OK] Remote Key Mapper v2.71 installed ^& configured (service starts in Phase 10).
+echo [OK] Remote Key Mapper v2.72 installed ^& configured (service starts in Phase 10).
 
 echo.
 echo ===============================================================================
@@ -538,7 +538,7 @@ if "!LAUNCHER_CHOICE!"=="2" (
 )
 echo   [+] Zero accessibility lag: instant volume button hold ramp
 echo   [+] Jio SSO Login ^& Voice Assistant ready ^(log in with your Jio number^)
-echo   [+] Remote Key Mapper v2.71: Smart Voice Helper ^& key remapping active
+echo   [+] Remote Key Mapper v2.72: Smart Voice Helper ^& key remapping active
 echo   [+] Google Cast Receiver active as 'Jio 4K TV'
 echo   [+] AdGuard Private Encrypted DNS ^(Port 853 DoT^) active
 echo   [+] Jio App Store, Universal App Installer, SmartTube, JTV ^& Tools ready

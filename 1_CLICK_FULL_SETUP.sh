@@ -18,7 +18,7 @@ NC='\033[0m'
 
 echo -e "${CYAN}===============================================================================${NC}"
 echo -e "${CYAN}    RELIANCE JIO STB [JMSB200A / JMSD200A / JHSD200] - COMPLETE MASTER SETUP${NC}"
-echo -e "${CYAN}    Debloat | CleanYourTV / Monet | Cast | Voice v2.71 | Jio App Store${NC}"
+echo -e "${CYAN}    Debloat | CleanYourTV / Monet | Cast | Voice v2.72 | Jio App Store${NC}"
 echo -e "${GRAY}    Created by Sparky | Linux Edition${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
 echo ""
@@ -406,15 +406,15 @@ fi
 
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"
-echo -e "${GREEN}[PHASE 6/10] Installing SmartRemoteService v2.71 (Remote Key Mapper & Voice)...${NC}"
+echo -e "${GREEN}[PHASE 6/10] Installing SmartRemoteService v2.72 (Remote Key Mapper & Voice)...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
 reconnect_adb_if_needed
-if [ "$(get_installed_version_code com.stb.smartremote)" -lt 62 ]; then
+if [ "$(get_installed_version_code com.stb.smartremote)" -lt 63 ]; then
     adb shell am force-stop com.stb.smartremote >/dev/null 2>&1 || true
     adb shell pm trim-caches 512M >/dev/null 2>&1 || true
     sleep 1
 fi
-install_if_needed "$APKS_DIR/SmartRemoteService.apk" "com.stb.smartremote" 62 "SmartRemoteService (v2.71)"
+install_if_needed "$APKS_DIR/SmartRemoteService.apk" "com.stb.smartremote" 63 "SmartRemoteService (v2.72)"
 adb shell pm unsuspend --user 0 com.stb.smartremote >/dev/null 2>&1 || true
 adb shell pm enable com.stb.smartremote >/dev/null 2>&1 || true
 if [ -f "$SCRIPT_DIR/input_helper.dex" ]; then
@@ -450,7 +450,7 @@ adb shell settings put global wifi_wakeup_enabled 1
 adb shell settings put global wifi_sleep_policy 2
 adb shell settings put global wifi_on 1
 adb shell settings put global network_avoid_bad_wifi 0
-echo "[OK] Remote Key Mapper v2.71 installed & configured (service starts in Phase 10)."
+echo "[OK] Remote Key Mapper v2.72 installed & configured (service starts in Phase 10)."
 
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"
@@ -598,7 +598,7 @@ else
 fi
 echo "  [+] Zero accessibility lag: instant volume button hold ramp"
 echo "  [+] Jio SSO Login & Voice Assistant ready (log in with your Jio number)"
-echo "  [+] Remote Key Mapper v2.71: Smart Voice Helper & key remapping active"
+echo "  [+] Remote Key Mapper v2.72: Smart Voice Helper & key remapping active"
 echo "  [+] Google Cast Receiver active as 'Jio 4K TV'"
 echo "  [+] AdGuard Private Encrypted DNS (Port 853 DoT) active"
 echo "  [+] Jio App Store, Universal App Installer, SmartTube, JTV & Tools ready"

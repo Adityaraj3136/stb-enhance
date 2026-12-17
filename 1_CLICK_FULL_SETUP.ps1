@@ -1,4 +1,4 @@
-# Jio STB - Complete All-In-One Full Setup & Carrier Unlock (v2.71) PowerShell Script
+# Jio STB - Complete All-In-One Full Setup & Carrier Unlock (v2.72) PowerShell Script
 # Created by Sparky
 # DISCLAIMER: For personal/educational use only. Do not misuse.
 # Do not modify or redistribute without permission from the owner (Sparky).
@@ -6,7 +6,7 @@ $ErrorActionPreference = "Continue"
 
 Write-Host "===============================================================================" -ForegroundColor Cyan
 Write-Host "    RELIANCE JIO STB (JMSB200A / JMSD200A) - COMPLETE ALL-IN-ONE MASTER SETUP" -ForegroundColor Cyan
-Write-Host "    Debloat | CleanYourTV / Monet | Cast | Voice v2.71 | Jio App Store" -ForegroundColor Cyan
+Write-Host "    Debloat | CleanYourTV / Monet | Cast | Voice v2.72 | Jio App Store" -ForegroundColor Cyan
 Write-Host "    Created by Sparky" -ForegroundColor Yellow
 Write-Host "    DISCLAIMER: Do not misuse. Do not modify without permission from owner." -ForegroundColor DarkYellow
 Write-Host "===============================================================================" -ForegroundColor Cyan
@@ -360,19 +360,19 @@ if (Test-Path $backupAb) {
 }
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
-Write-Host "[PHASE 6/10] Installing SmartRemoteService v2.71 (Remote Key Mapper & Voice)..." -ForegroundColor Green
+Write-Host "[PHASE 6/10] Installing SmartRemoteService v2.72 (Remote Key Mapper & Voice)..." -ForegroundColor Green
 Write-Host "===============================================================================" -ForegroundColor Cyan
 adb get-state 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0 -and $targetSerial -match ":") {
     adb connect $targetSerial 2>$null | Out-Null
 }
-if ((Get-InstalledVersionCode -Pkg "com.stb.smartremote") -lt 62) {
+if ((Get-InstalledVersionCode -Pkg "com.stb.smartremote") -lt 63) {
     adb shell am force-stop com.stb.smartremote 2>$null | Out-Null
     adb shell pm trim-caches 512M 2>$null | Out-Null
     Start-Sleep -Seconds 1
 }
 $smartRemoteApk = Join-Path $apksDir "SmartRemoteService.apk"
-Install-ApkIfNeeded -ApkPath $smartRemoteApk -Pkg "com.stb.smartremote" -TargetCode 62 -Label "SmartRemoteService (v2.71)" | Out-Null
+Install-ApkIfNeeded -ApkPath $smartRemoteApk -Pkg "com.stb.smartremote" -TargetCode 63 -Label "SmartRemoteService (v2.72)" | Out-Null
 adb shell pm unsuspend --user 0 com.stb.smartremote 2>$null | Out-Null
 adb shell pm enable com.stb.smartremote 2>$null | Out-Null
 $inputHelper = Join-Path $scriptDir "input_helper.dex"
@@ -409,7 +409,7 @@ adb shell settings put global wifi_wakeup_enabled 1
 adb shell settings put global wifi_sleep_policy 2
 adb shell settings put global wifi_on 1
 adb shell settings put global network_avoid_bad_wifi 0
-Write-Host "[OK] Remote Key Mapper v2.71 installed & configured (service starts in Phase 10)." -ForegroundColor Green
+Write-Host "[OK] Remote Key Mapper v2.72 installed & configured (service starts in Phase 10)." -ForegroundColor Green
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
 Write-Host "[PHASE 7/10] Installing Google Cast Receiver & Discovery Switch..." -ForegroundColor Green
@@ -569,7 +569,7 @@ if ($launcherInput -eq "2") {
 }
 Write-Host "   [+] Zero accessibility lag: instant volume button hold ramp" -ForegroundColor Gray
 Write-Host "   [+] Jio SSO Login & Voice Assistant ready (log in with your Jio number)" -ForegroundColor Gray
-Write-Host "   [+] Remote Key Mapper v2.71: Smart Voice Helper & key remapping active" -ForegroundColor Gray
+Write-Host "   [+] Remote Key Mapper v2.72: Smart Voice Helper & key remapping active" -ForegroundColor Gray
 Write-Host "   [+] Google Cast Receiver active as 'Jio 4K TV'" -ForegroundColor Gray
 Write-Host "   [+] AdGuard Private Encrypted DNS (Port 853 DoT) active" -ForegroundColor Gray
 Write-Host "   [+] Jio App Store, Universal App Installer, SmartTube, JTV & Tools ready" -ForegroundColor Gray
