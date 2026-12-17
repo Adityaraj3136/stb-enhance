@@ -69,6 +69,10 @@ else
 fi
 
 MISSING_FILES=0
+ADB_PUSH_FLAG=""
+if adb help 2>&1 | grep -q -- "-Z:"; then
+    ADB_PUSH_FLAG="-Z"
+fi
 if [ ! -f "$APKS_DIR/SmartRemoteService.apk" ]; then
     echo -e " ${RED}[ERROR] Missing: apks/SmartRemoteService.apk${NC}"
     MISSING_FILES=1
@@ -178,7 +182,7 @@ get_installed_version_code() {
 
 push_install_apk() {
     local apk_path="$1"
-    if ! adb push "$apk_path" /data/local/tmp/_jio_install.apk; then
+    if ! adb push ${ADB_PUSH_FLAG:+"$ADB_PUSH_FLAG"} "$apk_path" /data/local/tmp/_jio_install.apk; then
         adb shell 'rm -f /data/local/tmp/_jio_install.apk' >/dev/null 2>&1 || true
         return 1
     fi

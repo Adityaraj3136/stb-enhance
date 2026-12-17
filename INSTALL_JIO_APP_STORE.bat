@@ -48,6 +48,8 @@ if exist "%~dp0tools\platform-tools\adb.exe" (
     exit /b 1
 )
 :adb_done
+set "ADB_PUSH_FLAG="
+adb help 2>&1 | findstr /c:"-Z:" >nul 2>&1 && set "ADB_PUSH_FLAG=-Z"
 
 set "STORE_APK="
 set "TEMP_APK=0"
@@ -224,7 +226,7 @@ goto :eof
 
 :push_install_store
 set "PUSH_OK=0"
-adb -s !ANDROID_SERIAL! push "!STORE_APK!" /data/local/tmp/_jio_store_install.apk
+adb -s !ANDROID_SERIAL! push !ADB_PUSH_FLAG! "!STORE_APK!" /data/local/tmp/_jio_store_install.apk
 if !ERRORLEVEL! neq 0 (
     adb -s !ANDROID_SERIAL! shell "rm -f /data/local/tmp/_jio_store_install.apk" >nul 2>&1
     goto :eof

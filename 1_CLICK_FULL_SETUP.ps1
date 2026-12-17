@@ -48,6 +48,7 @@ if (Test-Path $bundledAdb) {
 }
 
 # 2. Check Python
+$script:AdbPushArgs = if ((adb help 2>&1 | Out-String) -match "-Z:") { @("-Z") } else { @() }
 $pyCmd = Get-Command python -ErrorAction SilentlyContinue
 if ($pyCmd) {
     $pyVer = & python --version 2>&1
@@ -157,7 +158,7 @@ function Get-InstalledVersionCode {
 
 function Invoke-PushInstallApk {
     param([string]$ApkPath)
-    adb push $ApkPath /data/local/tmp/_jio_install.apk
+    adb push @script:AdbPushArgs $ApkPath /data/local/tmp/_jio_install.apk
     if ($LASTEXITCODE -ne 0) {
         adb shell 'rm -f /data/local/tmp/_jio_install.apk' 2>$null | Out-Null
         return $false

@@ -48,6 +48,8 @@ if exist "%~dp0tools\platform-tools\adb.exe" (
     exit /b 1
 )
 :adb_done
+set "ADB_PUSH_FLAG="
+adb help 2>&1 | findstr /c:"-Z:" >nul 2>&1 && set "ADB_PUSH_FLAG=-Z"
 
 :: Verify required helper files exist
 set "MISSING_FILES=0"
@@ -261,7 +263,7 @@ goto :eof
 
 :push_install_apk
 set "PUSH_OK=0"
-adb push "%~1" /data/local/tmp/_jio_install.apk
+adb push !ADB_PUSH_FLAG! "%~1" /data/local/tmp/_jio_install.apk
 if !ERRORLEVEL! neq 0 (
     adb shell "rm -f /data/local/tmp/_jio_install.apk" >nul 2>&1
     goto :eof
