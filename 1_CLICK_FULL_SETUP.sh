@@ -238,51 +238,38 @@ for pkg in \
     com.rjil.podlogservice com.jio.adc.aka com.teamviewer.quicksupport.addon.jio_stb \
     com.teamviewer.quicksupport.addon.jio com.jio.backgroundscheduler \
     com.jio.jiosmartsecurityserver com.jiostb.inactivitytimer com.bluebank.resetservice; do
-    adb shell pm uninstall -k --user 0 "$pkg" >/dev/null 2>&1 || true
+    if adb shell pm path "$pkg" >/dev/null 2>&1; then
+        adb shell pm uninstall -k --user 0 "$pkg" >/dev/null 2>&1 || true
+        adb shell pm disable-user --user 0 "$pkg" >/dev/null 2>&1 || true
+        echo " [OK] Disabled carrier/OTA service: $pkg"
+    fi
 done
 echo "[OK] Carrier telemetries and force-update daemons disabled."
 
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"
-echo -e "${GREEN}[PHASE 2/10] Removing & Freezing Carrier Bloatware & Preinstalled OTTs...${NC}"
+echo -e "${GREEN}[PHASE 2/10] Preserving Installed User & Third-Party Apps...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
-for pkg in \
-    com.carriez.flutter_hbb com.jio.media.livetv com.jio.myhome.mediasharedmp \
-    com.jio.jiocall com.jio.jiocloudpc com.jio.media.jionewsstb \
-    com.jio.media.stb.ondemand.patchwall com.jiostb.jiogames com.aksys.jiogamepad \
-    com.discoveryplus.tv.jiotv com.etvwin.androidtv com.hoichoi.mitv \
-    com.jiotv.sonyliv com.suntv.sunnxt com.zee5.aosp \
-    com.amazon.amazonvideo.livingroom com.netflix.ninja com.netflix.partnertoken; do
-    adb shell pm uninstall -k --user 0 "$pkg" >/dev/null 2>&1 || true
-done
-for pkg in \
-    com.jio.stb.catv com.jio.bioscopecontentservice com.jio.adc.embedded \
-    com.jio.smartmemorymanager com.jio.product.exploremyremote com.jio.stb.bot \
-    com.jio.screensaver com.jio.systemstats com.android.gallery3d \
-    com.android.camera2 com.jio.yt; do
-    adb shell pm disable-user --user 0 "$pkg" >/dev/null 2>&1 || true
-    adb shell pm suspend --user 0 "$pkg" >/dev/null 2>&1 || true
-done
-echo "[OK] Carrier bloatware and ad services neutralized."
+echo "[OK] Existing user-installed and third-party apps preserved (only Phase 1 OTA/telemetry services touched)."
 
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"
 echo -e "${GREEN}[PHASE 3/10] Installing Selected Home Launcher & System UI Optimizations...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
-adb shell am force-stop com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1 || true
-adb shell pm uninstall -k --user 0 com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1 || true
-adb shell pm disable-user --user 0 com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1 || true
+if adb shell pm path com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1; then
+    adb shell am force-stop com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1 || true
+    adb shell pm uninstall -k --user 0 com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1 || true
+    adb shell pm disable-user --user 0 com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1 || true
+fi
 
 if [ "$LAUNCHER_CHOICE" = "2" ]; then
-    echo "Installing Monet Launcher..."
-    adb shell am force-stop com.gathin.tvhome >/dev/null 2>&1 || true
-    adb shell pm uninstall -k --user 0 com.gathin.tvhome >/dev/null 2>&1 || true
-    adb shell pm disable-user --user 0 com.gathin.tvhome >/dev/null 2>&1 || true
+    echo "Configuring Monet Launcher..."
     if [ -f "$APKS_DIR/MonetLauncher.apk" ]; then
         install_if_needed "$APKS_DIR/MonetLauncher.apk" "com.klevico.monet" 134 "Monet Launcher (v1.1.0)"
         adb shell pm grant com.klevico.monet android.permission.ACCESS_COARSE_LOCATION >/dev/null 2>&1 || true
         adb shell pm grant com.klevico.monet android.permission.READ_EXTERNAL_STORAGE >/dev/null 2>&1 || true
     fi
+    adb shell pm enable com.klevico.monet >/dev/null 2>&1 || true
     adb shell cmd package set-home-activity com.klevico.monet/.HomeActivity
 
     if [ -f "$SCRIPT_DIR/monet_backup.ab" ]; then
@@ -299,10 +286,7 @@ if [ "$LAUNCHER_CHOICE" = "2" ]; then
         echo "[OK] Monet Launcher preferences applied (Jio Voice Assistant hidden)."
     fi
 else
-    echo "Installing CleanYourTV Launcher..."
-    adb shell am force-stop com.klevico.monet >/dev/null 2>&1 || true
-    adb shell pm uninstall -k --user 0 com.klevico.monet >/dev/null 2>&1 || true
-    adb shell pm disable-user --user 0 com.klevico.monet >/dev/null 2>&1 || true
+    echo "Configuring CleanYourTV Launcher..."
     if [ -f "$APKS_DIR/CleanYourTV.apk" ]; then
         install_if_needed "$APKS_DIR/CleanYourTV.apk" "com.gathin.tvhome" 15 "CleanYourTV Launcher (v3.6)"
     else
@@ -463,7 +447,6 @@ fi
 install_if_needed "$APKS_DIR/JTV-v2.0-beta.34.apk" "com.fenyx.jtv" 234 "Universal Live TV [JTV v2.0-beta.34]"
 install_if_needed "$APKS_DIR/castle.apk" "com.gxnet.castle.indiatv" 38 "Castle TV (v1.1.6)"
 if [ -f "$APKS_DIR/Shizuku.apk" ]; then
-    adb uninstall com.hamondev.shevery >/dev/null 2>&1 || true
     install_if_needed "$APKS_DIR/Shizuku.apk" "moe.shizuku.privileged.api" 1086 "Shizuku (v13.6.0)"
     adb shell dumpsys deviceidle whitelist +moe.shizuku.privileged.api >/dev/null
 fi
