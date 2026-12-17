@@ -20,20 +20,27 @@ The stock setup locks you into slow menus, unskippable boot ads, and restricts L
 
 ---
 
-## 🆕 What's New in v2.69
+## 🆕 What's New in v2.70
 
-- **Standalone Voice & Remote Mapper Installer ([`INSTALL_VOICE_AND_REMOTE_MAPPER.bat`](INSTALL_VOICE_AND_REMOTE_MAPPER.bat)):** Installs **only** the Jio Voice Engine, `SmartRemoteService v2.69` (`Remote Key Mapper`), and `input_helper.dex` — leaving your existing launcher, bloatware, DNS, and apps completely untouched.
-- **Google Cast Receiver & Ethernet Fixes (`CastDiscoverySwitch v1.8`):** Now auto-detects both newer stock `mediashell` receivers (`.CastReceiverProxyService` on JHSD200 v5) and legacy builds, enables `google_cast_status`, and reads `eth0` IPs when `wlan0` is down.
-- **Exact App Name Voice Matching + Clear SSO Prompt:** Voice commands prioritize exact installed app names (no longer hijacking *"Open Netflix"* to Castle), include improved SmartTube matching, and show a clear *"Jio SSO Login Required"* prompt on screen if you haven't signed in to Jio SSO yet.
-- **AdGuard DoT + Jio Connection Boot Guard:** On cold reboot (before NTP sync), `SmartRemoteService v2.69` syncs the system clock and temporarily relaxes strict DoT during early boot before re-enabling `dns.adguard-dns.com` — keeping AdGuard active without triggering *"Jio connection is not connected"*.
-- **Non-Monet Launcher Compatibility & Setup Stability:** Supports stock or third-party launchers alongside Monet Home, trims app caches before large APK installs, defers background service startup to Phase 10, and adds automatic ADB reconnect guards.
+- **Interactive Launcher Selection (`1_CLICK_FULL_SETUP`):** Choose your preferred home screen right at setup start:
+  - **`[1] CleanYourTV Launcher` (Default):** Minimal, ultra-fast Android TV home (`com.gathin.tvhome` v3.6) with zero extra backup restore needed.
+  - **`[2] Monet Launcher`:** Classic Monet Home (`com.klevico.monet`) with refreshed clean app-drawer preferences (`monet_backup.ab` updated).
+- **Jio App Store (`v2.28`) & Universal App Installer (`v1.3`) Bundled:** Automatically sideloaded in Phase 9 with storage, unknown-sources, Shizuku (`API_V23`), and Doze whitelist permissions pre-granted — browse curated TV apps, install `.apk`/`.xapk`/`.apkm` bundles, and keep everything updated directly on your TV cleanly with human-readable error reporting.
+- **Remote Key Mapper (`SmartRemoteService v2.70`):** Bundled `v2.70` (build `61`) with latest key remapping, voice mic relay, and Shizuku/Doze optimizations.
+- **Hardened Post-Unlock Telemetry Block (`UNLOCK_ADB`):** `unlock_adb.ps1` and `unlock_adb.sh` now immediately disable Jio TR-069, FOTA updates, and carrier telemetry daemons right after unlocking ADB so carrier services cannot push updates or re-lock ADB before full setup runs.
+
+### Previously in v2.69
+- **Standalone Voice & Remote Mapper Installer ([`INSTALL_VOICE_AND_REMOTE_MAPPER.bat`](INSTALL_VOICE_AND_REMOTE_MAPPER.bat)):** Installs **only** the Jio Voice Engine, `SmartRemoteService` (`Remote Key Mapper`), and `input_helper.dex` — leaving your existing launcher, bloatware, DNS, and apps completely untouched.
+- **Google Cast Receiver & Ethernet Fixes (`CastDiscoverySwitch v1.8`):** Auto-detects both newer stock `mediashell` receivers (`.CastReceiverProxyService` on JHSD200 v5) and legacy builds, enables `google_cast_status`, and reads `eth0` IPs when `wlan0` is down.
+- **Exact App Name Voice Matching + Clear SSO Prompt:** Voice commands prioritize exact installed app names and show a clear *"Jio SSO Login Required"* prompt on screen if you haven't signed in to Jio SSO yet.
+- **AdGuard DoT + Jio Connection Boot Guard:** Syncs system clock on cold boot and temporarily relaxes strict DoT during early boot before re-enabling `dns.adguard-dns.com`.
 
 ---
 
 ## ✨ Key Highlights
 
 - 📺 **Live TV on ANY Wi-Fi / Broadband:** Stream 550+ channels (including Star, Sony, Zee) freely on any non-Jio Wi-Fi or phone hotspot.
-- ⚡ **Clean & Fast Home Screen:** Boots straight into Monet Launcher. Zero carrier preroll ads, smooth D-pad focus, and customizable favorite app rows.
+- ⚡ **Clean & Fast Home Screen:** Choose **CleanYourTV** or **Monet Launcher**. Zero carrier preroll ads, smooth D-pad focus, and customizable app rows.
 - 🎙️ **In-App Voice Search from Remote Mic:** Press the mic button and speak — searches directly inside SmartTube, Disney+ Hotstar, Movie apps, and Live TV without on-screen typing.
 - 🛡️ **Encrypted System Ad-Blocker:** Built-in AdGuard Private DNS (Port 853 DoT) eliminates pop-ups, video banners, and background telemetry system-wide.
 - 📱 **Smart Phone-to-TV Casting:** Reliable Google Cast screen and video mirroring with automatic sleep protection so neighbors can't accidentally cast to your TV.
@@ -64,13 +71,14 @@ Before starting, make sure you have:
    ```bash
    chmod +x *.sh adb_unlock/*.sh && ./1_CLICK_FULL_SETUP.sh
    ```
-3. Type your STB IP address when prompted (or leave blank to auto-scan).
+3. Type your STB IP address when prompted (or leave blank if already connected), then pick your preferred Home Launcher (`[1] CleanYourTV` or `[2] Monet Launcher`).
 4. Sit back and relax! The automated script will:
-   - Debloat 25+ background carrier tracking services
-   - Set up Monet Launcher as default
+   - Disable Jio telemetry, TR-069, and OTA update daemons (verified even on pre-unlocked boxes)
+   - Debloat background carrier tracking services and bloatware
+   - Set up CleanYourTV or Monet Launcher as default
    - Enable AdGuard DoT private DNS
-   - Sideload SmartTube, Universal Live TV, Castle, and Shizuku
-   - Configure Google Cast and Smart Voice services
+   - Sideload Jio App Store, Universal App Installer, SmartTube, JTV Live TV, Castle, Shizuku, and Aurora Store
+   - Configure Google Cast and Remote Key Mapper (`v2.70`) / Smart Voice services
 5. Press **Home** on your remote — your new clean dashboard is ready!
 
 ---
@@ -125,7 +133,7 @@ No! That is one of the primary features of this setup. Live TV (550+ channels vi
 <details>
 <summary><b>3. What happens if I restart the STB or turn off the power?</b></summary>
 <br>
-All optimizations are <b>100% reboot-persistent</b>. Monet Launcher remains your default home screen, system-wide AdGuard private DNS stays active, and physical remote voice shortcuts continue working after restarts and cold power cycles.
+All optimizations are <b>100% reboot-persistent</b>. CleanYourTV / Monet Launcher remains your default home screen, system-wide AdGuard private DNS stays active, and physical remote voice shortcuts continue working after restarts and cold power cycles.
 </details>
 
 <details>
@@ -172,6 +180,7 @@ No. The debloat script does not uninstall or freeze any Google Play Store / GMS 
 
 - **Noncoder Tech** — Setup scripting, system automation, and video guide.
 - **Fenyx** — [JioTV-AndroidTV (JTV)](https://github.com/F-e-n-y-x/JioTV-AndroidTV-) native Leanback TV client.
+- **Gathin23** — [CleanYourTV](https://github.com/Gathin23/CleanYourTV) lightweight Android TV launcher.
 - **Klevico** — [Monet Launcher](https://github.com/klevico/monet) for Android TV.
 - **SmartTube Project** — Open-source ad-free Android TV YouTube client.
 - **Rikka** — [Shizuku](https://shizuku.rikka.app) privileged API manager.

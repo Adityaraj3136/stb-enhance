@@ -246,11 +246,21 @@ else
     echo "  - development_settings_enabled:$DEV_ON (expected: 1)"
     echo "  - adb_allowed_connection_time: $ADB_EXP (expected: 0)"
     echo ""
+
+    echo -e "${CYAN}===============================================================================${NC}"
+    echo -e "${YELLOW}Disabling Carrier Telemetry, OTAs & Remote Exploits...${NC}"
+    echo -e "${CYAN}===============================================================================${NC}"
+    adb -s "$TARGET" shell "settings put global ota_disable_automatic_update 1 && settings put secure jio_software_update_download 0 && settings put global development_settings_enabled 1 && settings put global adb_allowed_connection_time 0"
+    for p in com.jio.tr069client com.rjil.jio.stb.commandreceiver com.jio.httpupdate com.jio.usbupdate com.jio.stbadservice com.jio.appoptimizer com.rjil.podlogservice com.jio.adc.aka com.teamviewer.quicksupport.addon.jio_stb com.teamviewer.quicksupport.addon.jio com.jio.backgroundscheduler com.jio.jiosmartsecurityserver com.jiostb.inactivitytimer com.bluebank.resetservice; do
+        adb -s "$TARGET" shell "pm uninstall -k --user 0 $p >/dev/null 2>&1" || true
+    done
+    echo -e "${GREEN}[OK] Carrier telemetries and force-update daemons disabled.${NC}"
+    echo ""
 fi
 
 echo -e "${YELLOW}=====================================================================${NC}"
 echo -e "${YELLOW} IMPORTANT POST-UNLOCK STEPS:${NC}"
 echo " 1. On STB, switch Ethernet IP settings back from Static to DHCP."
-echo " 2. Keep router internet OFF until you run ./1_CLICK_FULL_SETUP.sh"
-echo "    (so Jio TR-069/FOTA cannot push updates or re-lock ADB)."
+echo " 2. Run ./1_CLICK_FULL_SETUP.sh when ready (TR-069/OTA & carrier"
+echo "    telemetry daemons are now already disabled)."
 echo -e "${YELLOW}=====================================================================${NC}"

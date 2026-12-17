@@ -231,6 +231,35 @@ try {
         Write-Host "  - development_settings_enabled:$devOn (expected: 1)" -ForegroundColor White
         Write-Host "  - adb_allowed_connection_time: $adbExp (expected: 0)" -ForegroundColor White
         Write-Host ""
+
+        Write-Host "===============================================================================" -ForegroundColor Cyan
+        Write-Host "Disabling Carrier Telemetry, OTAs & Remote Exploits..." -ForegroundColor Yellow
+        Write-Host "===============================================================================" -ForegroundColor Cyan
+        & adb -s $target shell settings put global ota_disable_automatic_update 1
+        & adb -s $target shell settings put secure jio_software_update_download 0
+        & adb -s $target shell settings put global development_settings_enabled 1
+        & adb -s $target shell settings put global adb_allowed_connection_time 0
+        $telemetryPkgs = @(
+            "com.jio.tr069client",
+            "com.rjil.jio.stb.commandreceiver",
+            "com.jio.httpupdate",
+            "com.jio.usbupdate",
+            "com.jio.stbadservice",
+            "com.jio.appoptimizer",
+            "com.rjil.podlogservice",
+            "com.jio.adc.aka",
+            "com.teamviewer.quicksupport.addon.jio_stb",
+            "com.teamviewer.quicksupport.addon.jio",
+            "com.jio.backgroundscheduler",
+            "com.jio.jiosmartsecurityserver",
+            "com.jiostb.inactivitytimer",
+            "com.bluebank.resetservice"
+        )
+        foreach ($pkg in $telemetryPkgs) {
+            & adb -s $target shell "pm uninstall -k --user 0 $pkg >/dev/null 2>&1" *>$null
+        }
+        Write-Host "[OK] Carrier telemetries and force-update daemons disabled." -ForegroundColor Green
+        Write-Host ""
     }
 }
 finally {
@@ -241,7 +270,7 @@ finally {
 Write-Host "=====================================================================" -ForegroundColor Yellow
 Write-Host " IMPORTANT POST-UNLOCK STEPS:" -ForegroundColor Yellow
 Write-Host " 1. On STB, switch Ethernet IP settings back from Static to DHCP." -ForegroundColor White
-Write-Host " 2. Keep router internet OFF until you run ..\1_CLICK_FULL_SETUP.bat" -ForegroundColor White
-Write-Host "    (so Jio TR-069/FOTA cannot push updates or re-lock ADB)." -ForegroundColor White
+Write-Host " 2. Run ..\1_CLICK_FULL_SETUP.bat to finish full setup (TR-069/OTA" -ForegroundColor White
+Write-Host "    and carrier telemetry daemons are now already disabled)." -ForegroundColor White
 Write-Host "=====================================================================" -ForegroundColor Yellow
 Read-Host "Press Enter to exit..."

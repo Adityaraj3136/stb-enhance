@@ -1,4 +1,4 @@
-# Jio STB - Complete All-In-One Full Setup & Carrier Unlock (v2.68) PowerShell Script
+# Jio STB - Complete All-In-One Full Setup & Carrier Unlock (v2.70) PowerShell Script
 # Created by Sparky
 # DISCLAIMER: For personal/educational use only. Do not misuse.
 # Do not modify or redistribute without permission from the owner (Sparky).
@@ -6,7 +6,7 @@ $ErrorActionPreference = "Continue"
 
 Write-Host "===============================================================================" -ForegroundColor Cyan
 Write-Host "    RELIANCE JIO STB (JMSB200A / JMSD200A) - COMPLETE ALL-IN-ONE MASTER SETUP" -ForegroundColor Cyan
-Write-Host "    Debloat | Monet Home | Google Cast | Voice Helper v2.68 | Jio SSO | AdGuard" -ForegroundColor Cyan
+Write-Host "    Debloat | CleanYourTV / Monet | Cast | Voice v2.70 | Jio App Store" -ForegroundColor Cyan
 Write-Host "    Created by Sparky" -ForegroundColor Yellow
 Write-Host "    DISCLAIMER: Do not misuse. Do not modify without permission from owner." -ForegroundColor DarkYellow
 Write-Host "===============================================================================" -ForegroundColor Cyan
@@ -89,6 +89,23 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
+Write-Host "  Choose Default Home Launcher:" -ForegroundColor Yellow
+Write-Host "    [1] CleanYourTV Launcher (Minimal Lightweight TV Home - No Backup Needed)" -ForegroundColor White
+Write-Host "    [2] Monet Launcher       (Classic Monet Home + Clean App Preferences)" -ForegroundColor White
+Write-Host "===============================================================================" -ForegroundColor Cyan
+$launcherInput = (Read-Host "Select launcher [1 or 2, default 1]").Trim()
+if ([string]::IsNullOrWhiteSpace($launcherInput)) { $launcherInput = "1" }
+if ($launcherInput -ne "1" -and $launcherInput -ne "2") {
+    Write-Host "[!] Invalid choice '$launcherInput', defaulting to CleanYourTV Launcher [1]." -ForegroundColor Yellow
+    $launcherInput = "1"
+}
+if ($launcherInput -eq "1") {
+    Write-Host " [+] Selected Launcher: CleanYourTV (com.gathin.tvhome)" -ForegroundColor Green
+} else {
+    Write-Host " [+] Selected Launcher: Monet Launcher (com.klevico.monet)" -ForegroundColor Green
+}
+
+Write-Host "`n===============================================================================" -ForegroundColor Cyan
 Write-Host "[PHASE 1/10] Disabling Carrier Telemetry, OTAs & Remote Exploits..." -ForegroundColor Green
 Write-Host "===============================================================================" -ForegroundColor Cyan
 adb shell settings put global ota_disable_automatic_update 1
@@ -136,30 +153,50 @@ foreach ($p in $freezePkgs) {
 Write-Host "[OK] Carrier bloatware and ad services neutralized." -ForegroundColor Green
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
-Write-Host "[PHASE 3/10] Installing Monet Home Launcher & System UI Optimizations..." -ForegroundColor Green
+Write-Host "[PHASE 3/10] Installing Selected Home Launcher & System UI Optimizations..." -ForegroundColor Green
 Write-Host "===============================================================================" -ForegroundColor Cyan
-$monetApk = Join-Path $apksDir "MonetLauncher.apk"
-if (Test-Path $monetApk) {
-    adb install -r -g $monetApk
-    adb shell pm grant com.klevico.monet android.permission.ACCESS_COARSE_LOCATION | Out-Null
-    adb shell pm grant com.klevico.monet android.permission.READ_EXTERNAL_STORAGE | Out-Null
-}
-adb shell am force-stop com.iwedia.ui.rjio.launcher.reliance | Out-Null
-adb shell pm uninstall -k --user 0 com.iwedia.ui.rjio.launcher.reliance | Out-Null
-adb shell pm disable-user --user 0 com.iwedia.ui.rjio.launcher.reliance | Out-Null
-adb shell cmd package set-home-activity com.klevico.monet/.HomeActivity
+adb shell am force-stop com.iwedia.ui.rjio.launcher.reliance 2>$null | Out-Null
+adb shell pm uninstall -k --user 0 com.iwedia.ui.rjio.launcher.reliance 2>$null | Out-Null
+adb shell pm disable-user --user 0 com.iwedia.ui.rjio.launcher.reliance 2>$null | Out-Null
 
-$monetBackup = Join-Path $scriptDir "monet_backup.ab"
-if (Test-Path $monetBackup) {
-    Write-Host "Restoring Monet Launcher clean preferences (hidden apps)..." -ForegroundColor Yellow
-    $job = Start-Job -ScriptBlock { param($p) adb restore $p } -ArgumentList $monetBackup
-    Start-Sleep -Milliseconds 1500
-    adb shell input tap 1440 1032
-    $job | Wait-Job -Timeout 10 | Out-Null
-    $job | Receive-Job | Out-Null
-    adb shell am force-stop com.klevico.monet | Out-Null
-    adb shell am start -n com.klevico.monet/.HomeActivity | Out-Null
-    Write-Host "   [+] Monet Launcher preferences restored (Jio Voice Assistant hidden)." -ForegroundColor Gray
+if ($launcherInput -eq "2") {
+    Write-Host "Installing Monet Launcher..." -ForegroundColor Yellow
+    adb shell am force-stop com.gathin.tvhome 2>$null | Out-Null
+    adb shell pm uninstall -k --user 0 com.gathin.tvhome 2>$null | Out-Null
+    adb shell pm disable-user --user 0 com.gathin.tvhome 2>$null | Out-Null
+    $monetApk = Join-Path $apksDir "MonetLauncher.apk"
+    if (Test-Path $monetApk) {
+        adb install -r -g $monetApk
+        adb shell pm grant com.klevico.monet android.permission.ACCESS_COARSE_LOCATION | Out-Null
+        adb shell pm grant com.klevico.monet android.permission.READ_EXTERNAL_STORAGE | Out-Null
+    }
+    adb shell cmd package set-home-activity com.klevico.monet/.HomeActivity
+
+    $monetBackup = Join-Path $scriptDir "monet_backup.ab"
+    if (Test-Path $monetBackup) {
+        Write-Host "Restoring Monet Launcher clean preferences (hidden apps)..." -ForegroundColor Yellow
+        $job = Start-Job -ScriptBlock { param($p) adb restore $p } -ArgumentList $monetBackup
+        Start-Sleep -Milliseconds 1500
+        adb shell input tap 1440 1032
+        $job | Wait-Job -Timeout 10 | Out-Null
+        $job | Receive-Job | Out-Null
+        adb shell am force-stop com.klevico.monet | Out-Null
+        adb shell am start -n com.klevico.monet/.HomeActivity | Out-Null
+        Write-Host "   [+] Monet Launcher preferences restored (Jio Voice Assistant hidden)." -ForegroundColor Gray
+    }
+} else {
+    Write-Host "Installing CleanYourTV Launcher..." -ForegroundColor Yellow
+    adb shell am force-stop com.klevico.monet 2>$null | Out-Null
+    adb shell pm uninstall -k --user 0 com.klevico.monet 2>$null | Out-Null
+    adb shell pm disable-user --user 0 com.klevico.monet 2>$null | Out-Null
+    $cleanYourTvApk = Join-Path $apksDir "CleanYourTV.apk"
+    if (Test-Path $cleanYourTvApk) {
+        adb install -r -g $cleanYourTvApk
+    } else {
+        Write-Host "[!] CleanYourTV.apk not found in apks\ folder!" -ForegroundColor Yellow
+    }
+    adb shell pm enable com.gathin.tvhome 2>$null | Out-Null
+    adb shell cmd package set-home-activity com.gathin.tvhome/.MainActivity
 }
 
 adb shell settings put secure screensaver_enabled 0
@@ -184,8 +221,13 @@ adb shell settings put global hdmi_control_enabled 1
 adb shell settings put global hdmi_control_one_touch_play_enabled 1
 adb shell settings put global jio_talkback_enabled 0
 adb shell settings put system sound_effects_enabled 1
-adb shell settings put secure enabled_notification_listeners com.jio.controlcentre/com.jio.controlcentre.services.notification.SystemNotificationListener:com.klevico.monet/com.klevico.monet.LauncherNotificationListenerService:com.stb.smartremote/com.stb.smartremote.MediaNotificationListener
-Write-Host "[OK] Monet Launcher locked as default home with snappy 0.5x animations." -ForegroundColor Green
+if ($launcherInput -eq "2") {
+    adb shell settings put secure enabled_notification_listeners com.jio.controlcentre/com.jio.controlcentre.services.notification.SystemNotificationListener:com.klevico.monet/com.klevico.monet.LauncherNotificationListenerService:com.stb.smartremote/com.stb.smartremote.MediaNotificationListener
+    Write-Host "[OK] Monet Launcher locked as default home with snappy 0.5x animations." -ForegroundColor Green
+} else {
+    adb shell settings put secure enabled_notification_listeners com.jio.controlcentre/com.jio.controlcentre.services.notification.SystemNotificationListener:com.stb.smartremote/com.stb.smartremote.MediaNotificationListener
+    Write-Host "[OK] CleanYourTV Launcher locked as default home with snappy 0.5x animations." -ForegroundColor Green
+}
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
 Write-Host "[PHASE 4/10] Enforcing Zero Accessibility for Instant Volume Ramping..." -ForegroundColor Green
@@ -224,7 +266,7 @@ if (Test-Path $backupAb) {
 }
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
-Write-Host "[PHASE 6/10] Installing SmartRemoteService v2.69 (Hidden System Voice Helper)..." -ForegroundColor Green
+Write-Host "[PHASE 6/10] Installing SmartRemoteService v2.70 (Remote Key Mapper & Voice)..." -ForegroundColor Green
 Write-Host "===============================================================================" -ForegroundColor Cyan
 adb get-state 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0 -and -not [string]::IsNullOrWhiteSpace($stbIp)) {
@@ -270,7 +312,7 @@ adb shell settings put global wifi_wakeup_enabled 1
 adb shell settings put global wifi_sleep_policy 2
 adb shell settings put global wifi_on 1
 adb shell settings put global network_avoid_bad_wifi 0
-Write-Host "[OK] Hidden Voice Helper v2.69 installed & configured (service starts in Phase 10)." -ForegroundColor Green
+Write-Host "[OK] Remote Key Mapper v2.70 installed & configured (service starts in Phase 10)." -ForegroundColor Green
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
 Write-Host "[PHASE 7/10] Installing Google Cast Receiver & Discovery Switch..." -ForegroundColor Green
@@ -351,6 +393,28 @@ if (Test-Path $auroraApk) {
     adb shell pm grant com.aurora.store android.permission.WRITE_EXTERNAL_STORAGE | Out-Null
     adb shell dumpsys deviceidle whitelist +com.aurora.store | Out-Null
 }
+$installerApk = Join-Path $apksDir "UniversalAppInstaller.apk"
+if (Test-Path $installerApk) {
+    Write-Host "Sideloading Universal App Installer (v1.3)..." -ForegroundColor Yellow
+    adb install -r -g $installerApk
+    adb shell appops set com.stb.pkginstaller MANAGE_EXTERNAL_STORAGE allow
+    adb shell appops set com.stb.pkginstaller REQUEST_INSTALL_PACKAGES allow
+    adb shell pm grant com.stb.pkginstaller moe.shizuku.manager.permission.API_V23 2>$null | Out-Null
+    adb shell pm grant com.stb.pkginstaller android.permission.READ_EXTERNAL_STORAGE 2>$null | Out-Null
+    adb shell pm grant com.stb.pkginstaller android.permission.WRITE_EXTERNAL_STORAGE 2>$null | Out-Null
+    adb shell dumpsys deviceidle whitelist +com.stb.pkginstaller | Out-Null
+}
+$storeApk = Join-Path $apksDir "JioAppStore.apk"
+if (Test-Path $storeApk) {
+    Write-Host "Sideloading Jio App Store (v2.28)..." -ForegroundColor Yellow
+    adb install -r -g $storeApk
+    adb shell appops set com.stb.appstore MANAGE_EXTERNAL_STORAGE allow
+    adb shell appops set com.stb.appstore REQUEST_INSTALL_PACKAGES allow
+    adb shell pm grant com.stb.appstore moe.shizuku.manager.permission.API_V23 2>$null | Out-Null
+    adb shell pm grant com.stb.appstore android.permission.READ_EXTERNAL_STORAGE 2>$null | Out-Null
+    adb shell pm grant com.stb.appstore android.permission.WRITE_EXTERNAL_STORAGE 2>$null | Out-Null
+    adb shell dumpsys deviceidle whitelist +com.stb.appstore | Out-Null
+}
 $explorerApk = Join-Path $apksDir "AnExplorer.apk"
 if (Test-Path $explorerApk) {
     Write-Host "Sideloading AnExplorer File Manager..." -ForegroundColor Yellow
@@ -378,14 +442,18 @@ if (Test-Path $saavnApk) {
 }
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
-Write-Host "[PHASE 10/10] Starting SmartRemoteService & Launching Monet Home Launcher..." -ForegroundColor Green
+Write-Host "[PHASE 10/10] Starting SmartRemoteService & Launching Home Launcher..." -ForegroundColor Green
 Write-Host "===============================================================================" -ForegroundColor Cyan
 adb get-state 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0 -and -not [string]::IsNullOrWhiteSpace($stbIp)) {
     adb connect "${stbIp}:5555" 2>$null | Out-Null
 }
 adb shell am start-foreground-service -n com.stb.smartremote/.RemoteKeyService 2>$null | Out-Null
-adb shell am start -n com.klevico.monet/.HomeActivity | Out-Null
+if ($launcherInput -eq "2") {
+    adb shell am start -n com.klevico.monet/.HomeActivity | Out-Null
+} else {
+    adb shell am start -n com.gathin.tvhome/.MainActivity | Out-Null
+}
 
 Write-Host "`n===============================================================================" -ForegroundColor Green
 Write-Host "     FULL ALL-IN-ONE SETUP COMPLETED SUCCESSFULLY!" -ForegroundColor Green
@@ -393,12 +461,16 @@ Write-Host "====================================================================
 Write-Host "  Your Jio STB is completely transformed:" -ForegroundColor White
 Write-Host "   [+] ADB Unlocked & Carrier Telemetries / OTAs permanently blocked" -ForegroundColor Gray
 Write-Host "   [+] Carrier bloatware, ads, and boot intro animations removed" -ForegroundColor Gray
-Write-Host "   [+] Clean Monet Android TV Home Launcher set as default" -ForegroundColor Gray
+if ($launcherInput -eq "2") {
+    Write-Host "   [+] Clean Monet Android TV Home Launcher set as default" -ForegroundColor Gray
+} else {
+    Write-Host "   [+] CleanYourTV Android TV Home Launcher set as default" -ForegroundColor Gray
+}
 Write-Host "   [+] Zero accessibility lag: instant volume button hold ramp" -ForegroundColor Gray
 Write-Host "   [+] Jio SSO Login & Voice Assistant ready (log in with your Jio number)" -ForegroundColor Gray
-Write-Host "   [+] Remote Mic Key: Smart Voice Helper with EqualizerView & in-app search" -ForegroundColor Gray
+Write-Host "   [+] Remote Key Mapper v2.70: Smart Voice Helper & key remapping active" -ForegroundColor Gray
 Write-Host "   [+] Google Cast Receiver active as 'Jio 4K TV'" -ForegroundColor Gray
 Write-Host "   [+] AdGuard Private Encrypted DNS (Port 853 DoT) active" -ForegroundColor Gray
-Write-Host "   [+] SmartTube, JTV Live TV, Castle, Shizuku, AnExplorer & Aurora Store ready" -ForegroundColor Gray
+Write-Host "   [+] Jio App Store, Universal App Installer, SmartTube, JTV & Tools ready" -ForegroundColor Gray
 Write-Host ""
 Read-Host "Press ENTER to exit..."

@@ -3,12 +3,12 @@
 :: DISCLAIMER: For personal/educational use only. Do not misuse.
 :: Do not modify or redistribute without permission from the owner [Sparky].
 setlocal enabledelayedexpansion
-title Jio STB - Complete All-In-One Full Setup ^& Carrier Unlock (v2.69) - By Sparky
+title Jio STB - Complete All-In-One Full Setup ^& Carrier Unlock (v2.70) - By Sparky
 color 0B
 
 echo ===============================================================================
 echo     RELIANCE JIO STB [JMSB200A / JMSD200A] - COMPLETE ALL-IN-ONE MASTER SETUP
-echo     Debloat ^| Monet Home ^| Google Cast ^| Voice Helper v2.69 ^| Jio SSO ^| AdGuard
+echo     Debloat ^| CleanYourTV / Monet ^| Cast ^| Voice v2.70 ^| Jio App Store
 echo     Created by Sparky
 echo     DISCLAIMER: Do not misuse. Do not modify without permission from owner.
 echo ===============================================================================
@@ -93,6 +93,27 @@ if %ERRORLEVEL% neq 0 (
     exit /b 1
 )
 
+echo.
+echo ===============================================================================
+echo   Choose Default Home Launcher:
+echo     [1] CleanYourTV Launcher ^(Minimal Lightweight TV Home - No Backup Needed^)
+echo     [2] Monet Launcher       ^(Classic Monet Home + Clean App Preferences^)
+echo ===============================================================================
+set "LAUNCHER_CHOICE="
+set /p LAUNCHER_CHOICE="Select launcher [1 or 2, default 1]: "
+set "LAUNCHER_CHOICE=!LAUNCHER_CHOICE: =!"
+if "!LAUNCHER_CHOICE!"=="" set "LAUNCHER_CHOICE=1"
+if not "!LAUNCHER_CHOICE!"=="1" if not "!LAUNCHER_CHOICE!"=="2" (
+    echo [!] Invalid choice '!LAUNCHER_CHOICE!', defaulting to CleanYourTV Launcher [1].
+    set "LAUNCHER_CHOICE=1"
+)
+if "!LAUNCHER_CHOICE!"=="1" (
+    echo  [+] Selected Launcher: CleanYourTV ^(com.gathin.tvhome^)
+) else (
+    echo  [+] Selected Launcher: Monet Launcher ^(com.klevico.monet^)
+)
+echo.
+
 echo ===============================================================================
 echo [PHASE 1/10] Disabling Carrier Telemetry, OTAs ^& Remote Exploits...
 echo ===============================================================================
@@ -120,16 +141,38 @@ echo [OK] Carrier bloatware and ad services neutralized.
 
 echo.
 echo ===============================================================================
-echo [PHASE 3/10] Installing Monet Home Launcher ^& System UI Optimizations...
+echo [PHASE 3/10] Installing Selected Home Launcher ^& System UI Optimizations...
 echo ===============================================================================
+adb shell am force-stop com.iwedia.ui.rjio.launcher.reliance >nul 2>&1
+adb shell pm uninstall -k --user 0 com.iwedia.ui.rjio.launcher.reliance >nul 2>&1
+adb shell pm disable-user --user 0 com.iwedia.ui.rjio.launcher.reliance >nul 2>&1
+
+if "!LAUNCHER_CHOICE!"=="2" goto :setup_monet_launcher
+
+:setup_cleanyourtv_launcher
+echo Installing CleanYourTV Launcher...
+adb shell am force-stop com.klevico.monet >nul 2>&1
+adb shell pm uninstall -k --user 0 com.klevico.monet >nul 2>&1
+adb shell pm disable-user --user 0 com.klevico.monet >nul 2>&1
+if exist "%~dp0apks\CleanYourTV.apk" (
+    adb install -r -g "%~dp0apks\CleanYourTV.apk"
+) else (
+    echo [!] CleanYourTV.apk not found in apks\ folder!
+)
+adb shell pm enable com.gathin.tvhome >nul 2>&1
+adb shell cmd package set-home-activity com.gathin.tvhome/.MainActivity
+goto :launcher_ui_prefs
+
+:setup_monet_launcher
+echo Installing Monet Launcher...
+adb shell am force-stop com.gathin.tvhome >nul 2>&1
+adb shell pm uninstall -k --user 0 com.gathin.tvhome >nul 2>&1
+adb shell pm disable-user --user 0 com.gathin.tvhome >nul 2>&1
 if exist "%~dp0apks\MonetLauncher.apk" (
     adb install -r -g "%~dp0apks\MonetLauncher.apk"
     adb shell pm grant com.klevico.monet android.permission.ACCESS_COARSE_LOCATION >nul 2>&1
     adb shell pm grant com.klevico.monet android.permission.READ_EXTERNAL_STORAGE >nul 2>&1
 )
-adb shell am force-stop com.iwedia.ui.rjio.launcher.reliance >nul 2>&1
-adb shell pm uninstall -k --user 0 com.iwedia.ui.rjio.launcher.reliance >nul 2>&1
-adb shell pm disable-user --user 0 com.iwedia.ui.rjio.launcher.reliance >nul 2>&1
 adb shell cmd package set-home-activity com.klevico.monet/.HomeActivity
 
 if exist "%~dp0monet_backup.ab" (
@@ -142,6 +185,8 @@ if exist "%~dp0monet_backup.ab" (
     adb shell am start -n com.klevico.monet/.HomeActivity >nul 2>&1
     echo [OK] Monet Launcher preferences applied ^(Jio Voice Assistant hidden^).
 )
+
+:launcher_ui_prefs
 
 adb shell settings put secure screensaver_enabled 0
 adb shell settings put secure screensaver_activate_on_dock 0
@@ -165,8 +210,13 @@ adb shell settings put global hdmi_control_enabled 1
 adb shell settings put global hdmi_control_one_touch_play_enabled 1
 adb shell settings put global jio_talkback_enabled 0
 adb shell settings put system sound_effects_enabled 1
-adb shell settings put secure enabled_notification_listeners com.jio.controlcentre/com.jio.controlcentre.services.notification.SystemNotificationListener:com.klevico.monet/com.klevico.monet.LauncherNotificationListenerService:com.stb.smartremote/com.stb.smartremote.MediaNotificationListener
-echo [OK] Monet Launcher locked as default home with snappy 0.5x animations.
+if "!LAUNCHER_CHOICE!"=="2" (
+    adb shell settings put secure enabled_notification_listeners com.jio.controlcentre/com.jio.controlcentre.services.notification.SystemNotificationListener:com.klevico.monet/com.klevico.monet.LauncherNotificationListenerService:com.stb.smartremote/com.stb.smartremote.MediaNotificationListener
+    echo [OK] Monet Launcher locked as default home with snappy 0.5x animations.
+) else (
+    adb shell settings put secure enabled_notification_listeners com.jio.controlcentre/com.jio.controlcentre.services.notification.SystemNotificationListener:com.stb.smartremote/com.stb.smartremote.MediaNotificationListener
+    echo [OK] CleanYourTV Launcher locked as default home with snappy 0.5x animations.
+)
 
 echo.
 echo ===============================================================================
@@ -205,7 +255,7 @@ if exist "%~dp0sso_backup.ab" (
 
 echo.
 echo ===============================================================================
-echo [PHASE 6/10] Installing SmartRemoteService v2.69 (Hidden System Voice Helper)...
+echo [PHASE 6/10] Installing SmartRemoteService v2.70 ^(Remote Key Mapper ^& Voice^)...
 echo ===============================================================================
 adb get-state >nul 2>&1
 if !ERRORLEVEL! neq 0 (
@@ -249,7 +299,7 @@ adb shell settings put global wifi_wakeup_enabled 1
 adb shell settings put global wifi_sleep_policy 2
 adb shell settings put global wifi_on 1
 adb shell settings put global network_avoid_bad_wifi 0
-echo [OK] Hidden Voice Helper v2.69 installed ^& configured (service starts in Phase 10).
+echo [OK] Remote Key Mapper v2.70 installed ^& configured (service starts in Phase 10).
 
 echo.
 echo ===============================================================================
@@ -328,6 +378,26 @@ if exist "%~dp0apks\AuroraStore.apk" (
     adb shell pm grant com.aurora.store android.permission.WRITE_EXTERNAL_STORAGE >nul 2>&1
     adb shell dumpsys deviceidle whitelist +com.aurora.store >nul
 )
+if exist "%~dp0apks\UniversalAppInstaller.apk" (
+    echo Sideloading Universal App Installer [v1.3]...
+    adb install -r -g "%~dp0apks\UniversalAppInstaller.apk"
+    adb shell appops set com.stb.pkginstaller MANAGE_EXTERNAL_STORAGE allow
+    adb shell appops set com.stb.pkginstaller REQUEST_INSTALL_PACKAGES allow
+    adb shell pm grant com.stb.pkginstaller moe.shizuku.manager.permission.API_V23 >nul 2>&1
+    adb shell pm grant com.stb.pkginstaller android.permission.READ_EXTERNAL_STORAGE >nul 2>&1
+    adb shell pm grant com.stb.pkginstaller android.permission.WRITE_EXTERNAL_STORAGE >nul 2>&1
+    adb shell dumpsys deviceidle whitelist +com.stb.pkginstaller >nul
+)
+if exist "%~dp0apks\JioAppStore.apk" (
+    echo Sideloading Jio App Store [v2.28]...
+    adb install -r -g "%~dp0apks\JioAppStore.apk"
+    adb shell appops set com.stb.appstore MANAGE_EXTERNAL_STORAGE allow
+    adb shell appops set com.stb.appstore REQUEST_INSTALL_PACKAGES allow
+    adb shell pm grant com.stb.appstore moe.shizuku.manager.permission.API_V23 >nul 2>&1
+    adb shell pm grant com.stb.appstore android.permission.READ_EXTERNAL_STORAGE >nul 2>&1
+    adb shell pm grant com.stb.appstore android.permission.WRITE_EXTERNAL_STORAGE >nul 2>&1
+    adb shell dumpsys deviceidle whitelist +com.stb.appstore >nul
+)
 if exist "%~dp0apks\AnExplorer.apk" (
     echo Sideloading AnExplorer File Manager...
     adb install -r -g "%~dp0apks\AnExplorer.apk"
@@ -351,14 +421,18 @@ if exist "%~dp0apks\JioSaavn.apk" (
 
 echo.
 echo ===============================================================================
-echo [PHASE 10/10] Starting SmartRemoteService ^& Launching Monet Home Launcher...
+echo [PHASE 10/10] Starting SmartRemoteService ^& Launching Home Launcher...
 echo ===============================================================================
 adb get-state >nul 2>&1
 if !ERRORLEVEL! neq 0 (
     if not "!STB_IP!"=="" adb connect !STB_IP!:5555 >nul 2>&1
 )
 adb shell am start-foreground-service -n com.stb.smartremote/.RemoteKeyService >nul 2>&1
-adb shell am start -n com.klevico.monet/.HomeActivity >nul 2>&1
+if "!LAUNCHER_CHOICE!"=="2" (
+    adb shell am start -n com.klevico.monet/.HomeActivity >nul 2>&1
+) else (
+    adb shell am start -n com.gathin.tvhome/.MainActivity >nul 2>&1
+)
 
 echo.
 echo ===============================================================================
@@ -367,12 +441,16 @@ echo ===========================================================================
 echo  Your Jio STB is completely transformed:
 echo   [+] ADB Unlocked ^& Carrier Telemetries / OTAs permanently blocked
 echo   [+] Carrier bloatware, ads, and boot intro animations removed
-echo   [+] Clean Monet Android TV Home Launcher set as default
+if "!LAUNCHER_CHOICE!"=="2" (
+    echo   [+] Clean Monet Android TV Home Launcher set as default
+) else (
+    echo   [+] CleanYourTV Android TV Home Launcher set as default
+)
 echo   [+] Zero accessibility lag: instant volume button hold ramp
-echo   [+] Jio SSO Login ^& Voice Assistant ready (log in with your Jio number)
-echo   [+] Remote Mic Key: Smart Voice Helper with EqualizerView ^& in-app search
+echo   [+] Jio SSO Login ^& Voice Assistant ready ^(log in with your Jio number^)
+echo   [+] Remote Key Mapper v2.70: Smart Voice Helper ^& key remapping active
 echo   [+] Google Cast Receiver active as 'Jio 4K TV'
-echo   [+] AdGuard Private Encrypted DNS (Port 853 DoT) active
-echo   [+] SmartTube, JTV Live TV, Castle, Shizuku, AnExplorer ^& Aurora Store ready
+echo   [+] AdGuard Private Encrypted DNS ^(Port 853 DoT^) active
+echo   [+] Jio App Store, Universal App Installer, SmartTube, JTV ^& Tools ready
 echo.
 pause
