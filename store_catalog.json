@@ -95,29 +95,6 @@
       ]
     },
     {
-      "id": "screenrecorder",
-      "packageName": "com.stb.screenrecorder",
-      "name": "Screen Recorder",
-      "category": "Utilities",
-      "sourceType": "direct",
-      "versionName": "1.2",
-      "versionCode": 3,
-      "sizeText": "130 KB",
-      "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/screenrecorder/ScreenRecorder.apk",
-      "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/screenrecorder.png",
-      "sourceLabel": "stb-enhance",
-      "summary": "TV screen and audio recorder built for direct capture on Jio Set-Top Box.\r\n\r\nKey Features\r\n• Start and stop HD screen recordings using the remote Record button\r\n• Captures system playback audio and saves cleanly to TV storage\r\n• Simple TV-friendly status overlay and recordings browser",
-      "accentHex": "#E11D48",
-      "featured": false,
-      "sha256": "6b5359cd7a00e1f4c0ab1c7f966df7cbd4cf49308cb678e8dcfd63ebf760dd60",
-      "postCommands": [
-        "pm grant com.stb.screenrecorder android.permission.RECORD_AUDIO",
-        "cmd appops set com.stb.screenrecorder MANAGE_EXTERNAL_STORAGE allow",
-        "cmd appops set com.stb.screenrecorder SYSTEM_ALERT_WINDOW allow",
-        "cmd appops set com.stb.screenrecorder PROJECT_MEDIA allow"
-      ]
-    },
-    {
       "id": "anexplorer",
       "packageName": "dev.dworks.apps.anexplorer.pro",
       "name": "AnExplorer Pro",
@@ -182,8 +159,8 @@
       "name": "Jio App Store",
       "category": "Utilities",
       "sourceType": "direct",
-      "versionName": "2.29",
-      "versionCode": 31,
+      "versionName": "2.30",
+      "versionCode": 32,
       "sizeText": "1.4 MB",
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jioappstore/JioAppStore.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/jioappstore.png",
@@ -191,8 +168,8 @@
       "summary": "Curated Android TV app store built specifically for Reliance Jio Set-Top Box.\r\n\r\nKey Features\r\n• Live catalog sync, GitHub release auto-updates & SHA-256 verification\r\n• Silent installs via Local ADB / Shizuku with automatic TV permissions\r\n• Enable or uninstall preinstalled apps, check Suggestions & submit requests",
       "accentHex": "#2563EB",
       "featured": false,
-      "whatsNew": "• Added 'Suggested for Your STB' smart recommendation shelf on Home\r\n• Added 'More Like This' similar-apps shelf on every App Details page with D-pad Back history\r\n• Refined single-line shelf cards for structured multi-line app descriptions",
-      "sha256": "8c1eaebc7b7e7224a3ba7cb131cd7934e093f275cdaeb240d9112c78e6c1d6a5",
+      "whatsNew": "• Dynamic animated Featured on Jio STB hero carousel with smooth slide & fade transitions\r\n• Added interactive dot indicators and previous/next hero controls\r\n• Includes Suggested for Your STB shelf and More Like This recommendations",
+      "sha256": "be10a55625d9001c891be156d9f93d3797599135b1b0ed4ef11a7d02821d14b6",
       "postCommands": [
         "cmd appops set com.stb.appstore MANAGE_EXTERNAL_STORAGE allow",
         "cmd appops set com.stb.appstore REQUEST_INSTALL_PACKAGES allow",
