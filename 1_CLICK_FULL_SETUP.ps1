@@ -70,23 +70,62 @@ if ($missing.Count -gt 0) {
 }
 Write-Host ""
 
-$stbIp = Read-Host "Enter STB IP Address (leave blank if already connected via Wi-Fi/USB)"
-if ($stbIp -and $stbIp.Trim() -ne "") {
-    Write-Host "Connecting to ${stbIp}:5555..." -ForegroundColor Yellow
-    adb connect "${stbIp}:5555"
+$env:ANDROID_SERIAL = ""
+$stbIp = (Read-Host "Enter STB IP Address (leave blank if already connected via Wi-Fi/USB)").Trim()
+$targetSerial = ""
+if (-not [string]::IsNullOrWhiteSpace($stbIp)) {
+    $targetSerial = if ($stbIp -match ":") { $stbIp } else { "${stbIp}:5555" }
+    Write-Host "Connecting to $targetSerial..." -ForegroundColor Yellow
+    adb connect $targetSerial
 }
 
 Write-Host "`nChecking connected ADB devices:" -ForegroundColor Yellow
 adb devices
 
-adb get-state 2>$null | Out-Null
-if ($LASTEXITCODE -ne 0) {
+if ([string]::IsNullOrWhiteSpace($targetSerial)) {
+    $readyDevs = @(adb devices 2>$null | ForEach-Object {
+        if ($_ -match "^([^\s]+)\s+device$") { $matches[1] }
+    })
+    if ($readyDevs.Count -eq 1) {
+        $targetSerial = $readyDevs[0]
+        Write-Host " [+] Target STB selected: $targetSerial" -ForegroundColor Green
+    } elseif ($readyDevs.Count -gt 1) {
+        Write-Host "`n [!] Multiple authorized ADB devices detected:" -ForegroundColor Yellow
+        for ($i = 0; $i -lt $readyDevs.Count; $i++) {
+            Write-Host ("     [{0}] {1}" -f ($i + 1), $readyDevs[$i]) -ForegroundColor White
+        }
+        $pickRaw = (Read-Host "Select target STB [1-$($readyDevs.Count), default 1]").Trim()
+        $pickIdx = 0
+        if ([int]::TryParse($pickRaw, [ref]$pickIdx) -and $pickIdx -ge 1 -and $pickIdx -le $readyDevs.Count) {
+            $targetSerial = $readyDevs[$pickIdx - 1]
+        } else {
+            $targetSerial = $readyDevs[0]
+        }
+        Write-Host " [+] Target STB selected: $targetSerial" -ForegroundColor Green
+    }
+}
+
+if ([string]::IsNullOrWhiteSpace($targetSerial)) {
     Write-Host "`n[ERROR] No authorized ADB device detected!" -ForegroundColor Red
     Write-Host "        If ADB is not unlocked yet, run UNLOCK_ADB.bat first." -ForegroundColor Yellow
     Write-Host "        Also check the 'Allow USB debugging?' prompt on your TV screen." -ForegroundColor Yellow
     Read-Host "Press ENTER to exit..."
     exit 1
 }
+
+$env:ANDROID_SERIAL = $targetSerial
+adb -s $targetSerial get-state 2>$null | Out-Null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "`n[!] Target $targetSerial is waiting for authorization or offline." -ForegroundColor Yellow
+    Read-Host "    Check 'Always allow from this computer' -> OK on TV, then press ENTER..."
+    adb -s $targetSerial get-state 2>$null | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "`n[ERROR] Could not connect to authorized ADB device $targetSerial." -ForegroundColor Red
+        Read-Host "Press ENTER to exit..."
+        exit 1
+    }
+}
+Write-Host " [+] Active ADB Target: $targetSerial" -ForegroundColor Green
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
 Write-Host "  Choose Default Home Launcher:" -ForegroundColor Yellow

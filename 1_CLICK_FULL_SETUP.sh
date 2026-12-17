@@ -99,11 +99,18 @@ else
 fi
 echo ""
 
+unset ANDROID_SERIAL || true
 read -r -p "Enter STB IP Address (leave blank if already connected via Wi-Fi/USB): " STB_IP
 STB_IP="$(echo "${STB_IP:-}" | tr -d '[:space:]')"
+TARGET_SERIAL=""
 if [ -n "$STB_IP" ]; then
-    echo "Connecting to ${STB_IP}:5555..."
-    adb connect "${STB_IP}:5555"
+    if [[ "$STB_IP" == *:* ]]; then
+        TARGET_SERIAL="$STB_IP"
+    else
+        TARGET_SERIAL="${STB_IP}:5555"
+    fi
+    echo "Connecting to ${TARGET_SERIAL}..."
+    adb connect "${TARGET_SERIAL}"
 fi
 
 echo ""
@@ -111,12 +118,49 @@ echo "Checking connected ADB devices:"
 adb devices
 echo ""
 
-if ! adb get-state >/dev/null 2>&1; then
+if [ -z "$TARGET_SERIAL" ]; then
+    READY_DEVS=()
+    while IFS= read -r line; do
+        serial=$(echo "$line" | awk '$2=="device"{print $1}')
+        [ -n "$serial" ] && READY_DEVS+=("$serial")
+    done < <(adb devices 2>/dev/null)
+
+    if [ "${#READY_DEVS[@]}" -eq 1 ]; then
+        TARGET_SERIAL="${READY_DEVS[0]}"
+        echo -e " ${GREEN}[+] Target STB selected: ${TARGET_SERIAL}${NC}"
+    elif [ "${#READY_DEVS[@]}" -gt 1 ]; then
+        echo -e " ${YELLOW}[!] Multiple authorized ADB devices detected:${NC}"
+        for idx in "${!READY_DEVS[@]}"; do
+            echo "     [$((idx + 1))] ${READY_DEVS[$idx]}"
+        done
+        read -r -p "Select target STB [1-${#READY_DEVS[@]}, default 1]: " DEV_CHOICE
+        DEV_CHOICE="$(echo "${DEV_CHOICE:-1}" | tr -d '[:space:]')"
+        if [[ "$DEV_CHOICE" =~ ^[0-9]+$ ]] && [ "$DEV_CHOICE" -ge 1 ] && [ "$DEV_CHOICE" -le "${#READY_DEVS[@]}" ]; then
+            TARGET_SERIAL="${READY_DEVS[$((DEV_CHOICE - 1))]}"
+        else
+            TARGET_SERIAL="${READY_DEVS[0]}"
+        fi
+        echo -e " ${GREEN}[+] Target STB selected: ${TARGET_SERIAL}${NC}"
+    fi
+fi
+
+if [ -z "$TARGET_SERIAL" ]; then
     echo -e "${RED}[ERROR] No authorized ADB device detected!${NC}"
     echo "        If ADB is not unlocked yet, run ./UNLOCK_ADB.sh first."
     echo "        Also check the 'Allow USB debugging?' prompt on your TV screen."
     exit 1
 fi
+
+export ANDROID_SERIAL="$TARGET_SERIAL"
+if ! adb -s "$TARGET_SERIAL" get-state >/dev/null 2>&1; then
+    echo -e "${YELLOW}[!] Target ${TARGET_SERIAL} is waiting for authorization or offline.${NC}"
+    read -r -p "    Check 'Always allow from this computer' -> OK on TV, then press ENTER..."
+    if ! adb -s "$TARGET_SERIAL" get-state >/dev/null 2>&1; then
+        echo -e "${RED}[ERROR] Could not connect to authorized ADB device ${TARGET_SERIAL}.${NC}"
+        exit 1
+    fi
+fi
+echo -e " ${GREEN}[+] Active ADB Target: ${TARGET_SERIAL}${NC}"
 
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"

@@ -73,10 +73,19 @@ if "%MISSING_FILES%"=="1" (
 )
 echo.
 
+set "ANDROID_SERIAL="
+set "STB_IP="
 set /p STB_IP="Enter STB IP Address (leave blank if already connected via Wi-Fi/USB): "
+set "STB_IP=!STB_IP: =!"
 if not "!STB_IP!"=="" (
-    echo Connecting to !STB_IP!:5555...
-    adb connect !STB_IP!:5555
+    echo "!STB_IP!" | findstr ":" >nul
+    if errorlevel 1 (
+        set "ANDROID_SERIAL=!STB_IP!:5555"
+    ) else (
+        set "ANDROID_SERIAL=!STB_IP!"
+    )
+    echo Connecting to !ANDROID_SERIAL!...
+    adb connect !ANDROID_SERIAL!
 )
 
 echo.
@@ -84,14 +93,53 @@ echo Checking connected ADB devices:
 adb devices
 echo.
 
-adb get-state >nul 2>&1
-if %ERRORLEVEL% neq 0 (
+if "!ANDROID_SERIAL!"=="" (
+    set "DEV_COUNT=0"
+    for /f "tokens=1,2" %%a in ('adb devices 2^>nul') do (
+        if "%%b"=="device" (
+            set /a DEV_COUNT+=1
+            set "DEV_!DEV_COUNT!=%%a"
+        )
+    )
+    if !DEV_COUNT! equ 1 (
+        set "ANDROID_SERIAL=!DEV_1!"
+        echo  [+] Target STB selected: !ANDROID_SERIAL!
+    ) else if !DEV_COUNT! gtr 1 (
+        echo  [!] Multiple authorized ADB devices detected:
+        for /l %%i in (1,1,!DEV_COUNT!) do (
+            echo      [%%i] !DEV_%%i!
+        )
+        set "DEV_CHOICE="
+        set /p DEV_CHOICE="Select target STB [1-!DEV_COUNT!, default 1]: "
+        set "DEV_CHOICE=!DEV_CHOICE: =!"
+        if "!DEV_CHOICE!"=="" set "DEV_CHOICE=1"
+        for %%k in (!DEV_CHOICE!) do set "ANDROID_SERIAL=!DEV_%%k!"
+        if "!ANDROID_SERIAL!"=="" set "ANDROID_SERIAL=!DEV_1!"
+        echo  [+] Target STB selected: !ANDROID_SERIAL!
+    )
+)
+
+if "!ANDROID_SERIAL!"=="" (
     echo [ERROR] No authorized ADB device detected!
     echo         If ADB is not unlocked yet, run UNLOCK_ADB.bat first.
     echo         Also check the "Allow USB debugging?" prompt on your TV screen.
     pause
     exit /b 1
 )
+
+adb -s !ANDROID_SERIAL! get-state >nul 2>&1
+if %ERRORLEVEL% neq 0 (
+    echo [!] Target !ANDROID_SERIAL! is waiting for authorization or offline.
+    echo     Check "Always allow from this computer" -^> OK on TV if prompted.
+    pause
+    adb -s !ANDROID_SERIAL! get-state >nul 2>&1
+    if !ERRORLEVEL! neq 0 (
+        echo [ERROR] Could not connect to authorized ADB device !ANDROID_SERIAL!.
+        pause
+        exit /b 1
+    )
+)
+echo  [+] Active ADB Target: !ANDROID_SERIAL!
 
 echo.
 echo ===============================================================================
