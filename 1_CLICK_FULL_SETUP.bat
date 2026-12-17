@@ -514,7 +514,7 @@ if exist "%~dp0apks\UniversalAppInstaller.apk" (
     adb shell am set-standby-bucket com.stb.pkginstaller active >nul 2>&1
 )
 if exist "%~dp0apks\JioAppStore.apk" (
-    call :install_if_needed "%~dp0apks\JioAppStore.apk" "com.stb.appstore" 45 "Jio App Store [v2.43]"
+    call :install_if_needed "%~dp0apks\JioAppStore.apk" "com.stb.appstore" 46 "Jio App Store [v2.44]"
     adb shell pm unsuspend --user 0 com.stb.appstore >nul 2>&1
     adb shell pm enable com.stb.appstore >nul 2>&1
     adb shell appops set com.stb.appstore MANAGE_EXTERNAL_STORAGE allow
