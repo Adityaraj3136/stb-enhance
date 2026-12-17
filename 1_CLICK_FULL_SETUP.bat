@@ -181,9 +181,17 @@ echo [OK] Carrier telemetries and force-update daemons disabled.
 
 echo.
 echo ===============================================================================
-echo [PHASE 2/10] Preserving Installed User ^& Third-Party Apps...
+echo [PHASE 2/10] Disabling System Carrier Bloat ^(Preserving User ^& OTT Apps^)...
 echo ===============================================================================
-echo [OK] Existing user-installed and third-party apps preserved ^(only Phase 1 OTA/telemetry services touched^).
+for %%p in (com.jio.stb.catv com.jio.bioscopecontentservice com.jio.adc.embedded com.jio.smartmemorymanager com.jio.product.exploremyremote com.jio.stb.bot com.jio.screensaver com.jio.systemstats com.android.gallery3d com.android.camera2 com.jio.yt) do (
+    adb shell pm path %%p >nul 2>&1
+    if !ERRORLEVEL! equ 0 (
+        adb shell pm disable-user --user 0 %%p >nul 2>&1
+        adb shell pm suspend --user 0 %%p >nul 2>&1
+        adb shell pm uninstall -k --user 0 %%p >nul 2>&1
+    )
+)
+echo [OK] System carrier bloat disabled ^(ZEE5, SonyLIV, Netflix ^& user apps untouched^).
 
 echo.
 echo ===============================================================================

@@ -248,9 +248,20 @@ echo "[OK] Carrier telemetries and force-update daemons disabled."
 
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"
-echo -e "${GREEN}[PHASE 2/10] Preserving Installed User & Third-Party Apps...${NC}"
+echo -e "${GREEN}[PHASE 2/10] Disabling System Carrier Bloat (Preserving User & OTT Apps)...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
-echo "[OK] Existing user-installed and third-party apps preserved (only Phase 1 OTA/telemetry services touched)."
+for pkg in \
+    com.jio.stb.catv com.jio.bioscopecontentservice com.jio.adc.embedded \
+    com.jio.smartmemorymanager com.jio.product.exploremyremote com.jio.stb.bot \
+    com.jio.screensaver com.jio.systemstats com.android.gallery3d \
+    com.android.camera2 com.jio.yt; do
+    if adb shell pm path "$pkg" >/dev/null 2>&1; then
+        adb shell pm disable-user --user 0 "$pkg" >/dev/null 2>&1 || true
+        adb shell pm suspend --user 0 "$pkg" >/dev/null 2>&1 || true
+        adb shell pm uninstall -k --user 0 "$pkg" >/dev/null 2>&1 || true
+    fi
+done
+echo "[OK] System carrier bloat disabled (ZEE5, SonyLIV, Netflix & user apps untouched)."
 
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"

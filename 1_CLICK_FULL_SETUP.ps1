@@ -202,9 +202,22 @@ foreach ($p in $telemetryPkgs) {
 Write-Host "[OK] Carrier telemetries and force-update daemons disabled." -ForegroundColor Green
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
-Write-Host "[PHASE 2/10] Preserving Installed User & Third-Party Apps..." -ForegroundColor Green
+Write-Host "[PHASE 2/10] Disabling System Carrier Bloat (Preserving User & OTT Apps)..." -ForegroundColor Green
 Write-Host "===============================================================================" -ForegroundColor Cyan
-Write-Host "[OK] Existing user-installed and third-party apps preserved (only Phase 1 OTA/telemetry services touched)." -ForegroundColor Green
+$freezePkgs = @(
+    "com.jio.stb.catv", "com.jio.bioscopecontentservice", "com.jio.adc.embedded",
+    "com.jio.smartmemorymanager", "com.jio.product.exploremyremote", "com.jio.stb.bot",
+    "com.jio.screensaver", "com.jio.systemstats", "com.android.gallery3d",
+    "com.android.camera2", "com.jio.yt"
+)
+foreach ($p in $freezePkgs) {
+    if ((adb shell pm path $p 2>$null | Out-String) -match "package:") {
+        adb shell pm disable-user --user 0 $p 2>$null | Out-Null
+        adb shell pm suspend --user 0 $p 2>$null | Out-Null
+        adb shell pm uninstall -k --user 0 $p 2>$null | Out-Null
+    }
+}
+Write-Host "[OK] System carrier bloat disabled (ZEE5, SonyLIV, Netflix & user apps untouched)." -ForegroundColor Green
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
 Write-Host "[PHASE 3/10] Installing Selected Home Launcher & System UI Optimizations..." -ForegroundColor Green
