@@ -79,7 +79,8 @@ echo "[4/5] Keeping Accessibility OFF for Instant Volume Ramping..."
 adb shell settings put secure accessibility_enabled 0
 adb shell settings delete secure enabled_accessibility_services >/dev/null 2>&1 || true
 
-echo "[5/5] Optimizing Window Animations & Wi-Fi Latency..."
+echo "[5/5] Optimizing Window Animations, Wi-Fi Latency & Boot Persistence..."
+adb shell settings put global adb_enabled 1 >/dev/null 2>&1 || true
 adb shell settings put global window_animation_scale 0.5
 adb shell settings put global transition_animation_scale 0.5
 adb shell settings put global animator_duration_scale 0.5

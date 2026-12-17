@@ -168,6 +168,7 @@ echo ===========================================================================
 adb shell settings put global ota_disable_automatic_update 1
 adb shell settings put secure jio_software_update_download 0
 adb shell settings put global development_settings_enabled 1
+adb shell settings put global adb_enabled 1
 adb shell settings put global adb_allowed_connection_time 0
 for %%p in (com.jio.tr069client com.rjil.jio.stb.commandreceiver com.jio.httpupdate com.jio.usbupdate com.jio.stbadservice com.jio.appoptimizer com.rjil.podlogservice com.jio.adc.aka com.teamviewer.quicksupport.addon.jio_stb com.teamviewer.quicksupport.addon.jio com.jio.backgroundscheduler com.jio.jiosmartsecurityserver com.jiostb.inactivitytimer com.bluebank.resetservice) do (
     adb shell pm path %%p >nul 2>&1
@@ -207,13 +208,21 @@ if !ERRORLEVEL! equ 0 (
 if "!LAUNCHER_CHOICE!"=="2" goto :setup_monet_launcher
 
 :setup_cleanyourtv_launcher
-echo Configuring CleanYourTV Launcher...
+echo [+] Configuring CleanYourTV Launcher ^(com.gathin.tvhome^)...
 if exist "%~dp0apks\CleanYourTV.apk" (
     call :install_if_needed "%~dp0apks\CleanYourTV.apk" "com.gathin.tvhome" 15 "CleanYourTV Launcher [v3.6]"
 ) else (
     echo [*] CleanYourTV.apk not found in apks\ folder!
 )
+adb shell pm unsuspend --user 0 com.gathin.tvhome >nul 2>&1
 adb shell pm enable com.gathin.tvhome >nul 2>&1
+adb shell pm grant com.gathin.tvhome android.permission.READ_EXTERNAL_STORAGE >nul 2>&1
+adb shell pm grant com.gathin.tvhome android.permission.WRITE_EXTERNAL_STORAGE >nul 2>&1
+adb shell appops set com.gathin.tvhome MANAGE_EXTERNAL_STORAGE allow >nul 2>&1
+adb shell appops set com.gathin.tvhome RUN_IN_BACKGROUND allow >nul 2>&1
+adb shell appops set com.gathin.tvhome RUN_ANY_IN_BACKGROUND allow >nul 2>&1
+adb shell dumpsys deviceidle whitelist +com.gathin.tvhome >nul 2>&1
+adb shell am set-standby-bucket com.gathin.tvhome active >nul 2>&1
 if exist "%~dp0cleanyourtv_config.json" (
     adb shell "test -f /sdcard/Android/data/com.gathin.tvhome/files/config.json" >nul 2>&1
     if !ERRORLEVEL! neq 0 (
@@ -236,7 +245,13 @@ if exist "%~dp0apks\MonetLauncher.apk" (
     adb shell pm grant com.klevico.monet android.permission.ACCESS_COARSE_LOCATION >nul 2>&1
     adb shell pm grant com.klevico.monet android.permission.READ_EXTERNAL_STORAGE >nul 2>&1
 )
+adb shell pm unsuspend --user 0 com.klevico.monet >nul 2>&1
 adb shell pm enable com.klevico.monet >nul 2>&1
+adb shell pm grant com.klevico.monet android.permission.WRITE_EXTERNAL_STORAGE >nul 2>&1
+adb shell appops set com.klevico.monet RUN_IN_BACKGROUND allow >nul 2>&1
+adb shell appops set com.klevico.monet RUN_ANY_IN_BACKGROUND allow >nul 2>&1
+adb shell dumpsys deviceidle whitelist +com.klevico.monet >nul 2>&1
+adb shell am set-standby-bucket com.klevico.monet active >nul 2>&1
 adb shell cmd package set-home-activity com.klevico.monet/.HomeActivity
 
 if exist "%~dp0monet_backup.ab" (
@@ -296,7 +311,18 @@ echo [PHASE 5/10] Setting Up Jio SSO Login ^& Voice Services...
 echo ===============================================================================
 adb shell pm trim-caches 512M >nul 2>&1
 call :install_if_needed "%~dp0apks\jio_sso_base.apk" "com.media.jio.sso.stb" 6116 "Jio SSO Account [v6.1.16]"
+adb shell pm unsuspend --user 0 com.media.jio.sso.stb >nul 2>&1
+adb shell pm enable com.media.jio.sso.stb >nul 2>&1
+adb shell dumpsys deviceidle whitelist +com.media.jio.sso.stb >nul 2>&1
 call :install_if_needed "%~dp0apks\voiceassist_base.apk" "com.android.app.jio.voiceassist" 482 "Jio Voice Assistant [v4.2.0.1]"
+adb shell pm unsuspend --user 0 com.android.app.jio.voiceassist >nul 2>&1
+adb shell pm enable com.android.app.jio.voiceassist >nul 2>&1
+adb shell pm grant com.android.app.jio.voiceassist android.permission.RECORD_AUDIO >nul 2>&1
+adb shell appops set com.android.app.jio.voiceassist RECORD_AUDIO allow >nul 2>&1
+adb shell appops set com.android.app.jio.voiceassist RUN_IN_BACKGROUND allow >nul 2>&1
+adb shell appops set com.android.app.jio.voiceassist RUN_ANY_IN_BACKGROUND allow >nul 2>&1
+adb shell dumpsys deviceidle whitelist +com.android.app.jio.voiceassist >nul 2>&1
+adb shell am set-standby-bucket com.android.app.jio.voiceassist active >nul 2>&1
 if exist "%~dp0sso_backup.ab" (
     echo Restoring custom subscriber login session...
     start /b "" adb restore "%~dp0sso_backup.ab"
@@ -323,6 +349,8 @@ if !INST_VER! lss 61 (
     timeout /t 1 /nobreak >nul
 )
 call :install_if_needed "%~dp0apks\SmartRemoteService.apk" "com.stb.smartremote" 61 "SmartRemoteService [v2.70]"
+adb shell pm unsuspend --user 0 com.stb.smartremote >nul 2>&1
+adb shell pm enable com.stb.smartremote >nul 2>&1
 if exist "%~dp0input_helper.dex" (
     adb push "%~dp0input_helper.dex" /data/local/tmp/input_helper.dex >nul
     adb shell chmod 777 /data/local/tmp/input_helper.dex
@@ -336,6 +364,7 @@ adb shell pm grant com.stb.smartremote android.permission.WRITE_EXTERNAL_STORAGE
 adb shell appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow
 adb shell appops set com.stb.smartremote MANAGE_EXTERNAL_STORAGE allow
 adb shell appops set com.stb.smartremote RUN_IN_BACKGROUND allow
+adb shell appops set com.stb.smartremote RUN_ANY_IN_BACKGROUND allow
 adb shell appops set com.stb.smartremote START_FOREGROUND allow
 adb shell appops set com.stb.smartremote PROJECT_MEDIA allow
 adb shell appops set com.stb.smartremote WRITE_SETTINGS allow
@@ -365,11 +394,21 @@ adb get-state >nul 2>&1
 if !ERRORLEVEL! neq 0 (
     if defined ANDROID_SERIAL echo "!ANDROID_SERIAL!" | findstr ":" >nul && adb connect !ANDROID_SERIAL! >nul 2>&1
 )
+adb shell pm unsuspend --user 0 com.google.android.apps.mediashell >nul 2>&1
 adb shell pm enable com.google.android.apps.mediashell >nul 2>&1
 call :install_if_needed "%~dp0apks\GoogleCast_v1.68.410410_armeabi-v7a.apk" "com.google.android.apps.mediashell" 410410110 "Google Cast Receiver [v1.68]"
 call :install_if_needed "%~dp0apks\CastDiscoverySwitch.apk" "com.stb.casttoggle" 9 "Cast Discovery Switch [v1.8]"
+adb shell pm enable com.stb.casttoggle >nul 2>&1
+adb shell pm grant com.google.android.apps.mediashell android.permission.READ_PHONE_STATE >nul 2>&1
+adb shell pm grant com.google.android.apps.mediashell android.permission.READ_EXTERNAL_STORAGE >nul 2>&1
+adb shell pm grant com.google.android.apps.mediashell android.permission.WRITE_EXTERNAL_STORAGE >nul 2>&1
+adb shell appops set com.google.android.apps.mediashell SYSTEM_ALERT_WINDOW allow >nul 2>&1
+adb shell appops set com.google.android.apps.mediashell RUN_IN_BACKGROUND allow >nul 2>&1
+adb shell appops set com.google.android.apps.mediashell RUN_ANY_IN_BACKGROUND allow >nul 2>&1
+adb shell appops set com.google.android.apps.mediashell START_FOREGROUND allow >nul 2>&1
 adb shell appops set com.stb.casttoggle SYSTEM_ALERT_WINDOW allow
 adb shell appops set com.stb.casttoggle RUN_IN_BACKGROUND allow
+adb shell appops set com.stb.casttoggle RUN_ANY_IN_BACKGROUND allow
 adb shell appops set com.stb.casttoggle START_FOREGROUND allow
 adb shell dumpsys deviceidle whitelist +com.google.android.apps.mediashell >nul
 adb shell dumpsys deviceidle whitelist +com.stb.casttoggle >nul
@@ -386,10 +425,14 @@ echo [PHASE 8/10] Installing AdGuard Encrypted Private DNS [Port 853 DoT]...
 echo ===============================================================================
 if exist "%~dp0apks\AdGuardDNS.apk" (
     call :install_if_needed "%~dp0apks\AdGuardDNS.apk" "com.adguard.dnstoggle" 5 "AdGuard DNS Toggle [v2.2]"
+    adb shell pm enable com.adguard.dnstoggle >nul 2>&1
     adb shell pm grant com.adguard.dnstoggle android.permission.WRITE_SECURE_SETTINGS
     adb shell appops set com.adguard.dnstoggle SYSTEM_ALERT_WINDOW allow
     adb shell appops set com.adguard.dnstoggle RUN_IN_BACKGROUND allow
+    adb shell appops set com.adguard.dnstoggle RUN_ANY_IN_BACKGROUND allow
+    adb shell appops set com.adguard.dnstoggle START_FOREGROUND allow
     adb shell dumpsys deviceidle whitelist +com.adguard.dnstoggle >nul
+    adb shell am set-standby-bucket com.adguard.dnstoggle active >nul
     adb shell settings put global private_dns_mode hostname
     adb shell settings put global private_dns_specifier dns.adguard-dns.com
     echo [OK] AdGuard DoT DNS active [dns.adguard-dns.com].
@@ -407,36 +450,58 @@ call :install_if_needed "%~dp0apks\JTV-v2.0-beta.34.apk" "com.fenyx.jtv" 234 "Un
 call :install_if_needed "%~dp0apks\castle.apk" "com.gxnet.castle.indiatv" 38 "Castle TV [v1.1.6]"
 if exist "%~dp0apks\Shizuku.apk" (
     call :install_if_needed "%~dp0apks\Shizuku.apk" "moe.shizuku.privileged.api" 1086 "Shizuku [v13.6.0]"
+    adb shell pm enable moe.shizuku.privileged.api >nul 2>&1
+    adb shell pm grant moe.shizuku.privileged.api android.permission.WRITE_SECURE_SETTINGS >nul 2>&1
+    adb shell appops set moe.shizuku.privileged.api RUN_IN_BACKGROUND allow >nul 2>&1
+    adb shell appops set moe.shizuku.privileged.api RUN_ANY_IN_BACKGROUND allow >nul 2>&1
+    adb shell appops set moe.shizuku.privileged.api START_FOREGROUND allow >nul 2>&1
     adb shell dumpsys deviceidle whitelist +moe.shizuku.privileged.api >nul
+    adb shell am set-standby-bucket moe.shizuku.privileged.api active >nul 2>&1
 )
 adb shell "lib=$(dirname $(pm path moe.shizuku.privileged.api | cut -d: -f2))/lib/arm/libshizuku.so; [ -f \"$lib\" ] && $lib" >nul 2>&1
 if exist "%~dp0apks\AuroraStore.apk" (
     call :install_if_needed "%~dp0apks\AuroraStore.apk" "com.aurora.store" 76 "Aurora Store [v4.8.4]"
+    adb shell pm enable com.aurora.store >nul 2>&1
     adb shell appops set com.aurora.store REQUEST_INSTALL_PACKAGES allow
     adb shell appops set com.aurora.store MANAGE_EXTERNAL_STORAGE allow
     adb shell appops set com.aurora.store SYSTEM_ALERT_WINDOW allow
+    adb shell appops set com.aurora.store RUN_IN_BACKGROUND allow >nul 2>&1
+    adb shell appops set com.aurora.store RUN_ANY_IN_BACKGROUND allow >nul 2>&1
     adb shell pm grant com.aurora.store moe.shizuku.manager.permission.API_V23 >nul 2>&1
     adb shell pm grant com.aurora.store android.permission.READ_EXTERNAL_STORAGE >nul 2>&1
     adb shell pm grant com.aurora.store android.permission.WRITE_EXTERNAL_STORAGE >nul 2>&1
     adb shell dumpsys deviceidle whitelist +com.aurora.store >nul
+    adb shell am set-standby-bucket com.aurora.store active >nul 2>&1
 )
 if exist "%~dp0apks\UniversalAppInstaller.apk" (
     call :install_if_needed "%~dp0apks\UniversalAppInstaller.apk" "com.stb.pkginstaller" 4 "Universal App Installer [v1.3]"
+    adb shell pm unsuspend --user 0 com.stb.pkginstaller >nul 2>&1
+    adb shell pm enable com.stb.pkginstaller >nul 2>&1
     adb shell appops set com.stb.pkginstaller MANAGE_EXTERNAL_STORAGE allow
     adb shell appops set com.stb.pkginstaller REQUEST_INSTALL_PACKAGES allow
+    adb shell appops set com.stb.pkginstaller RUN_IN_BACKGROUND allow >nul 2>&1
+    adb shell appops set com.stb.pkginstaller RUN_ANY_IN_BACKGROUND allow >nul 2>&1
+    adb shell appops set com.stb.pkginstaller START_FOREGROUND allow >nul 2>&1
     adb shell pm grant com.stb.pkginstaller moe.shizuku.manager.permission.API_V23 >nul 2>&1
     adb shell pm grant com.stb.pkginstaller android.permission.READ_EXTERNAL_STORAGE >nul 2>&1
     adb shell pm grant com.stb.pkginstaller android.permission.WRITE_EXTERNAL_STORAGE >nul 2>&1
     adb shell dumpsys deviceidle whitelist +com.stb.pkginstaller >nul
+    adb shell am set-standby-bucket com.stb.pkginstaller active >nul 2>&1
 )
 if exist "%~dp0apks\JioAppStore.apk" (
-    call :install_if_needed "%~dp0apks\JioAppStore.apk" "com.stb.appstore" 30 "Jio App Store [v2.28]"
+    call :install_if_needed "%~dp0apks\JioAppStore.apk" "com.stb.appstore" 38 "Jio App Store [v2.36]"
+    adb shell pm unsuspend --user 0 com.stb.appstore >nul 2>&1
+    adb shell pm enable com.stb.appstore >nul 2>&1
     adb shell appops set com.stb.appstore MANAGE_EXTERNAL_STORAGE allow
     adb shell appops set com.stb.appstore REQUEST_INSTALL_PACKAGES allow
+    adb shell appops set com.stb.appstore RUN_IN_BACKGROUND allow >nul 2>&1
+    adb shell appops set com.stb.appstore RUN_ANY_IN_BACKGROUND allow >nul 2>&1
+    adb shell appops set com.stb.appstore START_FOREGROUND allow >nul 2>&1
     adb shell pm grant com.stb.appstore moe.shizuku.manager.permission.API_V23 >nul 2>&1
     adb shell pm grant com.stb.appstore android.permission.READ_EXTERNAL_STORAGE >nul 2>&1
     adb shell pm grant com.stb.appstore android.permission.WRITE_EXTERNAL_STORAGE >nul 2>&1
     adb shell dumpsys deviceidle whitelist +com.stb.appstore >nul
+    adb shell am set-standby-bucket com.stb.appstore active >nul 2>&1
 )
 call :install_if_needed "%~dp0apks\AnExplorer.apk" "dev.dworks.apps.anexplorer.pro" 64 "AnExplorer File Manager [v3.9]"
 call :install_if_needed "%~dp0apks\MyJio.apk" "com.jio.myjiotv" 207 "MyJio / JioCinema [v6.0.38]"

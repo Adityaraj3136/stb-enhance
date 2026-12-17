@@ -183,6 +183,7 @@ Write-Host "====================================================================
 adb shell settings put global ota_disable_automatic_update 1
 adb shell settings put secure jio_software_update_download 0
 adb shell settings put global development_settings_enabled 1
+adb shell settings put global adb_enabled 1
 adb shell settings put global adb_allowed_connection_time 0
 $telemetryPkgs = @(
     "com.jio.tr069client", "com.rjil.jio.stb.commandreceiver", "com.jio.httpupdate",
@@ -236,7 +237,13 @@ if ($launcherInput -eq "2") {
         adb shell pm grant com.klevico.monet android.permission.ACCESS_COARSE_LOCATION | Out-Null
         adb shell pm grant com.klevico.monet android.permission.READ_EXTERNAL_STORAGE | Out-Null
     }
+    adb shell pm unsuspend --user 0 com.klevico.monet 2>$null | Out-Null
     adb shell pm enable com.klevico.monet 2>$null | Out-Null
+    adb shell pm grant com.klevico.monet android.permission.WRITE_EXTERNAL_STORAGE | Out-Null
+    adb shell appops set com.klevico.monet RUN_IN_BACKGROUND allow | Out-Null
+    adb shell appops set com.klevico.monet RUN_ANY_IN_BACKGROUND allow | Out-Null
+    adb shell dumpsys deviceidle whitelist +com.klevico.monet | Out-Null
+    adb shell am set-standby-bucket com.klevico.monet active | Out-Null
     adb shell cmd package set-home-activity com.klevico.monet/.HomeActivity
 
     $monetBackup = Join-Path $scriptDir "monet_backup.ab"
@@ -259,7 +266,15 @@ if ($launcherInput -eq "2") {
     } else {
         Write-Host "[!] CleanYourTV.apk not found in apks\ folder!" -ForegroundColor Yellow
     }
+    adb shell pm unsuspend --user 0 com.gathin.tvhome 2>$null | Out-Null
     adb shell pm enable com.gathin.tvhome 2>$null | Out-Null
+    adb shell pm grant com.gathin.tvhome android.permission.READ_EXTERNAL_STORAGE 2>$null | Out-Null
+    adb shell pm grant com.gathin.tvhome android.permission.WRITE_EXTERNAL_STORAGE 2>$null | Out-Null
+    adb shell appops set com.gathin.tvhome MANAGE_EXTERNAL_STORAGE allow 2>$null | Out-Null
+    adb shell appops set com.gathin.tvhome RUN_IN_BACKGROUND allow 2>$null | Out-Null
+    adb shell appops set com.gathin.tvhome RUN_ANY_IN_BACKGROUND allow 2>$null | Out-Null
+    adb shell dumpsys deviceidle whitelist +com.gathin.tvhome | Out-Null
+    adb shell am set-standby-bucket com.gathin.tvhome active | Out-Null
     $cleanConfig = Join-Path $scriptDir "cleanyourtv_config.json"
     if (Test-Path $cleanConfig) {
         $hasCfg = (adb shell "if [ -f /sdcard/Android/data/com.gathin.tvhome/files/config.json ]; then echo EXISTS; fi" 2>$null | Out-String).Trim()
@@ -319,8 +334,19 @@ Write-Host "====================================================================
 adb shell pm trim-caches 512M 2>$null | Out-Null
 $ssoApk = Join-Path $apksDir "jio_sso_base.apk"
 Install-ApkIfNeeded -ApkPath $ssoApk -Pkg "com.media.jio.sso.stb" -TargetCode 6116 -Label "Jio SSO Account (v6.1.16)" | Out-Null
+adb shell pm unsuspend --user 0 com.media.jio.sso.stb 2>$null | Out-Null
+adb shell pm enable com.media.jio.sso.stb 2>$null | Out-Null
+adb shell dumpsys deviceidle whitelist +com.media.jio.sso.stb | Out-Null
 $vaApk = Join-Path $apksDir "voiceassist_base.apk"
 Install-ApkIfNeeded -ApkPath $vaApk -Pkg "com.android.app.jio.voiceassist" -TargetCode 482 -Label "Jio Voice Assistant (v4.2.0.1)" | Out-Null
+adb shell pm unsuspend --user 0 com.android.app.jio.voiceassist 2>$null | Out-Null
+adb shell pm enable com.android.app.jio.voiceassist 2>$null | Out-Null
+adb shell pm grant com.android.app.jio.voiceassist android.permission.RECORD_AUDIO 2>$null | Out-Null
+adb shell appops set com.android.app.jio.voiceassist RECORD_AUDIO allow 2>$null | Out-Null
+adb shell appops set com.android.app.jio.voiceassist RUN_IN_BACKGROUND allow 2>$null | Out-Null
+adb shell appops set com.android.app.jio.voiceassist RUN_ANY_IN_BACKGROUND allow 2>$null | Out-Null
+adb shell dumpsys deviceidle whitelist +com.android.app.jio.voiceassist | Out-Null
+adb shell am set-standby-bucket com.android.app.jio.voiceassist active | Out-Null
 $backupAb = Join-Path $scriptDir "sso_backup.ab"
 if (Test-Path $backupAb) {
     Write-Host "Restoring custom subscriber login session..." -ForegroundColor Yellow
@@ -347,6 +373,8 @@ if ((Get-InstalledVersionCode -Pkg "com.stb.smartremote") -lt 61) {
 }
 $smartRemoteApk = Join-Path $apksDir "SmartRemoteService.apk"
 Install-ApkIfNeeded -ApkPath $smartRemoteApk -Pkg "com.stb.smartremote" -TargetCode 61 -Label "SmartRemoteService (v2.70)" | Out-Null
+adb shell pm unsuspend --user 0 com.stb.smartremote 2>$null | Out-Null
+adb shell pm enable com.stb.smartremote 2>$null | Out-Null
 $inputHelper = Join-Path $scriptDir "input_helper.dex"
 if (Test-Path $inputHelper) {
     adb push $inputHelper /data/local/tmp/input_helper.dex | Out-Null
@@ -361,6 +389,7 @@ adb shell pm grant com.stb.smartremote android.permission.WRITE_EXTERNAL_STORAGE
 adb shell appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow
 adb shell appops set com.stb.smartremote MANAGE_EXTERNAL_STORAGE allow
 adb shell appops set com.stb.smartremote RUN_IN_BACKGROUND allow
+adb shell appops set com.stb.smartremote RUN_ANY_IN_BACKGROUND allow
 adb shell appops set com.stb.smartremote START_FOREGROUND allow
 adb shell appops set com.stb.smartremote PROJECT_MEDIA allow
 adb shell appops set com.stb.smartremote WRITE_SETTINGS allow
@@ -389,14 +418,24 @@ adb get-state 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0 -and $targetSerial -match ":") {
     adb connect $targetSerial 2>$null | Out-Null
 }
+adb shell pm unsuspend --user 0 com.google.android.apps.mediashell 2>$null | Out-Null
 adb shell pm enable com.google.android.apps.mediashell | Out-Null
 $castApk = Join-Path $apksDir "GoogleCast_v1.68.410410_armeabi-v7a.apk"
 Install-ApkIfNeeded -ApkPath $castApk -Pkg "com.google.android.apps.mediashell" -TargetCode 410410110 -Label "Google Cast Receiver (v1.68)" | Out-Null
 $switchApk = Join-Path $apksDir "CastDiscoverySwitch.apk"
 Install-ApkIfNeeded -ApkPath $switchApk -Pkg "com.stb.casttoggle" -TargetCode 9 -Label "Cast Discovery Switch (v1.8)" | Out-Null
 
+adb shell pm enable com.stb.casttoggle 2>$null | Out-Null
+adb shell pm grant com.google.android.apps.mediashell android.permission.READ_PHONE_STATE 2>$null | Out-Null
+adb shell pm grant com.google.android.apps.mediashell android.permission.READ_EXTERNAL_STORAGE 2>$null | Out-Null
+adb shell pm grant com.google.android.apps.mediashell android.permission.WRITE_EXTERNAL_STORAGE 2>$null | Out-Null
+adb shell appops set com.google.android.apps.mediashell SYSTEM_ALERT_WINDOW allow | Out-Null
+adb shell appops set com.google.android.apps.mediashell RUN_IN_BACKGROUND allow | Out-Null
+adb shell appops set com.google.android.apps.mediashell RUN_ANY_IN_BACKGROUND allow | Out-Null
+adb shell appops set com.google.android.apps.mediashell START_FOREGROUND allow | Out-Null
 adb shell appops set com.stb.casttoggle SYSTEM_ALERT_WINDOW allow
 adb shell appops set com.stb.casttoggle RUN_IN_BACKGROUND allow
+adb shell appops set com.stb.casttoggle RUN_ANY_IN_BACKGROUND allow
 adb shell appops set com.stb.casttoggle START_FOREGROUND allow
 adb shell dumpsys deviceidle whitelist +com.google.android.apps.mediashell | Out-Null
 adb shell dumpsys deviceidle whitelist +com.stb.casttoggle | Out-Null
@@ -413,10 +452,14 @@ Write-Host "====================================================================
 $dnsApk = Join-Path $apksDir "AdGuardDNS.apk"
 if (Test-Path $dnsApk) {
     Install-ApkIfNeeded -ApkPath $dnsApk -Pkg "com.adguard.dnstoggle" -TargetCode 5 -Label "AdGuard DNS Toggle (v2.2)" | Out-Null
+    adb shell pm enable com.adguard.dnstoggle 2>$null | Out-Null
     adb shell pm grant com.adguard.dnstoggle android.permission.WRITE_SECURE_SETTINGS
     adb shell appops set com.adguard.dnstoggle SYSTEM_ALERT_WINDOW allow
     adb shell appops set com.adguard.dnstoggle RUN_IN_BACKGROUND allow
+    adb shell appops set com.adguard.dnstoggle RUN_ANY_IN_BACKGROUND allow
+    adb shell appops set com.adguard.dnstoggle START_FOREGROUND allow
     adb shell dumpsys deviceidle whitelist +com.adguard.dnstoggle | Out-Null
+    adb shell am set-standby-bucket com.adguard.dnstoggle active | Out-Null
     adb shell settings put global private_dns_mode hostname
     adb shell settings put global private_dns_specifier dns.adguard-dns.com
     Write-Host "[OK] AdGuard DoT DNS active (dns.adguard-dns.com)." -ForegroundColor Green
@@ -437,39 +480,61 @@ Install-ApkIfNeeded -ApkPath $castleApk -Pkg "com.gxnet.castle.indiatv" -TargetC
 $shizukuApk = Join-Path $apksDir "Shizuku.apk"
 if (Test-Path $shizukuApk) {
     Install-ApkIfNeeded -ApkPath $shizukuApk -Pkg "moe.shizuku.privileged.api" -TargetCode 1086 -Label "Shizuku (v13.6.0)" | Out-Null
+    adb shell pm enable moe.shizuku.privileged.api 2>$null | Out-Null
+    adb shell pm grant moe.shizuku.privileged.api android.permission.WRITE_SECURE_SETTINGS 2>$null | Out-Null
+    adb shell appops set moe.shizuku.privileged.api RUN_IN_BACKGROUND allow | Out-Null
+    adb shell appops set moe.shizuku.privileged.api RUN_ANY_IN_BACKGROUND allow | Out-Null
+    adb shell appops set moe.shizuku.privileged.api START_FOREGROUND allow | Out-Null
     adb shell dumpsys deviceidle whitelist +moe.shizuku.privileged.api | Out-Null
+    adb shell am set-standby-bucket moe.shizuku.privileged.api active | Out-Null
     adb shell 'lib=$(dirname $(pm path moe.shizuku.privileged.api | cut -d: -f2))/lib/arm/libshizuku.so; [ -f "$lib" ] && $lib' | Out-Null
 }
 $auroraApk = Join-Path $apksDir "AuroraStore.apk"
 if (Test-Path $auroraApk) {
     Install-ApkIfNeeded -ApkPath $auroraApk -Pkg "com.aurora.store" -TargetCode 76 -Label "Aurora Store (v4.8.4)" | Out-Null
+    adb shell pm enable com.aurora.store 2>$null | Out-Null
     adb shell appops set com.aurora.store REQUEST_INSTALL_PACKAGES allow
     adb shell appops set com.aurora.store MANAGE_EXTERNAL_STORAGE allow
     adb shell appops set com.aurora.store SYSTEM_ALERT_WINDOW allow
+    adb shell appops set com.aurora.store RUN_IN_BACKGROUND allow | Out-Null
+    adb shell appops set com.aurora.store RUN_ANY_IN_BACKGROUND allow | Out-Null
     adb shell pm grant com.aurora.store moe.shizuku.manager.permission.API_V23 | Out-Null
     adb shell pm grant com.aurora.store android.permission.READ_EXTERNAL_STORAGE | Out-Null
     adb shell pm grant com.aurora.store android.permission.WRITE_EXTERNAL_STORAGE | Out-Null
     adb shell dumpsys deviceidle whitelist +com.aurora.store | Out-Null
+    adb shell am set-standby-bucket com.aurora.store active | Out-Null
 }
 $installerApk = Join-Path $apksDir "UniversalAppInstaller.apk"
 if (Test-Path $installerApk) {
     Install-ApkIfNeeded -ApkPath $installerApk -Pkg "com.stb.pkginstaller" -TargetCode 4 -Label "Universal App Installer (v1.3)" | Out-Null
+    adb shell pm unsuspend --user 0 com.stb.pkginstaller 2>$null | Out-Null
+    adb shell pm enable com.stb.pkginstaller 2>$null | Out-Null
     adb shell appops set com.stb.pkginstaller MANAGE_EXTERNAL_STORAGE allow
     adb shell appops set com.stb.pkginstaller REQUEST_INSTALL_PACKAGES allow
+    adb shell appops set com.stb.pkginstaller RUN_IN_BACKGROUND allow | Out-Null
+    adb shell appops set com.stb.pkginstaller RUN_ANY_IN_BACKGROUND allow | Out-Null
+    adb shell appops set com.stb.pkginstaller START_FOREGROUND allow | Out-Null
     adb shell pm grant com.stb.pkginstaller moe.shizuku.manager.permission.API_V23 2>$null | Out-Null
     adb shell pm grant com.stb.pkginstaller android.permission.READ_EXTERNAL_STORAGE 2>$null | Out-Null
     adb shell pm grant com.stb.pkginstaller android.permission.WRITE_EXTERNAL_STORAGE 2>$null | Out-Null
     adb shell dumpsys deviceidle whitelist +com.stb.pkginstaller | Out-Null
+    adb shell am set-standby-bucket com.stb.pkginstaller active | Out-Null
 }
 $storeApk = Join-Path $apksDir "JioAppStore.apk"
 if (Test-Path $storeApk) {
-    Install-ApkIfNeeded -ApkPath $storeApk -Pkg "com.stb.appstore" -TargetCode 30 -Label "Jio App Store (v2.28)" | Out-Null
+    Install-ApkIfNeeded -ApkPath $storeApk -Pkg "com.stb.appstore" -TargetCode 38 -Label "Jio App Store (v2.36)" | Out-Null
+    adb shell pm unsuspend --user 0 com.stb.appstore 2>$null | Out-Null
+    adb shell pm enable com.stb.appstore 2>$null | Out-Null
     adb shell appops set com.stb.appstore MANAGE_EXTERNAL_STORAGE allow
     adb shell appops set com.stb.appstore REQUEST_INSTALL_PACKAGES allow
+    adb shell appops set com.stb.appstore RUN_IN_BACKGROUND allow | Out-Null
+    adb shell appops set com.stb.appstore RUN_ANY_IN_BACKGROUND allow | Out-Null
+    adb shell appops set com.stb.appstore START_FOREGROUND allow | Out-Null
     adb shell pm grant com.stb.appstore moe.shizuku.manager.permission.API_V23 2>$null | Out-Null
     adb shell pm grant com.stb.appstore android.permission.READ_EXTERNAL_STORAGE 2>$null | Out-Null
     adb shell pm grant com.stb.appstore android.permission.WRITE_EXTERNAL_STORAGE 2>$null | Out-Null
     adb shell dumpsys deviceidle whitelist +com.stb.appstore | Out-Null
+    adb shell am set-standby-bucket com.stb.appstore active | Out-Null
 }
 Install-ApkIfNeeded -ApkPath (Join-Path $apksDir "AnExplorer.apk") -Pkg "dev.dworks.apps.anexplorer.pro" -TargetCode 64 -Label "AnExplorer File Manager (v3.9)" | Out-Null
 Install-ApkIfNeeded -ApkPath (Join-Path $apksDir "MyJio.apk") -Pkg "com.jio.myjiotv" -TargetCode 207 -Label "MyJio / JioCinema (v6.0.38)" | Out-Null

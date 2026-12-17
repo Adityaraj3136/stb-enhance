@@ -109,6 +109,9 @@ if %ERRORLEVEL% neq 0 (
     )
 )
 
+adb shell pm unsuspend --user 0 com.media.jio.sso.stb >nul 2>&1
+adb shell pm enable com.media.jio.sso.stb >nul 2>&1
+adb shell pm unsuspend --user 0 com.android.app.jio.voiceassist >nul 2>&1
 adb shell pm enable com.android.app.jio.voiceassist >nul 2>&1
 if exist "%~dp0apks\voiceassist_base.apk" (
     echo Installing/Updating Jio Voice Assistant engine [v4.2.0.1]...
@@ -116,6 +119,12 @@ if exist "%~dp0apks\voiceassist_base.apk" (
 ) else (
     echo [!] Optional apks\voiceassist_base.apk not found; skipping update.
 )
+adb shell pm grant com.android.app.jio.voiceassist android.permission.RECORD_AUDIO >nul 2>&1
+adb shell appops set com.android.app.jio.voiceassist RECORD_AUDIO allow >nul 2>&1
+adb shell appops set com.android.app.jio.voiceassist RUN_IN_BACKGROUND allow >nul 2>&1
+adb shell appops set com.android.app.jio.voiceassist RUN_ANY_IN_BACKGROUND allow >nul 2>&1
+adb shell dumpsys deviceidle whitelist +com.android.app.jio.voiceassist >nul 2>&1
+adb shell am set-standby-bucket com.android.app.jio.voiceassist active >nul 2>&1
 echo [OK] Voice engine ready ^& accessibility lag disabled.
 
 :: ===============================================================================
@@ -153,9 +162,12 @@ adb shell pm grant com.stb.smartremote android.permission.WRITE_SECURE_SETTINGS 
 adb shell pm grant com.stb.smartremote android.permission.READ_EXTERNAL_STORAGE >nul 2>&1
 adb shell pm grant com.stb.smartremote android.permission.WRITE_EXTERNAL_STORAGE >nul 2>&1
 
+adb shell pm unsuspend --user 0 com.stb.smartremote >nul 2>&1
+adb shell pm enable com.stb.smartremote >nul 2>&1
 adb shell appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow >nul 2>&1
 adb shell appops set com.stb.smartremote MANAGE_EXTERNAL_STORAGE allow >nul 2>&1
 adb shell appops set com.stb.smartremote RUN_IN_BACKGROUND allow >nul 2>&1
+adb shell appops set com.stb.smartremote RUN_ANY_IN_BACKGROUND allow >nul 2>&1
 adb shell appops set com.stb.smartremote START_FOREGROUND allow >nul 2>&1
 adb shell appops set com.stb.smartremote PROJECT_MEDIA allow >nul 2>&1
 adb shell appops set com.stb.smartremote WRITE_SETTINGS allow >nul 2>&1
@@ -188,6 +200,7 @@ echo.
 echo ===============================================================================
 echo [STEP 4/4] Activating Voice Service ^& Remote Key Mapper Background Service...
 echo ===============================================================================
+adb shell settings put global adb_allowed_connection_time 0 >nul 2>&1
 adb shell settings put secure voice_recognition_service com.android.app.jio.voiceassist/com.android.app.jio.voiceassist.voice.VoiceService.VoiceServiceWrapper
 adb shell settings delete secure jio_key_block >nul 2>&1
 adb shell settings delete secure jio_block_activity >nul 2>&1
