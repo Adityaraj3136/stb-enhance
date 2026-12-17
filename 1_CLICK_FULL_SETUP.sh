@@ -198,22 +198,25 @@ install_if_needed() {
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"
 echo -e "${YELLOW}  Choose Default Home Launcher:${NC}"
-echo "    [1] CleanYourTV Launcher (Minimal Lightweight TV Home - No Backup Needed)"
-echo "    [2] Monet Launcher       (Classic Monet Home + Clean App Preferences)"
+echo "    [1] CleanYourTV Launcher    (Minimal Lightweight TV Home - No Backup Needed)"
+echo "    [2] Monet Launcher          (Classic Monet Home + Clean App Preferences)"
+echo "    [3] Keep Jio Stock Launcher (Default Reliance Jio STB Home UI)"
 echo -e "${CYAN}===============================================================================${NC}"
-read -r -p "Select launcher [1 or 2, default 1]: " LAUNCHER_CHOICE
+read -r -p "Select launcher [1, 2, or 3, default 1]: " LAUNCHER_CHOICE
 LAUNCHER_CHOICE="$(echo "${LAUNCHER_CHOICE:-1}" | tr -d '[:space:]')"
 if [ -z "$LAUNCHER_CHOICE" ]; then
     LAUNCHER_CHOICE="1"
 fi
-if [ "$LAUNCHER_CHOICE" != "1" ] && [ "$LAUNCHER_CHOICE" != "2" ]; then
+if [ "$LAUNCHER_CHOICE" != "1" ] && [ "$LAUNCHER_CHOICE" != "2" ] && [ "$LAUNCHER_CHOICE" != "3" ]; then
     echo -e "${YELLOW}[!] Invalid choice '$LAUNCHER_CHOICE', defaulting to CleanYourTV Launcher [1].${NC}"
     LAUNCHER_CHOICE="1"
 fi
 if [ "$LAUNCHER_CHOICE" = "1" ]; then
     echo -e " ${GREEN}[+] Selected Launcher: CleanYourTV (com.gathin.tvhome)${NC}"
-else
+elif [ "$LAUNCHER_CHOICE" = "2" ]; then
     echo -e " ${GREEN}[+] Selected Launcher: Monet Launcher (com.klevico.monet)${NC}"
+else
+    echo -e " ${GREEN}[+] Selected Launcher: Keep Jio Stock Launcher (com.iwedia.ui.rjio.launcher.reliance)${NC}"
 fi
 echo ""
 
@@ -268,10 +271,27 @@ echo ""
 echo -e "${CYAN}===============================================================================${NC}"
 echo -e "${GREEN}[PHASE 3/10] Installing Selected Home Launcher & System UI Optimizations...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
-if adb shell pm path com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1; then
-    adb shell am force-stop com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1 || true
-    adb shell pm uninstall -k --user 0 com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1 || true
-    adb shell pm disable-user --user 0 com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1 || true
+if [ "$LAUNCHER_CHOICE" = "3" ]; then
+    echo "Keeping Default Jio Stock Launcher (com.iwedia.ui.rjio.launcher.reliance)..."
+    adb shell settings put global stb_launcher_mode stock >/dev/null 2>&1 || true
+    for jpkg in com.iwedia.ui.rjio.launcher.reliance com.jio.controlcentre com.jio.stbwidget; do
+        adb shell cmd package install-existing "$jpkg" >/dev/null 2>&1 || true
+        adb shell pm unsuspend --user 0 "$jpkg" >/dev/null 2>&1 || true
+        adb shell pm enable "$jpkg" >/dev/null 2>&1 || true
+    done
+    adb shell appops set com.iwedia.ui.rjio.launcher.reliance RUN_IN_BACKGROUND allow >/dev/null 2>&1 || true
+    adb shell appops set com.iwedia.ui.rjio.launcher.reliance RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1 || true
+    adb shell dumpsys deviceidle whitelist +com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1 || true
+    adb shell am set-standby-bucket com.iwedia.ui.rjio.launcher.reliance active >/dev/null 2>&1 || true
+    adb shell cmd package set-home-activity com.iwedia.ui.rjio.launcher.reliance/com.iwedia.ui.rjio.launcher.ui.intro.IntroActivity >/dev/null 2>&1 || true
+    echo "[OK] Jio Stock Launcher restored & set as default HOME."
+else
+    adb shell settings put global stb_launcher_mode custom >/dev/null 2>&1 || true
+    if adb shell pm path com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1; then
+        adb shell am force-stop com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1 || true
+        adb shell pm uninstall -k --user 0 com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1 || true
+        adb shell pm disable-user --user 0 com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1 || true
+    fi
 fi
 
 if [ "$LAUNCHER_CHOICE" = "2" ]; then
@@ -303,7 +323,7 @@ if [ "$LAUNCHER_CHOICE" = "2" ]; then
         adb shell am start -n com.klevico.monet/.HomeActivity >/dev/null 2>&1 || true
         echo "[OK] Monet Launcher preferences applied (Jio Voice Assistant hidden)."
     fi
-else
+elif [ "$LAUNCHER_CHOICE" = "1" ]; then
     echo "Configuring CleanYourTV Launcher..."
     if [ -f "$APKS_DIR/CleanYourTV.apk" ]; then
         install_if_needed "$APKS_DIR/CleanYourTV.apk" "com.gathin.tvhome" 15 "CleanYourTV Launcher (v3.6)"
@@ -358,6 +378,9 @@ adb shell settings put system sound_effects_enabled 1
 if [ "$LAUNCHER_CHOICE" = "2" ]; then
     adb shell settings put secure enabled_notification_listeners "com.jio.controlcentre/com.jio.controlcentre.services.notification.SystemNotificationListener:com.klevico.monet/com.klevico.monet.LauncherNotificationListenerService:com.stb.smartremote/com.stb.smartremote.MediaNotificationListener"
     echo "[OK] Monet Launcher locked as default home with snappy 0.5x animations."
+elif [ "$LAUNCHER_CHOICE" = "3" ]; then
+    adb shell settings put secure enabled_notification_listeners "com.jio.controlcentre/com.jio.controlcentre.services.notification.SystemNotificationListener:com.stb.smartremote/com.stb.smartremote.MediaNotificationListener"
+    echo "[OK] Jio Stock Launcher preserved as default home with snappy 0.5x animations."
 else
     adb shell settings put secure enabled_notification_listeners "com.jio.controlcentre/com.jio.controlcentre.services.notification.SystemNotificationListener:com.stb.smartremote/com.stb.smartremote.MediaNotificationListener"
     echo "[OK] CleanYourTV Launcher locked as default home with snappy 0.5x animations."
@@ -406,15 +429,15 @@ fi
 
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"
-echo -e "${GREEN}[PHASE 6/10] Installing SmartRemoteService v2.72 (Remote Key Mapper & Voice)...${NC}"
+echo -e "${GREEN}[PHASE 6/10] Installing SmartRemoteService v2.73 (Remote Key Mapper & Voice)...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
 reconnect_adb_if_needed
-if [ "$(get_installed_version_code com.stb.smartremote)" -lt 63 ]; then
+if [ "$(get_installed_version_code com.stb.smartremote)" -lt 64 ]; then
     adb shell am force-stop com.stb.smartremote >/dev/null 2>&1 || true
     adb shell pm trim-caches 512M >/dev/null 2>&1 || true
     sleep 1
 fi
-install_if_needed "$APKS_DIR/SmartRemoteService.apk" "com.stb.smartremote" 63 "SmartRemoteService (v2.72)"
+install_if_needed "$APKS_DIR/SmartRemoteService.apk" "com.stb.smartremote" 64 "SmartRemoteService (v2.73)"
 adb shell pm unsuspend --user 0 com.stb.smartremote >/dev/null 2>&1 || true
 adb shell pm enable com.stb.smartremote >/dev/null 2>&1 || true
 if [ -f "$SCRIPT_DIR/input_helper.dex" ]; then
@@ -450,7 +473,7 @@ adb shell settings put global wifi_wakeup_enabled 1
 adb shell settings put global wifi_sleep_policy 2
 adb shell settings put global wifi_on 1
 adb shell settings put global network_avoid_bad_wifi 0
-echo "[OK] Remote Key Mapper v2.72 installed & configured (service starts in Phase 10)."
+echo "[OK] Remote Key Mapper v2.73 installed & configured (service starts in Phase 10)."
 
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"
@@ -580,6 +603,9 @@ reconnect_adb_if_needed
 adb shell am start-foreground-service -n com.stb.smartremote/.RemoteKeyService >/dev/null 2>&1 || true
 if [ "$LAUNCHER_CHOICE" = "2" ]; then
     adb shell am start -n com.klevico.monet/.HomeActivity >/dev/null 2>&1 || true
+elif [ "$LAUNCHER_CHOICE" = "3" ]; then
+    adb shell am start -n com.iwedia.ui.rjio.launcher.reliance/com.iwedia.ui.rjio.launcher.ui.intro.IntroActivity >/dev/null 2>&1 || \
+        adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null 2>&1 || true
 else
     adb shell am start -n com.gathin.tvhome/.MainActivity >/dev/null 2>&1 || true
 fi
@@ -590,15 +616,21 @@ echo -e "${GREEN}    FULL ALL-IN-ONE SETUP COMPLETED SUCCESSFULLY!${NC}"
 echo -e "${GREEN}===============================================================================${NC}"
 echo " Your Jio STB is completely transformed:"
 echo "  [+] ADB Unlocked & Carrier Telemetries / OTAs permanently blocked"
-echo "  [+] Carrier bloatware, ads, and boot intro animations removed"
+if [ "$LAUNCHER_CHOICE" = "3" ]; then
+    echo "  [+] Carrier bloatware & ads removed (Jio Stock UI preserved)"
+else
+    echo "  [+] Carrier bloatware, ads, and boot intro animations removed"
+fi
 if [ "$LAUNCHER_CHOICE" = "2" ]; then
     echo "  [+] Clean Monet Android TV Home Launcher set as default"
+elif [ "$LAUNCHER_CHOICE" = "3" ]; then
+    echo "  [+] Default Jio Stock Launcher preserved cleanly as Home"
 else
     echo "  [+] CleanYourTV Android TV Home Launcher set as default"
 fi
 echo "  [+] Zero accessibility lag: instant volume button hold ramp"
 echo "  [+] Jio SSO Login & Voice Assistant ready (log in with your Jio number)"
-echo "  [+] Remote Key Mapper v2.72: Smart Voice Helper & key remapping active"
+echo "  [+] Remote Key Mapper v2.73: Universal launcher, voice & key remapping active"
 echo "  [+] Google Cast Receiver active as 'Jio 4K TV'"
 echo "  [+] AdGuard Private Encrypted DNS (Port 853 DoT) active"
 echo "  [+] Jio App Store, Universal App Installer, SmartTube, JTV & Tools ready"
