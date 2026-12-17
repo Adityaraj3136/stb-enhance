@@ -5,7 +5,7 @@
 # Uses local CWMP ACS (cwmp_acs.py) + TLS Proxy (pass_front.py) + Fake DNS (fake_dns.py)
 # Adapted from ramneet4002/STB-Comprehensive-Guide (pure Python, zero Docker required).
 
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"
 
 Write-Host "=====================================================================" -ForegroundColor Cyan
 Write-Host "   Reliance Jio STB - Pure-Python TR-069 ADB Unlocker (No Docker)    " -ForegroundColor Cyan
@@ -70,28 +70,43 @@ if ($LASTEXITCODE -ne 0) {
     }
 }
 
-# Detect candidate IPv4 LAN addresses (prefer Ethernet adapter for STB router link)
-$netIPs = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
-    Where-Object { $_.IPAddress -ne "127.0.0.1" -and $_.IPAddress -notlike "169.254.*" } |
+# Detect candidate IPv4 LAN addresses (exclude virtual/WSL/VPN adapters so real Ethernet/Wi-Fi wins)
+$virtualPattern = "vEthernet|WSL|Hyper-V|VMware|VirtualBox|Loopback|Docker|Tailscale|ZeroTier|Bluetooth|Teredo|isatap"
+$allIPs = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+    Where-Object {
+        $_.IPAddress -ne "127.0.0.1" -and
+        $_.IPAddress -notlike "169.254.*" -and
+        $_.AddressState -eq "Preferred"
+    } |
     Select-Object InterfaceAlias, IPAddress
 
-$defaultIp = ($netIPs | Where-Object { $_.InterfaceAlias -match "Ethernet" } | Select-Object -First 1).IPAddress
+$physicalIPs = @($allIPs | Where-Object { $_.InterfaceAlias -notmatch $virtualPattern })
+$displayIPs = if ($physicalIPs.Count -gt 0) { $physicalIPs } else { @($allIPs) }
+
+$defaultIp = ($physicalIPs | Where-Object { $_.InterfaceAlias -match "^Ethernet(\s+\d+)?$" } | Select-Object -First 1).IPAddress
 if (-not $defaultIp) {
-    $defaultIp = ($netIPs | Select-Object -First 1).IPAddress
+    $defaultIp = ($physicalIPs | Where-Object { $_.InterfaceAlias -match "^(Wi-Fi|WLAN)(\s+\d+)?$" } | Select-Object -First 1).IPAddress
+}
+if (-not $defaultIp) {
+    $defaultIp = ($displayIPs | Select-Object -First 1).IPAddress
 }
 
-if ($netIPs) {
+if ($displayIPs.Count -gt 0) {
     Write-Host "Detected PC IPv4 addresses:" -ForegroundColor Yellow
-    foreach ($n in $netIPs) {
-        Write-Host ("  - {0,-28} {1}" -f $n.InterfaceAlias, $n.IPAddress) -ForegroundColor White
+    $pad = ($displayIPs | ForEach-Object { $_.InterfaceAlias.Length } | Measure-Object -Maximum).Maximum + 2
+    if ($pad -lt 14) { $pad = 14 }
+    foreach ($n in $displayIPs) {
+        Write-Host ("  - {0,-$pad} {1}" -f $n.InterfaceAlias, $n.IPAddress) -ForegroundColor White
     }
     Write-Host ""
 }
 
-$pcIpInput = Read-Host "Enter your PC Ethernet LAN IP facing the STB [$defaultIp]"
+$pcIpInput = Read-Host "Enter your PC LAN IP facing the STB [$defaultIp]"
 $pcIp = if ([string]::IsNullOrWhiteSpace($pcIpInput)) { $defaultIp } else { $pcIpInput.Trim() }
-if ([string]::IsNullOrWhiteSpace($pcIp)) {
-    Write-Host "[ERROR] PC LAN IP is required." -ForegroundColor Red
+$parsedIp = $null
+if ([string]::IsNullOrWhiteSpace($pcIp) -or -not [System.Net.IPAddress]::TryParse($pcIp, [ref]$parsedIp)) {
+    Write-Host "[ERROR] A valid IPv4 PC LAN IP is required (got '$pcIp')." -ForegroundColor Red
+    Read-Host "Press Enter to exit..."
     exit 1
 }
 
@@ -185,15 +200,13 @@ try {
 
     Write-Host ""
     if (-not $detectedStbIp) {
-        # Auto-detect from ARP table matching candidate subnet or OUI
-        $arpEntry = (arp -a | Select-String "192\.168\.\d+\.\d+" | Where-Object { $_ -match "f0-40-af" } | Select-Object -First 1)
+        # Auto-detect from ARP table matching Jio STB MAC OUI (Ethernet f0-40-af / Wi-Fi b0-2e-ba)
+        $arpEntry = (arp -a | Select-String "192\.168\.\d+\.\d+" | Where-Object { $_ -match "f0-40-af|b0-2e-ba" } | Select-Object -First 1)
         if ($arpEntry -and $arpEntry.Line -match "(\d+\.\d+\.\d+\.\d+)") {
             $detectedStbIp = $matches[1]
-        } else {
-            $detectedStbIp = "192.168.8.241"
         }
     }
-    $promptLabel = if ($detectedStbIp) { "Enter Jio STB IP Address [$detectedStbIp]" } else { "Enter Jio STB IP Address" }
+    $promptLabel = if ($detectedStbIp) { "Enter Jio STB IP Address [$detectedStbIp]" } else { "Enter Jio STB IP Address (e.g. 192.168.31.176)" }
     $stbIpInput = Read-Host $promptLabel
     $stbIp = if ([string]::IsNullOrWhiteSpace($stbIpInput)) { $detectedStbIp } else { $stbIpInput.Trim() }
     if ([string]::IsNullOrWhiteSpace($stbIp)) {
@@ -206,6 +219,11 @@ try {
     Write-Host "[4/4] Connecting ADB to ${stbIp}:5555..." -ForegroundColor Green
     & adb connect "${stbIp}:5555"
     $devState = (& adb devices | Select-String "${stbIp}:5555")
+    if (-not $devState -or $devState.Line -match "offline") {
+        Start-Sleep -Seconds 2
+        & adb connect "${stbIp}:5555" | Out-Null
+        $devState = (& adb devices | Select-String "${stbIp}:5555")
+    }
     if ($devState -match "unauthorized") {
         Write-Host ""
         Write-Host "[ACTION REQUIRED ON TV] Check '[x] Always allow from this computer' and select OK!" -ForegroundColor Yellow

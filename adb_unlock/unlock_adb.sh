@@ -89,8 +89,9 @@ if ! python3 -c "from Crypto.Cipher import AES" >/dev/null 2>&1; then
     fi
 fi
 
-# 4. Detect candidate IPv4 LAN addresses
+# 4. Detect candidate IPv4 LAN addresses (prefer physical Ethernet/Wi-Fi, ignore virtual adapters)
 DEFAULT_IP=""
+FALLBACK_IP=""
 if command -v ip >/dev/null 2>&1; then
     echo -e "${YELLOW}Detected PC IPv4 addresses:${NC}"
     while IFS= read -r line; do
@@ -98,11 +99,17 @@ if command -v ip >/dev/null 2>&1; then
         ip_cidr=$(echo "$line" | awk '{print $4}')
         ip_only="${ip_cidr%%/*}"
         if [[ "$ip_only" != "127."* && "$ip_only" != "169.254."* ]]; then
+            if [[ "$iface" =~ ^(lo|docker|veth|br-|virbr|tun|tap|wg|tailscale|zt) ]]; then
+                [ -z "$FALLBACK_IP" ] && FALLBACK_IP="$ip_only"
+                continue
+            fi
             printf "  - %-20s %s\n" "$iface" "$ip_only"
-            if [ -z "$DEFAULT_IP" ] && [[ "$iface" =~ ^(en|eth) ]]; then
-                DEFAULT_IP="$ip_only"
-            elif [ -z "$DEFAULT_IP" ]; then
-                DEFAULT_IP="$ip_only"
+            if [[ "$iface" =~ ^(en|eth) ]]; then
+                [ -z "$DEFAULT_IP" ] && DEFAULT_IP="$ip_only"
+            elif [[ "$iface" =~ ^(wl|wlan) ]]; then
+                [ -z "$FALLBACK_IP" ] && FALLBACK_IP="$ip_only"
+            else
+                [ -z "$FALLBACK_IP" ] && FALLBACK_IP="$ip_only"
             fi
         fi
     done < <(ip -4 -o addr show scope global 2>/dev/null || true)
@@ -110,10 +117,13 @@ if command -v ip >/dev/null 2>&1; then
 fi
 
 if [ -z "$DEFAULT_IP" ]; then
+    DEFAULT_IP="$FALLBACK_IP"
+fi
+if [ -z "$DEFAULT_IP" ]; then
     DEFAULT_IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
 fi
 
-read -r -p "Enter your PC Ethernet LAN IP facing the STB [${DEFAULT_IP:-none}]: " PC_IP_INPUT
+read -r -p "Enter your PC LAN IP facing the STB [${DEFAULT_IP:-none}]: " PC_IP_INPUT
 PC_IP="$(echo "${PC_IP_INPUT:-$DEFAULT_IP}" | tr -d '[:space:]')"
 if [ -z "$PC_IP" ]; then
     echo -e "${RED}[ERROR] PC LAN IP is required.${NC}"
@@ -204,14 +214,16 @@ done
 
 echo ""
 if [ -z "$DETECTED_STB_IP" ] && command -v ip >/dev/null 2>&1; then
-    DETECTED_STB_IP=$(ip neigh show 2>/dev/null | grep -i "f0:40:af" | awk '{print $1}' | head -n1 || true)
-fi
-if [ -z "$DETECTED_STB_IP" ]; then
-    DETECTED_STB_IP="192.168.8.241"
+    DETECTED_STB_IP=$(ip neigh show 2>/dev/null | grep -iE "f0:40:af|b0:2e:ba" | awk '{print $1}' | head -n1 || true)
 fi
 
-read -r -p "Enter Jio STB IP Address [${DETECTED_STB_IP}]: " STB_IP_INPUT
-STB_IP="$(echo "${STB_IP_INPUT:-$DETECTED_STB_IP}" | tr -d '[:space:]')"
+if [ -n "$DETECTED_STB_IP" ]; then
+    read -r -p "Enter Jio STB IP Address [$DETECTED_STB_IP]: " STB_IP_INPUT
+    STB_IP="$(echo "${STB_IP_INPUT:-$DETECTED_STB_IP}" | tr -d '[:space:]')"
+else
+    read -r -p "Enter Jio STB IP Address (e.g. 192.168.31.176): " STB_IP_INPUT
+    STB_IP="$(echo "${STB_IP_INPUT:-}" | tr -d '[:space:]')"
+fi
 if [ -z "$STB_IP" ]; then
     echo -e "${RED}[ERROR] STB IP is required to connect ADB.${NC}"
     exit 1
