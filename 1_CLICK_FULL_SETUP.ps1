@@ -127,8 +127,14 @@ if ($LASTEXITCODE -ne 0) {
 }
 Write-Host " [+] Active ADB Target: $targetSerial" -ForegroundColor Green
 
+$script:PkgVersionMap = $null
+
 function Get-InstalledVersionCode {
     param([string]$Pkg)
+    if ($script:PkgVersionMap -and $script:PkgVersionMap.Count -gt 0) {
+        if ($script:PkgVersionMap.ContainsKey($Pkg)) { return $script:PkgVersionMap[$Pkg] }
+        return -1
+    }
     $pathOut = (adb shell pm path $Pkg 2>$null | Out-String)
     if ($pathOut -notmatch "package:") { return -1 }
     $showOut = (adb shell pm list packages --show-versioncode $Pkg 2>$null | Out-String)
@@ -183,42 +189,18 @@ if ($launcherInput -eq "1") {
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
 Write-Host "[PHASE 1/10] Disabling Carrier Telemetry, OTAs & Remote Exploits..." -ForegroundColor Green
 Write-Host "===============================================================================" -ForegroundColor Cyan
-adb shell settings put global ota_disable_automatic_update 1
-adb shell settings put secure jio_software_update_download 0
-adb shell settings put global development_settings_enabled 1
-adb shell settings put global adb_enabled 1
-adb shell settings put global adb_allowed_connection_time 0
-$telemetryPkgs = @(
-    "com.jio.tr069client", "com.rjil.jio.stb.commandreceiver", "com.jio.httpupdate",
-    "com.jio.usbupdate", "com.jio.stbadservice", "com.jio.appoptimizer",
-    "com.rjil.podlogservice", "com.jio.adc.aka", "com.teamviewer.quicksupport.addon.jio_stb",
-    "com.teamviewer.quicksupport.addon.jio", "com.jio.backgroundscheduler",
-    "com.jio.jiosmartsecurityserver", "com.jiostb.inactivitytimer", "com.bluebank.resetservice"
-)
-foreach ($p in $telemetryPkgs) {
-    $hasPkg = (adb shell pm path $p 2>$null | Out-String)
-    if ($hasPkg -match "package:") {
-        adb shell pm uninstall -k --user 0 $p 2>$null | Out-Null
-        adb shell pm disable-user --user 0 $p 2>$null | Out-Null
-        Write-Host " [OK] Disabled carrier/OTA service: $p" -ForegroundColor Gray
-    }
-}
+adb shell 'settings put global ota_disable_automatic_update 1; settings put secure jio_software_update_download 0; settings put global development_settings_enabled 1; settings put global adb_enabled 1; settings put global adb_allowed_connection_time 0; for p in com.jio.tr069client com.rjil.jio.stb.commandreceiver com.jio.httpupdate com.jio.usbupdate com.jio.stbadservice com.jio.appoptimizer com.rjil.podlogservice com.jio.adc.aka com.teamviewer.quicksupport.addon.jio_stb com.teamviewer.quicksupport.addon.jio com.jio.backgroundscheduler com.jio.jiosmartsecurityserver com.jiostb.inactivitytimer com.bluebank.resetservice; do pm path $p >/dev/null 2>&1 && { pm uninstall -k --user 0 $p >/dev/null 2>&1; pm disable-user --user 0 $p >/dev/null 2>&1; echo " [OK] Disabled carrier/OTA service: $p"; }; done'
 Write-Host "[OK] Carrier telemetries and force-update daemons disabled." -ForegroundColor Green
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
 Write-Host "[PHASE 2/10] Disabling System Carrier Bloat (Preserving User & OTT Apps)..." -ForegroundColor Green
 Write-Host "===============================================================================" -ForegroundColor Cyan
-$freezePkgs = @(
-    "com.jio.stb.catv", "com.jio.bioscopecontentservice", "com.jio.adc.embedded",
-    "com.jio.smartmemorymanager", "com.jio.product.exploremyremote", "com.jio.stb.bot",
-    "com.jio.screensaver", "com.jio.systemstats", "com.android.gallery3d",
-    "com.android.camera2", "com.jio.yt"
-)
-foreach ($p in $freezePkgs) {
-    if ((adb shell pm path $p 2>$null | Out-String) -match "package:") {
-        adb shell pm disable-user --user 0 $p 2>$null | Out-Null
-        adb shell pm suspend --user 0 $p 2>$null | Out-Null
-        adb shell pm uninstall -k --user 0 $p 2>$null | Out-Null
+adb shell 'for p in com.jio.stb.catv com.jio.bioscopecontentservice com.jio.adc.embedded com.jio.smartmemorymanager com.jio.product.exploremyremote com.jio.stb.bot com.jio.screensaver com.jio.systemstats com.android.gallery3d com.android.camera2 com.jio.yt; do pm path $p >/dev/null 2>&1 && { pm disable-user --user 0 $p >/dev/null 2>&1; pm suspend --user 0 $p >/dev/null 2>&1; pm uninstall -k --user 0 $p >/dev/null 2>&1; }; done' 2>$null | Out-Null
+$script:PkgVersionMap = @{}
+$pkgListOut = (adb shell pm list packages --show-versioncode 2>$null | Out-String)
+foreach ($line in ($pkgListOut -split "`r?`n")) {
+    if ($line -match "^package:([^\s]+)\s+versionCode:(\d+)") {
+        $script:PkgVersionMap[$matches[1]] = [int64]$matches[2]
     }
 }
 Write-Host "[OK] System carrier bloat disabled (ZEE5, SonyLIV, Netflix & user apps untouched)." -ForegroundColor Green
@@ -228,25 +210,10 @@ Write-Host "[PHASE 3/10] Installing Selected Home Launcher & System UI Optimizat
 Write-Host "===============================================================================" -ForegroundColor Cyan
 if ($launcherInput -eq "3") {
     Write-Host "Keeping Default Jio Stock Launcher (com.iwedia.ui.rjio.launcher.reliance)..." -ForegroundColor Yellow
-    adb shell settings put global stb_launcher_mode stock 2>$null | Out-Null
-    foreach ($jp in @("com.iwedia.ui.rjio.launcher.reliance", "com.jio.controlcentre", "com.jio.stbwidget")) {
-        adb shell cmd package install-existing $jp 2>$null | Out-Null
-        adb shell pm unsuspend --user 0 $jp 2>$null | Out-Null
-        adb shell pm enable $jp 2>$null | Out-Null
-    }
-    adb shell appops set com.iwedia.ui.rjio.launcher.reliance RUN_IN_BACKGROUND allow 2>$null | Out-Null
-    adb shell appops set com.iwedia.ui.rjio.launcher.reliance RUN_ANY_IN_BACKGROUND allow 2>$null | Out-Null
-    adb shell dumpsys deviceidle whitelist +com.iwedia.ui.rjio.launcher.reliance 2>$null | Out-Null
-    adb shell am set-standby-bucket com.iwedia.ui.rjio.launcher.reliance active 2>$null | Out-Null
-    adb shell cmd package set-home-activity com.iwedia.ui.rjio.launcher.reliance/com.iwedia.ui.rjio.launcher.ui.intro.IntroActivity 2>$null | Out-Null
+    adb shell 'settings put global stb_launcher_mode stock; for j in com.iwedia.ui.rjio.launcher.reliance com.jio.controlcentre com.jio.stbwidget; do cmd package install-existing $j; pm unsuspend --user 0 $j; pm enable $j; done; appops set com.iwedia.ui.rjio.launcher.reliance RUN_IN_BACKGROUND allow; appops set com.iwedia.ui.rjio.launcher.reliance RUN_ANY_IN_BACKGROUND allow; dumpsys deviceidle whitelist +com.iwedia.ui.rjio.launcher.reliance; am set-standby-bucket com.iwedia.ui.rjio.launcher.reliance active; cmd package set-home-activity com.iwedia.ui.rjio.launcher.reliance/com.iwedia.ui.rjio.launcher.ui.intro.IntroActivity' 2>$null | Out-Null
     Write-Host "[OK] Jio Stock Launcher restored & set as default HOME." -ForegroundColor Green
 } else {
-    adb shell settings put global stb_launcher_mode custom 2>$null | Out-Null
-    if ((adb shell pm path com.iwedia.ui.rjio.launcher.reliance 2>$null | Out-String) -match "package:") {
-        adb shell am force-stop com.iwedia.ui.rjio.launcher.reliance 2>$null | Out-Null
-        adb shell pm uninstall -k --user 0 com.iwedia.ui.rjio.launcher.reliance 2>$null | Out-Null
-        adb shell pm disable-user --user 0 com.iwedia.ui.rjio.launcher.reliance 2>$null | Out-Null
-    }
+    adb shell 'settings put global stb_launcher_mode custom; pm path com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1 && { am force-stop com.iwedia.ui.rjio.launcher.reliance; pm uninstall -k --user 0 com.iwedia.ui.rjio.launcher.reliance; pm disable-user --user 0 com.iwedia.ui.rjio.launcher.reliance; }' 2>$null | Out-Null
 }
 
 if ($launcherInput -eq "2") {
@@ -254,16 +221,8 @@ if ($launcherInput -eq "2") {
     $monetApk = Join-Path $apksDir "MonetLauncher.apk"
     if (Test-Path $monetApk) {
         Install-ApkIfNeeded -ApkPath $monetApk -Pkg "com.klevico.monet" -TargetCode 134 -Label "Monet Launcher (v1.1.0)" | Out-Null
-        adb shell pm grant com.klevico.monet android.permission.ACCESS_COARSE_LOCATION | Out-Null
-        adb shell pm grant com.klevico.monet android.permission.READ_EXTERNAL_STORAGE | Out-Null
     }
-    adb shell pm unsuspend --user 0 com.klevico.monet 2>$null | Out-Null
-    adb shell pm enable com.klevico.monet 2>$null | Out-Null
-    adb shell pm grant com.klevico.monet android.permission.WRITE_EXTERNAL_STORAGE | Out-Null
-    adb shell appops set com.klevico.monet RUN_IN_BACKGROUND allow | Out-Null
-    adb shell appops set com.klevico.monet RUN_ANY_IN_BACKGROUND allow | Out-Null
-    adb shell dumpsys deviceidle whitelist +com.klevico.monet | Out-Null
-    adb shell am set-standby-bucket com.klevico.monet active | Out-Null
+    adb shell 'pm unsuspend --user 0 com.klevico.monet; pm enable com.klevico.monet; pm grant com.klevico.monet android.permission.ACCESS_COARSE_LOCATION; pm grant com.klevico.monet android.permission.READ_EXTERNAL_STORAGE; pm grant com.klevico.monet android.permission.WRITE_EXTERNAL_STORAGE; appops set com.klevico.monet RUN_IN_BACKGROUND allow; appops set com.klevico.monet RUN_ANY_IN_BACKGROUND allow; dumpsys deviceidle whitelist +com.klevico.monet; am set-standby-bucket com.klevico.monet active' 2>$null | Out-Null
     adb shell cmd package set-home-activity com.klevico.monet/.HomeActivity
 
     $monetBackup = Join-Path $scriptDir "monet_backup.ab"
@@ -274,8 +233,7 @@ if ($launcherInput -eq "2") {
         adb shell input tap 1440 1032
         $job | Wait-Job -Timeout 10 | Out-Null
         $job | Receive-Job | Out-Null
-        adb shell am force-stop com.klevico.monet | Out-Null
-        adb shell am start -n com.klevico.monet/.HomeActivity | Out-Null
+        adb shell 'am force-stop com.klevico.monet; am start -n com.klevico.monet/.HomeActivity' 2>$null | Out-Null
         Write-Host "   [+] Monet Launcher preferences restored (Jio Voice Assistant hidden)." -ForegroundColor Gray
     }
 } elseif ($launcherInput -eq "1") {
@@ -286,23 +244,14 @@ if ($launcherInput -eq "2") {
     } else {
         Write-Host "[!] CleanYourTV.apk not found in apks\ folder!" -ForegroundColor Yellow
     }
-    adb shell pm unsuspend --user 0 com.gathin.tvhome 2>$null | Out-Null
-    adb shell pm enable com.gathin.tvhome 2>$null | Out-Null
-    adb shell pm grant com.gathin.tvhome android.permission.READ_EXTERNAL_STORAGE 2>$null | Out-Null
-    adb shell pm grant com.gathin.tvhome android.permission.WRITE_EXTERNAL_STORAGE 2>$null | Out-Null
-    adb shell appops set com.gathin.tvhome MANAGE_EXTERNAL_STORAGE allow 2>$null | Out-Null
-    adb shell appops set com.gathin.tvhome RUN_IN_BACKGROUND allow 2>$null | Out-Null
-    adb shell appops set com.gathin.tvhome RUN_ANY_IN_BACKGROUND allow 2>$null | Out-Null
-    adb shell dumpsys deviceidle whitelist +com.gathin.tvhome | Out-Null
-    adb shell am set-standby-bucket com.gathin.tvhome active | Out-Null
+    adb shell 'pm unsuspend --user 0 com.gathin.tvhome; pm enable com.gathin.tvhome; pm grant com.gathin.tvhome android.permission.READ_EXTERNAL_STORAGE; pm grant com.gathin.tvhome android.permission.WRITE_EXTERNAL_STORAGE; appops set com.gathin.tvhome MANAGE_EXTERNAL_STORAGE allow; appops set com.gathin.tvhome RUN_IN_BACKGROUND allow; appops set com.gathin.tvhome RUN_ANY_IN_BACKGROUND allow; dumpsys deviceidle whitelist +com.gathin.tvhome; am set-standby-bucket com.gathin.tvhome active' 2>$null | Out-Null
     $cleanConfig = Join-Path $scriptDir "cleanyourtv_config.json"
     if (Test-Path $cleanConfig) {
         $hasCfg = (adb shell "if [ -f /sdcard/Android/data/com.gathin.tvhome/files/config.json ]; then echo EXISTS; fi" 2>$null | Out-String).Trim()
         if ($hasCfg -ne "EXISTS") {
             Write-Host "Applying CleanYourTV hidden-apps configuration (PartnerToken & CastDialServer hidden)..." -ForegroundColor Yellow
             adb push $cleanConfig /data/local/tmp/cleanyourtv_config.json | Out-Null
-            adb shell "content write --uri content://com.gathin.tvhome.theme/config.json < /data/local/tmp/cleanyourtv_config.json && rm -f /data/local/tmp/cleanyourtv_config.json" 2>$null | Out-Null
-            adb shell am force-stop com.gathin.tvhome 2>$null | Out-Null
+            adb shell "content write --uri content://com.gathin.tvhome.theme/config.json < /data/local/tmp/cleanyourtv_config.json && rm -f /data/local/tmp/cleanyourtv_config.json; am force-stop com.gathin.tvhome" 2>$null | Out-Null
             Write-Host "   [+] CleanYourTV hidden-apps configuration applied." -ForegroundColor Gray
         } else {
             Write-Host "[SKIP] Existing CleanYourTV config.json preserved on STB." -ForegroundColor DarkGray
@@ -311,28 +260,8 @@ if ($launcherInput -eq "2") {
     adb shell cmd package set-home-activity com.gathin.tvhome/.MainActivity
 }
 
-adb shell settings put secure screensaver_enabled 0
-adb shell settings put secure screensaver_activate_on_dock 0
-adb shell settings put secure screensaver_activate_on_sleep 0
-adb shell settings put global stb_dream_service 0
-adb shell settings put global stb_dream_service_timeout 2147483647
-adb shell settings put secure jio_dream_service 1800000
-adb shell settings put secure sleep_timeout -1
-adb shell settings put global stay_on_while_plugged_in 1
-adb shell settings put system screen_off_timeout 2147483647
-adb shell settings put secure lockscreen.disabled 1
-adb shell settings put secure install_non_market_apps 1
-adb shell settings put secure unknown_sources_default_reversed 1
-adb shell settings put global window_animation_scale 0.5
-adb shell settings put global transition_animation_scale 0.5
-adb shell settings put global animator_duration_scale 0.5
-adb shell settings put global auto_time 1
-adb shell settings put global ntp_server time.google.com
-adb shell settings put global ntp_server_list in.pool.ntp.org,time.google.com
-adb shell settings put global hdmi_control_enabled 1
-adb shell settings put global hdmi_control_one_touch_play_enabled 1
-adb shell settings put global jio_talkback_enabled 0
-adb shell settings put system sound_effects_enabled 1
+Write-Host "Applying snappy UI animations, HDMI CEC & display settings..." -ForegroundColor Yellow
+adb shell 'settings put secure screensaver_enabled 0; settings put secure screensaver_activate_on_dock 0; settings put secure screensaver_activate_on_sleep 0; settings put global stb_dream_service 0; settings put global stb_dream_service_timeout 2147483647; settings put secure jio_dream_service 1800000; settings put secure sleep_timeout -1; settings put global stay_on_while_plugged_in 1; settings put system screen_off_timeout 2147483647; settings put secure lockscreen.disabled 1; settings put secure install_non_market_apps 1; settings put secure unknown_sources_default_reversed 1; settings put global window_animation_scale 0.5; settings put global transition_animation_scale 0.5; settings put global animator_duration_scale 0.5; settings put global auto_time 1; settings put global ntp_server time.google.com; settings put global ntp_server_list in.pool.ntp.org,time.google.com; settings put global hdmi_control_enabled 1; settings put global hdmi_control_one_touch_play_enabled 1; settings put global jio_talkback_enabled 0; settings put system sound_effects_enabled 1' 2>$null | Out-Null
 if ($launcherInput -eq "2") {
     adb shell settings put secure enabled_notification_listeners com.jio.controlcentre/com.jio.controlcentre.services.notification.SystemNotificationListener:com.klevico.monet/com.klevico.monet.LauncherNotificationListenerService:com.stb.smartremote/com.stb.smartremote.MediaNotificationListener
     Write-Host "[OK] Monet Launcher locked as default home with snappy 0.5x animations." -ForegroundColor Green
@@ -347,8 +276,7 @@ if ($launcherInput -eq "2") {
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
 Write-Host "[PHASE 4/10] Enforcing Zero Accessibility for Instant Volume Ramping..." -ForegroundColor Green
 Write-Host "===============================================================================" -ForegroundColor Cyan
-adb shell settings put secure accessibility_enabled 0
-adb shell settings delete secure enabled_accessibility_services | Out-Null
+adb shell 'settings put secure accessibility_enabled 0; settings delete secure enabled_accessibility_services' 2>$null | Out-Null
 Write-Host "[OK] Accessibility overhead disabled (volume button hold ramps instantly)." -ForegroundColor Green
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
@@ -357,19 +285,9 @@ Write-Host "====================================================================
 adb shell pm trim-caches 512M 2>$null | Out-Null
 $ssoApk = Join-Path $apksDir "jio_sso_base.apk"
 Install-ApkIfNeeded -ApkPath $ssoApk -Pkg "com.media.jio.sso.stb" -TargetCode 6116 -Label "Jio SSO Account (v6.1.16)" | Out-Null
-adb shell pm unsuspend --user 0 com.media.jio.sso.stb 2>$null | Out-Null
-adb shell pm enable com.media.jio.sso.stb 2>$null | Out-Null
-adb shell dumpsys deviceidle whitelist +com.media.jio.sso.stb | Out-Null
 $vaApk = Join-Path $apksDir "voiceassist_base.apk"
 Install-ApkIfNeeded -ApkPath $vaApk -Pkg "com.android.app.jio.voiceassist" -TargetCode 482 -Label "Jio Voice Assistant (v4.2.0.1)" | Out-Null
-adb shell pm unsuspend --user 0 com.android.app.jio.voiceassist 2>$null | Out-Null
-adb shell pm enable com.android.app.jio.voiceassist 2>$null | Out-Null
-adb shell pm grant com.android.app.jio.voiceassist android.permission.RECORD_AUDIO 2>$null | Out-Null
-adb shell appops set com.android.app.jio.voiceassist RECORD_AUDIO allow 2>$null | Out-Null
-adb shell appops set com.android.app.jio.voiceassist RUN_IN_BACKGROUND allow 2>$null | Out-Null
-adb shell appops set com.android.app.jio.voiceassist RUN_ANY_IN_BACKGROUND allow 2>$null | Out-Null
-adb shell dumpsys deviceidle whitelist +com.android.app.jio.voiceassist | Out-Null
-adb shell am set-standby-bucket com.android.app.jio.voiceassist active | Out-Null
+adb shell 'pm unsuspend --user 0 com.media.jio.sso.stb; pm enable com.media.jio.sso.stb; dumpsys deviceidle whitelist +com.media.jio.sso.stb; pm unsuspend --user 0 com.android.app.jio.voiceassist; pm enable com.android.app.jio.voiceassist; pm grant com.android.app.jio.voiceassist android.permission.RECORD_AUDIO; appops set com.android.app.jio.voiceassist RECORD_AUDIO allow; appops set com.android.app.jio.voiceassist RUN_IN_BACKGROUND allow; appops set com.android.app.jio.voiceassist RUN_ANY_IN_BACKGROUND allow; dumpsys deviceidle whitelist +com.android.app.jio.voiceassist; am set-standby-bucket com.android.app.jio.voiceassist active' 2>$null | Out-Null
 $backupAb = Join-Path $scriptDir "sso_backup.ab"
 if (Test-Path $backupAb) {
     Write-Host "Restoring custom subscriber login session..." -ForegroundColor Yellow
@@ -390,48 +308,17 @@ if ($LASTEXITCODE -ne 0 -and $targetSerial -match ":") {
     adb connect $targetSerial 2>$null | Out-Null
 }
 if ((Get-InstalledVersionCode -Pkg "com.stb.smartremote") -lt 64) {
-    adb shell am force-stop com.stb.smartremote 2>$null | Out-Null
-    adb shell pm trim-caches 512M 2>$null | Out-Null
+    adb shell 'am force-stop com.stb.smartremote; pm trim-caches 512M' 2>$null | Out-Null
     Start-Sleep -Seconds 1
 }
 $smartRemoteApk = Join-Path $apksDir "SmartRemoteService.apk"
 Install-ApkIfNeeded -ApkPath $smartRemoteApk -Pkg "com.stb.smartremote" -TargetCode 64 -Label "SmartRemoteService (v2.73)" | Out-Null
-adb shell pm unsuspend --user 0 com.stb.smartremote 2>$null | Out-Null
-adb shell pm enable com.stb.smartremote 2>$null | Out-Null
 $inputHelper = Join-Path $scriptDir "input_helper.dex"
 if (Test-Path $inputHelper) {
     adb push $inputHelper /data/local/tmp/input_helper.dex | Out-Null
-    adb shell chmod 777 /data/local/tmp/input_helper.dex
 }
-adb shell pm grant com.stb.smartremote android.permission.RECORD_AUDIO
-adb shell pm grant com.stb.smartremote android.permission.READ_LOGS
-adb shell pm grant com.stb.smartremote android.permission.WRITE_SECURE_SETTINGS
-adb shell pm grant com.stb.smartremote android.permission.READ_EXTERNAL_STORAGE 2>$null
-adb shell pm grant com.stb.smartremote android.permission.WRITE_EXTERNAL_STORAGE 2>$null
-
-adb shell appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow
-adb shell appops set com.stb.smartremote MANAGE_EXTERNAL_STORAGE allow
-adb shell appops set com.stb.smartremote RUN_IN_BACKGROUND allow
-adb shell appops set com.stb.smartremote RUN_ANY_IN_BACKGROUND allow
-adb shell appops set com.stb.smartremote START_FOREGROUND allow
-adb shell appops set com.stb.smartremote PROJECT_MEDIA allow
-adb shell appops set com.stb.smartremote WRITE_SETTINGS allow
-adb shell appops set com.stb.smartremote RECORD_AUDIO allow
-adb shell appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow
-adb shell appops set com.stb.smartremote WRITE_CLIPBOARD allow
-
-adb shell dumpsys deviceidle whitelist +com.stb.smartremote | Out-Null
-adb shell am set-standby-bucket com.stb.smartremote active | Out-Null
-
-adb shell settings put secure voice_recognition_service com.android.app.jio.voiceassist/com.android.app.jio.voiceassist.voice.VoiceService.VoiceServiceWrapper
-adb shell settings delete secure jio_key_block | Out-Null
-adb shell settings delete secure jio_block_activity | Out-Null
-adb shell settings put global wifi_scan_always_enabled 1
-adb shell settings put global wifi_scan_throttle_enabled 0
-adb shell settings put global wifi_wakeup_enabled 1
-adb shell settings put global wifi_sleep_policy 2
-adb shell settings put global wifi_on 1
-adb shell settings put global network_avoid_bad_wifi 0
+adb shell 'pm unsuspend --user 0 com.stb.smartremote; pm enable com.stb.smartremote; chmod 777 /data/local/tmp/input_helper.dex 2>/dev/null; pm grant com.stb.smartremote android.permission.RECORD_AUDIO; pm grant com.stb.smartremote android.permission.READ_LOGS; pm grant com.stb.smartremote android.permission.WRITE_SECURE_SETTINGS; pm grant com.stb.smartremote android.permission.READ_EXTERNAL_STORAGE; pm grant com.stb.smartremote android.permission.WRITE_EXTERNAL_STORAGE; appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow; appops set com.stb.smartremote MANAGE_EXTERNAL_STORAGE allow; appops set com.stb.smartremote RUN_IN_BACKGROUND allow; appops set com.stb.smartremote RUN_ANY_IN_BACKGROUND allow; appops set com.stb.smartremote START_FOREGROUND allow' 2>$null | Out-Null
+adb shell 'appops set com.stb.smartremote PROJECT_MEDIA allow; appops set com.stb.smartremote WRITE_SETTINGS allow; appops set com.stb.smartremote RECORD_AUDIO allow; appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow; appops set com.stb.smartremote WRITE_CLIPBOARD allow; dumpsys deviceidle whitelist +com.stb.smartremote; am set-standby-bucket com.stb.smartremote active; settings put secure voice_recognition_service com.android.app.jio.voiceassist/com.android.app.jio.voiceassist.voice.VoiceService.VoiceServiceWrapper; settings delete secure jio_key_block; settings delete secure jio_block_activity; settings put global wifi_scan_always_enabled 1; settings put global wifi_scan_throttle_enabled 0; settings put global wifi_wakeup_enabled 1; settings put global wifi_sleep_policy 2; settings put global wifi_on 1; settings put global network_avoid_bad_wifi 0' 2>$null | Out-Null
 Write-Host "[OK] Remote Key Mapper v2.73 installed & configured (service starts in Phase 10)." -ForegroundColor Green
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
@@ -441,32 +328,13 @@ adb get-state 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0 -and $targetSerial -match ":") {
     adb connect $targetSerial 2>$null | Out-Null
 }
-adb shell pm unsuspend --user 0 com.google.android.apps.mediashell 2>$null | Out-Null
-adb shell pm enable com.google.android.apps.mediashell | Out-Null
+adb shell 'pm unsuspend --user 0 com.google.android.apps.mediashell; pm enable com.google.android.apps.mediashell' 2>$null | Out-Null
 $castApk = Join-Path $apksDir "GoogleCast_v1.68.410410_armeabi-v7a.apk"
 Install-ApkIfNeeded -ApkPath $castApk -Pkg "com.google.android.apps.mediashell" -TargetCode 410410110 -Label "Google Cast Receiver (v1.68)" | Out-Null
 $switchApk = Join-Path $apksDir "CastDiscoverySwitch.apk"
 Install-ApkIfNeeded -ApkPath $switchApk -Pkg "com.stb.casttoggle" -TargetCode 9 -Label "Cast Discovery Switch (v1.8)" | Out-Null
-
-adb shell pm enable com.stb.casttoggle 2>$null | Out-Null
-adb shell pm grant com.google.android.apps.mediashell android.permission.READ_PHONE_STATE 2>$null | Out-Null
-adb shell pm grant com.google.android.apps.mediashell android.permission.READ_EXTERNAL_STORAGE 2>$null | Out-Null
-adb shell pm grant com.google.android.apps.mediashell android.permission.WRITE_EXTERNAL_STORAGE 2>$null | Out-Null
-adb shell appops set com.google.android.apps.mediashell SYSTEM_ALERT_WINDOW allow | Out-Null
-adb shell appops set com.google.android.apps.mediashell RUN_IN_BACKGROUND allow | Out-Null
-adb shell appops set com.google.android.apps.mediashell RUN_ANY_IN_BACKGROUND allow | Out-Null
-adb shell appops set com.google.android.apps.mediashell START_FOREGROUND allow | Out-Null
-adb shell appops set com.stb.casttoggle SYSTEM_ALERT_WINDOW allow
-adb shell appops set com.stb.casttoggle RUN_IN_BACKGROUND allow
-adb shell appops set com.stb.casttoggle RUN_ANY_IN_BACKGROUND allow
-adb shell appops set com.stb.casttoggle START_FOREGROUND allow
-adb shell dumpsys deviceidle whitelist +com.google.android.apps.mediashell | Out-Null
-adb shell dumpsys deviceidle whitelist +com.stb.casttoggle | Out-Null
-adb shell am set-standby-bucket com.google.android.apps.mediashell active | Out-Null
-adb shell am set-standby-bucket com.stb.casttoggle active | Out-Null
-adb shell settings put global device_name "Jio 4K TV"
-adb shell settings put global google_cast_status 1 | Out-Null
-adb shell "am startservice com.google.android.apps.mediashell/.CastReceiverProxyService || am startservice com.google.android.apps.mediashell/com.google.android.apps.cast.CastReceiverProxyService" 2>$null | Out-Null
+adb shell 'pm enable com.stb.casttoggle; pm grant com.google.android.apps.mediashell android.permission.READ_PHONE_STATE; pm grant com.google.android.apps.mediashell android.permission.READ_EXTERNAL_STORAGE; pm grant com.google.android.apps.mediashell android.permission.WRITE_EXTERNAL_STORAGE; appops set com.google.android.apps.mediashell SYSTEM_ALERT_WINDOW allow; appops set com.google.android.apps.mediashell RUN_IN_BACKGROUND allow; appops set com.google.android.apps.mediashell RUN_ANY_IN_BACKGROUND allow; appops set com.google.android.apps.mediashell START_FOREGROUND allow; appops set com.stb.casttoggle SYSTEM_ALERT_WINDOW allow; appops set com.stb.casttoggle RUN_IN_BACKGROUND allow; appops set com.stb.casttoggle RUN_ANY_IN_BACKGROUND allow; appops set com.stb.casttoggle START_FOREGROUND allow' 2>$null | Out-Null
+adb shell 'dumpsys deviceidle whitelist +com.google.android.apps.mediashell; dumpsys deviceidle whitelist +com.stb.casttoggle; am set-standby-bucket com.google.android.apps.mediashell active; am set-standby-bucket com.stb.casttoggle active; settings put global device_name ''Jio 4K TV''; settings put global google_cast_status 1; am startservice com.google.android.apps.mediashell/.CastReceiverProxyService || am startservice com.google.android.apps.mediashell/com.google.android.apps.cast.CastReceiverProxyService' 2>$null | Out-Null
 Write-Host "[OK] Google Cast receiver active as 'Jio 4K TV'." -ForegroundColor Green
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
@@ -475,16 +343,7 @@ Write-Host "====================================================================
 $dnsApk = Join-Path $apksDir "AdGuardDNS.apk"
 if (Test-Path $dnsApk) {
     Install-ApkIfNeeded -ApkPath $dnsApk -Pkg "com.adguard.dnstoggle" -TargetCode 5 -Label "AdGuard DNS Toggle (v2.2)" | Out-Null
-    adb shell pm enable com.adguard.dnstoggle 2>$null | Out-Null
-    adb shell pm grant com.adguard.dnstoggle android.permission.WRITE_SECURE_SETTINGS
-    adb shell appops set com.adguard.dnstoggle SYSTEM_ALERT_WINDOW allow
-    adb shell appops set com.adguard.dnstoggle RUN_IN_BACKGROUND allow
-    adb shell appops set com.adguard.dnstoggle RUN_ANY_IN_BACKGROUND allow
-    adb shell appops set com.adguard.dnstoggle START_FOREGROUND allow
-    adb shell dumpsys deviceidle whitelist +com.adguard.dnstoggle | Out-Null
-    adb shell am set-standby-bucket com.adguard.dnstoggle active | Out-Null
-    adb shell settings put global private_dns_mode hostname
-    adb shell settings put global private_dns_specifier dns.adguard-dns.com
+    adb shell 'pm enable com.adguard.dnstoggle; pm grant com.adguard.dnstoggle android.permission.WRITE_SECURE_SETTINGS; appops set com.adguard.dnstoggle SYSTEM_ALERT_WINDOW allow; appops set com.adguard.dnstoggle RUN_IN_BACKGROUND allow; appops set com.adguard.dnstoggle RUN_ANY_IN_BACKGROUND allow; appops set com.adguard.dnstoggle START_FOREGROUND allow; dumpsys deviceidle whitelist +com.adguard.dnstoggle; am set-standby-bucket com.adguard.dnstoggle active; settings put global private_dns_mode hostname; settings put global private_dns_specifier dns.adguard-dns.com' 2>$null | Out-Null
     Write-Host "[OK] AdGuard DoT DNS active (dns.adguard-dns.com)." -ForegroundColor Green
 }
 
@@ -503,61 +362,23 @@ Install-ApkIfNeeded -ApkPath $castleApk -Pkg "com.gxnet.castle.indiatv" -TargetC
 $shizukuApk = Join-Path $apksDir "Shizuku.apk"
 if (Test-Path $shizukuApk) {
     Install-ApkIfNeeded -ApkPath $shizukuApk -Pkg "moe.shizuku.privileged.api" -TargetCode 1086 -Label "Shizuku (v13.6.0)" | Out-Null
-    adb shell pm enable moe.shizuku.privileged.api 2>$null | Out-Null
-    adb shell pm grant moe.shizuku.privileged.api android.permission.WRITE_SECURE_SETTINGS 2>$null | Out-Null
-    adb shell appops set moe.shizuku.privileged.api RUN_IN_BACKGROUND allow | Out-Null
-    adb shell appops set moe.shizuku.privileged.api RUN_ANY_IN_BACKGROUND allow | Out-Null
-    adb shell appops set moe.shizuku.privileged.api START_FOREGROUND allow | Out-Null
-    adb shell dumpsys deviceidle whitelist +moe.shizuku.privileged.api | Out-Null
-    adb shell am set-standby-bucket moe.shizuku.privileged.api active | Out-Null
-    adb shell 'lib=$(dirname $(pm path moe.shizuku.privileged.api | cut -d: -f2))/lib/arm/libshizuku.so; [ -f "$lib" ] && $lib' | Out-Null
+    adb shell 'pm enable moe.shizuku.privileged.api; pm grant moe.shizuku.privileged.api android.permission.WRITE_SECURE_SETTINGS; appops set moe.shizuku.privileged.api RUN_IN_BACKGROUND allow; appops set moe.shizuku.privileged.api RUN_ANY_IN_BACKGROUND allow; appops set moe.shizuku.privileged.api START_FOREGROUND allow; dumpsys deviceidle whitelist +moe.shizuku.privileged.api; am set-standby-bucket moe.shizuku.privileged.api active' 2>$null | Out-Null
 }
+adb shell 'lib=$(dirname $(pm path moe.shizuku.privileged.api | cut -d: -f2))/lib/arm/libshizuku.so; [ -f "$lib" ] && $lib' 2>$null | Out-Null
 $auroraApk = Join-Path $apksDir "AuroraStore.apk"
 if (Test-Path $auroraApk) {
     Install-ApkIfNeeded -ApkPath $auroraApk -Pkg "com.aurora.store" -TargetCode 76 -Label "Aurora Store (v4.8.4)" | Out-Null
-    adb shell pm enable com.aurora.store 2>$null | Out-Null
-    adb shell appops set com.aurora.store REQUEST_INSTALL_PACKAGES allow
-    adb shell appops set com.aurora.store MANAGE_EXTERNAL_STORAGE allow
-    adb shell appops set com.aurora.store SYSTEM_ALERT_WINDOW allow
-    adb shell appops set com.aurora.store RUN_IN_BACKGROUND allow | Out-Null
-    adb shell appops set com.aurora.store RUN_ANY_IN_BACKGROUND allow | Out-Null
-    adb shell pm grant com.aurora.store moe.shizuku.manager.permission.API_V23 | Out-Null
-    adb shell pm grant com.aurora.store android.permission.READ_EXTERNAL_STORAGE | Out-Null
-    adb shell pm grant com.aurora.store android.permission.WRITE_EXTERNAL_STORAGE | Out-Null
-    adb shell dumpsys deviceidle whitelist +com.aurora.store | Out-Null
-    adb shell am set-standby-bucket com.aurora.store active | Out-Null
+    adb shell 'pm enable com.aurora.store; appops set com.aurora.store REQUEST_INSTALL_PACKAGES allow; appops set com.aurora.store MANAGE_EXTERNAL_STORAGE allow; appops set com.aurora.store SYSTEM_ALERT_WINDOW allow; appops set com.aurora.store RUN_IN_BACKGROUND allow; appops set com.aurora.store RUN_ANY_IN_BACKGROUND allow; pm grant com.aurora.store moe.shizuku.manager.permission.API_V23; pm grant com.aurora.store android.permission.READ_EXTERNAL_STORAGE; pm grant com.aurora.store android.permission.WRITE_EXTERNAL_STORAGE; dumpsys deviceidle whitelist +com.aurora.store; am set-standby-bucket com.aurora.store active' 2>$null | Out-Null
 }
 $installerApk = Join-Path $apksDir "UniversalAppInstaller.apk"
 if (Test-Path $installerApk) {
     Install-ApkIfNeeded -ApkPath $installerApk -Pkg "com.stb.pkginstaller" -TargetCode 4 -Label "Universal App Installer (v1.3)" | Out-Null
-    adb shell pm unsuspend --user 0 com.stb.pkginstaller 2>$null | Out-Null
-    adb shell pm enable com.stb.pkginstaller 2>$null | Out-Null
-    adb shell appops set com.stb.pkginstaller MANAGE_EXTERNAL_STORAGE allow
-    adb shell appops set com.stb.pkginstaller REQUEST_INSTALL_PACKAGES allow
-    adb shell appops set com.stb.pkginstaller RUN_IN_BACKGROUND allow | Out-Null
-    adb shell appops set com.stb.pkginstaller RUN_ANY_IN_BACKGROUND allow | Out-Null
-    adb shell appops set com.stb.pkginstaller START_FOREGROUND allow | Out-Null
-    adb shell pm grant com.stb.pkginstaller moe.shizuku.manager.permission.API_V23 2>$null | Out-Null
-    adb shell pm grant com.stb.pkginstaller android.permission.READ_EXTERNAL_STORAGE 2>$null | Out-Null
-    adb shell pm grant com.stb.pkginstaller android.permission.WRITE_EXTERNAL_STORAGE 2>$null | Out-Null
-    adb shell dumpsys deviceidle whitelist +com.stb.pkginstaller | Out-Null
-    adb shell am set-standby-bucket com.stb.pkginstaller active | Out-Null
+    adb shell 'pm unsuspend --user 0 com.stb.pkginstaller; pm enable com.stb.pkginstaller; appops set com.stb.pkginstaller MANAGE_EXTERNAL_STORAGE allow; appops set com.stb.pkginstaller REQUEST_INSTALL_PACKAGES allow; appops set com.stb.pkginstaller RUN_IN_BACKGROUND allow; appops set com.stb.pkginstaller RUN_ANY_IN_BACKGROUND allow; appops set com.stb.pkginstaller START_FOREGROUND allow; pm grant com.stb.pkginstaller moe.shizuku.manager.permission.API_V23; pm grant com.stb.pkginstaller android.permission.READ_EXTERNAL_STORAGE; pm grant com.stb.pkginstaller android.permission.WRITE_EXTERNAL_STORAGE; dumpsys deviceidle whitelist +com.stb.pkginstaller; am set-standby-bucket com.stb.pkginstaller active' 2>$null | Out-Null
 }
 $storeApk = Join-Path $apksDir "JioAppStore.apk"
 if (Test-Path $storeApk) {
     Install-ApkIfNeeded -ApkPath $storeApk -Pkg "com.stb.appstore" -TargetCode 46 -Label "Jio App Store (v2.44)" | Out-Null
-    adb shell pm unsuspend --user 0 com.stb.appstore 2>$null | Out-Null
-    adb shell pm enable com.stb.appstore 2>$null | Out-Null
-    adb shell appops set com.stb.appstore MANAGE_EXTERNAL_STORAGE allow
-    adb shell appops set com.stb.appstore REQUEST_INSTALL_PACKAGES allow
-    adb shell appops set com.stb.appstore RUN_IN_BACKGROUND allow | Out-Null
-    adb shell appops set com.stb.appstore RUN_ANY_IN_BACKGROUND allow | Out-Null
-    adb shell appops set com.stb.appstore START_FOREGROUND allow | Out-Null
-    adb shell pm grant com.stb.appstore moe.shizuku.manager.permission.API_V23 2>$null | Out-Null
-    adb shell pm grant com.stb.appstore android.permission.READ_EXTERNAL_STORAGE 2>$null | Out-Null
-    adb shell pm grant com.stb.appstore android.permission.WRITE_EXTERNAL_STORAGE 2>$null | Out-Null
-    adb shell dumpsys deviceidle whitelist +com.stb.appstore | Out-Null
-    adb shell am set-standby-bucket com.stb.appstore active | Out-Null
+    adb shell 'pm unsuspend --user 0 com.stb.appstore; pm enable com.stb.appstore; appops set com.stb.appstore MANAGE_EXTERNAL_STORAGE allow; appops set com.stb.appstore REQUEST_INSTALL_PACKAGES allow; appops set com.stb.appstore RUN_IN_BACKGROUND allow; appops set com.stb.appstore RUN_ANY_IN_BACKGROUND allow; appops set com.stb.appstore START_FOREGROUND allow; pm grant com.stb.appstore moe.shizuku.manager.permission.API_V23; pm grant com.stb.appstore android.permission.READ_EXTERNAL_STORAGE; pm grant com.stb.appstore android.permission.WRITE_EXTERNAL_STORAGE; dumpsys deviceidle whitelist +com.stb.appstore; am set-standby-bucket com.stb.appstore active' 2>$null | Out-Null
 }
 Install-ApkIfNeeded -ApkPath (Join-Path $apksDir "AnExplorer.apk") -Pkg "dev.dworks.apps.anexplorer.pro" -TargetCode 64 -Label "AnExplorer File Manager (v3.9)" | Out-Null
 Install-ApkIfNeeded -ApkPath (Join-Path $apksDir "MyJio.apk") -Pkg "com.jio.myjiotv" -TargetCode 207 -Label "MyJio / JioCinema (v6.0.38)" | Out-Null
@@ -572,16 +393,12 @@ adb get-state 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0 -and $targetSerial -match ":") {
     adb connect $targetSerial 2>$null | Out-Null
 }
-adb shell am start-foreground-service -n com.stb.smartremote/.RemoteKeyService 2>$null | Out-Null
 if ($launcherInput -eq "2") {
-    adb shell am start -n com.klevico.monet/.HomeActivity | Out-Null
+    adb shell 'am start-foreground-service -n com.stb.smartremote/.RemoteKeyService; am start -n com.klevico.monet/.HomeActivity' 2>$null | Out-Null
 } elseif ($launcherInput -eq "3") {
-    adb shell am start -n com.iwedia.ui.rjio.launcher.reliance/com.iwedia.ui.rjio.launcher.ui.intro.IntroActivity 2>$null | Out-Null
-    if ($LASTEXITCODE -ne 0) {
-        adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME 2>$null | Out-Null
-    }
+    adb shell 'am start-foreground-service -n com.stb.smartremote/.RemoteKeyService; am start -n com.iwedia.ui.rjio.launcher.reliance/com.iwedia.ui.rjio.launcher.ui.intro.IntroActivity || am start -a android.intent.action.MAIN -c android.intent.category.HOME' 2>$null | Out-Null
 } else {
-    adb shell am start -n com.gathin.tvhome/.MainActivity | Out-Null
+    adb shell 'am start-foreground-service -n com.stb.smartremote/.RemoteKeyService; am start -n com.gathin.tvhome/.MainActivity' 2>$null | Out-Null
 }
 
 Write-Host "`n===============================================================================" -ForegroundColor Green

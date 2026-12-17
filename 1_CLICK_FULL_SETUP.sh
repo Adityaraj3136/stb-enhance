@@ -162,8 +162,24 @@ if ! adb -s "$TARGET_SERIAL" get-state >/dev/null 2>&1; then
 fi
 echo -e " ${GREEN}[+] Active ADB Target: ${TARGET_SERIAL}${NC}"
 
+PKG_VERS_CACHE=""
+
+refresh_pkg_version_cache() {
+    PKG_VERS_CACHE="$(adb shell pm list packages --show-versioncode 2>/dev/null | tr -d '\r' || true)"
+}
+
 get_installed_version_code() {
     local pkg="$1"
+    if [ -n "$PKG_VERS_CACHE" ]; then
+        local cached
+        cached=$(printf '%s\n' "$PKG_VERS_CACHE" | awk -v p="package:$pkg" '$1 == p && $2 ~ /^versionCode:[0-9]+$/ { sub(/^versionCode:/, "", $2); print $2; exit }')
+        if [ -n "$cached" ]; then
+            echo "$cached"
+        else
+            echo "-1"
+        fi
+        return
+    fi
     if ! adb shell pm path "$pkg" >/dev/null 2>&1; then
         echo "-1"
         return
@@ -231,40 +247,15 @@ reconnect_adb_if_needed() {
 echo -e "${CYAN}===============================================================================${NC}"
 echo -e "${GREEN}[PHASE 1/10] Disabling Carrier Telemetry, OTAs & Remote Exploits...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
-adb shell settings put global ota_disable_automatic_update 1
-adb shell settings put secure jio_software_update_download 0
-adb shell settings put global development_settings_enabled 1
-adb shell settings put global adb_enabled 1
-adb shell settings put global adb_allowed_connection_time 0
-for pkg in \
-    com.jio.tr069client com.rjil.jio.stb.commandreceiver com.jio.httpupdate \
-    com.jio.usbupdate com.jio.stbadservice com.jio.appoptimizer \
-    com.rjil.podlogservice com.jio.adc.aka com.teamviewer.quicksupport.addon.jio_stb \
-    com.teamviewer.quicksupport.addon.jio com.jio.backgroundscheduler \
-    com.jio.jiosmartsecurityserver com.jiostb.inactivitytimer com.bluebank.resetservice; do
-    if adb shell pm path "$pkg" >/dev/null 2>&1; then
-        adb shell pm uninstall -k --user 0 "$pkg" >/dev/null 2>&1 || true
-        adb shell pm disable-user --user 0 "$pkg" >/dev/null 2>&1 || true
-        echo " [OK] Disabled carrier/OTA service: $pkg"
-    fi
-done
+adb shell 'settings put global ota_disable_automatic_update 1; settings put secure jio_software_update_download 0; settings put global development_settings_enabled 1; settings put global adb_enabled 1; settings put global adb_allowed_connection_time 0; for p in com.jio.tr069client com.rjil.jio.stb.commandreceiver com.jio.httpupdate com.jio.usbupdate com.jio.stbadservice com.jio.appoptimizer com.rjil.podlogservice com.jio.adc.aka com.teamviewer.quicksupport.addon.jio_stb com.teamviewer.quicksupport.addon.jio com.jio.backgroundscheduler com.jio.jiosmartsecurityserver com.jiostb.inactivitytimer com.bluebank.resetservice; do pm path $p >/dev/null 2>&1 && { pm uninstall -k --user 0 $p >/dev/null 2>&1; pm disable-user --user 0 $p >/dev/null 2>&1; echo " [OK] Disabled carrier/OTA service: $p"; }; done'
 echo "[OK] Carrier telemetries and force-update daemons disabled."
 
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"
 echo -e "${GREEN}[PHASE 2/10] Disabling System Carrier Bloat (Preserving User & OTT Apps)...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
-for pkg in \
-    com.jio.stb.catv com.jio.bioscopecontentservice com.jio.adc.embedded \
-    com.jio.smartmemorymanager com.jio.product.exploremyremote com.jio.stb.bot \
-    com.jio.screensaver com.jio.systemstats com.android.gallery3d \
-    com.android.camera2 com.jio.yt; do
-    if adb shell pm path "$pkg" >/dev/null 2>&1; then
-        adb shell pm disable-user --user 0 "$pkg" >/dev/null 2>&1 || true
-        adb shell pm suspend --user 0 "$pkg" >/dev/null 2>&1 || true
-        adb shell pm uninstall -k --user 0 "$pkg" >/dev/null 2>&1 || true
-    fi
-done
+adb shell 'for p in com.jio.stb.catv com.jio.bioscopecontentservice com.jio.adc.embedded com.jio.smartmemorymanager com.jio.product.exploremyremote com.jio.stb.bot com.jio.screensaver com.jio.systemstats com.android.gallery3d com.android.camera2 com.jio.yt; do pm path $p >/dev/null 2>&1 && { pm disable-user --user 0 $p >/dev/null 2>&1; pm suspend --user 0 $p >/dev/null 2>&1; pm uninstall -k --user 0 $p >/dev/null 2>&1; }; done' >/dev/null 2>&1 || true
+refresh_pkg_version_cache
 echo "[OK] System carrier bloat disabled (ZEE5, SonyLIV, Netflix & user apps untouched)."
 
 echo ""
@@ -273,41 +264,18 @@ echo -e "${GREEN}[PHASE 3/10] Installing Selected Home Launcher & System UI Opti
 echo -e "${CYAN}===============================================================================${NC}"
 if [ "$LAUNCHER_CHOICE" = "3" ]; then
     echo "Keeping Default Jio Stock Launcher (com.iwedia.ui.rjio.launcher.reliance)..."
-    adb shell settings put global stb_launcher_mode stock >/dev/null 2>&1 || true
-    for jpkg in com.iwedia.ui.rjio.launcher.reliance com.jio.controlcentre com.jio.stbwidget; do
-        adb shell cmd package install-existing "$jpkg" >/dev/null 2>&1 || true
-        adb shell pm unsuspend --user 0 "$jpkg" >/dev/null 2>&1 || true
-        adb shell pm enable "$jpkg" >/dev/null 2>&1 || true
-    done
-    adb shell appops set com.iwedia.ui.rjio.launcher.reliance RUN_IN_BACKGROUND allow >/dev/null 2>&1 || true
-    adb shell appops set com.iwedia.ui.rjio.launcher.reliance RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1 || true
-    adb shell dumpsys deviceidle whitelist +com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1 || true
-    adb shell am set-standby-bucket com.iwedia.ui.rjio.launcher.reliance active >/dev/null 2>&1 || true
-    adb shell cmd package set-home-activity com.iwedia.ui.rjio.launcher.reliance/com.iwedia.ui.rjio.launcher.ui.intro.IntroActivity >/dev/null 2>&1 || true
+    adb shell 'settings put global stb_launcher_mode stock; for j in com.iwedia.ui.rjio.launcher.reliance com.jio.controlcentre com.jio.stbwidget; do cmd package install-existing $j; pm unsuspend --user 0 $j; pm enable $j; done; appops set com.iwedia.ui.rjio.launcher.reliance RUN_IN_BACKGROUND allow; appops set com.iwedia.ui.rjio.launcher.reliance RUN_ANY_IN_BACKGROUND allow; dumpsys deviceidle whitelist +com.iwedia.ui.rjio.launcher.reliance; am set-standby-bucket com.iwedia.ui.rjio.launcher.reliance active; cmd package set-home-activity com.iwedia.ui.rjio.launcher.reliance/com.iwedia.ui.rjio.launcher.ui.intro.IntroActivity' >/dev/null 2>&1 || true
     echo "[OK] Jio Stock Launcher restored & set as default HOME."
 else
-    adb shell settings put global stb_launcher_mode custom >/dev/null 2>&1 || true
-    if adb shell pm path com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1; then
-        adb shell am force-stop com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1 || true
-        adb shell pm uninstall -k --user 0 com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1 || true
-        adb shell pm disable-user --user 0 com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1 || true
-    fi
+    adb shell 'settings put global stb_launcher_mode custom; pm path com.iwedia.ui.rjio.launcher.reliance >/dev/null 2>&1 && { am force-stop com.iwedia.ui.rjio.launcher.reliance; pm uninstall -k --user 0 com.iwedia.ui.rjio.launcher.reliance; pm disable-user --user 0 com.iwedia.ui.rjio.launcher.reliance; }' >/dev/null 2>&1 || true
 fi
 
 if [ "$LAUNCHER_CHOICE" = "2" ]; then
     echo "Configuring Monet Launcher..."
     if [ -f "$APKS_DIR/MonetLauncher.apk" ]; then
         install_if_needed "$APKS_DIR/MonetLauncher.apk" "com.klevico.monet" 134 "Monet Launcher (v1.1.0)"
-        adb shell pm grant com.klevico.monet android.permission.ACCESS_COARSE_LOCATION >/dev/null 2>&1 || true
-        adb shell pm grant com.klevico.monet android.permission.READ_EXTERNAL_STORAGE >/dev/null 2>&1 || true
     fi
-    adb shell pm unsuspend --user 0 com.klevico.monet >/dev/null 2>&1 || true
-    adb shell pm enable com.klevico.monet >/dev/null 2>&1 || true
-    adb shell pm grant com.klevico.monet android.permission.WRITE_EXTERNAL_STORAGE >/dev/null 2>&1 || true
-    adb shell appops set com.klevico.monet RUN_IN_BACKGROUND allow >/dev/null 2>&1 || true
-    adb shell appops set com.klevico.monet RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1 || true
-    adb shell dumpsys deviceidle whitelist +com.klevico.monet >/dev/null 2>&1 || true
-    adb shell am set-standby-bucket com.klevico.monet active >/dev/null 2>&1 || true
+    adb shell 'pm unsuspend --user 0 com.klevico.monet; pm enable com.klevico.monet; pm grant com.klevico.monet android.permission.ACCESS_COARSE_LOCATION; pm grant com.klevico.monet android.permission.READ_EXTERNAL_STORAGE; pm grant com.klevico.monet android.permission.WRITE_EXTERNAL_STORAGE; appops set com.klevico.monet RUN_IN_BACKGROUND allow; appops set com.klevico.monet RUN_ANY_IN_BACKGROUND allow; dumpsys deviceidle whitelist +com.klevico.monet; am set-standby-bucket com.klevico.monet active' >/dev/null 2>&1 || true
     adb shell cmd package set-home-activity com.klevico.monet/.HomeActivity
 
     if [ -f "$SCRIPT_DIR/monet_backup.ab" ]; then
@@ -319,8 +287,7 @@ if [ "$LAUNCHER_CHOICE" = "2" ]; then
         sleep 2
         kill "$RESTORE_PID" 2>/dev/null || true
         wait "$RESTORE_PID" 2>/dev/null || true
-        adb shell am force-stop com.klevico.monet >/dev/null 2>&1 || true
-        adb shell am start -n com.klevico.monet/.HomeActivity >/dev/null 2>&1 || true
+        adb shell 'am force-stop com.klevico.monet; am start -n com.klevico.monet/.HomeActivity' >/dev/null 2>&1 || true
         echo "[OK] Monet Launcher preferences applied (Jio Voice Assistant hidden)."
     fi
 elif [ "$LAUNCHER_CHOICE" = "1" ]; then
@@ -330,21 +297,12 @@ elif [ "$LAUNCHER_CHOICE" = "1" ]; then
     else
         echo -e "${YELLOW}[!] CleanYourTV.apk not found in apks/ folder!${NC}"
     fi
-    adb shell pm unsuspend --user 0 com.gathin.tvhome >/dev/null 2>&1 || true
-    adb shell pm enable com.gathin.tvhome >/dev/null 2>&1 || true
-    adb shell pm grant com.gathin.tvhome android.permission.READ_EXTERNAL_STORAGE >/dev/null 2>&1 || true
-    adb shell pm grant com.gathin.tvhome android.permission.WRITE_EXTERNAL_STORAGE >/dev/null 2>&1 || true
-    adb shell appops set com.gathin.tvhome MANAGE_EXTERNAL_STORAGE allow >/dev/null 2>&1 || true
-    adb shell appops set com.gathin.tvhome RUN_IN_BACKGROUND allow >/dev/null 2>&1 || true
-    adb shell appops set com.gathin.tvhome RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1 || true
-    adb shell dumpsys deviceidle whitelist +com.gathin.tvhome >/dev/null 2>&1 || true
-    adb shell am set-standby-bucket com.gathin.tvhome active >/dev/null 2>&1 || true
+    adb shell 'pm unsuspend --user 0 com.gathin.tvhome; pm enable com.gathin.tvhome; pm grant com.gathin.tvhome android.permission.READ_EXTERNAL_STORAGE; pm grant com.gathin.tvhome android.permission.WRITE_EXTERNAL_STORAGE; appops set com.gathin.tvhome MANAGE_EXTERNAL_STORAGE allow; appops set com.gathin.tvhome RUN_IN_BACKGROUND allow; appops set com.gathin.tvhome RUN_ANY_IN_BACKGROUND allow; dumpsys deviceidle whitelist +com.gathin.tvhome; am set-standby-bucket com.gathin.tvhome active' >/dev/null 2>&1 || true
     if [ -f "$SCRIPT_DIR/cleanyourtv_config.json" ]; then
         if ! adb shell "test -f /sdcard/Android/data/com.gathin.tvhome/files/config.json" >/dev/null 2>&1; then
             echo "Applying CleanYourTV hidden-apps configuration (PartnerToken & CastDialServer hidden)..."
             adb push "$SCRIPT_DIR/cleanyourtv_config.json" /data/local/tmp/cleanyourtv_config.json >/dev/null
-            adb shell "content write --uri content://com.gathin.tvhome.theme/config.json < /data/local/tmp/cleanyourtv_config.json && rm -f /data/local/tmp/cleanyourtv_config.json" >/dev/null 2>&1 || true
-            adb shell am force-stop com.gathin.tvhome >/dev/null 2>&1 || true
+            adb shell "content write --uri content://com.gathin.tvhome.theme/config.json < /data/local/tmp/cleanyourtv_config.json && rm -f /data/local/tmp/cleanyourtv_config.json; am force-stop com.gathin.tvhome" >/dev/null 2>&1 || true
             echo "[OK] CleanYourTV hidden-apps configuration applied."
         else
             echo "[SKIP] Existing CleanYourTV config.json preserved on STB."
@@ -353,28 +311,8 @@ elif [ "$LAUNCHER_CHOICE" = "1" ]; then
     adb shell cmd package set-home-activity com.gathin.tvhome/.MainActivity
 fi
 
-adb shell settings put secure screensaver_enabled 0
-adb shell settings put secure screensaver_activate_on_dock 0
-adb shell settings put secure screensaver_activate_on_sleep 0
-adb shell settings put global stb_dream_service 0
-adb shell settings put global stb_dream_service_timeout 2147483647
-adb shell settings put secure jio_dream_service 1800000
-adb shell settings put secure sleep_timeout -1
-adb shell settings put global stay_on_while_plugged_in 1
-adb shell settings put system screen_off_timeout 2147483647
-adb shell settings put secure lockscreen.disabled 1
-adb shell settings put secure install_non_market_apps 1
-adb shell settings put secure unknown_sources_default_reversed 1
-adb shell settings put global window_animation_scale 0.5
-adb shell settings put global transition_animation_scale 0.5
-adb shell settings put global animator_duration_scale 0.5
-adb shell settings put global auto_time 1
-adb shell settings put global ntp_server time.google.com
-adb shell settings put global ntp_server_list in.pool.ntp.org,time.google.com
-adb shell settings put global hdmi_control_enabled 1
-adb shell settings put global hdmi_control_one_touch_play_enabled 1
-adb shell settings put global jio_talkback_enabled 0
-adb shell settings put system sound_effects_enabled 1
+echo "Applying snappy UI animations, HDMI CEC & display settings..."
+adb shell 'settings put secure screensaver_enabled 0; settings put secure screensaver_activate_on_dock 0; settings put secure screensaver_activate_on_sleep 0; settings put global stb_dream_service 0; settings put global stb_dream_service_timeout 2147483647; settings put secure jio_dream_service 1800000; settings put secure sleep_timeout -1; settings put global stay_on_while_plugged_in 1; settings put system screen_off_timeout 2147483647; settings put secure lockscreen.disabled 1; settings put secure install_non_market_apps 1; settings put secure unknown_sources_default_reversed 1; settings put global window_animation_scale 0.5; settings put global transition_animation_scale 0.5; settings put global animator_duration_scale 0.5; settings put global auto_time 1; settings put global ntp_server time.google.com; settings put global ntp_server_list in.pool.ntp.org,time.google.com; settings put global hdmi_control_enabled 1; settings put global hdmi_control_one_touch_play_enabled 1; settings put global jio_talkback_enabled 0; settings put system sound_effects_enabled 1' >/dev/null 2>&1 || true
 if [ "$LAUNCHER_CHOICE" = "2" ]; then
     adb shell settings put secure enabled_notification_listeners "com.jio.controlcentre/com.jio.controlcentre.services.notification.SystemNotificationListener:com.klevico.monet/com.klevico.monet.LauncherNotificationListenerService:com.stb.smartremote/com.stb.smartremote.MediaNotificationListener"
     echo "[OK] Monet Launcher locked as default home with snappy 0.5x animations."
@@ -390,8 +328,7 @@ echo ""
 echo -e "${CYAN}===============================================================================${NC}"
 echo -e "${GREEN}[PHASE 4/10] Enforcing Zero Accessibility for Instant Volume Ramping...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
-adb shell settings put secure accessibility_enabled 0
-adb shell settings delete secure enabled_accessibility_services >/dev/null 2>&1 || true
+adb shell 'settings put secure accessibility_enabled 0; settings delete secure enabled_accessibility_services' >/dev/null 2>&1 || true
 echo "[OK] Accessibility overhead disabled [volume button hold ramps instantly]."
 
 echo ""
@@ -400,18 +337,8 @@ echo -e "${GREEN}[PHASE 5/10] Setting Up Jio SSO Login & Voice Services...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
 adb shell pm trim-caches 512M >/dev/null 2>&1 || true
 install_if_needed "$APKS_DIR/jio_sso_base.apk" "com.media.jio.sso.stb" 6116 "Jio SSO Account (v6.1.16)"
-adb shell pm unsuspend --user 0 com.media.jio.sso.stb >/dev/null 2>&1 || true
-adb shell pm enable com.media.jio.sso.stb >/dev/null 2>&1 || true
-adb shell dumpsys deviceidle whitelist +com.media.jio.sso.stb >/dev/null 2>&1 || true
 install_if_needed "$APKS_DIR/voiceassist_base.apk" "com.android.app.jio.voiceassist" 482 "Jio Voice Assistant (v4.2.0.1)"
-adb shell pm unsuspend --user 0 com.android.app.jio.voiceassist >/dev/null 2>&1 || true
-adb shell pm enable com.android.app.jio.voiceassist >/dev/null 2>&1 || true
-adb shell pm grant com.android.app.jio.voiceassist android.permission.RECORD_AUDIO >/dev/null 2>&1 || true
-adb shell appops set com.android.app.jio.voiceassist RECORD_AUDIO allow >/dev/null 2>&1 || true
-adb shell appops set com.android.app.jio.voiceassist RUN_IN_BACKGROUND allow >/dev/null 2>&1 || true
-adb shell appops set com.android.app.jio.voiceassist RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1 || true
-adb shell dumpsys deviceidle whitelist +com.android.app.jio.voiceassist >/dev/null 2>&1 || true
-adb shell am set-standby-bucket com.android.app.jio.voiceassist active >/dev/null 2>&1 || true
+adb shell 'pm unsuspend --user 0 com.media.jio.sso.stb; pm enable com.media.jio.sso.stb; dumpsys deviceidle whitelist +com.media.jio.sso.stb; pm unsuspend --user 0 com.android.app.jio.voiceassist; pm enable com.android.app.jio.voiceassist; pm grant com.android.app.jio.voiceassist android.permission.RECORD_AUDIO; appops set com.android.app.jio.voiceassist RECORD_AUDIO allow; appops set com.android.app.jio.voiceassist RUN_IN_BACKGROUND allow; appops set com.android.app.jio.voiceassist RUN_ANY_IN_BACKGROUND allow; dumpsys deviceidle whitelist +com.android.app.jio.voiceassist; am set-standby-bucket com.android.app.jio.voiceassist active' >/dev/null 2>&1 || true
 if [ -f "$SCRIPT_DIR/sso_backup.ab" ]; then
     echo "Restoring custom subscriber login session..."
     adb restore "$SCRIPT_DIR/sso_backup.ab" >/dev/null 2>&1 &
@@ -433,46 +360,15 @@ echo -e "${GREEN}[PHASE 6/10] Installing SmartRemoteService v2.73 (Remote Key Ma
 echo -e "${CYAN}===============================================================================${NC}"
 reconnect_adb_if_needed
 if [ "$(get_installed_version_code com.stb.smartremote)" -lt 64 ]; then
-    adb shell am force-stop com.stb.smartremote >/dev/null 2>&1 || true
-    adb shell pm trim-caches 512M >/dev/null 2>&1 || true
+    adb shell 'am force-stop com.stb.smartremote; pm trim-caches 512M' >/dev/null 2>&1 || true
     sleep 1
 fi
 install_if_needed "$APKS_DIR/SmartRemoteService.apk" "com.stb.smartremote" 64 "SmartRemoteService (v2.73)"
-adb shell pm unsuspend --user 0 com.stb.smartremote >/dev/null 2>&1 || true
-adb shell pm enable com.stb.smartremote >/dev/null 2>&1 || true
 if [ -f "$SCRIPT_DIR/input_helper.dex" ]; then
     adb push "$SCRIPT_DIR/input_helper.dex" /data/local/tmp/input_helper.dex >/dev/null
-    adb shell chmod 777 /data/local/tmp/input_helper.dex
 fi
-adb shell pm grant com.stb.smartremote android.permission.RECORD_AUDIO
-adb shell pm grant com.stb.smartremote android.permission.READ_LOGS
-adb shell pm grant com.stb.smartremote android.permission.WRITE_SECURE_SETTINGS
-adb shell pm grant com.stb.smartremote android.permission.READ_EXTERNAL_STORAGE >/dev/null 2>&1 || true
-adb shell pm grant com.stb.smartremote android.permission.WRITE_EXTERNAL_STORAGE >/dev/null 2>&1 || true
-
-adb shell appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow
-adb shell appops set com.stb.smartremote MANAGE_EXTERNAL_STORAGE allow
-adb shell appops set com.stb.smartremote RUN_IN_BACKGROUND allow
-adb shell appops set com.stb.smartremote RUN_ANY_IN_BACKGROUND allow
-adb shell appops set com.stb.smartremote START_FOREGROUND allow
-adb shell appops set com.stb.smartremote PROJECT_MEDIA allow
-adb shell appops set com.stb.smartremote WRITE_SETTINGS allow
-adb shell appops set com.stb.smartremote RECORD_AUDIO allow
-adb shell appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow
-adb shell appops set com.stb.smartremote WRITE_CLIPBOARD allow
-
-adb shell dumpsys deviceidle whitelist +com.stb.smartremote >/dev/null
-adb shell am set-standby-bucket com.stb.smartremote active >/dev/null
-
-adb shell settings put secure voice_recognition_service com.android.app.jio.voiceassist/com.android.app.jio.voiceassist.voice.VoiceService.VoiceServiceWrapper
-adb shell settings delete secure jio_key_block >/dev/null 2>&1 || true
-adb shell settings delete secure jio_block_activity >/dev/null 2>&1 || true
-adb shell settings put global wifi_scan_always_enabled 1
-adb shell settings put global wifi_scan_throttle_enabled 0
-adb shell settings put global wifi_wakeup_enabled 1
-adb shell settings put global wifi_sleep_policy 2
-adb shell settings put global wifi_on 1
-adb shell settings put global network_avoid_bad_wifi 0
+adb shell 'pm unsuspend --user 0 com.stb.smartremote; pm enable com.stb.smartremote; chmod 777 /data/local/tmp/input_helper.dex 2>/dev/null; pm grant com.stb.smartremote android.permission.RECORD_AUDIO; pm grant com.stb.smartremote android.permission.READ_LOGS; pm grant com.stb.smartremote android.permission.WRITE_SECURE_SETTINGS; pm grant com.stb.smartremote android.permission.READ_EXTERNAL_STORAGE; pm grant com.stb.smartremote android.permission.WRITE_EXTERNAL_STORAGE; appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow; appops set com.stb.smartremote MANAGE_EXTERNAL_STORAGE allow; appops set com.stb.smartremote RUN_IN_BACKGROUND allow; appops set com.stb.smartremote RUN_ANY_IN_BACKGROUND allow; appops set com.stb.smartremote START_FOREGROUND allow' >/dev/null 2>&1 || true
+adb shell 'appops set com.stb.smartremote PROJECT_MEDIA allow; appops set com.stb.smartremote WRITE_SETTINGS allow; appops set com.stb.smartremote RECORD_AUDIO allow; appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow; appops set com.stb.smartremote WRITE_CLIPBOARD allow; dumpsys deviceidle whitelist +com.stb.smartremote; am set-standby-bucket com.stb.smartremote active; settings put secure voice_recognition_service com.android.app.jio.voiceassist/com.android.app.jio.voiceassist.voice.VoiceService.VoiceServiceWrapper; settings delete secure jio_key_block; settings delete secure jio_block_activity; settings put global wifi_scan_always_enabled 1; settings put global wifi_scan_throttle_enabled 0; settings put global wifi_wakeup_enabled 1; settings put global wifi_sleep_policy 2; settings put global wifi_on 1; settings put global network_avoid_bad_wifi 0' >/dev/null 2>&1 || true
 echo "[OK] Remote Key Mapper v2.73 installed & configured (service starts in Phase 10)."
 
 echo ""
@@ -480,29 +376,11 @@ echo -e "${CYAN}================================================================
 echo -e "${GREEN}[PHASE 7/10] Installing Google Cast Receiver & Discovery Switch...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
 reconnect_adb_if_needed
-adb shell pm unsuspend --user 0 com.google.android.apps.mediashell >/dev/null 2>&1 || true
-adb shell pm enable com.google.android.apps.mediashell >/dev/null 2>&1 || true
+adb shell 'pm unsuspend --user 0 com.google.android.apps.mediashell; pm enable com.google.android.apps.mediashell' >/dev/null 2>&1 || true
 install_if_needed "$APKS_DIR/GoogleCast_v1.68.410410_armeabi-v7a.apk" "com.google.android.apps.mediashell" 410410110 "Google Cast Receiver (v1.68)"
 install_if_needed "$APKS_DIR/CastDiscoverySwitch.apk" "com.stb.casttoggle" 9 "Cast Discovery Switch (v1.8)"
-adb shell pm enable com.stb.casttoggle >/dev/null 2>&1 || true
-adb shell pm grant com.google.android.apps.mediashell android.permission.READ_PHONE_STATE >/dev/null 2>&1 || true
-adb shell pm grant com.google.android.apps.mediashell android.permission.READ_EXTERNAL_STORAGE >/dev/null 2>&1 || true
-adb shell pm grant com.google.android.apps.mediashell android.permission.WRITE_EXTERNAL_STORAGE >/dev/null 2>&1 || true
-adb shell appops set com.google.android.apps.mediashell SYSTEM_ALERT_WINDOW allow >/dev/null 2>&1 || true
-adb shell appops set com.google.android.apps.mediashell RUN_IN_BACKGROUND allow >/dev/null 2>&1 || true
-adb shell appops set com.google.android.apps.mediashell RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1 || true
-adb shell appops set com.google.android.apps.mediashell START_FOREGROUND allow >/dev/null 2>&1 || true
-adb shell appops set com.stb.casttoggle SYSTEM_ALERT_WINDOW allow
-adb shell appops set com.stb.casttoggle RUN_IN_BACKGROUND allow
-adb shell appops set com.stb.casttoggle RUN_ANY_IN_BACKGROUND allow
-adb shell appops set com.stb.casttoggle START_FOREGROUND allow
-adb shell dumpsys deviceidle whitelist +com.google.android.apps.mediashell >/dev/null
-adb shell dumpsys deviceidle whitelist +com.stb.casttoggle >/dev/null
-adb shell am set-standby-bucket com.google.android.apps.mediashell active >/dev/null
-adb shell am set-standby-bucket com.stb.casttoggle active >/dev/null
-adb shell settings put global device_name "Jio 4K TV"
-adb shell settings put global google_cast_status 1 >/dev/null 2>&1 || true
-adb shell "am startservice com.google.android.apps.mediashell/.CastReceiverProxyService || am startservice com.google.android.apps.mediashell/com.google.android.apps.cast.CastReceiverProxyService" >/dev/null 2>&1 || true
+adb shell 'pm enable com.stb.casttoggle; pm grant com.google.android.apps.mediashell android.permission.READ_PHONE_STATE; pm grant com.google.android.apps.mediashell android.permission.READ_EXTERNAL_STORAGE; pm grant com.google.android.apps.mediashell android.permission.WRITE_EXTERNAL_STORAGE; appops set com.google.android.apps.mediashell SYSTEM_ALERT_WINDOW allow; appops set com.google.android.apps.mediashell RUN_IN_BACKGROUND allow; appops set com.google.android.apps.mediashell RUN_ANY_IN_BACKGROUND allow; appops set com.google.android.apps.mediashell START_FOREGROUND allow; appops set com.stb.casttoggle SYSTEM_ALERT_WINDOW allow; appops set com.stb.casttoggle RUN_IN_BACKGROUND allow; appops set com.stb.casttoggle RUN_ANY_IN_BACKGROUND allow; appops set com.stb.casttoggle START_FOREGROUND allow' >/dev/null 2>&1 || true
+adb shell 'dumpsys deviceidle whitelist +com.google.android.apps.mediashell; dumpsys deviceidle whitelist +com.stb.casttoggle; am set-standby-bucket com.google.android.apps.mediashell active; am set-standby-bucket com.stb.casttoggle active; settings put global device_name '\''Jio 4K TV'\''; settings put global google_cast_status 1; am startservice com.google.android.apps.mediashell/.CastReceiverProxyService || am startservice com.google.android.apps.mediashell/com.google.android.apps.cast.CastReceiverProxyService' >/dev/null 2>&1 || true
 echo "[OK] Google Cast receiver active as 'Jio 4K TV'."
 
 echo ""
@@ -511,16 +389,7 @@ echo -e "${GREEN}[PHASE 8/10] Installing AdGuard Encrypted Private DNS [Port 853
 echo -e "${CYAN}===============================================================================${NC}"
 if [ -f "$APKS_DIR/AdGuardDNS.apk" ]; then
     install_if_needed "$APKS_DIR/AdGuardDNS.apk" "com.adguard.dnstoggle" 5 "AdGuard DNS Toggle (v2.2)"
-    adb shell pm enable com.adguard.dnstoggle >/dev/null 2>&1 || true
-    adb shell pm grant com.adguard.dnstoggle android.permission.WRITE_SECURE_SETTINGS
-    adb shell appops set com.adguard.dnstoggle SYSTEM_ALERT_WINDOW allow
-    adb shell appops set com.adguard.dnstoggle RUN_IN_BACKGROUND allow
-    adb shell appops set com.adguard.dnstoggle RUN_ANY_IN_BACKGROUND allow
-    adb shell appops set com.adguard.dnstoggle START_FOREGROUND allow
-    adb shell dumpsys deviceidle whitelist +com.adguard.dnstoggle >/dev/null
-    adb shell am set-standby-bucket com.adguard.dnstoggle active >/dev/null 2>&1 || true
-    adb shell settings put global private_dns_mode hostname
-    adb shell settings put global private_dns_specifier dns.adguard-dns.com
+    adb shell 'pm enable com.adguard.dnstoggle; pm grant com.adguard.dnstoggle android.permission.WRITE_SECURE_SETTINGS; appops set com.adguard.dnstoggle SYSTEM_ALERT_WINDOW allow; appops set com.adguard.dnstoggle RUN_IN_BACKGROUND allow; appops set com.adguard.dnstoggle RUN_ANY_IN_BACKGROUND allow; appops set com.adguard.dnstoggle START_FOREGROUND allow; dumpsys deviceidle whitelist +com.adguard.dnstoggle; am set-standby-bucket com.adguard.dnstoggle active; settings put global private_dns_mode hostname; settings put global private_dns_specifier dns.adguard-dns.com' >/dev/null 2>&1 || true
     echo "[OK] AdGuard DoT DNS active [dns.adguard-dns.com]."
 fi
 
@@ -536,58 +405,20 @@ install_if_needed "$APKS_DIR/JTV-v2.0-beta.34.apk" "com.fenyx.jtv" 234 "Universa
 install_if_needed "$APKS_DIR/castle.apk" "com.gxnet.castle.indiatv" 38 "Castle TV (v1.1.6)"
 if [ -f "$APKS_DIR/Shizuku.apk" ]; then
     install_if_needed "$APKS_DIR/Shizuku.apk" "moe.shizuku.privileged.api" 1086 "Shizuku (v13.6.0)"
-    adb shell pm enable moe.shizuku.privileged.api >/dev/null 2>&1 || true
-    adb shell pm grant moe.shizuku.privileged.api android.permission.WRITE_SECURE_SETTINGS >/dev/null 2>&1 || true
-    adb shell appops set moe.shizuku.privileged.api RUN_IN_BACKGROUND allow >/dev/null 2>&1 || true
-    adb shell appops set moe.shizuku.privileged.api RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1 || true
-    adb shell appops set moe.shizuku.privileged.api START_FOREGROUND allow >/dev/null 2>&1 || true
-    adb shell dumpsys deviceidle whitelist +moe.shizuku.privileged.api >/dev/null
-    adb shell am set-standby-bucket moe.shizuku.privileged.api active >/dev/null 2>&1 || true
+    adb shell 'pm enable moe.shizuku.privileged.api; pm grant moe.shizuku.privileged.api android.permission.WRITE_SECURE_SETTINGS; appops set moe.shizuku.privileged.api RUN_IN_BACKGROUND allow; appops set moe.shizuku.privileged.api RUN_ANY_IN_BACKGROUND allow; appops set moe.shizuku.privileged.api START_FOREGROUND allow; dumpsys deviceidle whitelist +moe.shizuku.privileged.api; am set-standby-bucket moe.shizuku.privileged.api active' >/dev/null 2>&1 || true
 fi
 adb shell 'lib=$(dirname $(pm path moe.shizuku.privileged.api | cut -d: -f2))/lib/arm/libshizuku.so; [ -f "$lib" ] && $lib' >/dev/null 2>&1 || true
 if [ -f "$APKS_DIR/AuroraStore.apk" ]; then
     install_if_needed "$APKS_DIR/AuroraStore.apk" "com.aurora.store" 76 "Aurora Store (v4.8.4)"
-    adb shell pm enable com.aurora.store >/dev/null 2>&1 || true
-    adb shell appops set com.aurora.store REQUEST_INSTALL_PACKAGES allow
-    adb shell appops set com.aurora.store MANAGE_EXTERNAL_STORAGE allow
-    adb shell appops set com.aurora.store SYSTEM_ALERT_WINDOW allow
-    adb shell appops set com.aurora.store RUN_IN_BACKGROUND allow >/dev/null 2>&1 || true
-    adb shell appops set com.aurora.store RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1 || true
-    adb shell pm grant com.aurora.store moe.shizuku.manager.permission.API_V23 >/dev/null 2>&1 || true
-    adb shell pm grant com.aurora.store android.permission.READ_EXTERNAL_STORAGE >/dev/null 2>&1 || true
-    adb shell pm grant com.aurora.store android.permission.WRITE_EXTERNAL_STORAGE >/dev/null 2>&1 || true
-    adb shell dumpsys deviceidle whitelist +com.aurora.store >/dev/null
-    adb shell am set-standby-bucket com.aurora.store active >/dev/null 2>&1 || true
+    adb shell 'pm enable com.aurora.store; appops set com.aurora.store REQUEST_INSTALL_PACKAGES allow; appops set com.aurora.store MANAGE_EXTERNAL_STORAGE allow; appops set com.aurora.store SYSTEM_ALERT_WINDOW allow; appops set com.aurora.store RUN_IN_BACKGROUND allow; appops set com.aurora.store RUN_ANY_IN_BACKGROUND allow; pm grant com.aurora.store moe.shizuku.manager.permission.API_V23; pm grant com.aurora.store android.permission.READ_EXTERNAL_STORAGE; pm grant com.aurora.store android.permission.WRITE_EXTERNAL_STORAGE; dumpsys deviceidle whitelist +com.aurora.store; am set-standby-bucket com.aurora.store active' >/dev/null 2>&1 || true
 fi
 if [ -f "$APKS_DIR/UniversalAppInstaller.apk" ]; then
     install_if_needed "$APKS_DIR/UniversalAppInstaller.apk" "com.stb.pkginstaller" 4 "Universal App Installer (v1.3)"
-    adb shell pm unsuspend --user 0 com.stb.pkginstaller >/dev/null 2>&1 || true
-    adb shell pm enable com.stb.pkginstaller >/dev/null 2>&1 || true
-    adb shell appops set com.stb.pkginstaller MANAGE_EXTERNAL_STORAGE allow
-    adb shell appops set com.stb.pkginstaller REQUEST_INSTALL_PACKAGES allow
-    adb shell appops set com.stb.pkginstaller RUN_IN_BACKGROUND allow >/dev/null 2>&1 || true
-    adb shell appops set com.stb.pkginstaller RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1 || true
-    adb shell appops set com.stb.pkginstaller START_FOREGROUND allow >/dev/null 2>&1 || true
-    adb shell pm grant com.stb.pkginstaller moe.shizuku.manager.permission.API_V23 >/dev/null 2>&1 || true
-    adb shell pm grant com.stb.pkginstaller android.permission.READ_EXTERNAL_STORAGE >/dev/null 2>&1 || true
-    adb shell pm grant com.stb.pkginstaller android.permission.WRITE_EXTERNAL_STORAGE >/dev/null 2>&1 || true
-    adb shell dumpsys deviceidle whitelist +com.stb.pkginstaller >/dev/null
-    adb shell am set-standby-bucket com.stb.pkginstaller active >/dev/null 2>&1 || true
+    adb shell 'pm unsuspend --user 0 com.stb.pkginstaller; pm enable com.stb.pkginstaller; appops set com.stb.pkginstaller MANAGE_EXTERNAL_STORAGE allow; appops set com.stb.pkginstaller REQUEST_INSTALL_PACKAGES allow; appops set com.stb.pkginstaller RUN_IN_BACKGROUND allow; appops set com.stb.pkginstaller RUN_ANY_IN_BACKGROUND allow; appops set com.stb.pkginstaller START_FOREGROUND allow; pm grant com.stb.pkginstaller moe.shizuku.manager.permission.API_V23; pm grant com.stb.pkginstaller android.permission.READ_EXTERNAL_STORAGE; pm grant com.stb.pkginstaller android.permission.WRITE_EXTERNAL_STORAGE; dumpsys deviceidle whitelist +com.stb.pkginstaller; am set-standby-bucket com.stb.pkginstaller active' >/dev/null 2>&1 || true
 fi
 if [ -f "$APKS_DIR/JioAppStore.apk" ]; then
     install_if_needed "$APKS_DIR/JioAppStore.apk" "com.stb.appstore" 46 "Jio App Store (v2.44)"
-    adb shell pm unsuspend --user 0 com.stb.appstore >/dev/null 2>&1 || true
-    adb shell pm enable com.stb.appstore >/dev/null 2>&1 || true
-    adb shell appops set com.stb.appstore MANAGE_EXTERNAL_STORAGE allow
-    adb shell appops set com.stb.appstore REQUEST_INSTALL_PACKAGES allow
-    adb shell appops set com.stb.appstore RUN_IN_BACKGROUND allow >/dev/null 2>&1 || true
-    adb shell appops set com.stb.appstore RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1 || true
-    adb shell appops set com.stb.appstore START_FOREGROUND allow >/dev/null 2>&1 || true
-    adb shell pm grant com.stb.appstore moe.shizuku.manager.permission.API_V23 >/dev/null 2>&1 || true
-    adb shell pm grant com.stb.appstore android.permission.READ_EXTERNAL_STORAGE >/dev/null 2>&1 || true
-    adb shell pm grant com.stb.appstore android.permission.WRITE_EXTERNAL_STORAGE >/dev/null 2>&1 || true
-    adb shell dumpsys deviceidle whitelist +com.stb.appstore >/dev/null
-    adb shell am set-standby-bucket com.stb.appstore active >/dev/null 2>&1 || true
+    adb shell 'pm unsuspend --user 0 com.stb.appstore; pm enable com.stb.appstore; appops set com.stb.appstore MANAGE_EXTERNAL_STORAGE allow; appops set com.stb.appstore REQUEST_INSTALL_PACKAGES allow; appops set com.stb.appstore RUN_IN_BACKGROUND allow; appops set com.stb.appstore RUN_ANY_IN_BACKGROUND allow; appops set com.stb.appstore START_FOREGROUND allow; pm grant com.stb.appstore moe.shizuku.manager.permission.API_V23; pm grant com.stb.appstore android.permission.READ_EXTERNAL_STORAGE; pm grant com.stb.appstore android.permission.WRITE_EXTERNAL_STORAGE; dumpsys deviceidle whitelist +com.stb.appstore; am set-standby-bucket com.stb.appstore active' >/dev/null 2>&1 || true
 fi
 install_if_needed "$APKS_DIR/AnExplorer.apk" "dev.dworks.apps.anexplorer.pro" 64 "AnExplorer File Manager (v3.9)"
 install_if_needed "$APKS_DIR/MyJio.apk" "com.jio.myjiotv" 207 "MyJio / JioCinema (v6.0.38)"
@@ -600,14 +431,12 @@ echo -e "${CYAN}================================================================
 echo -e "${GREEN}[PHASE 10/10] Starting SmartRemoteService & Launching Home Launcher...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
 reconnect_adb_if_needed
-adb shell am start-foreground-service -n com.stb.smartremote/.RemoteKeyService >/dev/null 2>&1 || true
 if [ "$LAUNCHER_CHOICE" = "2" ]; then
-    adb shell am start -n com.klevico.monet/.HomeActivity >/dev/null 2>&1 || true
+    adb shell 'am start-foreground-service -n com.stb.smartremote/.RemoteKeyService; am start -n com.klevico.monet/.HomeActivity' >/dev/null 2>&1 || true
 elif [ "$LAUNCHER_CHOICE" = "3" ]; then
-    adb shell am start -n com.iwedia.ui.rjio.launcher.reliance/com.iwedia.ui.rjio.launcher.ui.intro.IntroActivity >/dev/null 2>&1 || \
-        adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null 2>&1 || true
+    adb shell 'am start-foreground-service -n com.stb.smartremote/.RemoteKeyService; am start -n com.iwedia.ui.rjio.launcher.reliance/com.iwedia.ui.rjio.launcher.ui.intro.IntroActivity || am start -a android.intent.action.MAIN -c android.intent.category.HOME' >/dev/null 2>&1 || true
 else
-    adb shell am start -n com.gathin.tvhome/.MainActivity >/dev/null 2>&1 || true
+    adb shell 'am start-foreground-service -n com.stb.smartremote/.RemoteKeyService; am start -n com.gathin.tvhome/.MainActivity' >/dev/null 2>&1 || true
 fi
 
 echo ""
