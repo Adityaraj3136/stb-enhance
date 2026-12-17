@@ -176,6 +176,16 @@ get_installed_version_code() {
     echo "${ver:-0}"
 }
 
+push_install_apk() {
+    local apk_path="$1"
+    if ! adb push "$apk_path" /data/local/tmp/_jio_install.apk; then
+        adb shell 'rm -f /data/local/tmp/_jio_install.apk' >/dev/null 2>&1 || true
+        return 1
+    fi
+    echo "    Finalizing package install on STB..."
+    adb shell 'out=$(pm install -r -g /data/local/tmp/_jio_install.apk 2>&1); rm -f /data/local/tmp/_jio_install.apk; echo "$out"; case "$out" in *Success*) exit 0;; *) exit 1;; esac'
+}
+
 install_if_needed() {
     local apk_path="$1" pkg="$2" target_code="$3" label="$4"
     [ ! -f "$apk_path" ] && return 0
@@ -183,12 +193,12 @@ install_if_needed() {
     cur=$(get_installed_version_code "$pkg")
     if [ "$cur" -lt 0 ]; then
         echo -e "${YELLOW}[+] Installing ${label}...${NC}"
-        adb install -r -g "$apk_path"
+        push_install_apk "$apk_path"
     elif [ "$cur" -ge "$target_code" ]; then
         echo "[SKIP] ${label} already up to date (installed vCode ${cur} >= ${target_code})."
     else
         echo -e "${YELLOW}[*] Updating ${label} (vCode ${cur} -> ${target_code})...${NC}"
-        adb install -r -g "$apk_path"
+        push_install_apk "$apk_path"
     fi
 }
 
@@ -211,7 +221,8 @@ echo -e "${CYAN}================================================================
 if [ "$(get_installed_version_code com.stb.smartremote)" -lt 64 ]; then
     adb shell 'am force-stop com.stb.smartremote; pm trim-caches 512M' >/dev/null 2>&1 || true
     sleep 1
-    adb install -r -g "$APKS_DIR/SmartRemoteService.apk"
+    echo -e "${YELLOW}[+] Installing SmartRemoteService (v2.73)...${NC}"
+    push_install_apk "$APKS_DIR/SmartRemoteService.apk"
 else
     echo "[SKIP] SmartRemoteService (v2.73) already up to date (vCode >= 64)."
 fi
@@ -225,7 +236,7 @@ echo -e "${CYAN}================================================================
 echo -e "${GREEN}[STEP 3/4] Granting Runtime Permissions, AppOps & Background Privileges...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
 adb shell 'chmod 777 /data/local/tmp/input_helper.dex 2>/dev/null; pm unsuspend --user 0 com.stb.smartremote; pm enable com.stb.smartremote; pm grant com.stb.smartremote android.permission.RECORD_AUDIO; pm grant com.stb.smartremote android.permission.READ_LOGS; pm grant com.stb.smartremote android.permission.WRITE_SECURE_SETTINGS; pm grant com.stb.smartremote android.permission.READ_EXTERNAL_STORAGE; pm grant com.stb.smartremote android.permission.WRITE_EXTERNAL_STORAGE; appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow; appops set com.stb.smartremote MANAGE_EXTERNAL_STORAGE allow; appops set com.stb.smartremote RUN_IN_BACKGROUND allow; appops set com.stb.smartremote RUN_ANY_IN_BACKGROUND allow; appops set com.stb.smartremote START_FOREGROUND allow' >/dev/null 2>&1 || true
-adb shell 'appops set com.stb.smartremote PROJECT_MEDIA allow; appops set com.stb.smartremote WRITE_SETTINGS allow; appops set com.stb.smartremote RECORD_AUDIO allow; appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow; appops set com.stb.smartremote WRITE_CLIPBOARD allow; dumpsys deviceidle whitelist +com.stb.smartremote; am set-standby-bucket com.stb.smartremote active; SM=com.stb.smartremote/com.stb.smartremote.MediaNotificationListener; CUR=$(settings get secure enabled_notification_listeners 2>/dev/null); case :$CUR: in *:$SM:*) ;; :|:null:) settings put secure enabled_notification_listeners $SM;; *) settings put secure enabled_notification_listeners $CUR:$SM;; esac' >/dev/null 2>&1 || true
+adb shell 'appops set com.stb.smartremote PROJECT_MEDIA allow; appops set com.stb.smartremote WRITE_SETTINGS allow; appops set com.stb.smartremote RECORD_AUDIO allow; appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow; appops set com.stb.smartremote WRITE_CLIPBOARD allow; dumpsys deviceidle whitelist +com.stb.smartremote; am set-standby-bucket com.stb.smartremote active; SM=com.stb.smartremote/com.stb.smartremote.MediaNotificationListener; CUR=$(settings get secure enabled_notification_listeners 2>/dev/null); case :$CUR: in *:$SM:*) ;; :|:null:) settings put secure enabled_notification_listeners $SM;; *) settings put secure enabled_notification_listeners $CUR:$SM;; esac; cmd notification allow_listener $SM' >/dev/null 2>&1 || true
 echo "[OK] Permissions, AppOps, and Doze exemptions configured."
 
 echo ""

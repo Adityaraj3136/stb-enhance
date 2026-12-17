@@ -179,16 +179,16 @@ if !INST_VER! geq 46 (
     ) else (
         echo [1/2] Updating Jio App Store ^(vCode !INST_VER! -^> 46 / v2.44^)...
     )
-    adb -s !ANDROID_SERIAL! install -r -g "!STORE_APK!"
-    if !ERRORLEVEL! neq 0 (
+    call :push_install_store
+    if !PUSH_OK! neq 1 (
         echo.
         echo [*] In-place install failed ^(possibly an older debug-signed build signature conflict^).
         set "REINSTALL_YN="
         set /p REINSTALL_YN="Uninstall ONLY old Jio App Store and install clean v2.44 release? (Y/N): "
         if /i "!REINSTALL_YN!"=="Y" (
             adb -s !ANDROID_SERIAL! uninstall com.stb.appstore >nul 2>&1
-            adb -s !ANDROID_SERIAL! install -g "!STORE_APK!"
-            if !ERRORLEVEL! neq 0 (
+            call :push_install_store
+            if !PUSH_OK! neq 1 (
                 echo [ERROR] Failed to install Jio App Store!
                 if "!TEMP_APK!"=="1" del /f /q "%TEMP%\JioAppStore.apk" >nul 2>&1
                 pause
@@ -220,3 +220,16 @@ echo   [+] Package : com.stb.appstore ^(v2.44^)
 echo   [+] Setup   : Existing launcher, DNS, settings ^& installed apps untouched
 echo.
 pause
+goto :eof
+
+:push_install_store
+set "PUSH_OK=0"
+adb -s !ANDROID_SERIAL! push "!STORE_APK!" /data/local/tmp/_jio_store_install.apk
+if !ERRORLEVEL! neq 0 (
+    adb -s !ANDROID_SERIAL! shell "rm -f /data/local/tmp/_jio_store_install.apk" >nul 2>&1
+    goto :eof
+)
+echo     Finalizing package install on STB...
+adb -s !ANDROID_SERIAL! shell "out=$(pm install -r -g /data/local/tmp/_jio_store_install.apk 2>&1); rm -f /data/local/tmp/_jio_store_install.apk; echo $out; case $out in *Success*) exit 0;; *) exit 1;; esac"
+if !ERRORLEVEL! equ 0 set "PUSH_OK=1"
+goto :eof

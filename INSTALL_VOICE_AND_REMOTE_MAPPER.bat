@@ -181,8 +181,9 @@ call :get_installed_ver "com.stb.smartremote"
 if !INST_VER! lss 64 (
     adb shell "am force-stop com.stb.smartremote; pm trim-caches 512M" >nul 2>&1
     timeout /t 1 /nobreak >nul
-    adb install -r -g "%~dp0apks\SmartRemoteService.apk"
-    if !ERRORLEVEL! neq 0 (
+    echo [+] Installing SmartRemoteService [v2.73]...
+    call :push_install_apk "%~dp0apks\SmartRemoteService.apk"
+    if !PUSH_OK! neq 1 (
         echo [ERROR] Failed to install apks\SmartRemoteService.apk!
         if defined PKG_CACHE del /f /q "!PKG_CACHE!" >nul 2>&1
         pause
@@ -204,7 +205,7 @@ echo ===========================================================================
 echo [STEP 3/4] Granting Runtime Permissions, AppOps ^& Background Privileges...
 echo ===============================================================================
 adb shell "chmod 777 /data/local/tmp/input_helper.dex 2>/dev/null; pm unsuspend --user 0 com.stb.smartremote; pm enable com.stb.smartremote; pm grant com.stb.smartremote android.permission.RECORD_AUDIO; pm grant com.stb.smartremote android.permission.READ_LOGS; pm grant com.stb.smartremote android.permission.WRITE_SECURE_SETTINGS; pm grant com.stb.smartremote android.permission.READ_EXTERNAL_STORAGE; pm grant com.stb.smartremote android.permission.WRITE_EXTERNAL_STORAGE; appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow; appops set com.stb.smartremote MANAGE_EXTERNAL_STORAGE allow; appops set com.stb.smartremote RUN_IN_BACKGROUND allow; appops set com.stb.smartremote RUN_ANY_IN_BACKGROUND allow; appops set com.stb.smartremote START_FOREGROUND allow" >nul 2>&1
-adb shell "appops set com.stb.smartremote PROJECT_MEDIA allow; appops set com.stb.smartremote WRITE_SETTINGS allow; appops set com.stb.smartremote RECORD_AUDIO allow; appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow; appops set com.stb.smartremote WRITE_CLIPBOARD allow; dumpsys deviceidle whitelist +com.stb.smartremote; am set-standby-bucket com.stb.smartremote active; SM=com.stb.smartremote/com.stb.smartremote.MediaNotificationListener; CUR=$(settings get secure enabled_notification_listeners 2>/dev/null); case :$CUR: in *:$SM:*) ;; :|:null:) settings put secure enabled_notification_listeners $SM;; *) settings put secure enabled_notification_listeners $CUR:$SM;; esac" >nul 2>&1
+adb shell "appops set com.stb.smartremote PROJECT_MEDIA allow; appops set com.stb.smartremote WRITE_SETTINGS allow; appops set com.stb.smartremote RECORD_AUDIO allow; appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow; appops set com.stb.smartremote WRITE_CLIPBOARD allow; dumpsys deviceidle whitelist +com.stb.smartremote; am set-standby-bucket com.stb.smartremote active; SM=com.stb.smartremote/com.stb.smartremote.MediaNotificationListener; CUR=$(settings get secure enabled_notification_listeners 2>/dev/null); case :$CUR: in *:$SM:*) ;; :|:null:) settings put secure enabled_notification_listeners $SM;; *) settings put secure enabled_notification_listeners $CUR:$SM;; esac; cmd notification allow_listener $SM" >nul 2>&1
 echo [OK] Permissions, AppOps, and Doze exemptions configured.
 
 :: ===============================================================================
@@ -258,12 +259,24 @@ for /f "tokens=2 delims==" %%l in ('adb shell "dumpsys package %~1 2>/dev/null |
 )
 goto :eof
 
+:push_install_apk
+set "PUSH_OK=0"
+adb push "%~1" /data/local/tmp/_jio_install.apk
+if !ERRORLEVEL! neq 0 (
+    adb shell "rm -f /data/local/tmp/_jio_install.apk" >nul 2>&1
+    goto :eof
+)
+echo     Finalizing package install on STB...
+adb shell "out=$(pm install -r -g /data/local/tmp/_jio_install.apk 2>&1); rm -f /data/local/tmp/_jio_install.apk; echo $out; case $out in *Success*) exit 0;; *) exit 1;; esac"
+if !ERRORLEVEL! equ 0 set "PUSH_OK=1"
+goto :eof
+
 :install_if_needed
 if not exist "%~1" goto :eof
 call :get_installed_ver "%~2"
 if !INST_VER! lss 0 (
     echo [+] Installing %~4...
-    adb install -r -g "%~1"
+    call :push_install_apk "%~1"
     goto :eof
 )
 if !INST_VER! geq %~3 (
@@ -271,5 +284,5 @@ if !INST_VER! geq %~3 (
     goto :eof
 )
 echo [*] Updating %~4 ^(vCode !INST_VER! -^> %~3^)...
-adb install -r -g "%~1"
+call :push_install_apk "%~1"
 goto :eof

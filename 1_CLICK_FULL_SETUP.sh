@@ -199,6 +199,16 @@ get_installed_version_code() {
     echo "${ver:-0}"
 }
 
+push_install_apk() {
+    local apk_path="$1"
+    if ! adb push "$apk_path" /data/local/tmp/_jio_install.apk; then
+        adb shell 'rm -f /data/local/tmp/_jio_install.apk' >/dev/null 2>&1 || true
+        return 1
+    fi
+    echo "    Finalizing package install on STB..."
+    adb shell 'out=$(pm install -r -g /data/local/tmp/_jio_install.apk 2>&1); rm -f /data/local/tmp/_jio_install.apk; echo "$out"; case "$out" in *Success*) exit 0;; *) exit 1;; esac'
+}
+
 install_if_needed() {
     local apk_path="$1" pkg="$2" target_code="$3" label="$4"
     WAS_INSTALLED=0
@@ -207,12 +217,12 @@ install_if_needed() {
     cur=$(get_installed_version_code "$pkg")
     if [ "$cur" -lt 0 ]; then
         echo -e "${YELLOW}[+] Installing ${label}...${NC}"
-        adb install -r -g "$apk_path" && WAS_INSTALLED=1 || true
+        push_install_apk "$apk_path" && WAS_INSTALLED=1 || true
     elif [ "$cur" -ge "$target_code" ]; then
         echo -e "${GRAY}[SKIP] ${label} already up to date (installed vCode ${cur} >= ${target_code}).${NC}"
     else
         echo -e "${YELLOW}[*] Updating ${label} (vCode ${cur} -> ${target_code})...${NC}"
-        adb install -r -g "$apk_path" && WAS_INSTALLED=1 || true
+        push_install_apk "$apk_path" && WAS_INSTALLED=1 || true
     fi
 }
 
@@ -325,13 +335,13 @@ adb shell "TARGET=$TARGET_LAUNCHER_PKG; COMP=$TARGET_HOME_COMPONENT; "'SEEN=; fo
 echo "Applying snappy UI animations, HDMI CEC & display settings..."
 adb shell 'settings put secure screensaver_enabled 0; settings put secure screensaver_activate_on_dock 0; settings put secure screensaver_activate_on_sleep 0; settings put global stb_dream_service 0; settings put global stb_dream_service_timeout 2147483647; settings put secure jio_dream_service 1800000; settings put secure sleep_timeout -1; settings put global stay_on_while_plugged_in 1; settings put system screen_off_timeout 2147483647; settings put secure lockscreen.disabled 1; settings put secure install_non_market_apps 1; settings put secure unknown_sources_default_reversed 1; settings put global window_animation_scale 0.5; settings put global transition_animation_scale 0.5; settings put global animator_duration_scale 0.5; settings put global auto_time 1; settings put global ntp_server time.google.com; settings put global ntp_server_list in.pool.ntp.org,time.google.com; settings put global hdmi_control_enabled 1; settings put global hdmi_control_one_touch_play_enabled 1; settings put global jio_talkback_enabled 0; settings put system sound_effects_enabled 1' >/dev/null 2>&1 || true
 if [ "$LAUNCHER_CHOICE" = "2" ]; then
-    adb shell settings put secure enabled_notification_listeners "com.jio.controlcentre/com.jio.controlcentre.services.notification.SystemNotificationListener:com.klevico.monet/com.klevico.monet.LauncherNotificationListenerService:com.stb.smartremote/com.stb.smartremote.MediaNotificationListener"
-    echo "[OK] Monet Launcher locked as default home with snappy 0.5x animations."
+    adb shell 'settings put secure enabled_notification_listeners com.jio.controlcentre/com.jio.controlcentre.services.notification.SystemNotificationListener:com.klevico.monet/com.klevico.monet.LauncherNotificationListenerService:com.stb.smartremote/com.stb.smartremote.MediaNotificationListener; cmd notification allow_listener com.jio.controlcentre/com.jio.controlcentre.services.notification.SystemNotificationListener; cmd notification allow_listener com.klevico.monet/com.klevico.monet.LauncherNotificationListenerService; cmd notification allow_listener com.stb.smartremote/com.stb.smartremote.MediaNotificationListener' >/dev/null 2>&1 || true
+    echo "[OK] Monet Launcher locked as default home (Notification Access + 0.5x animations)."
 elif [ "$LAUNCHER_CHOICE" = "3" ]; then
-    adb shell settings put secure enabled_notification_listeners "com.jio.controlcentre/com.jio.controlcentre.services.notification.SystemNotificationListener:com.stb.smartremote/com.stb.smartremote.MediaNotificationListener"
+    adb shell 'settings put secure enabled_notification_listeners com.jio.controlcentre/com.jio.controlcentre.services.notification.SystemNotificationListener:com.stb.smartremote/com.stb.smartremote.MediaNotificationListener; cmd notification disallow_listener com.klevico.monet/com.klevico.monet.LauncherNotificationListenerService; cmd notification allow_listener com.jio.controlcentre/com.jio.controlcentre.services.notification.SystemNotificationListener; cmd notification allow_listener com.stb.smartremote/com.stb.smartremote.MediaNotificationListener' >/dev/null 2>&1 || true
     echo "[OK] Jio Stock Launcher preserved as default home with snappy 0.5x animations."
 else
-    adb shell settings put secure enabled_notification_listeners "com.jio.controlcentre/com.jio.controlcentre.services.notification.SystemNotificationListener:com.stb.smartremote/com.stb.smartremote.MediaNotificationListener"
+    adb shell 'settings put secure enabled_notification_listeners com.jio.controlcentre/com.jio.controlcentre.services.notification.SystemNotificationListener:com.stb.smartremote/com.stb.smartremote.MediaNotificationListener; cmd notification disallow_listener com.klevico.monet/com.klevico.monet.LauncherNotificationListenerService; cmd notification allow_listener com.jio.controlcentre/com.jio.controlcentre.services.notification.SystemNotificationListener; cmd notification allow_listener com.stb.smartremote/com.stb.smartremote.MediaNotificationListener' >/dev/null 2>&1 || true
     echo "[OK] CleanYourTV Launcher locked as default home with snappy 0.5x animations."
 fi
 
@@ -379,7 +389,7 @@ if [ -f "$SCRIPT_DIR/input_helper.dex" ]; then
     adb push "$SCRIPT_DIR/input_helper.dex" /data/local/tmp/input_helper.dex >/dev/null
 fi
 adb shell 'pm unsuspend --user 0 com.stb.smartremote; pm enable com.stb.smartremote; chmod 777 /data/local/tmp/input_helper.dex 2>/dev/null; pm grant com.stb.smartremote android.permission.RECORD_AUDIO; pm grant com.stb.smartremote android.permission.READ_LOGS; pm grant com.stb.smartremote android.permission.WRITE_SECURE_SETTINGS; pm grant com.stb.smartremote android.permission.READ_EXTERNAL_STORAGE; pm grant com.stb.smartremote android.permission.WRITE_EXTERNAL_STORAGE; appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow; appops set com.stb.smartremote MANAGE_EXTERNAL_STORAGE allow; appops set com.stb.smartremote RUN_IN_BACKGROUND allow; appops set com.stb.smartremote RUN_ANY_IN_BACKGROUND allow; appops set com.stb.smartremote START_FOREGROUND allow' >/dev/null 2>&1 || true
-adb shell 'appops set com.stb.smartremote PROJECT_MEDIA allow; appops set com.stb.smartremote WRITE_SETTINGS allow; appops set com.stb.smartremote RECORD_AUDIO allow; appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow; appops set com.stb.smartremote WRITE_CLIPBOARD allow; dumpsys deviceidle whitelist +com.stb.smartremote; am set-standby-bucket com.stb.smartremote active; settings put secure voice_recognition_service com.android.app.jio.voiceassist/com.android.app.jio.voiceassist.voice.VoiceService.VoiceServiceWrapper; settings delete secure jio_key_block; settings delete secure jio_block_activity; settings put global wifi_scan_always_enabled 1; settings put global wifi_scan_throttle_enabled 0; settings put global wifi_wakeup_enabled 1; settings put global wifi_sleep_policy 2; settings put global wifi_on 1; settings put global network_avoid_bad_wifi 0' >/dev/null 2>&1 || true
+adb shell 'appops set com.stb.smartremote PROJECT_MEDIA allow; appops set com.stb.smartremote WRITE_SETTINGS allow; appops set com.stb.smartremote RECORD_AUDIO allow; appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow; appops set com.stb.smartremote WRITE_CLIPBOARD allow; dumpsys deviceidle whitelist +com.stb.smartremote; am set-standby-bucket com.stb.smartremote active; cmd notification allow_listener com.stb.smartremote/com.stb.smartremote.MediaNotificationListener; settings put secure voice_recognition_service com.android.app.jio.voiceassist/com.android.app.jio.voiceassist.voice.VoiceService.VoiceServiceWrapper; settings delete secure jio_key_block; settings delete secure jio_block_activity; settings put global wifi_scan_always_enabled 1; settings put global wifi_scan_throttle_enabled 0; settings put global wifi_wakeup_enabled 1; settings put global wifi_sleep_policy 2; settings put global wifi_on 1; settings put global network_avoid_bad_wifi 0' >/dev/null 2>&1 || true
 echo "[OK] Remote Key Mapper v2.73 installed & configured (service starts in Phase 10)."
 
 echo ""
