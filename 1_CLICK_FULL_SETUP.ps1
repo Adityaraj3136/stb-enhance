@@ -330,26 +330,26 @@ if (Test-Path $backupAb) {
 }
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
-Write-Host "[PHASE 6/10] Installing SmartRemoteService v2.75 (Remote Key Mapper & Voice)..." -ForegroundColor Green
+Write-Host "[PHASE 6/10] Installing SmartRemoteService v2.76 (Remote Key Mapper & Voice)..." -ForegroundColor Green
 Write-Host "===============================================================================" -ForegroundColor Cyan
 adb get-state 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0 -and $targetSerial -match ":") {
     adb disconnect $targetSerial 2>$null | Out-Null
     adb connect $targetSerial 2>$null | Out-Null
 }
-if ((Get-InstalledVersionCode -Pkg "com.stb.smartremote") -lt 66) {
+if ((Get-InstalledVersionCode -Pkg "com.stb.smartremote") -lt 67) {
     adb shell 'am force-stop com.stb.smartremote; pm trim-caches 512M' 2>$null | Out-Null
     Start-Sleep -Seconds 1
 }
 $smartRemoteApk = Join-Path $apksDir "SmartRemoteService.apk"
-Install-ApkIfNeeded -ApkPath $smartRemoteApk -Pkg "com.stb.smartremote" -TargetCode 66 -Label "SmartRemoteService (v2.75)" | Out-Null
+Install-ApkIfNeeded -ApkPath $smartRemoteApk -Pkg "com.stb.smartremote" -TargetCode 67 -Label "SmartRemoteService (v2.76)" | Out-Null
 $inputHelper = Join-Path $scriptDir "input_helper.dex"
 if (Test-Path $inputHelper) {
     adb push $inputHelper /data/local/tmp/input_helper.dex | Out-Null
 }
 adb shell 'pm unsuspend --user 0 com.stb.smartremote; pm enable com.stb.smartremote; chmod 777 /data/local/tmp/input_helper.dex 2>/dev/null; pm grant com.stb.smartremote android.permission.RECORD_AUDIO; pm grant com.stb.smartremote android.permission.READ_LOGS; pm grant com.stb.smartremote android.permission.WRITE_SECURE_SETTINGS; pm grant com.stb.smartremote android.permission.READ_EXTERNAL_STORAGE; pm grant com.stb.smartremote android.permission.WRITE_EXTERNAL_STORAGE; appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow; appops set com.stb.smartremote MANAGE_EXTERNAL_STORAGE allow; appops set com.stb.smartremote RUN_IN_BACKGROUND allow; appops set com.stb.smartremote RUN_ANY_IN_BACKGROUND allow; appops set com.stb.smartremote START_FOREGROUND allow' 2>$null | Out-Null
 adb shell 'appops set com.stb.smartremote PROJECT_MEDIA allow; appops set com.stb.smartremote WRITE_SETTINGS allow; appops set com.stb.smartremote RECORD_AUDIO allow; appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow; appops set com.stb.smartremote WRITE_CLIPBOARD allow; dumpsys deviceidle whitelist +com.stb.smartremote; am set-standby-bucket com.stb.smartremote active; cmd notification allow_listener com.stb.smartremote/com.stb.smartremote.MediaNotificationListener; settings put secure voice_recognition_service com.android.app.jio.voiceassist/com.android.app.jio.voiceassist.voice.VoiceService.VoiceServiceWrapper; settings delete secure jio_key_block; settings delete secure jio_block_activity; settings put global wifi_scan_always_enabled 1; settings put global wifi_scan_throttle_enabled 0; settings put global wifi_wakeup_enabled 1; settings put global wifi_sleep_policy 2; settings put global wifi_on 1; settings put global network_avoid_bad_wifi 0' 2>$null | Out-Null
-Write-Host "[OK] Remote Key Mapper v2.75 installed & configured (service starts in Phase 10)." -ForegroundColor Green
+Write-Host "[OK] Remote Key Mapper v2.76 installed & configured (service starts in Phase 10)." -ForegroundColor Green
 
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
 Write-Host "[PHASE 7/10] Installing Google Cast Receiver & Discovery Switch..." -ForegroundColor Green
@@ -461,7 +461,7 @@ if ($launcherInput -eq "2") {
 }
 Write-Host "   [+] Zero accessibility lag: instant volume button hold ramp" -ForegroundColor Gray
 Write-Host "   [+] Jio SSO Login & Voice Assistant ready (log in with your Jio number)" -ForegroundColor Gray
-Write-Host "   [+] Remote Key Mapper v2.75: Universal launcher, voice & key remapping active" -ForegroundColor Gray
+Write-Host "   [+] Remote Key Mapper v2.76: Universal launcher, voice & key remapping active" -ForegroundColor Gray
 Write-Host "   [+] Google Cast Receiver active as 'Jio 4K TV'" -ForegroundColor Gray
 Write-Host "   [+] AdGuard Private Encrypted DNS (Port 853 DoT) active" -ForegroundColor Gray
 Write-Host "   [+] Jio App Store, Universal App Installer, SmartTube, JTV & Tools ready" -ForegroundColor Gray
