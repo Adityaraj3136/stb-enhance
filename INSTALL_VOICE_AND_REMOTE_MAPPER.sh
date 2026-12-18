@@ -16,7 +16,7 @@ NC='\033[0m'
 
 echo -e "${CYAN}===============================================================================${NC}"
 echo -e "${CYAN}  RELIANCE JIO STB - VOICE ASSISTANT & REMOTE KEY MAPPER ONLY INSTALLER${NC}"
-echo -e "${CYAN}  Installs: Jio Voice Assistant Engine + SmartRemoteService v2.73 + input_helper.dex${NC}"
+echo -e "${CYAN}  Installs: Jio Voice Assistant Engine + SmartRemoteService v2.74 + input_helper.dex${NC}"
 echo -e "${CYAN}  Leaves launcher, bloatware, DNS, and other apps completely untouched.${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
 echo ""
@@ -222,18 +222,18 @@ echo ""
 echo -e "${CYAN}===============================================================================${NC}"
 echo -e "${GREEN}[STEP 2/4] Installing Remote Key Mapper / Service Helper & input_helper.dex...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
-if [ "$(get_installed_version_code com.stb.smartremote)" -lt 64 ]; then
+if [ "$(get_installed_version_code com.stb.smartremote)" -lt 65 ]; then
     adb shell 'am force-stop com.stb.smartremote; pm trim-caches 512M' >/dev/null 2>&1 || true
     sleep 1
-    echo -e "${YELLOW}[+] Installing SmartRemoteService (v2.73)...${NC}"
+    echo -e "${YELLOW}[+] Installing SmartRemoteService (v2.74)...${NC}"
     push_install_apk "$APKS_DIR/SmartRemoteService.apk"
 else
-    echo "[SKIP] SmartRemoteService (v2.73) already up to date (vCode >= 64)."
+    echo "[SKIP] SmartRemoteService (v2.74) already up to date (vCode >= 65)."
 fi
 
 echo "Pushing input_helper.dex to /data/local/tmp/input_helper.dex..."
 adb push "$SCRIPT_DIR/input_helper.dex" /data/local/tmp/input_helper.dex >/dev/null
-echo "[OK] SmartRemoteService v2.73 and input_helper.dex installed."
+echo "[OK] SmartRemoteService v2.74 and input_helper.dex installed."
 
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"

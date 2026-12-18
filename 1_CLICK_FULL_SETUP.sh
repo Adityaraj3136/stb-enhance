@@ -378,20 +378,20 @@ fi
 
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"
-echo -e "${GREEN}[PHASE 6/10] Installing SmartRemoteService v2.73 (Remote Key Mapper & Voice)...${NC}"
+echo -e "${GREEN}[PHASE 6/10] Installing SmartRemoteService v2.74 (Remote Key Mapper & Voice)...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
 reconnect_adb_if_needed
-if [ "$(get_installed_version_code com.stb.smartremote)" -lt 64 ]; then
+if [ "$(get_installed_version_code com.stb.smartremote)" -lt 65 ]; then
     adb shell 'am force-stop com.stb.smartremote; pm trim-caches 512M' >/dev/null 2>&1 || true
     sleep 1
 fi
-install_if_needed "$APKS_DIR/SmartRemoteService.apk" "com.stb.smartremote" 64 "SmartRemoteService (v2.73)"
+install_if_needed "$APKS_DIR/SmartRemoteService.apk" "com.stb.smartremote" 65 "SmartRemoteService (v2.74)"
 if [ -f "$SCRIPT_DIR/input_helper.dex" ]; then
     adb push "$SCRIPT_DIR/input_helper.dex" /data/local/tmp/input_helper.dex >/dev/null
 fi
 adb shell 'pm unsuspend --user 0 com.stb.smartremote; pm enable com.stb.smartremote; chmod 777 /data/local/tmp/input_helper.dex 2>/dev/null; pm grant com.stb.smartremote android.permission.RECORD_AUDIO; pm grant com.stb.smartremote android.permission.READ_LOGS; pm grant com.stb.smartremote android.permission.WRITE_SECURE_SETTINGS; pm grant com.stb.smartremote android.permission.READ_EXTERNAL_STORAGE; pm grant com.stb.smartremote android.permission.WRITE_EXTERNAL_STORAGE; appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow; appops set com.stb.smartremote MANAGE_EXTERNAL_STORAGE allow; appops set com.stb.smartremote RUN_IN_BACKGROUND allow; appops set com.stb.smartremote RUN_ANY_IN_BACKGROUND allow; appops set com.stb.smartremote START_FOREGROUND allow' >/dev/null 2>&1 || true
 adb shell 'appops set com.stb.smartremote PROJECT_MEDIA allow; appops set com.stb.smartremote WRITE_SETTINGS allow; appops set com.stb.smartremote RECORD_AUDIO allow; appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow; appops set com.stb.smartremote WRITE_CLIPBOARD allow; dumpsys deviceidle whitelist +com.stb.smartremote; am set-standby-bucket com.stb.smartremote active; cmd notification allow_listener com.stb.smartremote/com.stb.smartremote.MediaNotificationListener; settings put secure voice_recognition_service com.android.app.jio.voiceassist/com.android.app.jio.voiceassist.voice.VoiceService.VoiceServiceWrapper; settings delete secure jio_key_block; settings delete secure jio_block_activity; settings put global wifi_scan_always_enabled 1; settings put global wifi_scan_throttle_enabled 0; settings put global wifi_wakeup_enabled 1; settings put global wifi_sleep_policy 2; settings put global wifi_on 1; settings put global network_avoid_bad_wifi 0' >/dev/null 2>&1 || true
-echo "[OK] Remote Key Mapper v2.73 installed & configured (service starts in Phase 10)."
+echo "[OK] Remote Key Mapper v2.74 installed & configured (service starts in Phase 10)."
 
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"
@@ -491,7 +491,7 @@ else
 fi
 echo "  [+] Zero accessibility lag: instant volume button hold ramp"
 echo "  [+] Jio SSO Login & Voice Assistant ready (log in with your Jio number)"
-echo "  [+] Remote Key Mapper v2.73: Universal launcher, voice & key remapping active"
+echo "  [+] Remote Key Mapper v2.74: Universal launcher, voice & key remapping active"
 echo "  [+] Google Cast Receiver active as 'Jio 4K TV'"
 echo "  [+] AdGuard Private Encrypted DNS (Port 853 DoT) active"
 echo "  [+] Jio App Store, Universal App Installer, SmartTube, JTV & Tools ready"
