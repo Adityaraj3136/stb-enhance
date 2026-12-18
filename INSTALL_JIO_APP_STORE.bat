@@ -58,8 +58,8 @@ if exist "%~dp0apks\JioAppStore.apk" (
 ) else if exist "%~dp0JioAppStore.apk" (
     set "STORE_APK=%~dp0JioAppStore.apk"
 ) else (
-    echo  [*] Local apks\JioAppStore.apk not found. Downloading official Jio App Store v2.45...
-    powershell -NoProfile -Command "try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -Uri 'https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jioappstore/JioAppStore.apk' -Headers @{ 'User-Agent' = 'JioAppStore-Installer/2.45' } -OutFile '%TEMP%\JioAppStore.apk' } catch { exit 1 }"
+    echo  [*] Local apks\JioAppStore.apk not found. Downloading official Jio App Store v2.46...
+    powershell -NoProfile -Command "try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -Uri 'https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jioappstore/JioAppStore.apk' -Headers @{ 'User-Agent' = 'JioAppStore-Installer/2.46' } -OutFile '%TEMP%\JioAppStore.apk' } catch { exit 1 }"
     if exist "%TEMP%\JioAppStore.apk" (
         set "STORE_APK=%TEMP%\JioAppStore.apk"
         set "TEMP_APK=1"
