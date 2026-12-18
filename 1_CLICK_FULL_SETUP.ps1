@@ -408,7 +408,7 @@ if (Test-Path $installerApk) {
 }
 $storeApk = Join-Path $apksDir "JioAppStore.apk"
 if (Test-Path $storeApk) {
-    Install-ApkIfNeeded -ApkPath $storeApk -Pkg "com.stb.appstore" -TargetCode 46 -Label "Jio App Store (v2.44)" | Out-Null
+    Install-ApkIfNeeded -ApkPath $storeApk -Pkg "com.stb.appstore" -TargetCode 47 -Label "Jio App Store (v2.45)" | Out-Null
     adb shell 'pm unsuspend --user 0 com.stb.appstore; pm enable com.stb.appstore; appops set com.stb.appstore MANAGE_EXTERNAL_STORAGE allow; appops set com.stb.appstore REQUEST_INSTALL_PACKAGES allow; appops set com.stb.appstore RUN_IN_BACKGROUND allow; appops set com.stb.appstore RUN_ANY_IN_BACKGROUND allow; appops set com.stb.appstore START_FOREGROUND allow; pm grant com.stb.appstore moe.shizuku.manager.permission.API_V23; pm grant com.stb.appstore android.permission.READ_EXTERNAL_STORAGE; pm grant com.stb.appstore android.permission.WRITE_EXTERNAL_STORAGE; dumpsys deviceidle whitelist +com.stb.appstore; am set-standby-bucket com.stb.appstore active' 2>$null | Out-Null
 }
 Install-ApkIfNeeded -ApkPath (Join-Path $apksDir "AnExplorer.apk") -Pkg "dev.dworks.apps.anexplorer.pro" -TargetCode 64 -Label "AnExplorer File Manager (v3.9)" | Out-Null
