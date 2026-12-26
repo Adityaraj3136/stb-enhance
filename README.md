@@ -18,7 +18,7 @@
 
 Transform your **Reliance Jio Set-Top Box (JMSB200A / JMSD200A / JHSD200)** into a super-fast, clean Android TV streaming device. 
 
-The stock setup locks you into slow menus, unskippable boot ads, and restricts Live TV to JioFiber connections only. This suite frees your box with an automated **1-Click Setup** — delivering ad-free streaming, universal voice search from the remote mic, and 550+ live channels over **ANY home broadband or mobile hotspot**.
+Streamline your compatible **Jio Set-Top Box (JMSB200A / JMSD200A / JHSD200)** into a clean, responsive Android TV experience with an automated **1-Click Setup** — adding custom launcher choices, universal remote mic voice search, Private DNS support, and third-party Live TV client interoperability over your home broadband or hotspot.
 
 ---
 
@@ -67,10 +67,10 @@ The stock setup locks you into slow menus, unskippable boot ads, and restricts L
 
 ## ✨ Key Highlights
 
-- 📺 **Live TV on ANY Wi-Fi / Broadband:** Stream 550+ channels (including Star, Sony, Zee) freely on any non-Jio Wi-Fi or phone hotspot.
-- ⚡ **Clean & Fast Home Screen:** Choose **CleanYourTV** or **Monet Launcher**. Zero carrier preroll ads, smooth D-pad focus, and customizable app rows.
-- 🎙️ **In-App Voice Search from Remote Mic:** Press the mic button and speak — searches directly inside SmartTube, Disney+ Hotstar, Movie apps, and Live TV without on-screen typing.
-- 🛡️ **Encrypted System Ad-Blocker:** Built-in AdGuard Private DNS (Port 853 DoT) eliminates pop-ups, video banners, and background telemetry system-wide.
+- 📺 **Live TV Client Interoperability:** Stream compatible third-party Live TV apps and user-configured playlists over standard home Wi-Fi or mobile hotspots (users maintain any required provider accounts/subscriptions).
+- ⚡ **Clean & Fast Home Screen:** Choose **CleanYourTV** or **Monet Launcher** for smooth D-pad focus and customizable app rows.
+- 🎙️ **In-App Voice Search from Remote Mic:** Press the mic button and speak — searches directly inside supported TV apps without on-screen typing.
+- 🛡️ **Encrypted Private DNS:** Optional AdGuard Private DNS (Port 853 DoT) configuration for encrypted DNS resolution and reduced tracker/banner noise.
 - 📱 **Smart Phone-to-TV Casting:** Reliable Google Cast screen and video mirroring with automatic sleep protection so neighbors can't accidentally cast to your TV.
 - 🎮 **Media Controls & Remote Key Remapping:** Physical remote shortcuts for volume hold-to-ramp, mute, play, pause, and direct app switching.
 
