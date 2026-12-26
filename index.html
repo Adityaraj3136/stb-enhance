@@ -1773,10 +1773,82 @@
 
     .disclaimer-box {
       margin-top: 16px;
-      padding: 14px 18px;
-      border-radius: var(--radius-sm);
+      padding: clamp(18px, 2.2vw, 24px);
+      border-radius: var(--radius-md);
       background: rgba(255, 255, 255, 0.02);
       border: 1px solid var(--border-color);
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .legal-header {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .legal-item {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 10px;
+      padding: 13px 15px;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    .legal-item strong.legal-label {
+      display: block;
+      color: var(--text-primary);
+      font-size: 12.5px;
+      margin-bottom: 4px;
+    }
+
+    .legal-item.legal-full {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+    }
+
+    .legal-item a {
+      color: #60a5fa;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(96, 165, 250, 0.35);
+    }
+
+    .legal-item a:hover {
+      color: #93c5fd;
+      border-bottom-color: #93c5fd;
+    }
+
+    .legal-item code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: #f8fafc;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .support-note {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
       font-size: 12.5px;
       color: var(--text-muted);
       line-height: 1.55;
@@ -2537,11 +2609,13 @@
 
     <!-- Support & Disclaimer -->
     <div class="support-card">
-      <div style="flex: 1; min-width: 240px;">
+      <div style="flex: 1; min-width: 260px;">
         <div style="font-size: 17px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">☕ Support the Project</div>
-        <div style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.55;">
-          A lot of time and effort went into building the original automation scripts, interoperability tools, and documentation guide. If this project helped you customize your set-top box, you can optionally support the creator.<br>
-          <span style="opacity: 0.85;"><strong>Voluntary Support Only:</strong> Any contribution is strictly an optional tip for Noncoder Tech&rsquo;s time, guides, and original scripts &mdash; not a payment, subscription, or purchase for any third-party app, trademarked software, or streaming service. (A like and GitHub star mean the world too! ❤️)</span>
+        <div style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.6;">
+          A lot of time and effort went into building the original automation scripts, interoperability tools, and documentation guide. If this project helped you customize your set-top box, you can optionally support the creator.
+        </div>
+        <div class="support-note">
+          <strong style="color: var(--text-secondary);">Voluntary Support Only:</strong> Any contribution is strictly an optional tip for Noncoder Tech&rsquo;s time, guides, and original scripts &mdash; not a payment, subscription, or purchase for any third-party app, trademarked software, or streaming service. A like and GitHub star mean the world too! ❤️
         </div>
       </div>
       <div class="support-upi-box">
@@ -2551,13 +2625,33 @@
       </div>
     </div>
 
-    <div class="disclaimer-box" style="line-height: 1.65;">
-      <strong style="color: var(--text-secondary);">⚖️ Legal Notice, Trademarks &amp; Disclaimer:</strong><br>
-      &bull; <strong>Scope:</strong> The repository <a href="https://github.com/Adityaraj3136/stb-enhance/blob/main/LICENSE" style="color:#60a5fa;">LICENSE</a> applies solely to Noncoder Tech&rsquo;s original scripts, documentation, web assets, and custom source code &mdash; not to any third-party software, binaries, or media.<br>
-      &bull; <strong>Trademark &amp; Non-Affiliation:</strong> This is an independent community project for interoperability and personal customization. It is <strong>not affiliated with, endorsed by, sponsored by, or connected to Reliance Industries Limited / Reliance Jio Infocomm Limited</strong> (<em>Jio, JioFiber, JioSTB, JioHotstar, JioSaavn, JioTV+, MyJio</em>), <strong>Google LLC</strong> (<em>Android, Android TV, Google Cast, YouTube</em>), <strong>The Walt Disney Company / Disney+</strong>, <strong>AdGuard</strong>, or any other listed brand. All trademarks and logos belong to their respective owners.<br>
-      &bull; <strong>Third-Party Licenses:</strong> Referenced open-source components remain governed by their own upstream licenses (GPL, Apache-2.0, MIT, etc.); proprietary apps remain the exclusive property of their publishers.<br>
-      &bull; <strong>Warranty &amp; Liability:</strong> Provided &ldquo;as is&rdquo; with no warranties. Noncoder Tech assumes no liability for device issues, data loss, voided warranties, account restrictions, or misuse. Users are responsible for complying with their device warranty, ISP/carrier terms, and local laws.<br>
-      &bull; <strong>Rights Holders / Takedown Contact:</strong> Copyright or trademark holders requesting removal or updates may submit a notice via <a href="https://github.com/Adityaraj3136/stb-enhance/issues" style="color:#60a5fa;">GitHub Issues</a> prefixed with <code>[Rights / Takedown]</code>. Requests are reviewed promptly in good faith.
+    <div class="disclaimer-box">
+      <div class="legal-header">⚖️ Legal Notice, Trademarks &amp; Disclaimer</div>
+      <div class="legal-grid">
+        <div class="legal-item">
+          <strong class="legal-label">Scope</strong>
+          The repository <a href="https://github.com/Adityaraj3136/stb-enhance/blob/main/LICENSE">LICENSE</a> applies solely to Noncoder Tech&rsquo;s original scripts, documentation, web assets, and custom source code &mdash; not to any third-party software, binaries, or media.
+        </div>
+        <div class="legal-item">
+          <strong class="legal-label">Third-Party Licenses</strong>
+          Referenced open-source components remain governed by their own upstream licenses (GPL, Apache-2.0, MIT, etc.); proprietary apps remain the exclusive property of their respective publishers.
+        </div>
+        <div class="legal-item">
+          <strong class="legal-label">Trademark &amp; Non-Affiliation</strong>
+          Independent community project &mdash; <strong>not affiliated with, endorsed by, sponsored by, or connected to Reliance Industries / Reliance Jio</strong> (<em>Jio, JioFiber, JioSTB, JioHotstar, JioSaavn, JioTV+, MyJio</em>), <strong>Google LLC</strong> (<em>Android, Android TV, Google Cast, YouTube</em>), <strong>The Walt Disney Company / Disney+</strong>, <strong>AdGuard</strong>, or any other listed brand.
+        </div>
+        <div class="legal-item">
+          <strong class="legal-label">Warranty &amp; Liability</strong>
+          Provided &ldquo;as is&rdquo; with no warranties. Noncoder Tech assumes no liability for device issues, data loss, voided warranties, account restrictions, or misuse. Users are responsible for complying with device warranties, ISP/carrier terms, and local laws.
+        </div>
+        <div class="legal-item legal-full">
+          <div>
+            <strong class="legal-label" style="display:inline; margin-right:6px;">Rights Holders / Takedown Contact:</strong>
+            Copyright or trademark holders requesting removal or updates may open an issue prefixed with <code>[Rights / Takedown]</code>. Requests are reviewed promptly in good faith.
+          </div>
+          <a href="https://github.com/Adityaraj3136/stb-enhance/issues" class="guide-copy-btn" style="text-decoration:none; border-bottom:none;">GitHub Issues &rarr;</a>
+        </div>
+      </div>
     </div>
 
     <!-- Footer -->
