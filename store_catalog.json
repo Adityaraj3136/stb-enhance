@@ -1379,6 +1379,24 @@
       "featured": false,
       "whatsNew": "• Dedicated Android TV armeabi-v7a build (verified on Jio STB)\n• Smart track buffering setting to cache the current track during playback\n• Updated Automix engine with phrase-aligned mix styles matching BitChord for PC\n• Library search, list/grid toggle, and Playlists / Albums / Artists chips\n• YouTube Music instrumental breaks shown cleanly in lyrics\n• Faster failover when addon sources are rate-limited",
       "sha256": "823bc0a7011dab2b9da8cbcb8c9a66610d6662f403e8d2600ecfb48a7b4f9f56"
+    },
+    {
+      "id": "aves",
+      "packageName": "deckers.thibault.aves.libre",
+      "name": "Aves Libre",
+      "category": "Media & TV",
+      "sourceType": "direct",
+      "versionName": "1.15.14",
+      "versionCode": 18801,
+      "sizeText": "68.7 MB",
+      "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/aves/AvesLibre-v1.15.14-armeabi-v7a.apk",
+      "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/aves.png",
+      "sourceLabel": "deckerst",
+      "summary": "Open-source gallery and metadata explorer built with Flutter for Android and Android TV. Handles everyday photos and videos as well as specialized formats, with clean remote-friendly navigation.\n\nKey Features\n• Supports JPEGs, MP4s, multi-page TIFFs, SVGs, old AVIs, RAW, and more\n• Detects motion photos, panoramas (photo spheres), 360° videos, and GeoTIFFs\n• Fast navigation across albums, tags, countries, stats, and global search\n• Android TV integration with native Leanback launcher and screen saver support\n• Libre (FOSS) build — no proprietary Google Play services required",
+      "accentHex": "#1CC8EB",
+      "featured": false,
+      "whatsNew": "• Dedicated Libre armeabi-v7a build (verified on Jio STB)\n• Viewer/Info: show invisible characters in title and path\n• Upgraded Flutter engine to stable v3.50.2\n• Fixed crash when discovering large RAW/TIFF files from Media Store\n• Fixed deleting vaults with untracked storage files and repeated vault renames\n• Fixed conversion metadata copy",
+      "sha256": "2f658412f33931916d63ddd4be2955b0685a4cd11bda6786b6b5d17faf21ba5c"
     }
   ]
 }
