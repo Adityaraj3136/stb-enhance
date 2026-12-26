@@ -2,7 +2,9 @@
 
 [![YouTube Video](https://img.shields.io/badge/YouTube-Watch%20Full%20Guide-red?style=for-the-badge&logo=youtube)](https://youtu.be/6sfLAoI6ivs)
 [![Live Showcase](https://img.shields.io/badge/Web%20Showcase-Interactive%20Preview-blue?style=for-the-badge)](https://adityaraj3136.github.io/stb-enhance/)
-[![License](https://img.shields.io/badge/License-All%20Rights%20Reserved%20(Personal%20Use)-red?style=for-the-badge)](LICENSE)
+[![License](https://img.shields.io/badge/License-All%20Rights%20Reserved%20(Original%20Work)-red?style=for-the-badge)](LICENSE)
+
+> **Independent Community Project:** This repository is **not affiliated with, endorsed by, sponsored by, or connected to Reliance Jio, Google, Disney, or any other third-party brand** mentioned here. All trademarks belong to their respective owners and are referenced solely for identification and compatibility purposes. See [Legal Notice & Takedown](#-legal-notice-trademarks--disclaimer) below.
 
 > 📺 **Watch Full Step-by-Step Video Guide:** [https://youtu.be/6sfLAoI6ivs](https://youtu.be/6sfLAoI6ivs)  
 > 🌐 **Interactive Web Showcase & Interface Demos:** [https://adityaraj3136.github.io/stb-enhance/](https://adityaraj3136.github.io/stb-enhance/)  
@@ -225,17 +227,21 @@ No. The debloat script does not uninstall or freeze any Google Play Store / GMS 
 
 ## ☕ Support the Project
 
-A lot of time and research went into reverse engineering, building the automated scripts, and recording the guide. If this project helped revive your set-top box or saved you money, you can support my work:
+A lot of time and research went into building the original automation scripts, documentation, and video guide. If this guide helped you customize your set-top box, you can optionally support the creator:
 
 - **UPI ID:** `adityaraj3136@ptyes` *(GPay / PhonePe / Paytm / BHIM)*
 
-*(Support is completely voluntary! A like on the video and a star on the GitHub repo mean the world too. ❤️)*
+*(**Voluntary Support Only:** Any contribution is strictly an optional tip supporting Noncoder Tech's time, documentation, and original scripts. It is **not** a payment, subscription, or purchase price for any third-party app, trademarked software, or streaming service. A like on the video and a star on GitHub mean the world too! ❤️)*
 
 ---
 
-## ⚖️ Disclaimer
+## ⚖️ Legal Notice, Trademarks & Disclaimer
 
-*This project and guide are strictly for educational, interoperability, and personal research purposes. No copyright infringement is intended. All third-party trademarks, logos, and brand names belong to their respective owners. Please support official creators and streaming services.*
+- **Scope & Ownership:** The [`LICENSE`](LICENSE) terms apply **only** to the original scripts, documentation, web assets, and custom source code written by **Noncoder Tech (Aditya Raj)**. No ownership is claimed over any third-party applications, binaries, or media.
+- **Trademark & Non-Affiliation Notice:** This is an independent community project for interoperability and personal customization. It is **not affiliated with, endorsed by, sponsored by, or connected to Reliance Industries Limited / Reliance Jio Infocomm Limited** (*Jio*, *JioFiber*, *JioSTB*, *JioHotstar*, *JioSaavn*, *JioTV+*, *MyJio*), **Google LLC** (*Android*, *Android TV*, *Google Cast*, *YouTube*), **The Walt Disney Company / Disney+**, **AdGuard**, or any other mentioned brand. All trademarks and logos belong to their respective owners.
+- **Third-Party Software & Upstream Licenses:** Referenced or bundled open-source projects (including CleanYourTV, Monet Launcher, SmartTube, JTV, Shizuku, Aurora Store, and others) remain governed strictly by their own upstream licenses (GPL, Apache-2.0, MIT, etc.). Proprietary applications remain the exclusive property of their respective publishers.
+- **Warranty, Liability & User Responsibility:** Everything in this repository is provided **"as is"** without warranties of any kind. Noncoder Tech assumes no liability for device issues, data loss, voided warranties, account restrictions, or misuse. Users are solely responsible for complying with their device warranty, ISP/carrier Terms of Service, third-party terms, and applicable local laws.
+- **Rights Holders / Takedown Contact:** If you are a copyright owner, trademark holder, or authorized representative and want any file, reference, or asset updated or removed, please open a notice via [GitHub Issues](https://github.com/Adityaraj3136/stb-enhance/issues) prefixed with **`[Rights / Takedown]`** *(maintainer may also list a direct contact email here)*. Requests are reviewed and acted on promptly in good faith.
 
 ---
 
