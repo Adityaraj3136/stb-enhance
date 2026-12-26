@@ -32,7 +32,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/smarttube/smarttube.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/smarttube.png",
       "sourceLabel": "GitHub Releases",
-      "summary": "Ad-free open-source YouTube client engineered for Android TV screens and D-pad remotes.\r\n\r\nKey Features\r\n• Built-in SponsorBlock, ad-skipping & Return YouTube Dislike\r\n• Hardware-accelerated 4K 60fps HDR video & speed controls\r\n• Full subscription feeds & playlists without Google Play Services",
+      "summary": "Ad-free open-source YouTube client engineered for Android TV screens and D-pad remotes.\n\nKey Features\n• Built-in SponsorBlock, ad-skipping & Return YouTube Dislike\n• Hardware-accelerated 4K 60fps HDR video & speed controls\n• Full subscription feeds & playlists without Google Play Services",
       "accentHex": "#DC2626",
       "featured": false,
       "sha256": "fd5da3b3c83818431bcd994a44ecc3f5a4a8d8605d16ba40ab8fabf5f83d1f9f",
@@ -51,10 +51,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/smartremote/SmartRemoteService.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/smartremote.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Smart Remote Key Mapper unlocks and remaps physical Jio STB remote buttons into useful custom TV actions.\r\n\r\nKey Features\r\n• Remap OTT, Record, Profile, Help & color shortcut keys\r\n• Built-in triggers for Screen Recorder, AdGuard DNS & any installed app\r\n• Integrates Jio Voice Assistant & voice search shortcuts cleanly",
+      "summary": "Smart Remote Key Mapper unlocks and remaps physical Jio STB remote buttons into useful custom TV actions.\n\nKey Features\n• Remap OTT, Record, Profile, Help & color shortcut keys\n• Built-in triggers for Screen Recorder, AdGuard DNS & any installed app\n• Integrates Jio Voice Assistant & voice search shortcuts cleanly",
       "accentHex": "#2563EB",
       "featured": false,
-      "whatsNew": "v2.84: Universal visual input clear for custom Canvas/WebGL TV search bars (TizenTube Cobalt, YouTube TV wrappers) before typing spoken queries — no app-specific hardcoding or exiting past empty — plus universal in-app mic bridge to the Jio BLE remote mic.",
+      "whatsNew": "• Universal visual input clear for custom Canvas/WebGL TV search bars (TizenTube, YouTube TV wrappers)\n• Safely clears existing text without exiting past empty or app-specific hardcoding\n• Universal in-app mic bridge to the Jio BLE remote mic",
       "sha256": "8ec9e2ce483717d123d7f1c07df0dd02d657d20b2d8bf63cecca9aaff100447c",
       "postCommands": [
         "pm grant com.stb.smartremote android.permission.RECORD_AUDIO",
@@ -81,7 +81,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/adguarddns/AdGuardDNS.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/adguarddns.png",
       "sourceLabel": "stb-enhance",
-      "summary": "One-click Private DNS ad-blocker switch tailored for Android TV and Jio Set-Top Box.\r\n\r\nKey Features\r\n• Quickly enable or disable AdGuard Private DNS without deep ADB menus\r\n• Blocks in-app ad domains and telemetry trackers system-wide\r\n• Lightweight D-pad friendly toggle interface",
+      "summary": "One-click Private DNS ad-blocker switch tailored for Android TV and Jio Set-Top Box.\n\nKey Features\n• Quickly enable or disable AdGuard Private DNS without deep ADB menus\n• Blocks in-app ad domains and telemetry trackers system-wide\n• Lightweight D-pad friendly toggle interface",
       "accentHex": "#10B981",
       "featured": false,
       "sha256": "dc4e9532c07628b35dc883cf38d9f5d2e232bf074b3b8408bae904c82205e029",
@@ -101,7 +101,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/leankeyboardf/LeanKeyboardF_EN_v1.0.0_r.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/leankeyboardf.png",
       "sourceLabel": "GitHub Releases",
-      "summary": "Lightweight open-source Android TV on-screen keyboard with Material Dark/System themes.\r\n\r\nKey Features\r\n• Clean D-pad grid layout designed for TV remotes\r\n• Built-in clipboard bar for fast password and URL entry\r\n• Replaces heavy stock keyboards for snappier search typing",
+      "summary": "Lightweight open-source Android TV on-screen keyboard with Material Dark/System themes.\n\nKey Features\n• Clean D-pad grid layout designed for TV remotes\n• Built-in clipboard bar for fast password and URL entry\n• Replaces heavy stock keyboards for snappier search typing",
       "accentHex": "#0EA5E9",
       "featured": false,
       "whatsNew": "Dark/System theme support, clean spacing, and automatic IME activation on Jio STB.",
@@ -125,7 +125,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/anexplorer/AnExplorer.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/anexplorer.png",
       "sourceLabel": "stb-enhance",
-      "summary": "TV-optimized file manager for Internal Storage, USB drives, and local network files.\r\n\r\nKey Features\r\n• Browse, copy, move, and delete files easily with a TV remote\r\n• Supports USB OTG storage, ZIP archives, and APKs\r\n• Clean side-by-side TV pane navigation",
+      "summary": "TV-optimized file manager for Internal Storage, USB drives, and local network files.\n\nKey Features\n• Browse, copy, move, and delete files easily with a TV remote\n• Supports USB OTG storage, ZIP archives, and APKs\n• Clean side-by-side TV pane navigation",
       "accentHex": "#0284C7",
       "featured": false,
       "sha256": "3b16bb964b4e177132ac6ec68d2c85ec7a9a335da641ecf83e71e6d4072e8bba",
@@ -146,7 +146,7 @@
       "downloadUrl": "https://github.com/localsend/localsend/releases/download/v1.19.1/LocalSend-1.19.1-android-arm32v7.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/localsend.png",
       "sourceLabel": "GitHub Releases",
-      "summary": "Fast offline Wi-Fi file sharing utility for phones, PCs, and your Jio Set-Top Box.\r\n\r\nKey Features\r\n• Transfer APKs, movies, and photos over local Wi-Fi with zero internet\r\n• Auto-discovers nearby devices running LocalSend on the same LAN\r\n• Encrypted peer-to-peer transfers with no file size caps",
+      "summary": "Fast offline Wi-Fi file sharing utility for phones, PCs, and your Jio Set-Top Box.\n\nKey Features\n• Transfer APKs, movies, and photos over local Wi-Fi with zero internet\n• Auto-discovers nearby devices running LocalSend on the same LAN\n• Encrypted peer-to-peer transfers with no file size caps",
       "accentHex": "#0D9488",
       "featured": false,
       "sha256": "a58b36731b6a93b33c25519dfc3843b30a6c84ea49c0867f4fbfde759e122354",
@@ -165,7 +165,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/shizuku/Shizuku.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/shizuku.png",
       "sourceLabel": "GitHub Releases",
-      "summary": "System API bridge providing elevated shell permissions to trusted Android TV utilities.\r\n\r\nKey Features\r\n• Enables silent 1-click installs & updates inside Jio App Store\r\n• Works alongside Universal App Installer and system tools\r\n• Connects seamlessly via Wireless Debugging / Local ADB",
+      "summary": "System API bridge providing elevated shell permissions to trusted Android TV utilities.\n\nKey Features\n• Enables silent 1-click installs & updates inside Jio App Store\n• Works alongside Universal App Installer and system tools\n• Connects seamlessly via Wireless Debugging / Local ADB",
       "accentHex": "#4F46E5",
       "featured": false,
       "sha256": "6e273ab0e991c4e79bc8b1bbb9b9dd739ccac1a8712a541a214078886b7b790f",
@@ -184,10 +184,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jioappstore/JioAppStore.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/jioappstore.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Curated Android TV app store built specifically for Reliance Jio Set-Top Box.\r\n\r\nKey Features\r\n• Live catalog sync, GitHub release auto-updates & SHA-256 verification\r\n• Silent installs via Local ADB / Shizuku with automatic TV permissions\r\n• Enable or uninstall preinstalled apps, check Suggestions & submit requests",
+      "summary": "Curated Android TV app store built specifically for Reliance Jio Set-Top Box.\n\nKey Features\n• Live catalog sync, GitHub release auto-updates & SHA-256 verification\n• Silent installs via Local ADB / Shizuku with automatic TV permissions\n• Enable or uninstall preinstalled apps, check Suggestions & submit requests",
       "accentHex": "#2563EB",
       "featured": false,
-      "whatsNew": "v2.49: Survey response locks now track the STB's unique hardware serial + persistent local lock across IP/network changes.",
+      "whatsNew": "• Survey vote locks now track the STB hardware serial number\n• Persistent local lock stays active across IP and network changes",
       "sha256": "3919a9b52b68dfdefcfe25219806acd75c15f40ff0e4510338d40715bb52b559",
       "postCommands": [
         "cmd appops set com.stb.appstore MANAGE_EXTERNAL_STORAGE allow",
@@ -207,10 +207,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/pkginstaller/UniversalAppInstaller.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/pkginstaller.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Universal App Installer lets you safely inspect and sideload local Android packages on TV.\r\n\r\nKey Features\r\n• Supports .apk, .xapk, .apkm, and .apks split bundles with OBB data\r\n• Previews app icon, version code, ABIs, permissions & signature before install\r\n• Install via Shizuku, Local ADB, or standard TV installer prompt",
+      "summary": "Universal App Installer lets you safely inspect and sideload local Android packages on TV.\n\nKey Features\n• Supports .apk, .xapk, .apkm, and .apks split bundles with OBB data\n• Previews app icon, version code, ABIs, permissions & signature before install\n• Install via Shizuku, Local ADB, or standard TV installer prompt",
       "accentHex": "#0EA5E9",
       "featured": false,
-      "whatsNew": "v1.6: Removed legacy static RSA fallback key, added strict 1 MB ADB payload bounds & per-device LocalADB/Shizuku installs.",
+      "whatsNew": "• Removed legacy static RSA fallback key (per-device pairing only)\n• Added strict 1 MB ADB payload bounds and Shizuku/LocalADB installs",
       "sha256": "717bb7d87d3923b0ebd26ff821e1b86cc5204402b9258acad23dd03d78a97ddd",
       "postCommands": [
         "cmd appops set com.stb.pkginstaller MANAGE_EXTERNAL_STORAGE allow",
@@ -230,7 +230,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/monet/MonetLauncher.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/monet.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Clean, ad-free Android TV home launcher featuring dynamic accent theming and custom rows.\r\n\r\nKey Features\r\n• Clutter-free TV home screen with pinned favorites and custom categories\r\n• Built-in hidden app filtering to keep system services out of sight\r\n• Fast D-pad navigation with customizable card accents",
+      "summary": "Clean, ad-free Android TV home launcher featuring dynamic accent theming and custom rows.\n\nKey Features\n• Clutter-free TV home screen with pinned favorites and custom categories\n• Built-in hidden app filtering to keep system services out of sight\n• Fast D-pad navigation with customizable card accents",
       "accentHex": "#7C3AED",
       "featured": false,
       "sha256": "afc34a7002fd8a2e79078b84fbe8b3c73b9f19753cdded27b2401c9ea8819214"
@@ -247,7 +247,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/netvelocity/com.inn.nvengineer.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/netvelocity.png",
       "sourceLabel": "Jio App Store",
-      "summary": "NetVelocity is a multipurpose network diagnostics application that enables users to test, measure, compare and share their network performance on TV.\r\n\r\nSpeed Test\r\nMeasure your internet download speed, upload speed, and latency instantly. Get accurate network performance results anytime.\r\n\r\nAdvance Mode\r\nAccess advanced network diagnostics and detailed performance testing tools designed for deeper analysis and troubleshooting.\r\n\r\nVideo Test\r\nCheck video streaming quality, buffering performance, and playback experience across networks to ensure smooth streaming with reliable connectivity.",
+      "summary": "NetVelocity is a multipurpose network diagnostics application that enables users to test, measure, compare and share their network performance on TV.\n\nSpeed Test\nMeasure your internet download speed, upload speed, and latency instantly. Get accurate network performance results anytime.\n\nAdvance Mode\nAccess advanced network diagnostics and detailed performance testing tools designed for deeper analysis and troubleshooting.\n\nVideo Test\nCheck video streaming quality, buffering performance, and playback experience across networks to ensure smooth streaming with reliable connectivity.",
       "accentHex": "#2563eb",
       "featured": false,
       "sha256": "b6af7105e6410867f8fbe96ca23b020d839d0d22a450f1ff4220bda7d28969fa"
@@ -264,7 +264,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/casttoggle/CastDiscoverySwitch.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/casttoggle.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Quick toggle utility to enable, hide, or manage Google Cast visibility on Jio Set-Top Box.\r\n\r\nKey Features\r\n• Switch Cast receiver availability on or off in one click\r\n• Keeps casting services clean when not actively needed\r\n• Designed strictly for Jio STB D-pad remotes",
+      "summary": "Quick toggle utility to enable, hide, or manage Google Cast visibility on Jio Set-Top Box.\n\nKey Features\n• Switch Cast receiver availability on or off in one click\n• Keeps casting services clean when not actively needed\n• Designed strictly for Jio STB D-pad remotes",
       "accentHex": "#0369A1",
       "featured": false,
       "sha256": "7fa78666858d6eb96155c97226dde33063e52d11cc2d12eaa728ecc53ba9da3a"
@@ -281,7 +281,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/chromecast/GoogleCast_v1.68.410410_armeabi-v7a.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/chromecast.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Official Google Cast receiver service pre-configured for casting onto Jio Set-Top Box.\r\n\r\nKey Features\r\n• Stream YouTube, music, and supported media apps from phone or laptop\r\n• Supports wireless screen mirroring over your home Wi-Fi network\r\n• Runs silently in the background once enabled",
+      "summary": "Official Google Cast receiver service pre-configured for casting onto Jio Set-Top Box.\n\nKey Features\n• Stream YouTube, music, and supported media apps from phone or laptop\n• Supports wireless screen mirroring over your home Wi-Fi network\n• Runs silently in the background once enabled",
       "accentHex": "#1D4ED8",
       "featured": false,
       "sha256": "698b7060d3a568e3312e81e420bb3c64f12bffdcd829ea417aff0fc927d88af4"
@@ -298,7 +298,7 @@
       "downloadUrl": "https://github.com/truefedex/tv-bro/releases/download/v3.2.0/tvbro-3.2.0-generic-geckoExcluded.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/tvbro.png",
       "sourceLabel": "GitHub Releases",
-      "summary": "Open-source web browser built natively for Android TV remotes and big screens.\r\n\r\nKey Features\r\n• Remote-controlled virtual pointer, bookmarks & multi-tab browsing\r\n• Built-in ad-blocker and direct APK/file download manager\r\n• Supports voice search and custom user-agent switching",
+      "summary": "Open-source web browser built natively for Android TV remotes and big screens.\n\nKey Features\n• Remote-controlled virtual pointer, bookmarks & multi-tab browsing\n• Built-in ad-blocker and direct APK/file download manager\n• Supports voice search and custom user-agent switching",
       "accentHex": "#D97706",
       "featured": false,
       "sha256": "4e610697825f57b468c5da13a66b9473411d0a39282d2cf4759ca475613de510",
@@ -320,7 +320,7 @@
       "downloadUrl": "https://f-droid.org/repo/org.videolan.vlc_13070207.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/vlc.png",
       "sourceLabel": "F-Droid",
-      "summary": "Universal open-source media player for local TV storage, USB drives, and network streams.\r\n\r\nKey Features\r\n• Plays MKV, MP4, HEVC, FLAC, and nearly every video/audio codec\r\n• Direct browsing for SMB/LAN shares, DLNA/UPnP servers & USB drives\r\n• Supports multi-track audio, external subtitles & hardware acceleration",
+      "summary": "Universal open-source media player for local TV storage, USB drives, and network streams.\n\nKey Features\n• Plays MKV, MP4, HEVC, FLAC, and nearly every video/audio codec\n• Direct browsing for SMB/LAN shares, DLNA/UPnP servers & USB drives\n• Supports multi-track audio, external subtitles & hardware acceleration",
       "accentHex": "#EA580C",
       "featured": false,
       "sha256": "36c6a0be51248cfaa471c28d3160c7106bbc64e4bc71e8455e3d4bf4bf2a05f8"
@@ -337,10 +337,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jiotvplus/JioTVPlus.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/jiotvplus.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Official JioTV+ aggregator uniting Live TV channels and bundled OTT streaming on Jio Set-Top Box.\r\n\r\nKey Features\r\n• Unified program guide, catch-up TV, movies, sports & shows in one hub\r\n• Voice search and genre browsing tuned for Jio STB remotes\r\n\r\nRequirement\r\nRequires an active Jio internet connection (JioFiber or Jio AirFiber) to watch Live TV and streams.",
+      "summary": "Official JioTV+ aggregator uniting Live TV channels and bundled OTT streaming on Jio Set-Top Box.\n\nKey Features\n• Unified program guide, catch-up TV, movies, sports & shows in one hub\n• Voice search and genre browsing tuned for Jio STB remotes\n\nRequirement\nRequires an active Jio internet connection (JioFiber or Jio AirFiber) to watch Live TV and streams.",
       "accentHex": "#E11D48",
       "featured": false,
-      "whatsNew": "Updated from Official Jio Store (v2.7.1) with latest channel & playback improvements.",
+      "whatsNew": "• Updated from Official Jio Store with latest channel & playback improvements",
       "sha256": "158d02f8eb8a4231d11077051c079d9e4f8b4613762346596f3333b7ada725a9"
     },
     {
@@ -355,10 +355,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jiolivetv/LiveTV.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/jiolivetv.png",
       "sourceLabel": "Jio Store",
-      "summary": "Official Jio Set-Top Box Live TV app for watching Live TV channels.\r\n\r\nKey Features\r\n• 1-click launch into official Jio STB Live TV channels and guide\r\n• Works with Jio remote Channel +/- keys and numeric channel entry\r\n\r\nRequirement\r\nWorks only with an active JioFiber or Jio AirFiber connection.",
+      "summary": "Official Jio Set-Top Box Live TV app for watching Live TV channels.\n\nKey Features\n• 1-click launch into official Jio STB Live TV channels and guide\n• Works with Jio remote Channel +/- keys and numeric channel entry\n\nRequirement\nWorks only with an active JioFiber or Jio AirFiber connection.",
       "accentHex": "#E30513",
       "featured": false,
-      "whatsNew": "v1.0.0: Official Jio Store release.",
+      "whatsNew": "Official Jio Store release.",
       "sha256": "b2cefd61b31b1b549b591c9a088c6f3395b2fbb71a79bfd353e56c2947dd7452"
     },
     {
@@ -373,10 +373,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jiohotstar/JioHotstar.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/jiohotstar.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Official JioHotstar Android TV streaming app for live sports, blockbuster movies, and series.\r\n\r\nKey Features\r\n• Live cricket/sports streaming, Star shows, Disney+ & HBO catalog\r\n• Multi-language audio tracks and big-screen Leanback interface\r\n• Supports 4K UHD & HDR playback on compatible TVs",
+      "summary": "Official JioHotstar Android TV streaming app for live sports, blockbuster movies, and series.\n\nKey Features\n• Live cricket/sports streaming, Star shows, Disney+ & HBO catalog\n• Multi-language audio tracks and big-screen Leanback interface\n• Supports 4K UHD & HDR playback on compatible TVs",
       "accentHex": "#0284C7",
       "featured": false,
-      "whatsNew": "Updated from Official Jio Store (v26.11.23.1) for Jio STB.",
+      "whatsNew": "• Updated from Official Jio Store for Jio STB",
       "sha256": "3b5750a0fc38f53b60d487f623ade5cfe4a6d0967233f4ecf72b7bf6e4d7da84"
     },
     {
@@ -391,7 +391,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jiosaavn/JioSaavn.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/jiosaavn.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Official JioSaavn TV app for streaming music, curated playlists, and podcasts on your television.\r\n\r\nKey Features\r\n• Regional and international songs, radio channels & JioTunes integration\r\n• Full-screen TV now-playing view with remote media controls\r\n• Syncs personal playlists across your Jio account",
+      "summary": "Official JioSaavn TV app for streaming music, curated playlists, and podcasts on your television.\n\nKey Features\n• Regional and international songs, radio channels & JioTunes integration\n• Full-screen TV now-playing view with remote media controls\n• Syncs personal playlists across your Jio account",
       "accentHex": "#059669",
       "featured": false,
       "sha256": "9beac515637b51dc1862c498d09cbb8e8105bd3f2451c504c892493f5809889e"
@@ -408,7 +408,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/castletv/castle.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/castletv.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Movies, web series, and live TV streaming client optimized for Android TV remotes.\r\n\r\nKey Features\r\n• Categorized catalog browsing with D-pad navigation\r\n• Built-in video player with subtitle and quality selection\r\n• Lightweight interface tuned for set-top boxes",
+      "summary": "Movies, web series, and live TV streaming client optimized for Android TV remotes.\n\nKey Features\n• Categorized catalog browsing with D-pad navigation\n• Built-in video player with subtitle and quality selection\n• Lightweight interface tuned for set-top boxes",
       "accentHex": "#7C3AED",
       "featured": false,
       "sha256": "ec212a549ead5d5c2071febec9b02bfb605c42e2be3d3efa46d6a9a2455e1fa4"
@@ -425,10 +425,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jtv/JTV-v2.0-beta.37.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/jtv.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Lightweight live TV channel player designed specifically for TV D-pad remote control.\r\n\r\nKey Features\r\n• Quick channel list browsing and category filtering\r\n• Low memory footprint for smooth live playback on STB hardware\r\n• Clean full-screen streaming without cluttered menus",
+      "summary": "Lightweight live TV channel player designed specifically for TV D-pad remote control.\n\nKey Features\n• Quick channel list browsing and category filtering\n• Low memory footprint for smooth live playback on STB hardware\n• Clean full-screen streaming without cluttered menus",
       "accentHex": "#0891B2",
       "featured": false,
-      "whatsNew": "JTV 2.0-beta.37 (Latest): Fixes Sony and Zee channel playback, restores &Pictures HD 1080p stream, fixes Start with Last Channel, voice search everywhere, and OkHttp/Compose updates.",
+      "whatsNew": "• Fixed Sony and Zee channel playback\n• Restored &Pictures HD 1080p stream\n• Fixed Start with Last Channel and voice search everywhere\n• Updated OkHttp and Compose libraries",
       "sha256": "c17eddf28816b5f37e2f4c10dd151eb9e4832f34cfd2cbed2e45f00718c3f78a"
     },
     {
@@ -443,7 +443,7 @@
       "downloadUrl": "https://github.com/tailscale/tailscale-android/releases/download/1.106.5-t051131ddb-ga2299de8f/tailscale-android-universal-1.106.5.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/tailscale.png",
       "sourceLabel": "GitHub Releases",
-      "summary": "Zero-config WireGuard mesh VPN client connecting your Jio STB securely to your private devices.\r\n\r\nKey Features\r\n• Encrypted peer-to-peer access to home NAS, SMB shares & remote ADB\r\n• Exit-node routing and MagicDNS support without port forwarding\r\n• Runs reliably in the background across home and away networks",
+      "summary": "Zero-config WireGuard mesh VPN client connecting your Jio STB securely to your private devices.\n\nKey Features\n• Encrypted peer-to-peer access to home NAS, SMB shares & remote ADB\n• Exit-node routing and MagicDNS support without port forwarding\n• Runs reliably in the background across home and away networks",
       "accentHex": "#475569",
       "featured": false,
       "sha256": "ce73d191002a293c4587c6aaf54574f321b37728b6ce491bcee6bfaeb9f98dfe",
@@ -462,7 +462,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/aurorastore/AuroraStore.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/aurorastore.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Open-source privacy-friendly Google Play Store client that works without Google Play Services.\r\n\r\nKey Features\r\n• Browse and download official Play Store APKs anonymously or with your account\r\n• Check for app updates and inspect tracker/permission reports\r\n• Ideal for sideloading TV apps on de-Googled Jio STBs",
+      "summary": "Open-source privacy-friendly Google Play Store client that works without Google Play Services.\n\nKey Features\n• Browse and download official Play Store APKs anonymously or with your account\n• Check for app updates and inspect tracker/permission reports\n• Ideal for sideloading TV apps on de-Googled Jio STBs",
       "accentHex": "#0891B2",
       "featured": false,
       "sha256": "fd9c75d90d0f4a7c132b9b4a5a2cf1992a45e03b8d8ff988b7dcfbc0db2c4d11"
@@ -479,7 +479,7 @@
       "downloadUrl": "https://github.com/FossifyOrg/Gallery/releases/download/1.14.3/gallery-51-foss-armeabi-v7a-release.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/fossifygallery.png",
       "sourceLabel": "GitHub Releases",
-      "summary": "Clean, ad-free open-source photo and video viewer for local storage and USB drives.\r\n\r\nKey Features\r\n• Fast offline folder browsing, album sorting & fullscreen slideshows\r\n• Zero ads, zero analytics, and minimal storage permissions\r\n• Works smoothly with USB pendrives and TV D-pad navigation",
+      "summary": "Clean, ad-free open-source photo and video viewer for local storage and USB drives.\n\nKey Features\n• Fast offline folder browsing, album sorting & fullscreen slideshows\n• Zero ads, zero analytics, and minimal storage permissions\n• Works smoothly with USB pendrives and TV D-pad navigation",
       "accentHex": "#16A34A",
       "featured": false,
       "sha256": "91f47e6c00d3c19b12b1544f33683e985c959620f1546c3754e62ed4c9cec302",
@@ -498,7 +498,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/netmirrortv/NetMirrorTV.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/netmirrortv.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Multi-platform movies and series streaming client tailored for Android TV screens.\r\n\r\nKey Features\r\n• Organized TV interface across multiple curated streaming catalogs\r\n• Remote-friendly search, watch history & episode selector\r\n• Smooth Leanback player with subtitle support",
+      "summary": "Multi-platform movies and series streaming client tailored for Android TV screens.\n\nKey Features\n• Organized TV interface across multiple curated streaming catalogs\n• Remote-friendly search, watch history & episode selector\n• Smooth Leanback player with subtitle support",
       "accentHex": "#B91C1C",
       "featured": false,
       "sha256": "e99229ea8d49b217ef59b6e20c31cbe3de0d0e297c679a98445044ba20ad0dba"
@@ -515,7 +515,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/sonyliv/SonyLIV.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/sonyliv.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Official SonyLIV Android TV client for live sports, Sony shows, web originals, and movies.\r\n\r\nKey Features\r\n• Live football, WWE, tennis & cricket coverage alongside Sony SAB/SET shows\r\n• Multi-profile viewing and curated watchlists\r\n• Designed for Jio STB and Android TV remote navigation",
+      "summary": "Official SonyLIV Android TV client for live sports, Sony shows, web originals, and movies.\n\nKey Features\n• Live football, WWE, tennis & cricket coverage alongside Sony SAB/SET shows\n• Multi-profile viewing and curated watchlists\n• Designed for Jio STB and Android TV remote navigation",
       "accentHex": "#4F46E5",
       "featured": false,
       "sha256": "6c3ab519b577581e51904ab99e615f6167c098077b0b73d65a3c6bd5e72c0f0d"
@@ -532,7 +532,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/zee5/ZEE5.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/zee5.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Official ZEE5 Android TV streaming app for movies, TV serials, news, and original shows.\r\n\r\nKey Features\r\n• Rich library across Hindi, Marathi, Tamil, Telugu, Bengali & regional languages\r\n• Live ZEE news and entertainment channels on TV\r\n• Clean Leanback interface with watchlist sync",
+      "summary": "Official ZEE5 Android TV streaming app for movies, TV serials, news, and original shows.\n\nKey Features\n• Rich library across Hindi, Marathi, Tamil, Telugu, Bengali & regional languages\n• Live ZEE news and entertainment channels on TV\n• Clean Leanback interface with watchlist sync",
       "accentHex": "#9333EA",
       "featured": false,
       "sha256": "a0f87ff91bd0388ba148290fe928a072091598b72676e33d31d572bc11ca6838"
@@ -549,7 +549,7 @@
       "downloadUrl": "https://github.com/NuvioMedia/NuvioTV/releases/download/1.1.1/app-full-armeabi-v7a-release.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/nuviotv.png",
       "sourceLabel": "GitHub Releases",
-      "summary": "Unified Android TV streaming hub combining addon catalogs with built-in ExoPlayer playback.\r\n\r\nKey Features\r\n• Modern TV home rows for trending movies and series\r\n• Integrated ExoPlayer with subtitle search and audio switching\r\n• Flexible metadata & stream addon support",
+      "summary": "Unified Android TV streaming hub combining addon catalogs with built-in ExoPlayer playback.\n\nKey Features\n• Modern TV home rows for trending movies and series\n• Integrated ExoPlayer with subtitle search and audio switching\n• Flexible metadata & stream addon support",
       "accentHex": "#6366F1",
       "featured": false,
       "sha256": "66692cda6435dbc84ce7ca0f7af645ef2b925aa9ebcc865d13d123a8b11e2222",
@@ -568,7 +568,7 @@
       "downloadUrl": "https://github.com/recloudstream/cloudstream/releases/download/v4.9.1/4.9.1.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/cloudstream.png",
       "sourceLabel": "GitHub Releases",
-      "summary": "Open-source Android TV streaming player powered by community extension repositories.\r\n\r\nKey Features\r\n• Add and manage custom content repositories right from TV\r\n• Built-in ExoPlayer with skip-intro, subtitles & quality selection\r\n• Track watch history and favorites cleanly offline",
+      "summary": "Open-source Android TV streaming player powered by community extension repositories.\n\nKey Features\n• Add and manage custom content repositories right from TV\n• Built-in ExoPlayer with skip-intro, subtitles & quality selection\n• Track watch history and favorites cleanly offline",
       "accentHex": "#3B82F6",
       "featured": false,
       "sha256": "2b78169337c017e223c6130fea8cbdd14280eac9bd8109670c323c09d15a8f67",
@@ -587,7 +587,7 @@
       "downloadUrl": "https://dl.strem.io/android/v1.10.4-androidTV/com.stremio.one-1.10.4-31048580-armeabi-v7a.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/stremio.png",
       "sourceLabel": "Stremio Official",
-      "summary": "Android TV media center unifying addon catalogs, personal libraries, and hardware playback.\r\n\r\nKey Features\r\n• Syncs addons, Trakt watch progress & calendar across phone, PC, and TV\r\n• Hardware-accelerated playback with customizable subtitles\r\n• Official Android TV Leanback card layout",
+      "summary": "Android TV media center unifying addon catalogs, personal libraries, and hardware playback.\n\nKey Features\n• Syncs addons, Trakt watch progress & calendar across phone, PC, and TV\n• Hardware-accelerated playback with customizable subtitles\n• Official Android TV Leanback card layout",
       "accentHex": "#8B5CF6",
       "featured": false,
       "sha256": "e18a5405bb53e12a903ff477457318b8f8d3c8e1995e0a4c3ff5d8893d1ccf0b"
@@ -604,7 +604,7 @@
       "downloadUrl": "https://github.com/spocky/miproja1/releases/download/4.74/ProjectivyLauncher-4.74-c101-xda-release.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/projectivy.png",
       "sourceLabel": "GitHub Releases",
-      "summary": "Highly customizable ad-free Android TV launcher built for power users and clean setups.\r\n\r\nKey Features\r\n• Create custom app categories, hide system apps & configure icons\r\n• Supports dynamic wallpapers, per-app profiles & HDMI input cards\r\n• Smooth 60fps D-pad navigation without home screen banner ads",
+      "summary": "Highly customizable ad-free Android TV launcher built for power users and clean setups.\n\nKey Features\n• Create custom app categories, hide system apps & configure icons\n• Supports dynamic wallpapers, per-app profiles & HDMI input cards\n• Smooth 60fps D-pad navigation without home screen banner ads",
       "accentHex": "#0EA5E9",
       "featured": false,
       "sha256": "754b13d8ed9cf12d1b42c99c0e79c41a61e4516ec36d0710ce3d8f6283e509fc",
@@ -623,7 +623,7 @@
       "downloadUrl": "https://github.com/moneytoo/Player/releases/download/v0.220/Just.Player.v0.220.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/justplayer.png",
       "sourceLabel": "GitHub Releases",
-      "summary": "Lightweight open-source video player built on AndroidX Media3 / ExoPlayer.\r\n\r\nKey Features\r\n• Auto Frame Rate (AFR) switching and HDR / Dolby Vision passthrough\r\n• Dual subtitle styling, audio delay adjustment & Chapter navigation\r\n• Minimalist TV interface for USB files and external players",
+      "summary": "Lightweight open-source video player built on AndroidX Media3 / ExoPlayer.\n\nKey Features\n• Auto Frame Rate (AFR) switching and HDR / Dolby Vision passthrough\n• Dual subtitle styling, audio delay adjustment & Chapter navigation\n• Minimalist TV interface for USB files and external players",
       "accentHex": "#059669",
       "featured": false,
       "sha256": "fbcfa69f7e9887cb17f3e372f16f60be228003167901b2c2ad22c32ead416430",
@@ -642,7 +642,7 @@
       "downloadUrl": "https://github.com/reisxd/TizenTubeCobalt/releases/download/v2.0.3/cobalt-arm.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/tizentube.png",
       "sourceLabel": "GitHub Releases",
-      "summary": "Enhanced YouTube TV Leanback client powered by Cobalt with built-in ad-blocking.\r\n\r\nKey Features\r\n• Familiar official YouTube TV look and remote shortcuts\r\n• Integrated SponsorBlock & ad removal during video playback\r\n• Smooth 4K playback tuned for Android TV hardware",
+      "summary": "Enhanced YouTube TV Leanback client powered by Cobalt with built-in ad-blocking.\n\nKey Features\n• Familiar official YouTube TV look and remote shortcuts\n• Integrated SponsorBlock & ad removal during video playback\n• Smooth 4K playback tuned for Android TV hardware",
       "accentHex": "#DC2626",
       "featured": false,
       "sha256": "72a3527f520db3a1b414916ad96481244e451c41e272ae33344ae5e79abb37dd",
@@ -661,7 +661,7 @@
       "downloadUrl": "https://github.com/d4rken-org/sdmaid-se/releases/download/v2.3.0-rc0/eu.darken.sdmse-v2.3.0-rc0-20300000-FOSS-RELEASE.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/sdmaidse.png",
       "sourceLabel": "GitHub Releases",
-      "summary": "Open-source Android storage cleaner built to reclaim space on constrained STB flash storage.\r\n\r\nKey Features\r\n• Removes leftover APKs, orphan folders & orphaned app corpses\r\n• Clears bloated app caches safely without wiping logins\r\n• Inspects storage usage across installed packages",
+      "summary": "Open-source Android storage cleaner built to reclaim space on constrained STB flash storage.\n\nKey Features\n• Removes leftover APKs, orphan folders & orphaned app corpses\n• Clears bloated app caches safely without wiping logins\n• Inspects storage usage across installed packages",
       "accentHex": "#10B981",
       "featured": false,
       "sha256": "547dc9a0d4c03c83a7d2e62eaa8e537338858c9e76cbf69715b3ad811ddaaf39",
@@ -683,7 +683,7 @@
       "downloadUrl": "https://f-droid.org/repo/org.xbmc.kodi_2103000.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/kodi.png",
       "sourceLabel": "F-Droid",
-      "summary": "Full open-source home-theater media center for local drives, LAN libraries, and add-ons.\r\n\r\nKey Features\r\n• Stream SMB, NFS, UPnP/DLNA shares and USB external hard drives\r\n• Automatic movie/TV poster scraping, subtitles & audio passthrough\r\n• Thousands of community add-ons and customizable TV skins",
+      "summary": "Full open-source home-theater media center for local drives, LAN libraries, and add-ons.\n\nKey Features\n• Stream SMB, NFS, UPnP/DLNA shares and USB external hard drives\n• Automatic movie/TV poster scraping, subtitles & audio passthrough\n• Thousands of community add-ons and customizable TV skins",
       "accentHex": "#0284C7",
       "featured": false,
       "sha256": "30cb6514e739e54becf7214dd21f2f41f10027fc3f2985f783ea2b7062caf0f1",
@@ -703,7 +703,7 @@
       "downloadUrl": "https://github.com/nova-video-player/aos-AVP/releases/download/v6.6.14/org.courville.nova-2677713-6.6.14-20261213.1934-armeabi-v7a-release.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/novaplayer.png",
       "sourceLabel": "GitHub Releases",
-      "summary": "Open-source poster-wall video player designed for SMB/DLNA network folders and USB drives.\r\n\r\nKey Features\r\n• Automatically organizes movies & TV shows with posters and episode summaries\r\n• Built-in OpenSubtitles downloading & resume sync\r\n• Hardware-accelerated playback optimized for Android TV remotes",
+      "summary": "Open-source poster-wall video player designed for SMB/DLNA network folders and USB drives.\n\nKey Features\n• Automatically organizes movies & TV shows with posters and episode summaries\n• Built-in OpenSubtitles downloading & resume sync\n• Hardware-accelerated playback optimized for Android TV remotes",
       "accentHex": "#EA580C",
       "featured": false,
       "sha256": "22f7d8f6e4699abb061aca18749bde32c3bb9a059ffefb3c90923cdad1944214",
@@ -725,7 +725,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/sfttv/SFTTV_122.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/sfttv.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Fast local Wi-Fi transfer utility (Send to TV / SFTTV) for moving files between phone, PC, and Android TV.\r\n\r\nKey Features\r\n• Send movies, APKs, and backups directly to STB Downloads over LAN\r\n• Works cleanly without cables, cloud uploads, or internet bandwidth\r\n• Lightweight D-pad receiver mode on TV",
+      "summary": "Fast local Wi-Fi transfer utility (Send to TV / SFTTV) for moving files between phone, PC, and Android TV.\n\nKey Features\n• Send movies, APKs, and backups directly to STB Downloads over LAN\n• Works cleanly without cables, cloud uploads, or internet bandwidth\n• Lightweight D-pad receiver mode on TV",
       "accentHex": "#0891B2",
       "featured": false,
       "sha256": "19f4bec5657b18405f96213ffeef4b405216626f7d3b69d0db0f03f372381373",
@@ -746,7 +746,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/spacedesk/spacedesk.xapk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/spacedesk.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Turn your 4K television into a wireless secondary Windows monitor over your home network.\r\n\r\nKey Features\r\n• Extend or mirror your Windows desktop screen via Wi-Fi or Ethernet\r\n• Adjustable resolution, refresh rate & compression for smooth latency\r\n• Pairs easily with the free spacedesk Windows Driver",
+      "summary": "Turn your 4K television into a wireless secondary Windows monitor over your home network.\n\nKey Features\n• Extend or mirror your Windows desktop screen via Wi-Fi or Ethernet\n• Adjustable resolution, refresh rate & compression for smooth latency\n• Pairs easily with the free spacedesk Windows Driver",
       "accentHex": "#16A34A",
       "featured": false,
       "sha256": "4f82eed6fd375786055ea291a9b98870ed60aaaf48e9ee54c8bc90851a1180a1"
@@ -763,7 +763,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/ottnavigator/OTTNavigator_v1.7.3.3.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/ottnavigator.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Feature-rich Android TV live-TV IPTV player for M3U, Xtream Codes, and Stalker playlists.\r\n\r\nKey Features\r\n• Multi-view split screen, channel archive/catch-up & EPG guide\r\n• Supports multiple simultaneous playlists, favorites & parental PIN locks\r\n• Deep remote key customization and codec selection",
+      "summary": "Feature-rich Android TV live-TV IPTV player for M3U, Xtream Codes, and Stalker playlists.\n\nKey Features\n• Multi-view split screen, channel archive/catch-up & EPG guide\n• Supports multiple simultaneous playlists, favorites & parental PIN locks\n• Deep remote key customization and codec selection",
       "accentHex": "#475569",
       "featured": false,
       "sha256": "b964c27457b43be633ee5828a2dabeb09d7f56a3d39b82172e110ed26039b6fd"
@@ -780,7 +780,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/implayer/iMPlayer_v3.6.5.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/implayer.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Modern Android TV IPTV player engineered for M3U, Xtream Codes, and Stalker portals.\r\n\r\nKey Features\r\n• Sleek EPG timeline guide, catch-up playback & channel recording\r\n• Fast zapping, VOD/Series sections & multi-screen layouts\r\n• Clean D-pad interface built for set-top box remotes",
+      "summary": "Modern Android TV IPTV player engineered for M3U, Xtream Codes, and Stalker portals.\n\nKey Features\n• Sleek EPG timeline guide, catch-up playback & channel recording\n• Fast zapping, VOD/Series sections & multi-screen layouts\n• Clean D-pad interface built for set-top box remotes",
       "accentHex": "#dc2626",
       "featured": false,
       "sha256": "99e10cdce8293674b3da2805370248ea570876e513ff596ddee14c71f38742b2"
@@ -797,7 +797,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/cxexplorer/CxFileExplorer_v2.8.3.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/cxexplorer.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Clean, ad-free file manager with visual storage analysis and built-in network clients.\r\n\r\nKey Features\r\n• 1-click access to SMB/Windows shares, FTP servers, WebDAV & USB storage\r\n• Visual Storage Analyzer highlights large caches and redundant files\r\n• Simple D-pad friendly grid layout with app backup support",
+      "summary": "Clean, ad-free file manager with visual storage analysis and built-in network clients.\n\nKey Features\n• 1-click access to SMB/Windows shares, FTP servers, WebDAV & USB storage\n• Visual Storage Analyzer highlights large caches and redundant files\n• Simple D-pad friendly grid layout with app backup support",
       "accentHex": "#0284C7",
       "featured": false,
       "sha256": "81d8739c62842f3d4350daedbf35747d7e9ae8ce68c07e3b8242aeb3b4c98b07",
@@ -818,7 +818,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/wifiman/WiFiman_v1.5.2.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/wifiman.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Ubiquiti Wi-Fi and LAN diagnostics tool for inspecting wireless health and subnet devices.\r\n\r\nKey Features\r\n• Scan 2.4 GHz & 5 GHz channel congestion and signal strength\r\n• Discover connected LAN hosts, open services & mDNS entries\r\n• Built-in throughput and latency test utilities",
+      "summary": "Ubiquiti Wi-Fi and LAN diagnostics tool for inspecting wireless health and subnet devices.\n\nKey Features\n• Scan 2.4 GHz & 5 GHz channel congestion and signal strength\n• Discover connected LAN hosts, open services & mDNS entries\n• Built-in throughput and latency test utilities",
       "accentHex": "#0EA5E9",
       "featured": false,
       "sha256": "44fc12554ac22be95fdb0a7018d709c1818b1f52c7535c53633a4b3b159d9b5c",
@@ -838,7 +838,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/xstreamplay/XstreamPlay_v1.38.3.xapk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/xstreamplay.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Official Airtel Xstream Play Android TV app unifying movies, shows, and OTT partners.\r\n\r\nKey Features\r\n• Browse partner OTT catalogs and live TV channels in one interface\r\n• Personalized watchlists, genre rows & D-pad search\r\n• Optimized big-screen streaming experience",
+      "summary": "Official Airtel Xstream Play Android TV app unifying movies, shows, and OTT partners.\n\nKey Features\n• Browse partner OTT catalogs and live TV channels in one interface\n• Personalized watchlists, genre rows & D-pad search\n• Optimized big-screen streaming experience",
       "accentHex": "#DC2626",
       "featured": false,
       "sha256": "9aa1620e4232710d060926823412d94721e1b6511f8bee08dd7fa02b42fabad4"
@@ -855,7 +855,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/spotifytv/SpotifyTV_v9.2.4.2658.xapk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/spotifytv.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Official Spotify Android TV app for streaming music and podcasts on your home entertainment setup.\r\n\r\nKey Features\r\n• Big-screen album art, real-time lyrics & personalized mixes\r\n• Control playback and queue tracks seamlessly via Spotify Connect\r\n• Remote-friendly navigation across saved playlists and podcasts",
+      "summary": "Official Spotify Android TV app for streaming music and podcasts on your home entertainment setup.\n\nKey Features\n• Big-screen album art, real-time lyrics & personalized mixes\n• Control playback and queue tracks seamlessly via Spotify Connect\n• Remote-friendly navigation across saved playlists and podcasts",
       "accentHex": "#16a34a",
       "featured": false,
       "sha256": "bb9e1d03eb56ccfbd164c701e8c938c2bdb7ec13d3257de4f45010cde2199b64"
@@ -872,10 +872,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/mxplayertv/MXPlayerTV_v1.19.0J.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/mxplayertv.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Free ad-supported streaming app bringing movies, web series, and regional shows to Android TV.\r\r\n\r\r\nImportant Notice\r\r\n• Sign-in is retired — Amazon migrated MX Player TV to Prime Video (newer updates only show a Prime Video redirect screen)\r\r\n• Keep v1.19.0J for guest/no-login playback, or install Prime Video from this store to stream Amazon MX Player for FREE (no subscription needed)",
+      "summary": "Free ad-supported streaming app bringing movies, web series, and regional shows to Android TV.\n\n\n\nImportant Notice\n\n• Sign-in is retired — Amazon migrated MX Player TV to Prime Video (newer updates only show a Prime Video redirect screen)\n\n• Keep v1.19.0J for guest/no-login playback, or install Prime Video from this store to stream Amazon MX Player for FREE (no subscription needed)",
       "accentHex": "#2563EB",
       "featured": false,
-      "whatsNew": "v1.19.0J: Last working guest-playback TV build (legacy sign-in retired; use Prime Video for Amazon MX Player access).",
+      "whatsNew": "• Last working guest-playback TV build\n• Legacy sign-in retired (use Prime Video for Amazon MX Player access)",
       "sha256": "5f31c9b9c1555c9cd079da5b861d17366fbd7740489b68ed7971ef64bbad73f9"
     },
     {
@@ -890,7 +890,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/m3uiptv/M3U_IPTV_v3.1.6.apkm",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/m3uiptv.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Clean Android TV M3U and Xtream Codes IPTV player focused on fast live channel playback.\r\n\r\nKey Features\r\n• Supports M3U/M3U8 playlists, EPG XML guides & favorite groups\r\n• Lightweight Leanback UI for smooth performance on Jio STB\r\n• Quick search and category switching by D-pad",
+      "summary": "Clean Android TV M3U and Xtream Codes IPTV player focused on fast live channel playback.\n\nKey Features\n• Supports M3U/M3U8 playlists, EPG XML guides & favorite groups\n• Lightweight Leanback UI for smooth performance on Jio STB\n• Quick search and category switching by D-pad",
       "accentHex": "#D97706",
       "featured": false,
       "sha256": "99b0925e887a4e60f80d94fb97d7c20dc37e5f5f4618123d65464b32eb8459c0"
@@ -907,7 +907,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/justwatch/JustWatchTV_v26.49.8.apkm",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/justwatch.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Unified streaming discovery guide for Android TV showing where any movie or show streams.\r\n\r\nKey Features\r\n• Search across India's major OTT services from one watchlist\r\n• Filter by your subscribed apps, release year, IMDb rating & genre\r\n• Launch directly into the matching installed streaming app",
+      "summary": "Unified streaming discovery guide for Android TV showing where any movie or show streams.\n\nKey Features\n• Search across India's major OTT services from one watchlist\n• Filter by your subscribed apps, release year, IMDb rating & genre\n• Launch directly into the matching installed streaming app",
       "accentHex": "#EAB308",
       "featured": false,
       "sha256": "f914b7fbd6904097db0831faa1fd2566ed3192a09809a56b8f5f674ec1c78f60"
@@ -924,7 +924,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/gbaemu/GbaEmu_v1.5.85.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/gbaemu.png",
       "sourceLabel": "GitHub Releases",
-      "summary": "Open-source Game Boy Advance emulator optimized for Android TV remotes and gamepads.\r\n\r\nKey Features\r\n• High-accuracy GBA emulation for `.gba` & `.zip` ROMs on USB/storage\r\n• Instant save states, fast-forward toggle & hardware controller mapping\r\n• Clean big-screen menu navigable by TV remote or Bluetooth gamepad",
+      "summary": "Open-source Game Boy Advance emulator optimized for Android TV remotes and gamepads.\n\nKey Features\n• High-accuracy GBA emulation for `.gba` & `.zip` ROMs on USB/storage\n• Instant save states, fast-forward toggle & hardware controller mapping\n• Clean big-screen menu navigable by TV remote or Bluetooth gamepad",
       "accentHex": "#2563EB",
       "featured": false,
       "sha256": "6bbf49e7197dcc504ee945b9696ffae032b37e649660e45ef9b2e16908dea8ee",
@@ -944,7 +944,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/beachbuggy/BeachBuggyRacing.xapk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/beachbuggy.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Official 3D off-road kart racing game tailored for Android TV and couch multiplayer.\r\n\r\nKey Features\r\n• Supports standard TV D-pad remotes, Bluetooth gamepads & split-screen\r\n• Multiple tracks, upgradable cars, power-ups & championship cups\r\n• Smooth 3D performance on Jio Set-Top Box hardware",
+      "summary": "Official 3D off-road kart racing game tailored for Android TV and couch multiplayer.\n\nKey Features\n• Supports standard TV D-pad remotes, Bluetooth gamepads & split-screen\n• Multiple tracks, upgradable cars, power-ups & championship cups\n• Smooth 3D performance on Jio Set-Top Box hardware",
       "accentHex": "#EA580C",
       "featured": false,
       "sha256": "3492186230b963b15f5b8d6ee05ef5c8ca1cd5de5beea1e39e580f2dc2e0b419"
@@ -961,7 +961,7 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jiogames/JioGames.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/jiogames.png",
       "sourceLabel": "stb-enhance",
-      "summary": "Official JioGames hub for Jio Set-Top Box featuring cloud gaming and TV arcade titles.\r\n\r\nKey Features\r\n• Instant cloud-streamed games & casual TV titles without large downloads\r\n• Supports Jio remote controls, Bluetooth controllers & smartphone gamepads\r\n• Integrated esports events and leaderboards",
+      "summary": "Official JioGames hub for Jio Set-Top Box featuring cloud gaming and TV arcade titles.\n\nKey Features\n• Instant cloud-streamed games & casual TV titles without large downloads\n• Supports Jio remote controls, Bluetooth controllers & smartphone gamepads\n• Integrated esports events and leaderboards",
       "accentHex": "#16A34A",
       "featured": false,
       "sha256": "5e7ea072635d96fd281cf2cddcdb13554b011b8c839c99d1388be6d2a565206b"
@@ -981,7 +981,7 @@
       "summary": "Classic 2D physics-based platformer where you roll, bounce, and solve puzzles across 75 levels to stop the evil minions from turning the planet square.\n\nKey Features\n• Full-screen 1080p Android TV experience with native Leanback launcher icon\n• Supports gamepads and TV navigation across colorful traps, physics puzzles & boss battles\n• Pre-Unity-6 build (v1.10.01) specifically verified to render smoothly on Jio STB (armeabi-v7a) without the black-screen issue seen in newer v1.17+ builds",
       "accentHex": "#DC2626",
       "featured": false,
-      "whatsNew": "v1.10.01 (armeabi-v7a): STB-verified release with clean 1080p rendering (recommended over Unity 6 builds that show a black screen on JMSB200A).",
+      "whatsNew": "• STB-verified 32-bit (armeabi-v7a) build with clean 1080p rendering\n• Recommended over newer Unity 6 builds that show a black screen on JMSB200A",
       "sha256": "0ffe4986df23b8cbedd2ee45ed22cd356e1a0b172e8937602c86c837ad59504c"
     },
     {
@@ -999,7 +999,7 @@
       "summary": "Endless arcade maze runner by Hipster Whale & Bandai Namco inspired by the legendary PAC-MAN level 256 Glitch.\n\nKey Features\n• Plays effortlessly using a standard Jio STB D-pad TV remote (no gamepad required)\n• Native 1080p Leanback TV UI with clear focus highlights\n• Outrun the advancing Glitch, chain 256 pellet combos & unlock 15+ power-ups including Laser, Tornado, and Giant PAC-MAN",
       "accentHex": "#EAB308",
       "featured": false,
-      "whatsNew": "v2.1.6 (armeabi-v7a): Verified smooth full-screen TV launch and standard D-pad remote support on Jio STB.",
+      "whatsNew": "• Verified smooth full-screen 1080p TV launch (armeabi-v7a)\n• Full support for standard Jio STB D-pad remotes",
       "sha256": "908cb22f7e5cb9c7dce4a1036c7979162b59818d3c7d9f406c9f8aa2e82fda65"
     },
     {
@@ -1014,10 +1014,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/primevideo/PrimeVideo.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/primevideo.png",
       "sourceLabel": "Jio Store",
-      "summary": "Official Amazon Prime Video Android TV app for movies, originals, live sports & free Amazon MX Player content.\r\r\n\r\r\nKey Features\r\r\n• Includes the free Amazon MX Player library (Originals, Vdesi & movies — no subscription needed)\r\r\n• Stream Prime Originals, regional cinema, and Prime Channels in HD/4K\r\r\n• X-Ray trivia/cast info and multi-user profiles on TV\r\r\n• Hardware-accelerated DRM playback on Jio Set-Top Box",
+      "summary": "Official Amazon Prime Video Android TV app for movies, originals, live sports & free Amazon MX Player content.\n\n\n\nKey Features\n\n• Includes the free Amazon MX Player library (Originals, Vdesi & movies — no subscription needed)\n\n• Stream Prime Originals, regional cinema, and Prime Channels in HD/4K\n\n• X-Ray trivia/cast info and multi-user profiles on TV\n\n• Hardware-accelerated DRM playback on Jio Set-Top Box",
       "accentHex": "#00A8E1",
       "featured": false,
-      "whatsNew": "v6.24.3: Extracted official Jio STB build.",
+      "whatsNew": "Extracted official Jio STB build.",
       "sha256": "13f31b99d9bd33daab8f224cc1725f483af3f1fc7e8dac22b625990698b19721"
     },
     {
@@ -1032,10 +1032,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/netflix/Netflix.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/netflix.png",
       "sourceLabel": "Jio Store",
-      "summary": "Official Netflix Android TV app configured for Jio Set-Top Box hardware and partner auth.\r\n\r\nKey Features\r\n• Stream Netflix Originals, series, documentaries & films in HD/4K\r\n• Supports partner token integration, kids profiles & audio/subtitle presets\r\n• Keep installed if you use Netflix through JioFiber / Jio AirFiber bundles",
+      "summary": "Official Netflix Android TV app configured for Jio Set-Top Box hardware and partner auth.\n\nKey Features\n• Stream Netflix Originals, series, documentaries & films in HD/4K\n• Supports partner token integration, kids profiles & audio/subtitle presets\n• Keep installed if you use Netflix through JioFiber / Jio AirFiber bundles",
       "accentHex": "#E50914",
       "featured": false,
-      "whatsNew": "v13.1.4: Updated official Netflix TV build (build 26080) with Jio STB partner token compatibility.",
+      "whatsNew": "• Updated official Netflix TV build (26080)\n• Verified Jio STB partner token compatibility",
       "sha256": "657f7f468979a5af4bb8f8af58d81092a55602a72adecfefcc6d7def2efc4196"
     },
     {
@@ -1050,10 +1050,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/sunnxt/SunNXT.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/sunnxt.png",
       "sourceLabel": "Jio Store",
-      "summary": "Official Sun NXT Android TV streaming app for South Indian movies, shows, and live TV.\r\n\r\nKey Features\r\n• Vast catalog across Tamil, Telugu, Malayalam, Kannada & Bengali\r\n• Live Sun Network television channels alongside Sun Originals\r\n• Designed for big-screen TV remote browsing",
+      "summary": "Official Sun NXT Android TV streaming app for South Indian movies, shows, and live TV.\n\nKey Features\n• Vast catalog across Tamil, Telugu, Malayalam, Kannada & Bengali\n• Live Sun Network television channels alongside Sun Originals\n• Designed for big-screen TV remote browsing",
       "accentHex": "#E11D48",
       "featured": false,
-      "whatsNew": "v8.0.45: Official Jio Store release.",
+      "whatsNew": "Official Jio Store release.",
       "sha256": "b0f7cb29009e30111b5569695bc3882c7fc12a0c4aa433a6911f9b9d61e144aa"
     },
     {
@@ -1068,10 +1068,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/hoichoi/Hoichoi.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/hoichoi.png",
       "sourceLabel": "Jio Store",
-      "summary": "Official Hoichoi Android TV app dedicated to Bengali cinema, web series, and originals.\r\n\r\nKey Features\r\n• Exclusive Hoichoi Originals, classic Bengali films & premieres\r\n• Dual subtitles and multi-device watchlist syncing\r\n• Clean TV Leanback interface",
+      "summary": "Official Hoichoi Android TV app dedicated to Bengali cinema, web series, and originals.\n\nKey Features\n• Exclusive Hoichoi Originals, classic Bengali films & premieres\n• Dual subtitles and multi-device watchlist syncing\n• Clean TV Leanback interface",
       "accentHex": "#DC2626",
       "featured": false,
-      "whatsNew": "v1.0.71: Official Jio Store release.",
+      "whatsNew": "Official Jio Store release.",
       "sha256": "346fa17d3782265e19055f0484f780f9b8b242bcb33fc8b3d4c674c866f56ad2"
     },
     {
@@ -1086,10 +1086,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/etvwin/ETVWin.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/etvwin.png",
       "sourceLabel": "Jio Store",
-      "summary": "Official ETV Win Android TV app for Telugu movies, classic ETV serials, and news.\r\n\r\nKey Features\r\n• Stream ETV serial episodes, original shows & live regional channels\r\n• Organized genre rows built for Android TV remotes\r\n• Supports Jio bundle login and personal accounts",
+      "summary": "Official ETV Win Android TV app for Telugu movies, classic ETV serials, and news.\n\nKey Features\n• Stream ETV serial episodes, original shows & live regional channels\n• Organized genre rows built for Android TV remotes\n• Supports Jio bundle login and personal accounts",
       "accentHex": "#DC2626",
       "featured": false,
-      "whatsNew": "v3.6: Official Jio Store release.",
+      "whatsNew": "Official Jio Store release.",
       "sha256": "c096b4d48fe6732daa625cacb26b0a8a28eada3ec0541f14f61892daf8912859"
     },
     {
@@ -1104,10 +1104,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jioyt/JioYouTube.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/jioyt.png",
       "sourceLabel": "Jio Store",
-      "summary": "Official Cobalt-based YouTube TV app tuned specifically for Reliance Jio Set-Top Box.\r\n\r\nKey Features\r\n• Hardware-decoded 4K streaming matched to Jio STB video pipelines\r\n• Supports Jio remote voice search & casting from YouTube mobile\r\n• Sign in with Google/YouTube or browse trending topics directly",
+      "summary": "Official Cobalt-based YouTube TV app tuned specifically for Reliance Jio Set-Top Box.\n\nKey Features\n• Hardware-decoded 4K streaming matched to Jio STB video pipelines\n• Supports Jio remote voice search & casting from YouTube mobile\n• Sign in with Google/YouTube or browse trending topics directly",
       "accentHex": "#EF4444",
       "featured": false,
-      "whatsNew": "v7.2.1.3: Official Jio Store release.",
+      "whatsNew": "Official Jio Store release.",
       "sha256": "72ab6035edef4203307e2de63a52f3b38c2d7a718e0c843b3eb30cd10400572b"
     },
     {
@@ -1122,10 +1122,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jionews/JioNews.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/jionews.png",
       "sourceLabel": "Jio Store",
-      "summary": "Official JioNews Android TV app bringing live news channels and breaking bulletins to TV.\r\n\r\nKey Features\r\n• Watch live Indian & international news channels in one place\r\n• Short video summaries across sports, business, tech & headlines\r\n• Clean TV interface tailored for quick channel switching",
+      "summary": "Official JioNews Android TV app bringing live news channels and breaking bulletins to TV.\n\nKey Features\n• Watch live Indian & international news channels in one place\n• Short video summaries across sports, business, tech & headlines\n• Clean TV interface tailored for quick channel switching",
       "accentHex": "#F43F5E",
       "featured": false,
-      "whatsNew": "v1.0.15.18: Official Jio Store release.",
+      "whatsNew": "Official Jio Store release.",
       "sha256": "75f856b8e44c2b4b381c5ebe680022dd8739977b9abaa0616f838bf402ac9615"
     },
     {
@@ -1140,10 +1140,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jiophotos/JioPhotos.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/jiophotos.png",
       "sourceLabel": "Jio Store",
-      "summary": "Official JioPhotos Android TV app for displaying JioCloud albums and home media on TV.\r\n\r\nKey Features\r\n• Browse backed-up photos, family albums & videos directly on television\r\n• Full-screen slideshow mode and local USB media viewing\r\n• Simple D-pad timeline navigation",
+      "summary": "Official JioPhotos Android TV app for displaying JioCloud albums and home media on TV.\n\nKey Features\n• Browse backed-up photos, family albums & videos directly on television\n• Full-screen slideshow mode and local USB media viewing\n• Simple D-pad timeline navigation",
       "accentHex": "#3B82F6",
       "featured": false,
-      "whatsNew": "v7.0.10: Official Jio Store release.",
+      "whatsNew": "Official Jio Store release.",
       "sha256": "c6fc0a2a0f045735d28e4cb1687a1025bedb9c87e3ee24bde65d00a0cf7c556d"
     },
     {
@@ -1158,10 +1158,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/myjio/MyJio.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/myjio.png",
       "sourceLabel": "Jio Store",
-      "summary": "Official MyJio TV companion for managing JioFiber / Jio AirFiber services from your couch.\r\n\r\nKey Features\r\n• Check active broadband plans, data usage, bills & bundled OTT apps\r\n• Manage STB settings, recharge reminders & linked Jio services\r\n• Built for Jio STB remote navigation",
+      "summary": "Official MyJio TV companion for managing JioFiber / Jio AirFiber services from your couch.\n\nKey Features\n• Check active broadband plans, data usage, bills & bundled OTT apps\n• Manage STB settings, recharge reminders & linked Jio services\n• Built for Jio STB remote navigation",
       "accentHex": "#E11A2C",
       "featured": false,
-      "whatsNew": "v6.0.38: Official Jio STB release.",
+      "whatsNew": "Official Jio STB release.",
       "sha256": "39be4497af5de11a556162e26c3f72ddd1ff641a1f18fdfa05744f28ad627c24"
     },
     {
@@ -1176,10 +1176,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jiopc/JioPC.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/jiopc.png",
       "sourceLabel": "Jio Store",
-      "summary": "Official JioPC cloud computing client turning your Jio STB into a virtual desktop PC.\r\n\r\nKey Features\r\n• Access cloud-hosted desktop workspaces directly on your TV screen\r\n• Supports USB/Bluetooth keyboards and mice for productivity & learning\r\n• Zero heavy local storage footprint required on STB",
+      "summary": "Official JioPC cloud computing client turning your Jio STB into a virtual desktop PC.\n\nKey Features\n• Access cloud-hosted desktop workspaces directly on your TV screen\n• Supports USB/Bluetooth keyboards and mice for productivity & learning\n• Zero heavy local storage footprint required on STB",
       "accentHex": "#7C3AED",
       "featured": false,
-      "whatsNew": "v4.2.38.2: Official Jio Store release.",
+      "whatsNew": "Official Jio Store release.",
       "sha256": "72acf9861c2d4960bd33d6ddc1e9d1d0c5f8602565e5dafc304ed56d0b3dbb79"
     },
     {
@@ -1194,10 +1194,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jioweb/JioSphere.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/jioweb.png",
       "sourceLabel": "Jio Store",
-      "summary": "Official JioSphere Android TV browser with built-in privacy and ad-blocking tools.\r\n\r\nKey Features\r\n• TV-friendly home tiles, bookmarks & virtual remote mouse pointer\r\n• Built-in ad-blocker and voice search integration\r\n• Optimized for Jio STB remotes and lightweight browsing",
+      "summary": "Official JioSphere Android TV browser with built-in privacy and ad-blocking tools.\n\nKey Features\n• TV-friendly home tiles, bookmarks & virtual remote mouse pointer\n• Built-in ad-blocker and voice search integration\n• Optimized for Jio STB remotes and lightweight browsing",
       "accentHex": "#14B8A6",
       "featured": false,
-      "whatsNew": "v8.0.3.7: Official Jio Store release.",
+      "whatsNew": "Official Jio Store release.",
       "sha256": "c86c35b339f93b4bfe632eaadbb3cc6fe99e68f660d69c2f12e7d592d6d56001"
     },
     {
@@ -1212,10 +1212,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jiocall/JioJoin.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/jiocall.png",
       "sourceLabel": "Jio Store",
-      "summary": "Official JioJoin Android TV calling app connecting your television to JioFiber fixed-line voice/video.\r\n\r\nKey Features\r\n• Receive and place HD voice and video calls using your JioFiber number\r\n• Syncs contacts and recent call history on TV\r\n• Works best with a compatible USB camera connected to Jio STB",
+      "summary": "Official JioJoin Android TV calling app connecting your television to JioFiber fixed-line voice/video.\n\nKey Features\n• Receive and place HD voice and video calls using your JioFiber number\n• Syncs contacts and recent call history on TV\n• Works best with a compatible USB camera connected to Jio STB",
       "accentHex": "#16A34A",
       "featured": false,
-      "whatsNew": "v5.7.3: Official Jio Store release.",
+      "whatsNew": "Official Jio Store release.",
       "sha256": "147d9dd754c32096f28245605d8ac9cf8f3d27cdf8abbd9c26a4505fd253614f"
     },
     {
@@ -1230,10 +1230,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jiocare/JioChatbot.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/jiocare.png",
       "sourceLabel": "Jio Store",
-      "summary": "Built-in JioCare interactive help assistant for troubleshooting JioFiber and STB issues.\r\n\r\nKey Features\r\n• Guided checks for network connectivity, remote pairing & account queries\r\n• Quick diagnostics inside the Jio STB interface\r\n• Can be safely kept disabled if you use a debloated setup",
+      "summary": "Built-in JioCare interactive help assistant for troubleshooting JioFiber and STB issues.\n\nKey Features\n• Guided checks for network connectivity, remote pairing & account queries\n• Quick diagnostics inside the Jio STB interface\n• Can be safely kept disabled if you use a debloated setup",
       "accentHex": "#0284C7",
       "featured": false,
-      "whatsNew": "v1.24: Official Jio Store release.",
+      "whatsNew": "Official Jio Store release.",
       "sha256": "a3c9a6bb9deaed9e6a7cc6fe5f91e8ce9b8cf428f83bc7651e868e254b602742"
     },
     {
@@ -1248,10 +1248,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/epicon/EpicOn.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/epicon.png",
       "sourceLabel": "Jio STB",
-      "summary": "Official EPIC ON Android TV app streaming Indian infotainment, history, and documentaries.\r\n\r\nKey Features\r\n• Exclusive EPIC Originals, mythology, travel, food & docuseries\r\n• Curated TV Leanback rows with resume watching\r\n• Works with Jio bundles or standalone EPIC ON subscriptions",
+      "summary": "Official EPIC ON Android TV app streaming Indian infotainment, history, and documentaries.\n\nKey Features\n• Exclusive EPIC Originals, mythology, travel, food & docuseries\n• Curated TV Leanback rows with resume watching\n• Works with Jio bundles or standalone EPIC ON subscriptions",
       "accentHex": "#9333EA",
       "featured": false,
-      "whatsNew": "v1.1.0.36: Extracted from Jio STB.",
+      "whatsNew": "Extracted from Jio STB.",
       "sha256": "25947df855ec893830ec0c5ffc9dd30243262051a6687fa225f88c8714d46ea4"
     },
     {
@@ -1266,10 +1266,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jiochat/JioVideoCall.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/jiochat.png",
       "sourceLabel": "Jio STB",
-      "summary": "Official JioVideoCall TV app built for large-screen family voice and video calls.\r\n\r\nKey Features\r\n• Big-screen HD video calling using a compatible USB TV webcam\r\n• Easy D-pad contact picker and call notifications on TV\r\n• Connects seamlessly across JioChat mobile and STB users",
+      "summary": "Official JioVideoCall TV app built for large-screen family voice and video calls.\n\nKey Features\n• Big-screen HD video calling using a compatible USB TV webcam\n• Easy D-pad contact picker and call notifications on TV\n• Connects seamlessly across JioChat mobile and STB users",
       "accentHex": "#2563EB",
       "featured": false,
-      "whatsNew": "v1.0.7.1219: Extracted from Jio STB.",
+      "whatsNew": "Extracted from Jio STB.",
       "sha256": "aace386903c34c19158ccff1d7d5ad3d091905005c3698570bf28551d0964a59"
     },
     {
@@ -1284,10 +1284,10 @@
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/cleanyourtv/CleanYourTVHome.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/cleanyourtv.png",
       "sourceLabel": "Jio STB",
-      "summary": "Minimalist, ad-free Android TV home launcher built for ultra-fast navigation on Jio STB.\r\n\r\nKey Features\r\n• Clean customizable app rows with hidden-package & library exclusions\r\n• Zero promotional banners, minimal RAM footprint & instant focus response\r\n• Ideal replacement for cluttered stock carrier launchers",
+      "summary": "Minimalist, ad-free Android TV home launcher built for ultra-fast navigation on Jio STB.\n\nKey Features\n• Clean customizable app rows with hidden-package & library exclusions\n• Zero promotional banners, minimal RAM footprint & instant focus response\n• Ideal replacement for cluttered stock carrier launchers",
       "accentHex": "#334155",
       "featured": false,
-      "whatsNew": "v3.6: Clean lightweight Android TV home launcher.",
+      "whatsNew": "Clean lightweight Android TV home launcher.",
       "sha256": "6ee821197f2e825008d734b45281bfe74619fc38f5193828b80c7d1b925a26e8"
     },
     {
@@ -1305,7 +1305,7 @@
       "summary": "Official Android TV streaming app for YuppTV offering live Indian TV channels, regional entertainment, news, movies & sports across multiple languages.\n\nKey Features\n• Dedicated Android TV / Leanback interface designed for standard TV D-pad remotes\n• Multi-language support including Hindi, Telugu, Tamil, Malayalam, Kannada, Bengali, Marathi, Punjabi & more\n• Lightweight trimmed bundle (armeabi-v7a, xhdpi, English & Hindi resources) for faster installation on Jio STB",
       "accentHex": "#F97316",
       "featured": false,
-      "whatsNew": "v9.6 (armeabi-v7a TV build): Verified clean native Android TV launch and D-pad focus navigation on Jio STB.",
+      "whatsNew": "• Verified native Android TV launch and D-pad focus navigation\n• Trimmed armeabi-v7a bundle with xhdpi, English & Hindi resources",
       "sha256": "afb272d2b6e6663471e78522b9cd5774964a24462c802c4500b58dee70c147fe"
     },
     {
@@ -1323,7 +1323,7 @@
       "summary": "Official open-source media client for Android TV to stream movies, TV shows, music & live TV directly from your self-hosted Jellyfin server.\n\nKey Features\n• Native Leanback Android TV interface designed for standard TV D-pad remotes\n• Completely free, open-source & ad-free with no subscriptions or tracking\n• Supports direct play, subtitles, multi-audio tracks & universal multi-arch build (armeabi-v7a / arm64-v8a)",
       "accentHex": "#7C3AED",
       "featured": false,
-      "whatsNew": "v0.20.3 (official GitHub release): Latest universal Android TV release with native Leanback support.",
+      "whatsNew": "• Latest universal Android TV release from official GitHub\n• Native Leanback UI for standard TV D-pad remotes",
       "sha256": "db5c41231de546b9444c2a24d4c6b754f8479ce40bdfce1928ee3261fa00914a"
     },
     {
@@ -1341,7 +1341,7 @@
       "summary": "Apple TV-style 4K & HDR video screensaver for Android TV featuring stunning aerial footage from Apple, Jetson Creative, and your own local/network media.\n\nKey Features\n• Native Android TV Leanback UI fully navigable with your TV D-pad remote\n• Supports 4K/HDR streaming videos, local/SMB/WebDAV sources & optional clock/date overlays\n• Configurable playback speed, location captions & universal multi-arch build (armeabi-v7a / arm64-v8a)",
       "accentHex": "#B45309",
       "featured": false,
-      "whatsNew": "v1.9.1 (official GitHub release): Latest universal Android TV release.",
+      "whatsNew": "• Latest universal Android TV release from official GitHub\n• Native Leanback UI for 4K/HDR aerial screensavers",
       "sha256": "304ebd233ce814125c6228dd99eeb7a28ff7017b85824e11a2550d6efc8c755b"
     },
     {
