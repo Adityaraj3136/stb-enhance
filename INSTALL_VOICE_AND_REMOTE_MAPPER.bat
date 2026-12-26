@@ -173,17 +173,17 @@ adb shell "settings put secure accessibility_enabled 0; settings delete secure e
 echo [OK] Voice engine ready ^& accessibility lag disabled.
 
 :: ===============================================================================
-:: [STEP 2/4] Install SmartRemoteService v2.81 & Input Helper DEX
+:: [STEP 2/4] Install SmartRemoteService v2.82 & Input Helper DEX
 :: ===============================================================================
 echo.
 echo ===============================================================================
 echo [STEP 2/4] Installing Remote Key Mapper / Service Helper ^& input_helper.dex...
 echo ===============================================================================
 call :get_installed_ver "com.stb.smartremote"
-if !INST_VER! lss 72 (
+if !INST_VER! lss 73 (
     adb shell "am force-stop com.stb.smartremote; pm trim-caches 512M" >nul 2>&1
     timeout /t 1 /nobreak >nul
-    echo [+] Installing SmartRemoteService [v2.81]...
+    echo [+] Installing SmartRemoteService [v2.82]...
     call :push_install_apk "%~dp0apks\SmartRemoteService.apk"
     if !PUSH_OK! neq 1 (
         echo [ERROR] Failed to install apks\SmartRemoteService.apk!
@@ -192,12 +192,12 @@ if !INST_VER! lss 72 (
         exit /b 1
     )
 ) else (
-    echo [SKIP] SmartRemoteService [v2.81] already up to date ^(installed vCode !INST_VER! ^>= 72^).
+    echo [SKIP] SmartRemoteService [v2.82] already up to date ^(installed vCode !INST_VER! ^>= 73^).
 )
 
 echo Pushing input_helper.dex to /data/local/tmp/input_helper.dex...
 adb push "%~dp0input_helper.dex" /data/local/tmp/input_helper.dex >nul
-echo [OK] SmartRemoteService v2.81 and input_helper.dex installed.
+echo [OK] SmartRemoteService v2.82 and input_helper.dex installed.
 
 :: ===============================================================================
 :: [STEP 3/4] Grant Permissions, AppOps, Battery Whitelist & Notification Listener
@@ -206,7 +206,7 @@ echo.
 echo ===============================================================================
 echo [STEP 3/4] Granting Runtime Permissions, AppOps ^& Background Privileges...
 echo ===============================================================================
-adb shell "chmod 777 /data/local/tmp/input_helper.dex 2>/dev/null; pm unsuspend --user 0 com.stb.smartremote; pm enable com.stb.smartremote; pm grant com.stb.smartremote android.permission.RECORD_AUDIO; pm grant com.stb.smartremote android.permission.READ_LOGS; pm grant com.stb.smartremote android.permission.WRITE_SECURE_SETTINGS; pm grant com.stb.smartremote android.permission.READ_EXTERNAL_STORAGE; pm grant com.stb.smartremote android.permission.WRITE_EXTERNAL_STORAGE; pm grant com.stb.smartremote moe.shizuku.manager.permission.API_V23 2>/dev/null; appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow; appops set com.stb.smartremote MANAGE_EXTERNAL_STORAGE allow; appops set com.stb.smartremote RUN_IN_BACKGROUND allow; appops set com.stb.smartremote RUN_ANY_IN_BACKGROUND allow; appops set com.stb.smartremote START_FOREGROUND allow" >nul 2>&1
+adb shell "chmod 644 /data/local/tmp/input_helper.dex 2>/dev/null; pm unsuspend --user 0 com.stb.smartremote; pm enable com.stb.smartremote; pm grant com.stb.smartremote android.permission.RECORD_AUDIO; pm grant com.stb.smartremote android.permission.READ_LOGS; pm grant com.stb.smartremote android.permission.WRITE_SECURE_SETTINGS; pm grant com.stb.smartremote android.permission.READ_EXTERNAL_STORAGE; pm grant com.stb.smartremote android.permission.WRITE_EXTERNAL_STORAGE; pm grant com.stb.smartremote moe.shizuku.manager.permission.API_V23 2>/dev/null; appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow; appops set com.stb.smartremote MANAGE_EXTERNAL_STORAGE allow; appops set com.stb.smartremote RUN_IN_BACKGROUND allow; appops set com.stb.smartremote RUN_ANY_IN_BACKGROUND allow; appops set com.stb.smartremote START_FOREGROUND allow" >nul 2>&1
 adb shell "appops set com.stb.smartremote PROJECT_MEDIA allow; appops set com.stb.smartremote WRITE_SETTINGS allow; appops set com.stb.smartremote RECORD_AUDIO allow; appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow; appops set com.stb.smartremote WRITE_CLIPBOARD allow; dumpsys deviceidle whitelist +com.stb.smartremote; am set-standby-bucket com.stb.smartremote active; SM=com.stb.smartremote/com.stb.smartremote.MediaNotificationListener; CUR=$(settings get secure enabled_notification_listeners 2>/dev/null); case :$CUR: in *:$SM:*) ;; :|:null:) settings put secure enabled_notification_listeners $SM;; *) settings put secure enabled_notification_listeners $CUR:$SM;; esac; cmd notification allow_listener $SM" >nul 2>&1
 echo [OK] Permissions, AppOps, and Doze exemptions configured.
 
@@ -225,7 +225,7 @@ echo ===========================================================================
 echo   VOICE ASSISTANT, REMOTE MAPPING ^& SERVICE HELPER INSTALLED SUCCESSFULLY!
 echo ===============================================================================
 echo   [+] Voice Engine: Jio Voice Assistant + SmartRemote v2.73 active
-echo   [+] Input Helper: /data/local/tmp/input_helper.dex ready (chmod 777)
+echo   [+] Input Helper: /data/local/tmp/input_helper.dex ready (chmod 644)
 echo   [+] Remote Mapper: All key blocks removed ^& RemoteKeyService running
 echo   [+] Config UI: Open "Remote Key Mapper" from your TV Apps to customize keys
 echo   [+] Volume Ramp: Accessibility kept OFF (0) for lag-free volume hold

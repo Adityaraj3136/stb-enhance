@@ -20,14 +20,15 @@ The stock setup locks you into slow menus, unskippable boot ads, and restricts L
 
 ---
 
-## 🆕 What's New in v2.81
+## 🆕 What's New in v2.82
 
-- **LocalADB Pairing & Smart Voice Fixes (`SmartRemoteService v2.81`, build `72`):**
+- **LocalADB Pairing, Native Voice Launch & Security Hardening (`SmartRemoteService v2.82`, build `73`):**
   - Generates a unique **per-device RSA-2048 keypair** on first launch and sends `AUTH_RSAPUBLICKEY` when `adbd` challenges (`Authentication failed, got 1213486401`), triggering the TV *"Allow USB debugging?"* pairing prompt cleanly on any STB (fixes Remote Mic / Smart Voice Assistant failures on `JMSB200A` / Android 11).
   - Routes privileged shell commands through **Shizuku (`API_V23`)** when authorized and falls back to native `PendingIntent.send()` / `startActivity()` when launching **Voice Helper** or **Jio Voice Assistant**.
+  - **Security Hardening (`v2.82`):** Removed the legacy hardcoded RSA fallback key (fail-closed per-device RSA only), disabled backups (`allowBackup="false"`), guarded `RemoteKeyService` and `MainActivity` with `WRITE_SECURE_SETTINGS`, scoped `ACTION_ASSIST` fallback strictly to Jio Voice Assistant, added a `1 MB` payload bound in `LocalAdb.recvMsg()`, tightened `sanitizeForInputText()` to an ASCII allowlist, and locked `/data/local/tmp/input_helper.dex` to `chmod 644`.
   - Includes **Home Button calibration & launcher remapping**, smoother D-Pad focus to **Calibrate**, **Hardware Key Calibration**, and the balanced **Jio Remote Clone UI**.
-- **Per-Device LocalADB Pairing Across Store & Utility Apps:**
-  - **`Jio App Store` (`v2.47`, build `49`), `Universal App Installer` (`v1.5`, build `6`), and `ScreenRecorder` (`v1.3`, build `4`)** now all ship with per-device RSA-2048 `AUTH_RSAPUBLICKEY` pairing alongside Shizuku silent installs and direct `.xapk` / `.apkm` / `.apks` bundle handling.
+- **Per-Device LocalADB Pairing & Hardening Across Store & Utility Apps:**
+  - **`Jio App Store` (`v2.48`, build `50`), `Universal App Installer` (`v1.6`, build `7`), and `ScreenRecorder` (`v1.4`, build `5`)** now ship with per-device RSA-2048 `AUTH_RSAPUBLICKEY` pairing (with legacy static key removed), `1 MB` ADB payload bounds, `allowBackup="false"`, Shizuku silent installs, and direct `.xapk` / `.apkm` / `.apks` bundle handling.
 
 ### Previously in v2.73
 - **Universal Launcher & Stock-Safe Support (`SmartRemoteService v2.73`, build `64`):**
@@ -91,8 +92,8 @@ Before starting, make sure you have:
    - Debloat background carrier tracking services and bloatware
    - Set up CleanYourTV, Monet Launcher, or Jio Stock Launcher as default (and supports Projectivy/3rd-party launchers too)
    - Enable AdGuard DoT private DNS
-   - Sideload Jio App Store (`v2.47`), Universal App Installer (`v1.5`), SmartTube, JTV Live TV, Castle, Shizuku, and Aurora Store
-   - Configure Google Cast and Remote Key Mapper (`v2.81`) / Smart Voice services
+   - Sideload Jio App Store (`v2.48`), Universal App Installer (`v1.6`), SmartTube, JTV Live TV, Castle, Shizuku, and Aurora Store
+   - Configure Google Cast and Remote Key Mapper (`v2.82`) / Smart Voice services
 5. Press **Home** on your remote — your new clean dashboard is ready!
 
 ---
@@ -120,7 +121,7 @@ If you already have your own launcher/apps set up and only want **Smart Voice As
 
 ### Method D: Install ONLY Jio App Store (Any Unlocked Device)
 
-If you want **only Jio App Store (`v2.47`)** on an already unlocked Jio STB or Android TV without altering your launcher, DNS, telemetry, or installed apps:
+If you want **only Jio App Store (`v2.48`)** on an already unlocked Jio STB or Android TV without altering your launcher, DNS, telemetry, or installed apps:
 
 1. Double-click **`INSTALL_JIO_APP_STORE.bat`** (uses local `apks/JioAppStore.apk`, or downloads the official release APK automatically if copied standalone).
 2. Enter your device IP or pick from connected ADB devices — it installs or updates `com.stb.appstore`, grants storage/install permissions, and leaves the rest of your setup completely untouched.
