@@ -18,6 +18,7 @@ __pycache__/
 **/sso_backup.ab
 
 # Local Source Code & Development Backups (Preserved on local disk, excluded from Git)
+AndroidSettingsShortcut/
 SmartRemoteService_Source/
 AdGuardToggleApp/
 AdGuard_DNS/
