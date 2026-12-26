@@ -1361,6 +1361,24 @@
       "featured": false,
       "whatsNew": "• Opens Android TV Settings directly from the home screen\n• Zero permissions, no background services, ads, or network access\n• Automatic fallback to standard Android Settings when needed",
       "sha256": "9949025b5ccd01c92638a20d89fcdd14d2b6cf7fe4467c44331cf1c9ffc1411f"
+    },
+    {
+      "id": "bitchord",
+      "packageName": "com.music.bitchord.tv",
+      "name": "BitChord TV",
+      "category": "Media & TV",
+      "sourceType": "direct",
+      "versionName": "1.12",
+      "versionCode": 48,
+      "sizeText": "32.3 MB",
+      "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/bitchord/BitChordTV-v1.12_armeabi-v7a.apk",
+      "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/bitchord.png",
+      "sourceLabel": "TeamBitChord",
+      "summary": "Aesthetic open-source YouTube Music client inspired by Apple Music, built specifically for Android TV and big-screen remote navigation.\n\nKey Features\n• Search, browse, and play YouTube Music with dynamic artwork-driven theming\n• Gapless playback with adjustable crossfade (0–12s) and Automix transitions\n• Word-synced lyrics from multiple providers with Apple-style animations\n• Optional Google sign-in, Spotify playlist integration, and Last.fm / ListenBrainz scrobbling\n• Pluggable Hi-Res lossless audio sources (FLAC/ALAC) with YouTube Music fallback",
+      "accentHex": "#F43F5E",
+      "featured": false,
+      "whatsNew": "• Dedicated Android TV armeabi-v7a build (verified on Jio STB)\n• Smart track buffering setting to cache the current track during playback\n• Updated Automix engine with phrase-aligned mix styles matching BitChord for PC\n• Library search, list/grid toggle, and Playlists / Albums / Artists chips\n• YouTube Music instrumental breaks shown cleanly in lyrics\n• Faster failover when addon sources are rate-limited",
+      "sha256": "823bc0a7011dab2b9da8cbcb8c9a66610d6662f403e8d2600ecfb48a7b4f9f56"
     }
   ]
 }
