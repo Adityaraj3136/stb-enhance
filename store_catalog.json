@@ -1343,6 +1343,27 @@
       "featured": false,
       "whatsNew": "v1.9.1 (official GitHub release): Latest universal Android TV release.",
       "sha256": "304ebd233ce814125c6228dd99eeb7a28ff7017b85824e11a2550d6efc8c755b"
+    },
+    {
+      "id": "androidsettings",
+      "packageName": "com.android.tv.settings",
+      "name": "Android TV Settings",
+      "category": "Utilities",
+      "sourceType": "direct",
+      "versionName": "1.0",
+      "versionCode": 1,
+      "sizeText": "13.4 MB",
+      "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/androidsettings/DroidTvSettings.apk",
+      "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/androidsettings.png",
+      "sourceLabel": "jio-stb",
+      "summary": "Extracted native Android TV Settings (DroidTvSettings) app from Jio STB (Android 11 / SDK 30) for full D-pad access to system, apps, display, network, and developer options.\n\nCompatibility Note\n• System-signed package (sharedUserId: android.uid.system) — designed to restore or launch on Jio STB firmware sharing the same platform signature.\n• Devices using a different OEM platform key cannot install this system APK directly.",
+      "accentHex": "#475569",
+      "featured": false,
+      "whatsNew": "v1.0 (Android 11 / SDK 30): Extracted directly from Jio STB JMSB200A (/system_ext/priv-app/DroidTvSettings/DroidTvSettings.apk) with embedded classes.dex and Leanback launcher entry.",
+      "sha256": "8384e8823d9591030b8f470b3b0650f550029086b24e458ac1d86cc7475306b2",
+      "postCommands": [
+        "pm enable --user 0 com.android.tv.settings"
+      ]
     }
   ]
 }
