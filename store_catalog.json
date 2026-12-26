@@ -37,8 +37,8 @@
       "summary": "Smart Remote Key Mapper unlocks and remaps physical Jio STB remote buttons into useful custom TV actions.\r\n\r\nKey Features\r\n• Remap OTT, Record, Profile, Help & color shortcut keys\r\n• Built-in triggers for Screen Recorder, AdGuard DNS & any installed app\r\n• Integrates Jio Voice Assistant & voice search shortcuts cleanly",
       "accentHex": "#2563EB",
       "featured": false,
-      "whatsNew": "v2.83: Universal in-app mic bridge (AudioHAL & AudioRecordingCallback) so clicking voice/mic icons in any third-party app (TizenTube, browsers, WebGL/native UIs) automatically triggers the Jio BLE remote mic and types spoken queries back cleanly without app-specific hardcoding.",
-      "sha256": "c416b9bb48531c16315393efea776e9c8a422abfc69babe37302926423bb38a8",
+      "whatsNew": "v2.83: Universal in-app mic bridge (AudioHAL & AudioRecordingCallback) so clicking voice/mic icons in any third-party app automatically triggers the Jio BLE remote mic, waits cleanly for in-app capture dismissal, and types full spoken queries back without app-specific hardcoding.",
+      "sha256": "cd5c36cf505a9922e1045cd8f8861629ff5f9ffe31fb2e621c4fc65c6b57b6ab",
       "postCommands": [
         "pm grant com.stb.smartremote android.permission.RECORD_AUDIO",
         "pm grant com.stb.smartremote android.permission.READ_LOGS",
