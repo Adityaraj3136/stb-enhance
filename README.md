@@ -20,8 +20,13 @@ The stock setup locks you into slow menus, unskippable boot ads, and restricts L
 
 ---
 
-## 🆕 What's New in v2.83
+## 🆕 What's New in v2.84
 
+- **Universal Visual Input Clear (`SmartRemoteService v2.84`, build `75`):**
+  - Automatically clears already-filled search bars in custom Canvas/WebGL TV apps (e.g., **TizenTube Cobalt**, YouTube TV wrappers) before typing spoken queries — with **zero** per-app hardcoding, **zero** fixed coordinates, and **zero** risk of backspacing past empty and exiting the app.
+  - Runs `InputHelper --clear-visual` straight from the installed APK's `classes.dex` (no manual `input_helper.dex` update required) and cleanly ignores dimmer placeholders like `"Search"` on both dark and light UIs.
+
+### Previously in v2.83
 - **Universal In-App Mic Bridge (`SmartRemoteService v2.83`, build `74`):**
   - Automatically detects when **any** third-party app opens Android's microphone input (`AudioRecordingCallback` + AudioHAL `pcm_open` capture monitor, skipping SmartRemote/Recorder itself) and seamlessly bridges it to the **Jio BLE Remote Mic** (`VoiceRecognitionActivity`) with zero per-app hardcoding.
   - Works across both native Android TV search bars and custom Canvas/WebGL UIs (e.g., **TizenTube Cobalt**, YouTube TV wrappers, browsers): isolates overlay `taskAffinity=""` so closing voice returns directly to the active app, dismisses lingering in-app listening overlays cleanly, skips unwanted global command hijacking / misplaced `Enter` presses, and injects spoken search queries straight into the app.
@@ -99,7 +104,7 @@ Before starting, make sure you have:
    - Set up CleanYourTV, Monet Launcher, or Jio Stock Launcher as default (and supports Projectivy/3rd-party launchers too)
    - Enable AdGuard DoT private DNS
    - Sideload Jio App Store (`v2.49`), Universal App Installer (`v1.6`), SmartTube, JTV Live TV, Castle, Shizuku, and Aurora Store
-   - Configure Google Cast and Remote Key Mapper (`v2.83`) / Smart Voice services
+   - Configure Google Cast and Remote Key Mapper (`v2.84`) / Smart Voice services
 5. Press **Home** on your remote — your new clean dashboard is ready!
 
 ---

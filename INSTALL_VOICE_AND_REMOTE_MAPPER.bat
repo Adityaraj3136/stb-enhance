@@ -173,17 +173,17 @@ adb shell "settings put secure accessibility_enabled 0; settings delete secure e
 echo [OK] Voice engine ready ^& accessibility lag disabled.
 
 :: ===============================================================================
-:: [STEP 2/4] Install SmartRemoteService v2.83 & Input Helper DEX
+:: [STEP 2/4] Install SmartRemoteService v2.84 & Input Helper DEX
 :: ===============================================================================
 echo.
 echo ===============================================================================
 echo [STEP 2/4] Installing Remote Key Mapper / Service Helper ^& input_helper.dex...
 echo ===============================================================================
 call :get_installed_ver "com.stb.smartremote"
-if !INST_VER! lss 74 (
+if !INST_VER! lss 75 (
     adb shell "am force-stop com.stb.smartremote; pm trim-caches 512M" >nul 2>&1
     timeout /t 1 /nobreak >nul
-    echo [+] Installing SmartRemoteService [v2.83]...
+    echo [+] Installing SmartRemoteService [v2.84]...
     call :push_install_apk "%~dp0apks\SmartRemoteService.apk"
     if !PUSH_OK! neq 1 (
         echo [ERROR] Failed to install apks\SmartRemoteService.apk!
@@ -192,12 +192,12 @@ if !INST_VER! lss 74 (
         exit /b 1
     )
 ) else (
-    echo [SKIP] SmartRemoteService [v2.83] already up to date ^(installed vCode !INST_VER! ^>= 74^).
+    echo [SKIP] SmartRemoteService [v2.84] already up to date ^(installed vCode !INST_VER! ^>= 75^).
 )
 
 echo Pushing input_helper.dex to /data/local/tmp/input_helper.dex...
 adb push "%~dp0input_helper.dex" /data/local/tmp/input_helper.dex >nul
-echo [OK] SmartRemoteService v2.83 and input_helper.dex installed.
+echo [OK] SmartRemoteService v2.84 and input_helper.dex installed.
 
 :: ===============================================================================
 :: [STEP 3/4] Grant Permissions, AppOps, Battery Whitelist & Notification Listener
