@@ -420,7 +420,7 @@ echo -e "${CYAN}================================================================
 echo -e "${GREEN}[PHASE 9/10] Installing Essential Apps [SmartTube, Live TV, Castle, Tools]...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
 if [ -f "$APKS_DIR/smarttube.apk" ]; then
-    install_if_needed "$APKS_DIR/smarttube.apk" "org.smarttube.stable" 2470 "SmartTube TV (v32.80)"
+    install_if_needed "$APKS_DIR/smarttube.apk" "org.smarttube.stable" 2487 "SmartTube TV (v32.97)"
     adb shell dumpsys deviceidle whitelist +org.smarttube.stable >/dev/null
 fi
 install_if_needed "$APKS_DIR/JTV-v2.0-beta.37.apk" "com.fenyx.jtv" 237 "Universal Live TV [JTV v2.0-beta.37]"
@@ -444,8 +444,8 @@ if [ -f "$APKS_DIR/JioAppStore.apk" ]; then
 fi
 install_if_needed "$APKS_DIR/AnExplorer.apk" "dev.dworks.apps.anexplorer.pro" 64 "AnExplorer File Manager (v3.9)"
 install_if_needed "$APKS_DIR/MyJio.apk" "com.jio.myjiotv" 207 "MyJio / JioCinema (v6.0.38)"
-install_if_needed "$APKS_DIR/JioTVPlus.apk" "com.jio.media.jiotvplus" 321 "JioTV+ (v2.6.7)"
-install_if_needed "$APKS_DIR/JioHotstar.apk" "in.startv.hotstar" 4727 "JioHotstar (v26.10.26.1)"
+install_if_needed "$APKS_DIR/JioTVPlus.apk" "com.jio.media.jiotvplus" 325 "JioTV+ (v2.7.1)"
+install_if_needed "$APKS_DIR/JioHotstar.apk" "in.startv.hotstar" 4753 "JioHotstar (v26.11.23.1)"
 install_if_needed "$APKS_DIR/JioSaavn.apk" "com.jio.media.jiobeats" 30000049 "JioSaavn (v5.9.1)"
 echo "[OK] Essential apps & tools ready."
 

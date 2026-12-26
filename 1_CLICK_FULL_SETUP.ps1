@@ -383,7 +383,7 @@ Write-Host "[PHASE 9/10] Installing Essential Apps (SmartTube, Live TV, Castle, 
 Write-Host "===============================================================================" -ForegroundColor Cyan
 $tubeApk = Join-Path $apksDir "smarttube.apk"
 if (Test-Path $tubeApk) {
-    Install-ApkIfNeeded -ApkPath $tubeApk -Pkg "org.smarttube.stable" -TargetCode 2470 -Label "SmartTube TV (v32.80)" | Out-Null
+    Install-ApkIfNeeded -ApkPath $tubeApk -Pkg "org.smarttube.stable" -TargetCode 2487 -Label "SmartTube TV (v32.97)" | Out-Null
     adb shell dumpsys deviceidle whitelist +org.smarttube.stable | Out-Null
 }
 $jtvApk = Join-Path $apksDir "JTV-v2.0-beta.37.apk"
@@ -413,8 +413,8 @@ if (Test-Path $storeApk) {
 }
 Install-ApkIfNeeded -ApkPath (Join-Path $apksDir "AnExplorer.apk") -Pkg "dev.dworks.apps.anexplorer.pro" -TargetCode 64 -Label "AnExplorer File Manager (v3.9)" | Out-Null
 Install-ApkIfNeeded -ApkPath (Join-Path $apksDir "MyJio.apk") -Pkg "com.jio.myjiotv" -TargetCode 207 -Label "MyJio / JioCinema (v6.0.38)" | Out-Null
-Install-ApkIfNeeded -ApkPath (Join-Path $apksDir "JioTVPlus.apk") -Pkg "com.jio.media.jiotvplus" -TargetCode 321 -Label "JioTV+ (v2.6.7)" | Out-Null
-Install-ApkIfNeeded -ApkPath (Join-Path $apksDir "JioHotstar.apk") -Pkg "in.startv.hotstar" -TargetCode 4727 -Label "JioHotstar (v26.10.26.1)" | Out-Null
+Install-ApkIfNeeded -ApkPath (Join-Path $apksDir "JioTVPlus.apk") -Pkg "com.jio.media.jiotvplus" -TargetCode 325 -Label "JioTV+ (v2.7.1)" | Out-Null
+Install-ApkIfNeeded -ApkPath (Join-Path $apksDir "JioHotstar.apk") -Pkg "in.startv.hotstar" -TargetCode 4753 -Label "JioHotstar (v26.11.23.1)" | Out-Null
 Install-ApkIfNeeded -ApkPath (Join-Path $apksDir "JioSaavn.apk") -Pkg "com.jio.media.jiobeats" -TargetCode 30000049 -Label "JioSaavn (v5.9.1)" | Out-Null
 Write-Host "[OK] Essential apps & tools ready." -ForegroundColor Green
 
