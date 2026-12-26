@@ -1346,21 +1346,21 @@
     },
     {
       "id": "androidsettings",
-      "packageName": "com.stb.androidsettings",
+      "packageName": "com.user.androidsettings",
       "name": "Android Settings",
       "category": "Utilities",
       "sourceType": "direct",
       "versionName": "1.0",
       "versionCode": 1,
       "sizeText": "53 KB",
-      "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/androidsettings/AndroidSettingsShortcut.apk",
+      "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/androidsettings/com.user.androidsettings.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/androidsettings.png",
       "sourceLabel": "stb-enhance",
       "summary": "Lightweight TV launcher shortcut that opens the built-in Android TV Settings menu directly from your home screen with full D-pad remote support.\n\nKey Features\n• Works on any Jio STB or Android TV model (no system signature required)\n• Zero permissions, no background services, no ads or network access\n• Falls back automatically to standard Android Settings if TV MainSettings is unavailable",
       "accentHex": "#475569",
       "featured": false,
       "whatsNew": "v1.0: Clean launcher shortcut (minSdk 26 / targetSdk 34, zero permissions, official TV Settings icon & banner, Settings.ACTION_SETTINGS fallback). Replaces the system-signed DroidTvSettings APK.",
-      "sha256": "e983b9e5643770ed54e081fdc3405358480cb7b73ccaa496e62c0864dd093550"
+      "sha256": "9949025b5ccd01c92638a20d89fcdd14d2b6cf7fe4467c44331cf1c9ffc1411f"
     }
   ]
 }

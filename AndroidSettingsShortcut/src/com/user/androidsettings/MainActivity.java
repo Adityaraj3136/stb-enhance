@@ -1,4 +1,4 @@
-package com.stb.androidsettings;
+package com.user.androidsettings;
 
 import android.app.Activity;
 import android.content.ComponentName;
