@@ -108,6 +108,10 @@ If this project helped you customize your set-top box, you can optionally suppor
 
 - **UPI ID:** `adityaraj3136@ptyes` *(GPay / PhonePe / Paytm / BHIM)*
 
+<p align="center">
+  <img src="showcase/images/upi_qr.png" alt="UPI QR code for adityaraj3136@ptyes" width="190" />
+</p>
+
 *(**Voluntary Support Only:** Any contribution is strictly an optional tip supporting Noncoder Tech's time, documentation, and original scripts — not a payment or subscription for any third-party app, trademarked software, or streaming service. A like and GitHub star mean a lot too! ❤️)*
 
 ---
