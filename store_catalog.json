@@ -1346,24 +1346,21 @@
     },
     {
       "id": "androidsettings",
-      "packageName": "com.android.tv.settings",
-      "name": "Android TV Settings",
+      "packageName": "com.stb.androidsettings",
+      "name": "Android Settings",
       "category": "Utilities",
       "sourceType": "direct",
       "versionName": "1.0",
       "versionCode": 1,
-      "sizeText": "13.4 MB",
-      "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/androidsettings/DroidTvSettings.apk",
+      "sizeText": "53 KB",
+      "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/androidsettings/AndroidSettingsShortcut.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/androidsettings.png",
-      "sourceLabel": "jio-stb",
-      "summary": "Extracted native Android TV Settings (DroidTvSettings) app from Jio STB (Android 11 / SDK 30) for full D-pad access to system, apps, display, network, and developer options.\n\nCompatibility Note\n• System-signed package (sharedUserId: android.uid.system) — designed to restore or launch on Jio STB firmware sharing the same platform signature.\n• Devices using a different OEM platform key cannot install this system APK directly.",
+      "sourceLabel": "stb-enhance",
+      "summary": "Lightweight TV launcher shortcut that opens the built-in Android TV Settings menu directly from your home screen with full D-pad remote support.\n\nKey Features\n• Works on any Jio STB or Android TV model (no system signature required)\n• Zero permissions, no background services, no ads or network access\n• Falls back automatically to standard Android Settings if TV MainSettings is unavailable",
       "accentHex": "#475569",
       "featured": false,
-      "whatsNew": "v1.0 (Android 11 / SDK 30): Extracted directly from Jio STB JMSB200A (/system_ext/priv-app/DroidTvSettings/DroidTvSettings.apk) with embedded classes.dex and Leanback launcher entry.",
-      "sha256": "8384e8823d9591030b8f470b3b0650f550029086b24e458ac1d86cc7475306b2",
-      "postCommands": [
-        "pm enable --user 0 com.android.tv.settings"
-      ]
+      "whatsNew": "v1.0: Clean launcher shortcut (minSdk 26 / targetSdk 34, zero permissions, official TV Settings icon & banner, Settings.ACTION_SETTINGS fallback). Replaces the system-signed DroidTvSettings APK.",
+      "sha256": "e983b9e5643770ed54e081fdc3405358480cb7b73ccaa496e62c0864dd093550"
     }
   ]
 }
