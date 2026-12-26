@@ -1307,6 +1307,42 @@
       "featured": false,
       "whatsNew": "v9.6 (armeabi-v7a TV build): Verified clean native Android TV launch and D-pad focus navigation on Jio STB.",
       "sha256": "afb272d2b6e6663471e78522b9cd5774964a24462c802c4500b58dee70c147fe"
+    },
+    {
+      "id": "jellyfin",
+      "packageName": "org.jellyfin.androidtv",
+      "name": "Jellyfin for Android TV",
+      "category": "Media & TV",
+      "sourceType": "direct",
+      "versionName": "0.20.3",
+      "versionCode": 200399,
+      "sizeText": "28.6 MB",
+      "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jellyfin/jellyfin-androidtv-v0.20.3-release.apk",
+      "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/jellyfin.png",
+      "sourceLabel": "jellyfin",
+      "summary": "Official open-source media client for Android TV to stream movies, TV shows, music & live TV directly from your self-hosted Jellyfin server.\n\nKey Features\n• Native Leanback Android TV interface designed for standard TV D-pad remotes\n• Completely free, open-source & ad-free with no subscriptions or tracking\n• Supports direct play, subtitles, multi-audio tracks & universal multi-arch build (armeabi-v7a / arm64-v8a)",
+      "accentHex": "#7C3AED",
+      "featured": false,
+      "whatsNew": "v0.20.3 (official GitHub release): Latest universal Android TV release with native Leanback support.",
+      "sha256": "db5c41231de546b9444c2a24d4c6b754f8479ce40bdfce1928ee3261fa00914a"
+    },
+    {
+      "id": "aerialviews",
+      "packageName": "com.neilturner.aerialviews",
+      "name": "Aerial Views",
+      "category": "Utilities",
+      "sourceType": "direct",
+      "versionName": "1.9.1",
+      "versionCode": 159,
+      "sizeText": "9.6 MB",
+      "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/aerialviews/aerial-views-1.9.1.apk",
+      "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/aerialviews.png",
+      "sourceLabel": "theothernt",
+      "summary": "Apple TV-style 4K & HDR video screensaver for Android TV featuring stunning aerial footage from Apple, Jetson Creative, and your own local/network media.\n\nKey Features\n• Native Android TV Leanback UI fully navigable with your TV D-pad remote\n• Supports 4K/HDR streaming videos, local/SMB/WebDAV sources & optional clock/date overlays\n• Configurable playback speed, location captions & universal multi-arch build (armeabi-v7a / arm64-v8a)",
+      "accentHex": "#B45309",
+      "featured": false,
+      "whatsNew": "v1.9.1 (official GitHub release): Latest universal Android TV release.",
+      "sha256": "304ebd233ce814125c6228dd99eeb7a28ff7017b85824e11a2550d6efc8c755b"
     }
   ]
 }
