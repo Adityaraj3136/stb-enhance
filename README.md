@@ -20,8 +20,14 @@ The stock setup locks you into slow menus, unskippable boot ads, and restricts L
 
 ---
 
-## 🆕 What's New in v2.82
+## 🆕 What's New in v2.83
 
+- **Universal In-App Mic Bridge (`SmartRemoteService v2.83`, build `74`):**
+  - Automatically detects when **any** third-party app opens Android's microphone input (`AudioRecordingCallback` + AudioHAL `pcm_open` capture monitor, skipping SmartRemote/Recorder itself) and seamlessly bridges it to the **Jio BLE Remote Mic** (`VoiceRecognitionActivity`) with zero per-app hardcoding.
+  - Works across both native Android TV search bars and custom Canvas/WebGL UIs (e.g., **TizenTube Cobalt**, YouTube TV wrappers, browsers): isolates overlay `taskAffinity=""` so closing voice returns directly to the active app, dismisses lingering in-app listening overlays cleanly, skips unwanted global command hijacking / misplaced `Enter` presses, and injects spoken search queries straight into the app.
+  - Moves background boot/service shell checks to non-blocking `LocalAdb.executeQuick()` and requests **Shizuku** / **LocalADB** approval cleanly in `Remote Key Mapper` when opened.
+
+### Previously in v2.82
 - **LocalADB Pairing, Native Voice Launch & Security Hardening (`SmartRemoteService v2.82`, build `73`):**
   - Generates a unique **per-device RSA-2048 keypair** on first launch and sends `AUTH_RSAPUBLICKEY` when `adbd` challenges (`Authentication failed, got 1213486401`), triggering the TV *"Allow USB debugging?"* pairing prompt cleanly on any STB (fixes Remote Mic / Smart Voice Assistant failures on `JMSB200A` / Android 11).
   - Routes privileged shell commands through **Shizuku (`API_V23`)** when authorized and falls back to native `PendingIntent.send()` / `startActivity()` when launching **Voice Helper** or **Jio Voice Assistant**.
@@ -93,7 +99,7 @@ Before starting, make sure you have:
    - Set up CleanYourTV, Monet Launcher, or Jio Stock Launcher as default (and supports Projectivy/3rd-party launchers too)
    - Enable AdGuard DoT private DNS
    - Sideload Jio App Store (`v2.49`), Universal App Installer (`v1.6`), SmartTube, JTV Live TV, Castle, Shizuku, and Aurora Store
-   - Configure Google Cast and Remote Key Mapper (`v2.82`) / Smart Voice services
+   - Configure Google Cast and Remote Key Mapper (`v2.83`) / Smart Voice services
 5. Press **Home** on your remote — your new clean dashboard is ready!
 
 ---
