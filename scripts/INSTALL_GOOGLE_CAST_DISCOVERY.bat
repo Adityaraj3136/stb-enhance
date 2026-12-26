@@ -12,11 +12,12 @@ echo =====================================================================
 echo.
 
 REM --- Resolve ADB binary (bundled tools first, then PATH) ---
+set "ROOT_DIR=%~dp0..\"
 set "ADB_EXE="
-if exist "%~dp0tools\platform-tools\adb.exe" (
-    set "ADB_EXE=%~dp0tools\platform-tools\adb.exe"
-) else if exist "%~dp0adb_unlock\platform-tools\adb.exe" (
-    set "ADB_EXE=%~dp0adb_unlock\platform-tools\adb.exe"
+if exist "%ROOT_DIR%tools\platform-tools\adb.exe" (
+    set "ADB_EXE=%ROOT_DIR%tools\platform-tools\adb.exe"
+) else if exist "%ROOT_DIR%adb_unlock\platform-tools\adb.exe" (
+    set "ADB_EXE=%ROOT_DIR%adb_unlock\platform-tools\adb.exe"
 ) else (
     for /f "delims=" %%i in ('where adb 2^>nul') do (
         if "!ADB_EXE!"=="" set "ADB_EXE=%%i"
@@ -32,21 +33,21 @@ echo [+] Using ADB: !ADB_EXE!
 
 REM --- Locate APKs (Google_Cast\, apks\, or root) ---
 set "CAST_APK="
-if exist "%~dp0Google_Cast\GoogleCast_v1.68.410410_armeabi-v7a.apk" (
-    set "CAST_APK=%~dp0Google_Cast\GoogleCast_v1.68.410410_armeabi-v7a.apk"
-) else if exist "%~dp0apks\GoogleCast_v1.68.410410_armeabi-v7a.apk" (
-    set "CAST_APK=%~dp0apks\GoogleCast_v1.68.410410_armeabi-v7a.apk"
-) else if exist "%~dp0GoogleCast_v1.68.410410_armeabi-v7a.apk" (
-    set "CAST_APK=%~dp0GoogleCast_v1.68.410410_armeabi-v7a.apk"
+if exist "%ROOT_DIR%Google_Cast\GoogleCast_v1.68.410410_armeabi-v7a.apk" (
+    set "CAST_APK=%ROOT_DIR%Google_Cast\GoogleCast_v1.68.410410_armeabi-v7a.apk"
+) else if exist "%ROOT_DIR%apks\GoogleCast_v1.68.410410_armeabi-v7a.apk" (
+    set "CAST_APK=%ROOT_DIR%apks\GoogleCast_v1.68.410410_armeabi-v7a.apk"
+) else if exist "%ROOT_DIR%GoogleCast_v1.68.410410_armeabi-v7a.apk" (
+    set "CAST_APK=%ROOT_DIR%GoogleCast_v1.68.410410_armeabi-v7a.apk"
 )
 
 set "SWITCH_APK="
-if exist "%~dp0Google_Cast\CastDiscoverySwitch.apk" (
-    set "SWITCH_APK=%~dp0Google_Cast\CastDiscoverySwitch.apk"
-) else if exist "%~dp0apks\CastDiscoverySwitch.apk" (
-    set "SWITCH_APK=%~dp0apks\CastDiscoverySwitch.apk"
-) else if exist "%~dp0CastDiscoverySwitch.apk" (
-    set "SWITCH_APK=%~dp0CastDiscoverySwitch.apk"
+if exist "%ROOT_DIR%Google_Cast\CastDiscoverySwitch.apk" (
+    set "SWITCH_APK=%ROOT_DIR%Google_Cast\CastDiscoverySwitch.apk"
+) else if exist "%ROOT_DIR%apks\CastDiscoverySwitch.apk" (
+    set "SWITCH_APK=%ROOT_DIR%apks\CastDiscoverySwitch.apk"
+) else if exist "%ROOT_DIR%CastDiscoverySwitch.apk" (
+    set "SWITCH_APK=%ROOT_DIR%CastDiscoverySwitch.apk"
 )
 
 if "!CAST_APK!"=="" (

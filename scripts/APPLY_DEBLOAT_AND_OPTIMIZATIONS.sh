@@ -6,8 +6,9 @@
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if [ -x "$SCRIPT_DIR/tools/platform-tools-linux/adb" ]; then
-    export PATH="$SCRIPT_DIR/tools/platform-tools-linux:$PATH"
+ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+if [ -x "$ROOT_DIR/tools/platform-tools-linux/adb" ]; then
+    export PATH="$ROOT_DIR/tools/platform-tools-linux:$PATH"
 fi
 
 if ! command -v adb >/dev/null 2>&1; then

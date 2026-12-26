@@ -1,0 +1,46 @@
+# Changelog
+
+All notable updates to the **Jio STB 1-Click Complete Enhancement Suite** are documented here.
+
+---
+
+## v2.84
+- **Universal Visual Input Clear (`SmartRemoteService v2.84`, build `75`):**
+  - Automatically clears already-filled search bars in custom Canvas/WebGL TV apps (e.g. **TizenTube Cobalt**, YouTube TV wrappers) before typing spoken queries — no per-app hardcoding, no fixed coordinates, and no risk of backspacing past empty and exiting the app.
+  - Runs `InputHelper --clear-visual` straight from the installed APK's `classes.dex` and ignores dimmer placeholders like `"Search"` on both dark and light UIs.
+
+## v2.83
+- **Universal In-App Mic Bridge (`SmartRemoteService v2.83`, build `74`):**
+  - Detects when third-party apps open Android's microphone input (`AudioRecordingCallback` + AudioHAL `pcm_open` monitor, skipping SmartRemote/Recorder) and bridges it to the **Jio BLE Remote Mic** (`VoiceRecognitionActivity`).
+  - Isolates overlay `taskAffinity=""` so closing voice returns directly to the active app, skips misplaced `Enter` presses, and injects spoken queries directly.
+  - Moves background shell checks to non-blocking `LocalAdb.executeQuick()` and requests Shizuku / LocalADB approval cleanly in Remote Key Mapper.
+
+## v2.82
+- **Per-Device LocalADB Pairing, Native Voice Launch & Hardening (`SmartRemoteService v2.82`, build `73`):**
+  - Generates a unique per-device RSA-2048 keypair and sends `AUTH_RSAPUBLICKEY` when `adbd` challenges (`Authentication failed, got 1213486401`), triggering the TV *"Allow USB debugging?"* prompt cleanly.
+  - Routes privileged commands through **Shizuku (`API_V23`)** when authorized and falls back to native `PendingIntent.send()` / `startActivity()` for voice launches.
+  - Security hardening: removed legacy hardcoded RSA fallback key, disabled backups (`allowBackup="false"`), guarded `RemoteKeyService` / `MainActivity` with `WRITE_SECURE_SETTINGS`, bounded ADB payloads to `1 MB`, tightened `sanitizeForInputText()`, and locked `/data/local/tmp/input_helper.dex` to `chmod 644`.
+- **Store & Utility Hardening:**
+  - Updated **`Jio App Store v2.49` (build `51`)**, **`Universal App Installer v1.6` (build `7`)**, and **`ScreenRecorder v1.4` (build `5`)** with per-device RSA-2048 pairing, `1 MB` payload bounds, `allowBackup="false"`, and hardware-serial persistent survey locks (`Jio App Store v2.49`).
+
+## v2.73
+- **Universal Launcher & Stock-Safe Support (`SmartRemoteService v2.73`, build `64`):**
+  - Compatible with **Projectivy Launcher**, **CleanYourTV** (default `v3.6`), **Monet Launcher** (`v1.1.0`), **FLauncher**, **Wolf Launcher**, and **Keep Jio Stock Launcher** (`[3]` in `1_CLICK_FULL_SETUP`).
+  - Added Voice / Mic key picker between Smart Voice Assistant and default Jio Voice Assistant, plus live Fetch Voice & Key Settings inspection.
+- **Bundled Jio App Store & Universal App Installer:**
+  - Pre-grants storage, unknown-sources, Shizuku (`API_V23`), and Doze whitelist permissions in Phase 9.
+  - Added Live Announcements, Interactive TV Surveys, Request Missing App, Light/Dark themes, and server-verified APK integrity checks.
+- **Hardened Post-Unlock Telemetry Block (`UNLOCK_ADB`):**
+  - `unlock_adb.ps1` and `unlock_adb.sh` disable Jio TR-069, FOTA updates, and telemetry daemons immediately after ADB unlock.
+
+## v2.69
+- **Standalone Voice & Remote Mapper Installer:** Added `INSTALL_VOICE_AND_REMOTE_MAPPER` to install only the voice engine, `SmartRemoteService`, and `input_helper.dex`.
+- **Google Cast & Ethernet Fixes (`CastDiscoverySwitch v1.8`):** Supports newer stock `mediashell` receivers (`.CastReceiverProxyService` on JHSD200 v5) and reads `eth0` IPs when `wlan0` is down.
+- **Exact App Name Voice Matching & SSO Prompt:** Prioritizes exact installed app names and prompts clearly if Jio SSO sign-in is required.
+- **AdGuard DoT Boot Guard:** Syncs clock on cold boot and briefly relaxes strict DoT during early boot before re-enabling `dns.adguard-dns.com`.
+
+## Repository Reorganization
+- Grouped helper configs into `configs/` (`cleanyourtv_config.json`, `monet_backup.ab`, `input_helper.dex`, `store_catalog.json`).
+- Grouped standalone installers into `scripts/` (`APPLY_DEBLOAT_AND_OPTIMIZATIONS.*`, `INSTALL_GOOGLE_CAST_DISCOVERY.bat`, `INSTALL_JIO_APP_STORE.bat`, `INSTALL_VOICE_AND_REMOTE_MAPPER.*`).
+- Grouped showcase media under `showcase/images/` and `showcase/videos/`.
+- Added `.github/ISSUE_TEMPLATE/` and this `CHANGELOG.md`.

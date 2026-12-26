@@ -8,13 +8,13 @@
 __pycache__/
 *.idsig
 
-# DEX bytecode (keep only root input_helper.dex)
+# DEX bytecode (keep only configs/input_helper.dex)
 *.dex
-!input_helper.dex
+!configs/input_helper.dex
 
-# Android Backups (keep only monet_backup.ab)
+# Android Backups (keep only configs/monet_backup.ab)
 *.ab
-!monet_backup.ab
+!configs/monet_backup.ab
 **/sso_backup.ab
 
 # Local Source Code & Development Backups (Preserved on local disk, excluded from Git)
@@ -62,14 +62,14 @@ jiovoice_badging.txt
 /*.jar
 !apks/*.apk
 
-# Screen captures at root (keep showcase_images/ and branding)
+# Screen captures at root (keep showcase/videos/ tracked)
 *.mp4
-!showcase_videos/*.mp4
+!showcase/videos/*.mp4
 
-# Screen captures & branding assets at root (kept locally, only showcase_images tracked)
+# Screen captures & branding assets at root (kept locally, only showcase/images/ tracked)
 /*.png
 /*.jpg
-!showcase_images/**
+!showcase/images/**
 REDDIT_POST.md
 README.txt
 

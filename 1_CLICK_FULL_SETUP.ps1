@@ -60,7 +60,7 @@ if ($pyCmd) {
 # 3. Check Package Files Integrity
 $missing = @()
 if (-not (Test-Path (Join-Path $apksDir "SmartRemoteService.apk"))) { $missing += "SmartRemoteService.apk" }
-if (-not (Test-Path (Join-Path $scriptDir "input_helper.dex"))) { $missing += "input_helper.dex" }
+if (-not (Test-Path (Join-Path $scriptDir "configs\input_helper.dex"))) { $missing += "configs\input_helper.dex" }
 
 if ($missing.Count -gt 0) {
     Write-Host " [ERROR] Missing critical package files: $($missing -join ', ')" -ForegroundColor Red
@@ -243,7 +243,7 @@ if ($launcherInput -eq "3") {
     }
     adb shell 'pm unsuspend --user 0 com.klevico.monet; pm enable com.klevico.monet; pm grant com.klevico.monet android.permission.ACCESS_COARSE_LOCATION; pm grant com.klevico.monet android.permission.READ_EXTERNAL_STORAGE; pm grant com.klevico.monet android.permission.WRITE_EXTERNAL_STORAGE; appops set com.klevico.monet RUN_IN_BACKGROUND allow; appops set com.klevico.monet RUN_ANY_IN_BACKGROUND allow; dumpsys deviceidle whitelist +com.klevico.monet; am set-standby-bucket com.klevico.monet active' 2>$null | Out-Null
 
-    $monetBackup = Join-Path $scriptDir "monet_backup.ab"
+    $monetBackup = Join-Path $scriptDir "configs\monet_backup.ab"
     if (Test-Path $monetBackup) {
         Write-Host "Restoring Monet Launcher clean preferences (hidden apps)..." -ForegroundColor Yellow
         $restoreProc = Start-Process -FilePath "adb" -ArgumentList "restore `"$monetBackup`"" -PassThru -NoNewWindow
@@ -267,7 +267,7 @@ if ($launcherInput -eq "3") {
         Write-Host "[!] CleanYourTV.apk not found in apks\ folder!" -ForegroundColor Yellow
     }
     adb shell 'pm unsuspend --user 0 com.gathin.tvhome; pm enable com.gathin.tvhome; pm grant com.gathin.tvhome android.permission.READ_EXTERNAL_STORAGE; pm grant com.gathin.tvhome android.permission.WRITE_EXTERNAL_STORAGE; appops set com.gathin.tvhome MANAGE_EXTERNAL_STORAGE allow; appops set com.gathin.tvhome RUN_IN_BACKGROUND allow; appops set com.gathin.tvhome RUN_ANY_IN_BACKGROUND allow; dumpsys deviceidle whitelist +com.gathin.tvhome; am set-standby-bucket com.gathin.tvhome active' 2>$null | Out-Null
-    $cleanConfig = Join-Path $scriptDir "cleanyourtv_config.json"
+    $cleanConfig = Join-Path $scriptDir "configs\cleanyourtv_config.json"
     if (Test-Path $cleanConfig) {
         $hasCfg = (adb shell "if [ -f /sdcard/Android/data/com.gathin.tvhome/files/config.json ]; then echo EXISTS; fi" 2>$null | Out-String).Trim()
         if ($hasCfg -ne "EXISTS") {
@@ -343,7 +343,7 @@ if ((Get-InstalledVersionCode -Pkg "com.stb.smartremote") -lt 73) {
 }
 $smartRemoteApk = Join-Path $apksDir "SmartRemoteService.apk"
 Install-ApkIfNeeded -ApkPath $smartRemoteApk -Pkg "com.stb.smartremote" -TargetCode 75 -Label "SmartRemoteService (v2.84)" | Out-Null
-$inputHelper = Join-Path $scriptDir "input_helper.dex"
+$inputHelper = Join-Path $scriptDir "configs\input_helper.dex"
 if (Test-Path $inputHelper) {
     adb push $inputHelper /data/local/tmp/input_helper.dex | Out-Null
 }

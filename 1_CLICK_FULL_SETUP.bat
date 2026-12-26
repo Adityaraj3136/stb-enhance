@@ -65,7 +65,7 @@ if %ERRORLEVEL% equ 0 (
 :: 3. Check Package Files Integrity
 set "MISSING_FILES=0"
 if not exist "%~dp0apks\SmartRemoteService.apk" set "MISSING_FILES=1"
-if not exist "%~dp0input_helper.dex" set "MISSING_FILES=1"
+if not exist "%~dp0configs\input_helper.dex" set "MISSING_FILES=1"
 if "%MISSING_FILES%"=="1" (
     echo  [ERROR] Critical package binaries are missing from suite!
     pause
@@ -213,11 +213,11 @@ if exist "%~dp0apks\CleanYourTV.apk" (
     echo [*] CleanYourTV.apk not found in apks\ folder!
 )
 adb shell "pm unsuspend --user 0 com.gathin.tvhome; pm enable com.gathin.tvhome; pm grant com.gathin.tvhome android.permission.READ_EXTERNAL_STORAGE; pm grant com.gathin.tvhome android.permission.WRITE_EXTERNAL_STORAGE; appops set com.gathin.tvhome MANAGE_EXTERNAL_STORAGE allow; appops set com.gathin.tvhome RUN_IN_BACKGROUND allow; appops set com.gathin.tvhome RUN_ANY_IN_BACKGROUND allow; dumpsys deviceidle whitelist +com.gathin.tvhome; am set-standby-bucket com.gathin.tvhome active" >nul 2>&1
-if exist "%~dp0cleanyourtv_config.json" (
+if exist "%~dp0configs\cleanyourtv_config.json" (
     adb shell "test -f /sdcard/Android/data/com.gathin.tvhome/files/config.json" >nul 2>&1
     if !ERRORLEVEL! neq 0 (
         echo Applying CleanYourTV hidden-apps configuration ^(PartnerToken ^& CastDialServer hidden^)...
-        adb push "%~dp0cleanyourtv_config.json" /data/local/tmp/cleanyourtv_config.json >nul
+        adb push "%~dp0configs\cleanyourtv_config.json" /data/local/tmp/cleanyourtv_config.json >nul
         adb shell "content write --uri content://com.gathin.tvhome.theme/config.json < /data/local/tmp/cleanyourtv_config.json && rm -f /data/local/tmp/cleanyourtv_config.json; am force-stop com.gathin.tvhome" >nul 2>&1
         echo [OK] CleanYourTV hidden-apps configuration applied.
     ) else (
@@ -235,9 +235,9 @@ if exist "%~dp0apks\MonetLauncher.apk" (
 )
 adb shell "pm unsuspend --user 0 com.klevico.monet; pm enable com.klevico.monet; pm grant com.klevico.monet android.permission.ACCESS_COARSE_LOCATION; pm grant com.klevico.monet android.permission.READ_EXTERNAL_STORAGE; pm grant com.klevico.monet android.permission.WRITE_EXTERNAL_STORAGE; appops set com.klevico.monet RUN_IN_BACKGROUND allow; appops set com.klevico.monet RUN_ANY_IN_BACKGROUND allow; dumpsys deviceidle whitelist +com.klevico.monet; am set-standby-bucket com.klevico.monet active" >nul 2>&1
 
-if exist "%~dp0monet_backup.ab" (
+if exist "%~dp0configs\monet_backup.ab" (
     echo Restoring Monet Launcher clean preferences ^(hidden apps^)...
-    start /b "" adb restore "%~dp0monet_backup.ab"
+    start /b "" adb restore "%~dp0configs\monet_backup.ab"
     adb shell "i=0; seen=0; while [ $i -lt 80 ]; do out=$(dumpsys window displays windows 2>/dev/null); case $out in *mCurrentFocus=*BackupRestoreConfirmation*) seen=1; input tap 1440 1032; break ;; esac; i=$((i+1)); usleep 50000; done; if [ $seen -eq 1 ]; then j=0; while [ $j -lt 40 ]; do out=$(dumpsys window displays windows 2>/dev/null); case $out in *BackupRestoreConfirmation*) ;; *) break ;; esac; if [ $j -eq 8 ]; then input tap 1440 1032; fi; j=$((j+1)); usleep 80000; done; fi; am force-stop com.klevico.monet; am start -n com.klevico.monet/.HomeActivity" >nul 2>&1
     echo [OK] Monet Launcher preferences applied ^(Jio Voice Assistant hidden^).
 )
@@ -303,8 +303,8 @@ if !INST_VER! lss 73 (
     timeout /t 1 /nobreak >nul
 )
 call :install_if_needed "%~dp0apks\SmartRemoteService.apk" "com.stb.smartremote" 75 "SmartRemoteService [v2.84]"
-if exist "%~dp0input_helper.dex" (
-    adb push "%~dp0input_helper.dex" /data/local/tmp/input_helper.dex >nul
+if exist "%~dp0configs\input_helper.dex" (
+    adb push "%~dp0configs\input_helper.dex" /data/local/tmp/input_helper.dex >nul
 )
 adb shell "pm unsuspend --user 0 com.stb.smartremote; pm enable com.stb.smartremote; chmod 644 /data/local/tmp/input_helper.dex 2>/dev/null; pm grant com.stb.smartremote android.permission.RECORD_AUDIO; pm grant com.stb.smartremote android.permission.READ_LOGS; pm grant com.stb.smartremote android.permission.WRITE_SECURE_SETTINGS; pm grant com.stb.smartremote android.permission.READ_EXTERNAL_STORAGE 2>/dev/null; pm grant com.stb.smartremote android.permission.WRITE_EXTERNAL_STORAGE 2>/dev/null; pm grant com.stb.smartremote moe.shizuku.manager.permission.API_V23 2>/dev/null; appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow; appops set com.stb.smartremote MANAGE_EXTERNAL_STORAGE allow; appops set com.stb.smartremote RUN_IN_BACKGROUND allow; appops set com.stb.smartremote RUN_ANY_IN_BACKGROUND allow; appops set com.stb.smartremote START_FOREGROUND allow" >nul 2>&1
 adb shell "appops set com.stb.smartremote PROJECT_MEDIA allow; appops set com.stb.smartremote WRITE_SETTINGS allow; appops set com.stb.smartremote RECORD_AUDIO allow; appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow; appops set com.stb.smartremote WRITE_CLIPBOARD allow; dumpsys deviceidle whitelist +com.stb.smartremote; am set-standby-bucket com.stb.smartremote active; cmd notification allow_listener com.stb.smartremote/com.stb.smartremote.MediaNotificationListener; settings put secure voice_recognition_service com.android.app.jio.voiceassist/com.android.app.jio.voiceassist.voice.VoiceService.VoiceServiceWrapper; settings delete secure jio_key_block; settings delete secure jio_block_activity; settings put global wifi_scan_always_enabled 1; settings put global wifi_scan_throttle_enabled 0; settings put global wifi_wakeup_enabled 1; settings put global wifi_sleep_policy 2; settings put global wifi_on 1; settings put global network_avoid_bad_wifi 0" >nul 2>&1

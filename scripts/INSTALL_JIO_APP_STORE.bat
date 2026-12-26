@@ -18,10 +18,11 @@ echo.
 :: ===============================================================================
 echo [Pre-Flight] Checking ADB and package binary...
 
+set "ROOT_DIR=%~dp0..\"
 set "ADB_EXE=adb"
-if exist "%~dp0tools\platform-tools\adb.exe" (
-    set "ADB_EXE=%~dp0tools\platform-tools\adb.exe"
-    set "PATH=%~dp0tools\platform-tools;%PATH%"
+if exist "%ROOT_DIR%tools\platform-tools\adb.exe" (
+    set "ADB_EXE=%ROOT_DIR%tools\platform-tools\adb.exe"
+    set "PATH=%ROOT_DIR%tools\platform-tools;%PATH%"
     echo  [+] ADB: Bundled Portable ADB detected.
     goto :adb_done
 )
@@ -37,10 +38,10 @@ if exist "%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe" (
     goto :adb_done
 )
 echo  [*] ADB not found. Downloading official Google platform-tools...
-powershell -NoProfile -Command "try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; if (-not (Test-Path '%~dp0tools')) { New-Item -ItemType Directory -Path '%~dp0tools' -Force | Out-Null }; Invoke-WebRequest -Uri 'https://dl.google.com/android/repository/platform-tools-latest-windows.zip' -OutFile '%TEMP%\pt.zip'; Expand-Archive -Path '%TEMP%\pt.zip' -DestinationPath '%~dp0tools' -Force; Remove-Item '%TEMP%\pt.zip' -Force } catch {}"
-if exist "%~dp0tools\platform-tools\adb.exe" (
-    set "ADB_EXE=%~dp0tools\platform-tools\adb.exe"
-    set "PATH=%~dp0tools\platform-tools;%PATH%"
+powershell -NoProfile -Command "try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; if (-not (Test-Path '%ROOT_DIR%tools')) { New-Item -ItemType Directory -Path '%ROOT_DIR%tools' -Force | Out-Null }; Invoke-WebRequest -Uri 'https://dl.google.com/android/repository/platform-tools-latest-windows.zip' -OutFile '%TEMP%\pt.zip'; Expand-Archive -Path '%TEMP%\pt.zip' -DestinationPath '%ROOT_DIR%tools' -Force; Remove-Item '%TEMP%\pt.zip' -Force } catch {}"
+if exist "%ROOT_DIR%tools\platform-tools\adb.exe" (
+    set "ADB_EXE=%ROOT_DIR%tools\platform-tools\adb.exe"
+    set "PATH=%ROOT_DIR%tools\platform-tools;%PATH%"
     echo  [+] Google platform-tools downloaded and ready.
 ) else (
     echo  [ERROR] Failed to set up ADB. Please install Android platform-tools.
@@ -53,10 +54,10 @@ adb help 2>&1 | findstr /c:"-Z:" >nul 2>&1 && set "ADB_PUSH_FLAG=-Z"
 
 set "STORE_APK="
 set "TEMP_APK=0"
-if exist "%~dp0apks\JioAppStore.apk" (
-    set "STORE_APK=%~dp0apks\JioAppStore.apk"
-) else if exist "%~dp0JioAppStore.apk" (
-    set "STORE_APK=%~dp0JioAppStore.apk"
+if exist "%ROOT_DIR%apks\JioAppStore.apk" (
+    set "STORE_APK=%ROOT_DIR%apks\JioAppStore.apk"
+) else if exist "%ROOT_DIR%JioAppStore.apk" (
+    set "STORE_APK=%ROOT_DIR%JioAppStore.apk"
 ) else (
     echo  [*] Local apks\JioAppStore.apk not found. Downloading official Jio App Store v2.49...
     powershell -NoProfile -Command "try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -Uri 'https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jioappstore/JioAppStore.apk' -Headers @{ 'User-Agent' = 'JioAppStore-Installer/2.49' } -OutFile '%TEMP%\JioAppStore.apk' } catch { exit 1 }"

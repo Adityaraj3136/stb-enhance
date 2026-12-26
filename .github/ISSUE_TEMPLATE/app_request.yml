@@ -1,0 +1,34 @@
+name: App Request / Store Issue
+description: Request a new Android TV app or report an issue with a listed app in Jio App Store
+title: "[Store] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: request_type
+    attributes:
+      label: Request Type
+      options:
+        - Request a new app
+        - Report a broken / outdated app
+        - Other store feedback
+    validations:
+      required: true
+  - type: input
+    id: app_name
+    attributes:
+      label: App Name & Version
+      placeholder: "e.g., Jellyfin for Android TV v0.20.3"
+    validations:
+      required: true
+  - type: input
+    id: source_url
+    attributes:
+      label: Official Source / GitHub / Release Link
+      placeholder: "https://github.com/..."
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Mention STB model, Android version, remote navigation notes, or crash details.
+    validations:
+      required: true

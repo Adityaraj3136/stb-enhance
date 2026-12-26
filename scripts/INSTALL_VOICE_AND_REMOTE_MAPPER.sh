@@ -5,8 +5,10 @@
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-APKS_DIR="$SCRIPT_DIR/apks"
-TOOLS_DIR="$SCRIPT_DIR/tools"
+ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+APKS_DIR="$ROOT_DIR/apks"
+TOOLS_DIR="$ROOT_DIR/tools"
+CONFIGS_DIR="$ROOT_DIR/configs"
 
 CYAN='\033[0;36m'
 GREEN='\033[0;32m'
@@ -77,8 +79,8 @@ if [ ! -f "$APKS_DIR/SmartRemoteService.apk" ]; then
     echo -e " ${RED}[ERROR] Missing: apks/SmartRemoteService.apk${NC}"
     MISSING_FILES=1
 fi
-if [ ! -f "$SCRIPT_DIR/input_helper.dex" ]; then
-    echo -e " ${RED}[ERROR] Missing: input_helper.dex${NC}"
+if [ ! -f "$CONFIGS_DIR/input_helper.dex" ]; then
+    echo -e " ${RED}[ERROR] Missing: configs/input_helper.dex${NC}"
     MISSING_FILES=1
 fi
 if [ "$MISSING_FILES" -eq 1 ]; then
@@ -232,7 +234,7 @@ else
 fi
 
 echo "Pushing input_helper.dex to /data/local/tmp/input_helper.dex..."
-adb push "$SCRIPT_DIR/input_helper.dex" /data/local/tmp/input_helper.dex >/dev/null
+adb push "$CONFIGS_DIR/input_helper.dex" /data/local/tmp/input_helper.dex >/dev/null
 echo "[OK] SmartRemoteService v2.84 and input_helper.dex installed."
 
 echo ""

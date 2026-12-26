@@ -13,8 +13,9 @@ echo     DISCLAIMER: Do not misuse. Do not modify without permission from owner.
 echo ===============================================================================
 echo.
 
-if exist "%~dp0tools\platform-tools\adb.exe" (
-    set "PATH=%~dp0tools\platform-tools;%PATH%"
+set "ROOT_DIR=%~dp0..\"
+if exist "%ROOT_DIR%tools\platform-tools\adb.exe" (
+    set "PATH=%ROOT_DIR%tools\platform-tools;%PATH%"
 )
 
 where adb >nul 2>nul

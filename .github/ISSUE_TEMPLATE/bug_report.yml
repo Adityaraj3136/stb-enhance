@@ -1,0 +1,39 @@
+name: Bug Report
+description: Report a bug in setup scripts, Remote Key Mapper, Voice Assistant, or utilities
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: STB Model
+      placeholder: "e.g., JMSB200A / JMSD200A / JHSD200"
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Firmware / Android Build & Security Patch
+      placeholder: "e.g., Android 11, Build ..., Security Patch 2024-02-05"
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: App / Script Version
+      placeholder: "e.g., SmartRemoteService v2.84, 1_CLICK_FULL_SETUP"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue and steps to reproduce it.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Screenshots
+      description: Paste any relevant logcat or script output (remove personal tokens/accounts).
+      render: text

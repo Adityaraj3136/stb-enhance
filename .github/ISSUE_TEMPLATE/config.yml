@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Video Setup Guide (YouTube)
+    url: https://youtu.be/6sfLAoI6ivs
+    about: Step-by-step walkthrough before opening an issue.
+  - name: Interactive Web Showcase
+    url: https://adityaraj3136.github.io/stb-enhance/
+    about: Live interface demos, setup docs, and supported models.

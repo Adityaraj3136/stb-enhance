@@ -1,0 +1,50 @@
+name: Firmware / ADB Unlock Request
+description: Report an unsupported firmware build or TR-069 ADB unlock issue
+title: "[Firmware] "
+labels: ["firmware"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Note: Newer firmware builds (such as JioOS 2.0 / 2024+ builds like `JMSC200Av2 25.1.23`) may not be supported by the current `UNLOCK_ADB` flow yet.
+  - type: input
+    id: model
+    attributes:
+      label: STB Model
+      placeholder: "e.g., JMSB200A / JMSD200A / JMSC200Av2"
+    validations:
+      required: true
+  - type: input
+    id: jioos
+    attributes:
+      label: JioOS & Android Version
+      placeholder: "e.g., JioOS 2.0, Android TV 11"
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Exact Build Number
+      placeholder: "e.g., JioSTB-JMSD200A-25.1.9"
+    validations:
+      required: true
+  - type: input
+    id: patch
+    attributes:
+      label: Security Patch Level & Kernel
+      placeholder: "e.g., 2024-06-05, Kernel 5.4.125"
+    validations:
+      required: true
+  - type: input
+    id: host_os
+    attributes:
+      label: PC OS
+      placeholder: "Windows 11 / Linux / macOS"
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Script Output / Packet Capture
+      description: Paste `UNLOCK_ADB` output, `pass_front.log` TLS errors, or `tcpdump` lines if available.
+      render: text

@@ -17,10 +17,11 @@ echo.
 :: ===============================================================================
 echo [Pre-Flight] Checking system dependencies...
 
+set "ROOT_DIR=%~dp0..\"
 set "ADB_EXE=adb"
-if exist "%~dp0tools\platform-tools\adb.exe" (
-    set "ADB_EXE=%~dp0tools\platform-tools\adb.exe"
-    set "PATH=%~dp0tools\platform-tools;%PATH%"
+if exist "%ROOT_DIR%tools\platform-tools\adb.exe" (
+    set "ADB_EXE=%ROOT_DIR%tools\platform-tools\adb.exe"
+    set "PATH=%ROOT_DIR%tools\platform-tools;%PATH%"
     echo  [+] ADB: Bundled Portable ADB detected.
     goto :adb_done
 )
@@ -37,10 +38,10 @@ if exist "%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe" (
     goto :adb_done
 )
 echo  [*] ADB not found. Automatically downloading official Google platform-tools...
-powershell -NoProfile -Command "try { Invoke-WebRequest -Uri 'https://dl.google.com/android/repository/platform-tools-latest-windows.zip' -OutFile '%TEMP%\pt.zip'; Expand-Archive -Path '%TEMP%\pt.zip' -DestinationPath '%~dp0tools' -Force; Remove-Item '%TEMP%\pt.zip' -Force } catch {}"
-if exist "%~dp0tools\platform-tools\adb.exe" (
-    set "ADB_EXE=%~dp0tools\platform-tools\adb.exe"
-    set "PATH=%~dp0tools\platform-tools;%PATH%"
+powershell -NoProfile -Command "try { Invoke-WebRequest -Uri 'https://dl.google.com/android/repository/platform-tools-latest-windows.zip' -OutFile '%TEMP%\pt.zip'; Expand-Archive -Path '%TEMP%\pt.zip' -DestinationPath '%ROOT_DIR%tools' -Force; Remove-Item '%TEMP%\pt.zip' -Force } catch {}"
+if exist "%ROOT_DIR%tools\platform-tools\adb.exe" (
+    set "ADB_EXE=%ROOT_DIR%tools\platform-tools\adb.exe"
+    set "PATH=%ROOT_DIR%tools\platform-tools;%PATH%"
     echo  [+] Google platform-tools downloaded and ready.
 ) else (
     echo  [ERROR] Failed to set up ADB. Please install platform-tools.
@@ -53,12 +54,12 @@ adb help 2>&1 | findstr /c:"-Z:" >nul 2>&1 && set "ADB_PUSH_FLAG=-Z"
 
 :: Verify required helper files exist
 set "MISSING_FILES=0"
-if not exist "%~dp0apks\SmartRemoteService.apk" (
+if not exist "%ROOT_DIR%apks\SmartRemoteService.apk" (
     echo  [ERROR] Missing: apks\SmartRemoteService.apk
     set "MISSING_FILES=1"
 )
-if not exist "%~dp0input_helper.dex" (
-    echo  [ERROR] Missing: input_helper.dex
+if not exist "%ROOT_DIR%configs\input_helper.dex" (
+    echo  [ERROR] Missing: configs\input_helper.dex
     set "MISSING_FILES=1"
 )
 if "%MISSING_FILES%"=="1" (
@@ -163,9 +164,9 @@ findstr /c:"versionCode:" "!PKG_CACHE!" >nul 2>&1 && set "HAS_PKG_CACHE=1"
 echo ===============================================================================
 echo [STEP 1/4] Setting Up Jio Voice Assistant ^& Zero Accessibility Lag...
 echo ===============================================================================
-call :install_if_needed "%~dp0apks\jio_sso_base.apk" "com.media.jio.sso.stb" 6116 "Jio SSO Account [v6.1.16]"
-if exist "%~dp0apks\voiceassist_base.apk" (
-    call :install_if_needed "%~dp0apks\voiceassist_base.apk" "com.android.app.jio.voiceassist" 482 "Jio Voice Assistant [v4.2.0.1]"
+call :install_if_needed "%ROOT_DIR%apks\jio_sso_base.apk" "com.media.jio.sso.stb" 6116 "Jio SSO Account [v6.1.16]"
+if exist "%ROOT_DIR%apks\voiceassist_base.apk" (
+    call :install_if_needed "%ROOT_DIR%apks\voiceassist_base.apk" "com.android.app.jio.voiceassist" 482 "Jio Voice Assistant [v4.2.0.1]"
 ) else (
     echo [!] Optional apks\voiceassist_base.apk not found; skipping update.
 )
@@ -184,7 +185,7 @@ if !INST_VER! lss 75 (
     adb shell "am force-stop com.stb.smartremote; pm trim-caches 512M" >nul 2>&1
     timeout /t 1 /nobreak >nul
     echo [+] Installing SmartRemoteService [v2.84]...
-    call :push_install_apk "%~dp0apks\SmartRemoteService.apk"
+    call :push_install_apk "%ROOT_DIR%apks\SmartRemoteService.apk"
     if !PUSH_OK! neq 1 (
         echo [ERROR] Failed to install apks\SmartRemoteService.apk!
         if defined PKG_CACHE del /f /q "!PKG_CACHE!" >nul 2>&1
@@ -196,7 +197,7 @@ if !INST_VER! lss 75 (
 )
 
 echo Pushing input_helper.dex to /data/local/tmp/input_helper.dex...
-adb push "%~dp0input_helper.dex" /data/local/tmp/input_helper.dex >nul
+adb push "%ROOT_DIR%configs\input_helper.dex" /data/local/tmp/input_helper.dex >nul
 echo [OK] SmartRemoteService v2.84 and input_helper.dex installed.
 
 :: ===============================================================================

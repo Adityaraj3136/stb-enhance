@@ -39,10 +39,10 @@ Download via **Code → Download ZIP** (extract first), then choose your path:
 | :--- | :--- | :--- |
 | **Full Setup** *(ADB already enabled)* | `1_CLICK_FULL_SETUP.bat` *(or `.ps1`)* | `chmod +x *.sh adb_unlock/*.sh && ./1_CLICK_FULL_SETUP.sh` |
 | **Stock / Locked Box** *(enable ADB first)* | `UNLOCK_ADB.bat` → then Full Setup | `./UNLOCK_ADB.sh` *(needs `sudo` for port 53)* → then Full Setup |
-| **Voice & Remote Mapper Only** | `INSTALL_VOICE_AND_REMOTE_MAPPER.bat` | `./INSTALL_VOICE_AND_REMOTE_MAPPER.sh` |
-| **Jio App Store Only** | `INSTALL_JIO_APP_STORE.bat` | — |
+| **Voice & Remote Mapper Only** | `scripts/INSTALL_VOICE_AND_REMOTE_MAPPER.bat` | `./scripts/INSTALL_VOICE_AND_REMOTE_MAPPER.sh` |
+| **Jio App Store Only** | `scripts/INSTALL_JIO_APP_STORE.bat` | — |
 
-> Keep `apks/SmartRemoteService.apk` and `input_helper.dex` in the extracted folder for the standalone Voice & Remote Mapper installer. On Windows, portable ADB is bundled; on Linux, scripts auto-download official `platform-tools`.
+> Keep `apks/SmartRemoteService.apk` and `configs/input_helper.dex` in the extracted folder for the standalone Voice & Remote Mapper installer. On Windows, portable ADB is bundled; on Linux, scripts auto-download official `platform-tools`. See [`CHANGELOG.md`](CHANGELOG.md) for full release history.
 
 ---
 
