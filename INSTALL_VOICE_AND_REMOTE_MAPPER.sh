@@ -16,7 +16,7 @@ NC='\033[0m'
 
 echo -e "${CYAN}===============================================================================${NC}"
 echo -e "${CYAN}  RELIANCE JIO STB - VOICE ASSISTANT & REMOTE KEY MAPPER ONLY INSTALLER${NC}"
-echo -e "${CYAN}  Installs: Jio Voice Assistant Engine + SmartRemoteService v2.78 + input_helper.dex${NC}"
+echo -e "${CYAN}  Installs: Jio Voice Assistant Engine + SmartRemoteService v2.81 + input_helper.dex${NC}"
 echo -e "${CYAN}  Leaves launcher, bloatware, DNS, and other apps completely untouched.${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
 echo ""
@@ -222,24 +222,24 @@ echo ""
 echo -e "${CYAN}===============================================================================${NC}"
 echo -e "${GREEN}[STEP 2/4] Installing Remote Key Mapper / Service Helper & input_helper.dex...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
-if [ "$(get_installed_version_code com.stb.smartremote)" -lt 69 ]; then
+if [ "$(get_installed_version_code com.stb.smartremote)" -lt 72 ]; then
     adb shell 'am force-stop com.stb.smartremote; pm trim-caches 512M' >/dev/null 2>&1 || true
     sleep 1
-    echo -e "${YELLOW}[+] Installing SmartRemoteService (v2.78)...${NC}"
+    echo -e "${YELLOW}[+] Installing SmartRemoteService (v2.81)...${NC}"
     push_install_apk "$APKS_DIR/SmartRemoteService.apk"
 else
-    echo "[SKIP] SmartRemoteService (v2.78) already up to date (vCode >= 69)."
+    echo "[SKIP] SmartRemoteService (v2.81) already up to date (vCode >= 72)."
 fi
 
 echo "Pushing input_helper.dex to /data/local/tmp/input_helper.dex..."
 adb push "$SCRIPT_DIR/input_helper.dex" /data/local/tmp/input_helper.dex >/dev/null
-echo "[OK] SmartRemoteService v2.78 and input_helper.dex installed."
+echo "[OK] SmartRemoteService v2.81 and input_helper.dex installed."
 
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"
 echo -e "${GREEN}[STEP 3/4] Granting Runtime Permissions, AppOps & Background Privileges...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
-adb shell 'chmod 777 /data/local/tmp/input_helper.dex 2>/dev/null; pm unsuspend --user 0 com.stb.smartremote; pm enable com.stb.smartremote; pm grant com.stb.smartremote android.permission.RECORD_AUDIO; pm grant com.stb.smartremote android.permission.READ_LOGS; pm grant com.stb.smartremote android.permission.WRITE_SECURE_SETTINGS; pm grant com.stb.smartremote android.permission.READ_EXTERNAL_STORAGE; pm grant com.stb.smartremote android.permission.WRITE_EXTERNAL_STORAGE; appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow; appops set com.stb.smartremote MANAGE_EXTERNAL_STORAGE allow; appops set com.stb.smartremote RUN_IN_BACKGROUND allow; appops set com.stb.smartremote RUN_ANY_IN_BACKGROUND allow; appops set com.stb.smartremote START_FOREGROUND allow' >/dev/null 2>&1 || true
+adb shell 'chmod 777 /data/local/tmp/input_helper.dex 2>/dev/null; pm unsuspend --user 0 com.stb.smartremote; pm enable com.stb.smartremote; pm grant com.stb.smartremote android.permission.RECORD_AUDIO; pm grant com.stb.smartremote android.permission.READ_LOGS; pm grant com.stb.smartremote android.permission.WRITE_SECURE_SETTINGS; pm grant com.stb.smartremote moe.shizuku.manager.permission.API_V23; pm grant com.stb.smartremote android.permission.READ_EXTERNAL_STORAGE; pm grant com.stb.smartremote android.permission.WRITE_EXTERNAL_STORAGE; appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow; appops set com.stb.smartremote MANAGE_EXTERNAL_STORAGE allow; appops set com.stb.smartremote RUN_IN_BACKGROUND allow; appops set com.stb.smartremote RUN_ANY_IN_BACKGROUND allow; appops set com.stb.smartremote START_FOREGROUND allow' >/dev/null 2>&1 || true
 adb shell 'appops set com.stb.smartremote PROJECT_MEDIA allow; appops set com.stb.smartremote WRITE_SETTINGS allow; appops set com.stb.smartremote RECORD_AUDIO allow; appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow; appops set com.stb.smartremote WRITE_CLIPBOARD allow; dumpsys deviceidle whitelist +com.stb.smartremote; am set-standby-bucket com.stb.smartremote active; SM=com.stb.smartremote/com.stb.smartremote.MediaNotificationListener; CUR=$(settings get secure enabled_notification_listeners 2>/dev/null); case :$CUR: in *:$SM:*) ;; :|:null:) settings put secure enabled_notification_listeners $SM;; *) settings put secure enabled_notification_listeners $CUR:$SM;; esac; cmd notification allow_listener $SM' >/dev/null 2>&1 || true
 echo "[OK] Permissions, AppOps, and Doze exemptions configured."
 

@@ -378,20 +378,20 @@ fi
 
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"
-echo -e "${GREEN}[PHASE 6/10] Installing SmartRemoteService v2.78 (Remote Key Mapper & Voice)...${NC}"
+echo -e "${GREEN}[PHASE 6/10] Installing SmartRemoteService v2.81 (Remote Key Mapper & Voice)...${NC}"
 echo -e "${CYAN}===============================================================================${NC}"
 reconnect_adb_if_needed
-if [ "$(get_installed_version_code com.stb.smartremote)" -lt 69 ]; then
+if [ "$(get_installed_version_code com.stb.smartremote)" -lt 72 ]; then
     adb shell 'am force-stop com.stb.smartremote; pm trim-caches 512M' >/dev/null 2>&1 || true
     sleep 1
 fi
-install_if_needed "$APKS_DIR/SmartRemoteService.apk" "com.stb.smartremote" 69 "SmartRemoteService (v2.78)"
+install_if_needed "$APKS_DIR/SmartRemoteService.apk" "com.stb.smartremote" 72 "SmartRemoteService (v2.81)"
 if [ -f "$SCRIPT_DIR/input_helper.dex" ]; then
     adb push "$SCRIPT_DIR/input_helper.dex" /data/local/tmp/input_helper.dex >/dev/null
 fi
-adb shell 'pm unsuspend --user 0 com.stb.smartremote; pm enable com.stb.smartremote; chmod 777 /data/local/tmp/input_helper.dex 2>/dev/null; pm grant com.stb.smartremote android.permission.RECORD_AUDIO; pm grant com.stb.smartremote android.permission.READ_LOGS; pm grant com.stb.smartremote android.permission.WRITE_SECURE_SETTINGS; pm grant com.stb.smartremote android.permission.READ_EXTERNAL_STORAGE; pm grant com.stb.smartremote android.permission.WRITE_EXTERNAL_STORAGE; appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow; appops set com.stb.smartremote MANAGE_EXTERNAL_STORAGE allow; appops set com.stb.smartremote RUN_IN_BACKGROUND allow; appops set com.stb.smartremote RUN_ANY_IN_BACKGROUND allow; appops set com.stb.smartremote START_FOREGROUND allow' >/dev/null 2>&1 || true
+adb shell 'pm unsuspend --user 0 com.stb.smartremote; pm enable com.stb.smartremote; chmod 777 /data/local/tmp/input_helper.dex 2>/dev/null; pm grant com.stb.smartremote android.permission.RECORD_AUDIO; pm grant com.stb.smartremote android.permission.READ_LOGS; pm grant com.stb.smartremote android.permission.WRITE_SECURE_SETTINGS; pm grant com.stb.smartremote moe.shizuku.manager.permission.API_V23; pm grant com.stb.smartremote android.permission.READ_EXTERNAL_STORAGE; pm grant com.stb.smartremote android.permission.WRITE_EXTERNAL_STORAGE; appops set com.stb.smartremote SYSTEM_ALERT_WINDOW allow; appops set com.stb.smartremote MANAGE_EXTERNAL_STORAGE allow; appops set com.stb.smartremote RUN_IN_BACKGROUND allow; appops set com.stb.smartremote RUN_ANY_IN_BACKGROUND allow; appops set com.stb.smartremote START_FOREGROUND allow' >/dev/null 2>&1 || true
 adb shell 'appops set com.stb.smartremote PROJECT_MEDIA allow; appops set com.stb.smartremote WRITE_SETTINGS allow; appops set com.stb.smartremote RECORD_AUDIO allow; appops set com.stb.smartremote TAKE_AUDIO_FOCUS allow; appops set com.stb.smartremote WRITE_CLIPBOARD allow; dumpsys deviceidle whitelist +com.stb.smartremote; am set-standby-bucket com.stb.smartremote active; cmd notification allow_listener com.stb.smartremote/com.stb.smartremote.MediaNotificationListener; settings put secure voice_recognition_service com.android.app.jio.voiceassist/com.android.app.jio.voiceassist.voice.VoiceService.VoiceServiceWrapper; settings delete secure jio_key_block; settings delete secure jio_block_activity; settings put global wifi_scan_always_enabled 1; settings put global wifi_scan_throttle_enabled 0; settings put global wifi_wakeup_enabled 1; settings put global wifi_sleep_policy 2; settings put global wifi_on 1; settings put global network_avoid_bad_wifi 0' >/dev/null 2>&1 || true
-echo "[OK] Remote Key Mapper v2.78 installed & configured (service starts in Phase 10)."
+echo "[OK] Remote Key Mapper v2.81 installed & configured (service starts in Phase 10)."
 
 echo ""
 echo -e "${CYAN}===============================================================================${NC}"
@@ -435,11 +435,11 @@ if [ -f "$APKS_DIR/AuroraStore.apk" ]; then
     adb shell 'pm enable com.aurora.store; appops set com.aurora.store REQUEST_INSTALL_PACKAGES allow; appops set com.aurora.store MANAGE_EXTERNAL_STORAGE allow; appops set com.aurora.store SYSTEM_ALERT_WINDOW allow; appops set com.aurora.store RUN_IN_BACKGROUND allow; appops set com.aurora.store RUN_ANY_IN_BACKGROUND allow; pm grant com.aurora.store moe.shizuku.manager.permission.API_V23; pm grant com.aurora.store android.permission.READ_EXTERNAL_STORAGE; pm grant com.aurora.store android.permission.WRITE_EXTERNAL_STORAGE; dumpsys deviceidle whitelist +com.aurora.store; am set-standby-bucket com.aurora.store active' >/dev/null 2>&1 || true
 fi
 if [ -f "$APKS_DIR/UniversalAppInstaller.apk" ]; then
-    install_if_needed "$APKS_DIR/UniversalAppInstaller.apk" "com.stb.pkginstaller" 5 "Universal App Installer (v1.4)"
+    install_if_needed "$APKS_DIR/UniversalAppInstaller.apk" "com.stb.pkginstaller" 6 "Universal App Installer (v1.5)"
     adb shell 'pm unsuspend --user 0 com.stb.pkginstaller; pm enable com.stb.pkginstaller; appops set com.stb.pkginstaller MANAGE_EXTERNAL_STORAGE allow; appops set com.stb.pkginstaller REQUEST_INSTALL_PACKAGES allow; appops set com.stb.pkginstaller RUN_IN_BACKGROUND allow; appops set com.stb.pkginstaller RUN_ANY_IN_BACKGROUND allow; appops set com.stb.pkginstaller START_FOREGROUND allow; pm grant com.stb.pkginstaller moe.shizuku.manager.permission.API_V23; pm grant com.stb.pkginstaller android.permission.READ_EXTERNAL_STORAGE; pm grant com.stb.pkginstaller android.permission.WRITE_EXTERNAL_STORAGE; dumpsys deviceidle whitelist +com.stb.pkginstaller; am set-standby-bucket com.stb.pkginstaller active; [ -f /data/local/tmp/input_helper.dex ] && app_process -Djava.class.path=/data/local/tmp/input_helper.dex /system/bin com.stb.smartremote.InputHelper --set-preferred-installer' >/dev/null 2>&1 || true
 fi
 if [ -f "$APKS_DIR/JioAppStore.apk" ]; then
-    install_if_needed "$APKS_DIR/JioAppStore.apk" "com.stb.appstore" 48 "Jio App Store (v2.46)"
+    install_if_needed "$APKS_DIR/JioAppStore.apk" "com.stb.appstore" 49 "Jio App Store (v2.47)"
     adb shell 'pm unsuspend --user 0 com.stb.appstore; pm enable com.stb.appstore; appops set com.stb.appstore MANAGE_EXTERNAL_STORAGE allow; appops set com.stb.appstore REQUEST_INSTALL_PACKAGES allow; appops set com.stb.appstore RUN_IN_BACKGROUND allow; appops set com.stb.appstore RUN_ANY_IN_BACKGROUND allow; appops set com.stb.appstore START_FOREGROUND allow; pm grant com.stb.appstore moe.shizuku.manager.permission.API_V23; pm grant com.stb.appstore android.permission.READ_EXTERNAL_STORAGE; pm grant com.stb.appstore android.permission.WRITE_EXTERNAL_STORAGE; dumpsys deviceidle whitelist +com.stb.appstore; am set-standby-bucket com.stb.appstore active' >/dev/null 2>&1 || true
 fi
 install_if_needed "$APKS_DIR/AnExplorer.apk" "dev.dworks.apps.anexplorer.pro" 64 "AnExplorer File Manager (v3.9)"
@@ -491,7 +491,7 @@ else
 fi
 echo "  [+] Zero accessibility lag: instant volume button hold ramp"
 echo "  [+] Jio SSO Login & Voice Assistant ready (log in with your Jio number)"
-echo "  [+] Remote Key Mapper v2.78: Universal launcher, voice & key remapping active"
+echo "  [+] Remote Key Mapper v2.81: Universal launcher, voice & key remapping active"
 echo "  [+] Google Cast Receiver active as 'Jio 4K TV'"
 echo "  [+] AdGuard Private Encrypted DNS (Port 853 DoT) active"
 echo "  [+] Jio App Store, Universal App Installer, SmartTube, JTV & Tools ready"

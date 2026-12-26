@@ -20,8 +20,16 @@ The stock setup locks you into slow menus, unskippable boot ads, and restricts L
 
 ---
 
-## 🆕 What's New in v2.73
+## 🆕 What's New in v2.81
 
+- **LocalADB Pairing & Smart Voice Fixes (`SmartRemoteService v2.81`, build `72`):**
+  - Generates a unique **per-device RSA-2048 keypair** on first launch and sends `AUTH_RSAPUBLICKEY` when `adbd` challenges (`Authentication failed, got 1213486401`), triggering the TV *"Allow USB debugging?"* pairing prompt cleanly on any STB (fixes Remote Mic / Smart Voice Assistant failures on `JMSB200A` / Android 11).
+  - Routes privileged shell commands through **Shizuku (`API_V23`)** when authorized and falls back to native `PendingIntent.send()` / `startActivity()` when launching **Voice Helper** or **Jio Voice Assistant**.
+  - Includes **Home Button calibration & launcher remapping**, smoother D-Pad focus to **Calibrate**, **Hardware Key Calibration**, and the balanced **Jio Remote Clone UI**.
+- **Per-Device LocalADB Pairing Across Store & Utility Apps:**
+  - **`Jio App Store` (`v2.47`, build `49`), `Universal App Installer` (`v1.5`, build `6`), and `ScreenRecorder` (`v1.3`, build `4`)** now all ship with per-device RSA-2048 `AUTH_RSAPUBLICKEY` pairing alongside Shizuku silent installs and direct `.xapk` / `.apkm` / `.apks` bundle handling.
+
+### Previously in v2.73
 - **Universal Launcher & Stock-Safe Support (`SmartRemoteService v2.73`, build `64`):**
   - Works seamlessly with **Projectivy Launcher** (`com.spocky.projeng`), **CleanYourTV** (`com.gathin.tvhome`), **Monet Launcher** (`com.klevico.monet`), **FLauncher**, **Wolf Launcher**, and the **Jio Stock Launcher**.
   - Never re-enables stock launcher when running a custom launcher; automatically respects Jio Stock Launcher without fighting Home if the user intentionally keeps stock Home.
@@ -30,7 +38,7 @@ The stock setup locks you into slow menus, unskippable boot ads, and restricts L
   - **`[1] CleanYourTV Launcher` (Default):** Minimal, ultra-fast Android TV home (`com.gathin.tvhome` v3.6) with zero extra backup needed.
   - **`[2] Monet Launcher`:** Classic Monet Home (`com.klevico.monet`) with clean app-drawer preferences (`monet_backup.ab`).
   - **`[3] Keep Jio Stock Launcher`:** Preserves the Reliance Jio STB Home UI while still stripping carrier OTA/TR-069 updates, telemetry, and bloatware.
-- **Jio App Store (`v2.44`, build `46`) & Universal App Installer (`v1.3`) Bundled:**
+- **Jio App Store & Universal App Installer Bundled:**
   - Automatically sideloaded in Phase 9 with storage, unknown-sources, Shizuku (`API_V23`), and Doze whitelist permissions pre-granted.
   - Includes **Live Announcements**, **Interactive TV Surveys**, **Request Missing App** (pick already-installed apps directly from the STB), **More Like This** recommendations, Light/Dark themes, and server-verified APK integrity protection.
 - **Hardened Post-Unlock Telemetry Block (`UNLOCK_ADB`):** `unlock_adb.ps1` and `unlock_adb.sh` immediately disable Jio TR-069, FOTA updates, and carrier telemetry daemons right after unlocking ADB so carrier services cannot push updates or re-lock ADB before full setup runs.
@@ -83,8 +91,8 @@ Before starting, make sure you have:
    - Debloat background carrier tracking services and bloatware
    - Set up CleanYourTV, Monet Launcher, or Jio Stock Launcher as default (and supports Projectivy/3rd-party launchers too)
    - Enable AdGuard DoT private DNS
-   - Sideload Jio App Store (`v2.44`), Universal App Installer (`v1.3`), SmartTube, JTV Live TV, Castle, Shizuku, and Aurora Store
-   - Configure Google Cast and Remote Key Mapper (`v2.73`) / Smart Voice services
+   - Sideload Jio App Store (`v2.47`), Universal App Installer (`v1.5`), SmartTube, JTV Live TV, Castle, Shizuku, and Aurora Store
+   - Configure Google Cast and Remote Key Mapper (`v2.81`) / Smart Voice services
 5. Press **Home** on your remote — your new clean dashboard is ready!
 
 ---
@@ -112,7 +120,7 @@ If you already have your own launcher/apps set up and only want **Smart Voice As
 
 ### Method D: Install ONLY Jio App Store (Any Unlocked Device)
 
-If you want **only Jio App Store (`v2.44`)** on an already unlocked Jio STB or Android TV without altering your launcher, DNS, telemetry, or installed apps:
+If you want **only Jio App Store (`v2.47`)** on an already unlocked Jio STB or Android TV without altering your launcher, DNS, telemetry, or installed apps:
 
 1. Double-click **`INSTALL_JIO_APP_STORE.bat`** (uses local `apks/JioAppStore.apk`, or downloads the official release APK automatically if copied standalone).
 2. Enter your device IP or pick from connected ADB devices — it installs or updates `com.stb.appstore`, grants storage/install permissions, and leaves the rest of your setup completely untouched.
