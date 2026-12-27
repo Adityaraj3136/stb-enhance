@@ -4,6 +4,13 @@ All notable updates to the **Jio STB 1-Click Complete Enhancement Suite** are do
 
 ---
 
+## v2.85
+- **Shizuku Boot Auto-Start & Single-Approval Hub (`SmartRemoteService v2.85`, build `76`):**
+  - Fixed Shizuku auto-start on boot: triggers one-time per-device LocalADB pairing when `ADB pairing required` occurs (instead of silently failing in `executeQuick()`), splits `libshizuku.so` launch (`lib/arm` + `lib/arm64`) from Aurora `pm grant` commands, and extends retry timing (`{0, 3, 5, 8, 12}`s).
+  - Deferred `LocalAdb.init()` and `MainActivity` / `RemoteKeyService` boot launch until after Direct Boot user unlock (`ACTION_BOOT_COMPLETED`).
+  - Added `LocalAdb.isPairingPromptVisible()` to pause post-boot Home enforcement while the USB debugging pairing dialog is open.
+  - Auto-grants `moe.shizuku.manager.permission.API_V23` to all companion apps (`com.stb.smartremote`, `com.stb.appstore`, `com.stb.pkginstaller`, `com.stb.screenrecorder`, `com.aurora.store`) so only one approval is required on new devices.
+
 ## v2.84
 - **Universal Visual Input Clear (`SmartRemoteService v2.84`, build `75`):**
   - Automatically clears already-filled search bars in custom Canvas/WebGL TV apps (e.g. **TizenTube Cobalt**, YouTube TV wrappers) before typing spoken queries — no per-app hardcoding, no fixed coordinates, and no risk of backspacing past empty and exiting the app.

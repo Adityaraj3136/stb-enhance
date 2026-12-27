@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-27",
   "catalogName": "Jio App Store",
   "apps": [
     {
@@ -45,8 +45,8 @@
       "name": "Smart Remote (Key Mapper)",
       "category": "Essentials",
       "sourceType": "direct",
-      "versionName": "2.84",
-      "versionCode": 75,
+      "versionName": "2.85",
+      "versionCode": 76,
       "sizeText": "40.6 MB",
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/smartremote/SmartRemoteService.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/smartremote.png",
@@ -54,8 +54,8 @@
       "summary": "Smart Remote Key Mapper unlocks and remaps physical Jio STB remote buttons into useful custom TV actions.\n\nKey Features\n• Remap OTT, Record, Profile, Help & color shortcut keys\n• Built-in triggers for Screen Recorder, AdGuard DNS & any installed app\n• Integrates Jio Voice Assistant & voice search shortcuts cleanly",
       "accentHex": "#2563EB",
       "featured": false,
-      "whatsNew": "• Universal visual input clear for custom Canvas/WebGL TV search bars (TizenTube, YouTube TV wrappers)\n• Safely clears existing text without exiting past empty or app-specific hardcoding\n• Universal in-app mic bridge to the Jio BLE remote mic",
-      "sha256": "8ec9e2ce483717d123d7f1c07df0dd02d657d20b2d8bf63cecca9aaff100447c",
+      "whatsNew": "• Fixed Shizuku auto-start on boot with one-time LocalADB pairing and retries\n• Deferred LocalADB and service startup until after Direct Boot user unlock\n• Pauses post-boot Home enforcement while the USB debugging pairing dialog is open\n• Auto-grants Shizuku API_V23 to companion apps (App Store, Installer, ScreenRecorder, Aurora Store) so only one approval is needed\n• Includes universal visual input clear and in-app mic bridge from v2.83–v2.84",
+      "sha256": "1ba113f836f541486a14093bfde44d4f3389fcb9bd79df33205a9aaee5420121",
       "postCommands": [
         "pm grant com.stb.smartremote android.permission.RECORD_AUDIO",
         "pm grant com.stb.smartremote android.permission.READ_LOGS",

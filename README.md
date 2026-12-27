@@ -21,7 +21,7 @@ Streamline your compatible **Jio Set-Top Box (`JMSB200A` / `JMSD200A` / `JHSD200
 ## ✨ Features
 
 - **Clean Home Launcher:** Pick **CleanYourTV** (default), **Monet Launcher**, or **Keep Jio Stock Launcher** (also works with Projectivy, FLauncher & Wolf).
-- **Universal Remote Mic & Voice Search:** `SmartRemoteService v2.84` bridges in-app mic capture to the Jio BLE remote mic and auto-clears filled search bars in Canvas/WebGL TV apps (e.g. TizenTube Cobalt).
+- **Universal Remote Mic & Voice Search:** `SmartRemoteService v2.85` auto-starts Shizuku on boot with one-time LocalADB pairing, bridges in-app mic capture to the Jio BLE remote mic, and auto-clears Canvas/WebGL TV search bars (e.g. TizenTube Cobalt).
 - **Per-Device LocalADB & Shizuku:** Unique RSA-2048 pairing with Shizuku (`API_V23`) routing and hardened security defaults across `SmartRemoteService`, `Jio App Store`, `Universal App Installer`, and `ScreenRecorder`.
 - **Jio App Store (`v2.49`) & Installer (`v1.6`):** Live announcements, interactive TV surveys, app requests, and direct `.xapk` / `.apkm` / `.apks` support.
 - **Private DNS & Casting:** Optional AdGuard DoT (`dns.adguard-dns.com`), improved Google Cast discovery (`CastDiscoverySwitch v1.8`), and reboot-persistent remote key remapping.
@@ -56,9 +56,10 @@ Download via **Code → Download ZIP** (extract first), then choose your path:
 
 ---
 
-## 🆕 Latest Release Highlights (`v2.84`)
+## 🆕 Latest Release Highlights (`v2.85`)
 
-- **`SmartRemoteService v2.84` (build `75`):** Universal visual input clear (`InputHelper --clear-visual`) for WebGL/Canvas TV search bars — no hardcoded packages or coordinates, never exits past empty.
+- **`SmartRemoteService v2.85` (build `76`):** Fixed Shizuku boot auto-start with one-time LocalADB pairing (pauses boot Home enforcement while the dialog is visible), deferred Direct Boot init until user unlock, and auto-grants Shizuku `API_V23` to all companion apps (`smartremote`, `appstore`, `pkginstaller`, `screenrecorder`, `aurora`).
+- **`v2.84`:** Universal visual input clear (`InputHelper --clear-visual`) for WebGL/Canvas TV search bars — no hardcoded packages or coordinates.
 - **`v2.83`:** Universal in-app mic bridge to the Jio BLE remote mic across native and Canvas/WebGL TV apps.
 - **`v2.82`:** Per-device RSA-2048 LocalADB pairing (`AUTH_RSAPUBLICKEY`), Shizuku routing, and security hardening across store & utility apps.
 - **`v2.73`:** Universal launcher support, Keep Stock Launcher option, bundled Jio App Store (`v2.49`) with live announcements/surveys, and hardened post-unlock telemetry disable.
