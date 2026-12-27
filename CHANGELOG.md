@@ -4,6 +4,15 @@ All notable updates to the **Jio STB 1-Click Complete Enhancement Suite** are do
 
 ---
 
+## v2.86
+- **Kids Mode 2FA Parental Lock (`Jio App Store v2.51`, build `53`):**
+  - Added **Kids Mode** in **Settings** using offline RFC 6238 TOTP (Google Authenticator / Authy / Aegis / 2FAS) with a crisp on-screen QR code, manual Base32 key, and one-time recovery code.
+  - Backed lock state in Cloudflare D1 (AES-256-GCM encrypted at rest, never returned to clients) so **Clear Data** and **Uninstall/Reinstall** cannot wipe the lock.
+  - Added a **7-day self-service emergency reset cooldown** (strictly 1 active request per STB) with live countdown banner, 2FA cancellation, and admin-panel reset fallback.
+  - Full physical TV remote input (`0–9`, numpad `0–9`, `DEL`, `CLEAR`) and D-pad keypad in 2FA dialogs; auto-focuses the action button on the 6th digit.
+  - Guarded **Install Unknown Apps** and **System App Info** in Settings behind 2FA when Kids Mode is active.
+  - Improved survey response lock matching across Clear Data by sending both hardware serial (`X-Store-Device`) and `ANDROID_ID` (`X-Store-Alt-Device`) hashes.
+
 ## v2.85
 - **Shizuku Boot Auto-Start & Single-Approval Hub (`SmartRemoteService v2.85`, build `76`):**
   - Fixed Shizuku auto-start on boot: triggers one-time per-device LocalADB pairing when `ADB pairing required` occurs (instead of silently failing in `executeQuick()`), splits `libshizuku.so` launch (`lib/arm` + `lib/arm64`) from Aurora `pm grant` commands, and extends retry timing (`{0, 3, 5, 8, 12}`s).
