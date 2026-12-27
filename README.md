@@ -23,7 +23,7 @@ Streamline your compatible **Jio Set-Top Box (`JMSB200A` / `JMSD200A` / `JHSD200
 - **Clean Home Launcher:** Pick **CleanYourTV** (default), **Monet Launcher**, or **Keep Jio Stock Launcher** (also works with Projectivy, FLauncher & Wolf).
 - **Universal Remote Mic & Voice Search:** `SmartRemoteService v2.86` auto-starts Shizuku on boot with one-time LocalADB pairing, bridges in-app mic capture to the Jio BLE remote mic, and supports native voice search inside **SmartTube** and **TizenTube Cobalt**.
 - **Per-Device LocalADB & Shizuku:** Unique RSA-2048 pairing with Shizuku (`API_V23`) routing and hardened security defaults across `SmartRemoteService`, `Jio App Store`, `Universal App Installer`, and `ScreenRecorder`.
-- **Jio App Store (`v2.52`) & Installer (`v1.7`):** Cloud-backed Kids Mode (2FA parental lock), live announcements, interactive TV surveys, app requests, and direct + Share-menu `.xapk` / `.apkm` / `.apks` support.
+- **Jio App Store (`v2.53`) & Installer (`v1.7`):** My Requests status tracking, HMAC-SHA256 v2 hardened API, cloud-backed Kids Mode (2FA parental lock), live announcements, interactive TV surveys, and direct + Share-menu `.xapk` / `.apkm` / `.apks` support.
 - **Private DNS & Casting:** Optional AdGuard DoT (`dns.adguard-dns.com`), improved Google Cast discovery (`CastDiscoverySwitch v1.8`), and reboot-persistent remote key remapping.
 - **Live TV Interoperability:** Works with compatible third-party Live TV apps and user-configured playlists over standard home Wi-Fi or hotspots.
 

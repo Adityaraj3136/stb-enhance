@@ -4,6 +4,14 @@ All notable updates to the **Jio STB 1-Click Complete Enhancement Suite** are do
 
 ---
 
+## v2.87
+- **My Requests & Security Hardening (`Jio App Store v2.53`, build `55`):**
+  - Added **My Requests** screen in the navigation drawer so users can track bug reports, suggestions, and app requests with status badges (`OPEN`, `REVIEWING`, `DONE`, `DECLINED`) and developer replies (persists across Clear Data / Reinstall).
+  - Updated the admin panel **Submissions** tab with `Declined Only` filter, inline developer reply box, quick reply presets, and STB short-ID pill.
+  - Enforced **HMAC-SHA256 v2** request signing (`X-Store-Sig`, `X-Store-Ts`, `X-Store-Nonce`, `X-Store-Pkg`, `X-Store-Key-Ver`), atomic D1 nonce replay protection (`request_nonces`), and device binding across store APIs (including `KidsModeManager`).
+  - Replaced single-byte XOR masks in `StoreIntegrityGuard` with split-seed rolling SHA-256 keystream masking, cleaned up factual copyright notices, and switched the tamper-block notice link to the official GitHub repository.
+  - Configured the backend Worker to return generic `404` responses to direct browser visits on public endpoints and removed `/admin` disclosures from `/robots.txt` and `/.well-known/security.txt`.
+
 ## v2.86
 - **TizenTube Cobalt Voice Search (`SmartRemoteService v2.86`, build `77`):**
   - Added native voice search inside **TizenTube Cobalt** (`io.gh.reisxd.tizentube.cobalt`) from any screen via YouTube search deep link (`ACTION_VIEW https://www.youtube.com/results?search_query=...`).
