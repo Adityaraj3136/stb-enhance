@@ -13,6 +13,9 @@ All notable updates to the **Jio STB 1-Click Complete Enhancement Suite** are do
   - Full physical TV remote input (`0–9`, numpad `0–9`, `DEL`, `CLEAR`) and D-pad keypad in 2FA dialogs; auto-focuses the action button on the 6th digit.
   - Guarded **Install Unknown Apps** and **System App Info** in Settings behind 2FA when Kids Mode is active.
   - Improved survey response lock matching across Clear Data by sending both hardware serial (`X-Store-Device`) and `ANDROID_ID` (`X-Store-Alt-Device`) hashes.
+- **Share Menu Support (`Universal App Installer v1.7`, build `8`):**
+  - Added Android **Share** menu (`ACTION_SEND` / `ACTION_SEND_MULTIPLE`) support for `.apk`, `.xapk`, `.apkm`, `.apks`, `application/zip`, and `application/octet-stream`.
+  - Automatically packages multiple shared split APKs into a temporary `.apks` bundle for compatibility checks and `pm install-create / install-write / install-commit`.
 
 ## v2.85
 - **Shizuku Boot Auto-Start & Single-Approval Hub (`SmartRemoteService v2.85`, build `76`):**
