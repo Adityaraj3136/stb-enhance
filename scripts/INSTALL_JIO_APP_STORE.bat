@@ -3,11 +3,11 @@
 :: DISCLAIMER: For personal/educational use only. Do not misuse.
 :: Do not modify or redistribute without permission from the owner [Sparky].
 setlocal enabledelayedexpansion
-title Jio STB - Standalone Jio App Store Installer (v2.51) - By Sparky
+title Jio STB - Standalone Jio App Store Installer (v2.52) - By Sparky
 color 0B
 
 echo ===============================================================================
-echo     RELIANCE JIO STB / ANDROID TV - JIO APP STORE ONLY INSTALLER (v2.51)
+echo     RELIANCE JIO STB / ANDROID TV - JIO APP STORE ONLY INSTALLER (v2.52)
 echo     Installs ONLY Jio App Store (com.stb.appstore) ^& its permissions.
 echo     Your launcher, DNS, settings, and existing apps stay 100%% untouched.
 echo ===============================================================================
@@ -59,8 +59,8 @@ if exist "%ROOT_DIR%apks\JioAppStore.apk" (
 ) else if exist "%ROOT_DIR%JioAppStore.apk" (
     set "STORE_APK=%ROOT_DIR%JioAppStore.apk"
 ) else (
-    echo  [*] Local apks\JioAppStore.apk not found. Downloading official Jio App Store v2.51...
-    powershell -NoProfile -Command "try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -Uri 'https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jioappstore/JioAppStore.apk' -Headers @{ 'User-Agent' = 'JioAppStore-Installer/2.51' } -OutFile '%TEMP%\JioAppStore.apk' } catch { exit 1 }"
+    echo  [*] Local apks\JioAppStore.apk not found. Downloading official Jio App Store v2.52...
+    powershell -NoProfile -Command "try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -Uri 'https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/jioappstore/JioAppStore.apk' -Headers @{ 'User-Agent' = 'JioAppStore-Installer/2.52' } -OutFile '%TEMP%\JioAppStore.apk' } catch { exit 1 }"
     if exist "%TEMP%\JioAppStore.apk" (
         set "STORE_APK=%TEMP%\JioAppStore.apk"
         set "TEMP_APK=1"
@@ -158,7 +158,7 @@ echo  [+] Active ADB Target: !ANDROID_SERIAL!
 echo.
 
 :: ===============================================================================
-:: [STEP 1/2] Install or Update Jio App Store (Skip if already >= v2.51 / 53)
+:: [STEP 1/2] Install or Update Jio App Store (Skip if already >= v2.52 / 54)
 :: ===============================================================================
 set "INST_VER=-1"
 adb -s !ANDROID_SERIAL! shell pm path com.stb.appstore >nul 2>&1
@@ -174,20 +174,20 @@ if !ERRORLEVEL! equ 0 (
     )
 )
 
-if !INST_VER! geq 53 (
-    echo [SKIP] Jio App Store is already installed and up to date ^(vCode !INST_VER! ^>= 53^).
+if !INST_VER! geq 54 (
+    echo [SKIP] Jio App Store is already installed and up to date ^(vCode !INST_VER! ^>= 54^).
 ) else (
     if !INST_VER! lss 0 (
-        echo [1/2] Installing Jio App Store [v2.51]...
+        echo [1/2] Installing Jio App Store [v2.52]...
     ) else (
-        echo [1/2] Updating Jio App Store ^(vCode !INST_VER! -^> 53 / v2.51^)...
+        echo [1/2] Updating Jio App Store ^(vCode !INST_VER! -^> 54 / v2.52^)...
     )
     call :push_install_store
     if !PUSH_OK! neq 1 (
         echo.
         echo [*] In-place install failed ^(possibly an older debug-signed build signature conflict^).
         set "REINSTALL_YN="
-        set /p REINSTALL_YN="Uninstall ONLY old Jio App Store and install clean v2.51 release? (Y/N): "
+        set /p REINSTALL_YN="Uninstall ONLY old Jio App Store and install clean v2.52 release? (Y/N): "
         if /i "!REINSTALL_YN!"=="Y" (
             adb -s !ANDROID_SERIAL! uninstall com.stb.appstore >nul 2>&1
             call :push_install_store
@@ -219,7 +219,7 @@ echo.
 echo ===============================================================================
 echo     JIO APP STORE INSTALLED ^& READY!
 echo ===============================================================================
-echo   [+] Package : com.stb.appstore ^(v2.51^)
+echo   [+] Package : com.stb.appstore ^(v2.52^)
 echo   [+] Setup   : Existing launcher, DNS, settings ^& installed apps untouched
 echo.
 pause

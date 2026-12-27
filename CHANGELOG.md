@@ -5,10 +5,11 @@ All notable updates to the **Jio STB 1-Click Complete Enhancement Suite** are do
 ---
 
 ## v2.86
-- **Kids Mode 2FA Parental Lock (`Jio App Store v2.51`, build `53`):**
+- **Kids Mode 2FA Parental Lock (`Jio App Store v2.52`, build `54`):**
   - Added **Kids Mode** in **Settings** using offline RFC 6238 TOTP (Google Authenticator / Authy / Aegis / 2FAS) with a crisp on-screen QR code, manual Base32 key, and one-time recovery code.
   - Backed lock state in Cloudflare D1 (AES-256-GCM encrypted at rest, never returned to clients) so **Clear Data** and **Uninstall/Reinstall** cannot wipe the lock.
   - Added a **7-day self-service emergency reset cooldown** (strictly 1 active request per STB) with live countdown banner, 2FA cancellation, and admin-panel reset fallback.
+  - Hardened Kids Mode network requests (`Proxy.NO_PROXY`, `User-Agent`, `Connection: close`, 3-attempt retries, 10s/15s timeouts, accurate error messages) so transient IPv6 packet loss no longer shows false *"Connect to Wi-Fi"* errors, and preserves entered digits on transient failures.
   - Full physical TV remote input (`0–9`, numpad `0–9`, `DEL`, `CLEAR`) and D-pad keypad in 2FA dialogs; auto-focuses the action button on the 6th digit.
   - Guarded **Install Unknown Apps** and **System App Info** in Settings behind 2FA when Kids Mode is active.
   - Improved survey response lock matching across Clear Data by sending both hardware serial (`X-Store-Device`) and `ANDROID_ID` (`X-Store-Alt-Device`) hashes.
