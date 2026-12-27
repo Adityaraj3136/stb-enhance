@@ -5,6 +5,10 @@ All notable updates to the **Jio STB 1-Click Complete Enhancement Suite** are do
 ---
 
 ## v2.86
+- **TizenTube Cobalt Voice Search (`SmartRemoteService v2.86`, build `77`):**
+  - Added native voice search inside **TizenTube Cobalt** (`io.gh.reisxd.tizentube.cobalt`) from any screen via YouTube search deep link (`ACTION_VIEW https://www.youtube.com/results?search_query=...`).
+  - Routes `"play ..."`, `"search ..."`, `"find ..."`, `"dhundo ..."`, and plain voice queries straight inside **TizenTube Cobalt** when it is actively open (from both the physical remote Mic button and TizenTube's on-screen mic icon).
+  - Keeps **SmartTube** as default for Home/other apps with **TizenTube Cobalt** as automatic fallback.
 - **Kids Mode 2FA Parental Lock (`Jio App Store v2.52`, build `54`):**
   - Added **Kids Mode** in **Settings** using offline RFC 6238 TOTP (Google Authenticator / Authy / Aegis / 2FAS) with a crisp on-screen QR code, manual Base32 key, and one-time recovery code.
   - Backed lock state in Cloudflare D1 (AES-256-GCM encrypted at rest, never returned to clients) so **Clear Data** and **Uninstall/Reinstall** cannot wipe the lock.

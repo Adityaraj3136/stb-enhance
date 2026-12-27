@@ -7,7 +7,7 @@ color 0B
 
 echo ===============================================================================
 echo   RELIANCE JIO STB - VOICE ASSISTANT ^& REMOTE KEY MAPPER ONLY INSTALLER
-echo   Installs: Jio Voice Assistant Engine + SmartRemoteService v2.81 + input_helper.dex
+echo   Installs: Jio Voice Assistant Engine + SmartRemoteService v2.86 + input_helper.dex
 echo   Leaves launcher, bloatware, DNS, and other apps completely untouched.
 echo ===============================================================================
 echo.
@@ -174,17 +174,17 @@ adb shell "settings put secure accessibility_enabled 0; settings delete secure e
 echo [OK] Voice engine ready ^& accessibility lag disabled.
 
 :: ===============================================================================
-:: [STEP 2/4] Install SmartRemoteService v2.85 & Input Helper DEX
+:: [STEP 2/4] Install SmartRemoteService v2.86 & Input Helper DEX
 :: ===============================================================================
 echo.
 echo ===============================================================================
 echo [STEP 2/4] Installing Remote Key Mapper / Service Helper ^& input_helper.dex...
 echo ===============================================================================
 call :get_installed_ver "com.stb.smartremote"
-if !INST_VER! lss 76 (
+if !INST_VER! lss 77 (
     adb shell "am force-stop com.stb.smartremote; pm trim-caches 512M" >nul 2>&1
     timeout /t 1 /nobreak >nul
-    echo [+] Installing SmartRemoteService [v2.85]...
+    echo [+] Installing SmartRemoteService [v2.86]...
     call :push_install_apk "%ROOT_DIR%apks\SmartRemoteService.apk"
     if !PUSH_OK! neq 1 (
         echo [ERROR] Failed to install apks\SmartRemoteService.apk!
@@ -193,12 +193,12 @@ if !INST_VER! lss 76 (
         exit /b 1
     )
 ) else (
-    echo [SKIP] SmartRemoteService [v2.85] already up to date ^(installed vCode !INST_VER! ^>= 76^).
+    echo [SKIP] SmartRemoteService [v2.86] already up to date ^(installed vCode !INST_VER! ^>= 77^).
 )
 
 echo Pushing input_helper.dex to /data/local/tmp/input_helper.dex...
 adb push "%ROOT_DIR%configs\input_helper.dex" /data/local/tmp/input_helper.dex >nul
-echo [OK] SmartRemoteService v2.85 and input_helper.dex installed.
+echo [OK] SmartRemoteService v2.86 and input_helper.dex installed.
 
 :: ===============================================================================
 :: [STEP 3/4] Grant Permissions, AppOps, Battery Whitelist & Notification Listener
