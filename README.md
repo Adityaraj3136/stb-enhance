@@ -28,7 +28,7 @@
 
 ## 📸 Preview
 
-| Clean Home Launcher | Jio App Store (`v2.53`) | Remote Key Mapper (`v2.87`) |
+| Clean Home Launcher | Jio App Store (`v2.54`) | Remote Key Mapper (`v2.87`) |
 | :---: | :---: | :---: |
 | ![CleanYourTV Home](showcase/images/cleanyourtv_home.png) | ![Jio App Store](showcase/images/store_home_v244.png) | ![Remote Key Mapper](showcase/images/remote_key_mapper_v287.png) |
 
@@ -39,7 +39,7 @@
 - **Clean Home Launcher:** Choose **CleanYourTV** *(default)*, **Monet Launcher**, or **Keep Jio Stock Launcher** (also works with Projectivy, FLauncher, and Wolf Launcher).
 - **Universal Remote Mic & Voice Search:** `SmartRemoteService v2.87` bridges in-app mic capture to the Jio BLE remote mic, adds native voice search inside **SmartTube** and **TizenTube Cobalt**, and includes a self-healing **Shizuku watchdog** (90s + screen wake) for reboot reliability.
 - **Per-Device LocalADB & Shizuku:** Unique RSA-2048 pairing with automatic `API_V23` permission routing across `SmartRemoteService`, `Jio App Store`, `Universal App Installer`, and `ScreenRecorder`.
-- **Jio App Store (`v2.53`) & Installer (`v1.7`):** Cloud-backed **Kids Mode** (2FA parental lock), **My Requests** status tracking with developer replies, live announcements & TV surveys, HMAC-SHA256 v2 API hardening, and direct + Share-menu `.xapk` / `.apkm` / `.apks` installation.
+- **Jio App Store (`v2.54`) & Installer (`v1.7`):** **Web Shortcuts** (install any `https://` website as a sandboxed TV app tile), cloud-backed **Kids Mode** (2FA parental lock), **My Requests** status tracking with developer replies, live announcements & TV surveys, HMAC-SHA256 v2 API hardening, and direct + Share-menu `.xapk` / `.apkm` / `.apks` installation.
 - **Private DNS, Casting & Interoperability:** Optional AdGuard DoT (`dns.adguard-dns.com`), improved Google Cast discovery (`CastDiscoverySwitch v1.8`), reboot-persistent remote key remapping, and support for user-configured Live TV apps over standard Wi-Fi or hotspot.
 
 ---
@@ -74,6 +74,7 @@ Download via **Code → Download ZIP** and extract first, then run:
 
 ## 🆕 Latest Release (`v2.87`)
 
+- **`Jio App Store v2.54` (build `56`):** **Web Shortcuts** — create standalone Android TV app tiles from any `https://` URL with strict URL validation, minimal `INTERNET`-only manifest permissions, no downloads or JS bridge, denied camera/mic/location/file prompts, fail-closed SSL, external-site confirmation dialog, and Kids Mode 2FA protection.
 - **`SmartRemoteService v2.87` (build `78`):** Self-healing **90s + screen-wake Shizuku watchdog** (auto-recovers if Android `lowmemorykiller` kills `shizuku_server` during cold boot), extended boot retries with 15s `libshizuku.so` timeout across all ABIs (`arm`, `arm64`, `x86`, `x86_64`), and safe no-nag behavior on STBs without Shizuku or not yet paired.
 - **`Jio App Store v2.53` (build `55`):** **My Requests** submission tracking with developer replies, enforced HMAC-SHA256 v2 signing with replay protection & device binding, upgraded client masking, GitHub repo link in tamper notices, and generic `404` on direct browser visits to backend endpoints.
 - **`SmartRemoteService v2.86` (build `77`):** Native voice search inside **TizenTube Cobalt** while keeping SmartTube as default on Home/other apps.

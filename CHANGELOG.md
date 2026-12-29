@@ -5,6 +5,11 @@ All notable updates to the **Jio STB 1-Click Complete Enhancement Suite** are do
 ---
 
 ## v2.87
+- **Web Shortcuts — Install URL as TV App (`Jio App Store v2.54`, build `56`):**
+  - Added **Web Shortcuts** in the navigation drawer to generate real standalone Android TV app tiles (`com.stb.ws.s<hash>`) directly on-device with custom accent colors, favicons/banners, and **Built-in Fullscreen App** or **Open in Browser** modes (works on CleanYourTV, Monet, Projectivy, FLauncher, Wolf & Jio Stock Launcher).
+  - Hardened security sandbox: strict `https://`-only validation (blocks `http://`, `user@host`, backslashes, trailing dots, `localhost`/`.local`, punycode `xn--`, raw/short/octal/hex IPv4 & IPv6, and URL-decoded/trailing-slash installer/archive links like `.apk`, `.xapk`, `.apkm`, `.zip`).
+  - Minimal-privilege template APK (`INTERNET` permission only, `allowBackup="false"`, `usesCleartextTraffic="false"`), no JS bridge, disabled downloads (`DownloadListener`), `MIXED_CONTENT_NEVER_ALLOW`, fail-closed SSL, denied camera/mic/location/file-chooser prompts, third-party cookies disabled, Safe Browsing enabled, external-domain warning dialog, and Kids Mode 2FA protection.
+  - Added URL-friendly TV keyboard input (`TYPE_TEXT_VARIATION_URI` + `IME_ACTION_DONE`) and `CATEGORY_BROWSABLE` on Browser mode.
 - **Self-Healing Shizuku Auto-Start & Watchdog (`SmartRemoteService v2.87`, build `78`):**
   - Added a lightweight **90s + screen-wake Shizuku watchdog** (checks `Shizuku.pingBinder()` in-process with zero ADB overhead when healthy) that silently restarts `shizuku_server` if killed by Android `lowmemorykiller` during heavy cold boot or later.
   - Extended cold-boot retry schedule (`{2s, 5s, 8s, 12s, 20s, 30s, 45s}`) and added a `15s` read timeout (`executeWithTimeout`) for `libshizuku.so` startup across all ABIs (`arm`, `arm64`, `x86`, `x86_64`).
