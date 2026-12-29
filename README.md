@@ -30,7 +30,7 @@
 
 | Clean Home Launcher | Jio App Store (`v2.53`) | Remote Key Mapper (`v2.87`) |
 | :---: | :---: | :---: |
-| ![CleanYourTV Home](showcase/images/cleanyourtv_home.png) | ![Jio App Store](showcase/images/store_home_v244.png) | ![Remote Key Mapper](showcase/images/remote_key_mapper_v273.png) |
+| ![CleanYourTV Home](showcase/images/cleanyourtv_home.png) | ![Jio App Store](showcase/images/store_home_v244.png) | ![Remote Key Mapper](showcase/images/remote_key_mapper_v287.png) |
 
 ---
 
