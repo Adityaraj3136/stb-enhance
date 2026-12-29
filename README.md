@@ -21,7 +21,7 @@ Streamline your compatible **Jio Set-Top Box (`JMSB200A` / `JMSD200A` / `JHSD200
 ## ✨ Features
 
 - **Clean Home Launcher:** Pick **CleanYourTV** (default), **Monet Launcher**, or **Keep Jio Stock Launcher** (also works with Projectivy, FLauncher & Wolf).
-- **Universal Remote Mic & Voice Search:** `SmartRemoteService v2.86` auto-starts Shizuku on boot with one-time LocalADB pairing, bridges in-app mic capture to the Jio BLE remote mic, and supports native voice search inside **SmartTube** and **TizenTube Cobalt**.
+- **Universal Remote Mic & Voice Search:** `SmartRemoteService v2.87` auto-starts Shizuku on boot with a self-healing 90s watchdog, one-time LocalADB pairing, Jio BLE remote mic bridging, and native voice search inside **SmartTube** and **TizenTube Cobalt**.
 - **Per-Device LocalADB & Shizuku:** Unique RSA-2048 pairing with Shizuku (`API_V23`) routing and hardened security defaults across `SmartRemoteService`, `Jio App Store`, `Universal App Installer`, and `ScreenRecorder`.
 - **Jio App Store (`v2.53`) & Installer (`v1.7`):** My Requests status tracking, HMAC-SHA256 v2 hardened API, cloud-backed Kids Mode (2FA parental lock), live announcements, interactive TV surveys, and direct + Share-menu `.xapk` / `.apkm` / `.apks` support.
 - **Private DNS & Casting:** Optional AdGuard DoT (`dns.adguard-dns.com`), improved Google Cast discovery (`CastDiscoverySwitch v1.8`), and reboot-persistent remote key remapping.
@@ -56,8 +56,10 @@ Download via **Code → Download ZIP** (extract first), then choose your path:
 
 ---
 
-## 🆕 Latest Release Highlights (`v2.86`)
+## 🆕 Latest Release Highlights (`v2.87`)
 
+- **`SmartRemoteService v2.87` (build `78`):** Added a self-healing Shizuku watchdog (90s + screen wake) so Shizuku auto-recovers if killed by low memory during cold boot, extended boot retries with a 15s `libshizuku.so` timeout across all ABIs (`arm`, `arm64`, `x86`, `x86_64`), and kept it safe for all STBs (skips if Shizuku isn't installed, avoids repeat pairing prompts).
+- **`Jio App Store v2.53` (build `55`):** Added **My Requests** status tracking with developer replies, enforced HMAC-SHA256 v2 signing with replay protection & device binding, hardened masking, and blocked direct browser visits to backend endpoints with generic `404` responses.
 - **`SmartRemoteService v2.86` (build `77`):** Native voice search inside **TizenTube Cobalt** (`io.gh.reisxd.tizentube.cobalt`) from any screen — keeps `"play / search / dhundo"` queries inside TizenTube when actively open, while keeping SmartTube as default (and TizenTube as fallback) on Home/other apps.
 - **`SmartRemoteService v2.85` (build `76`):** Fixed Shizuku boot auto-start with one-time LocalADB pairing (pauses boot Home enforcement while the dialog is visible), deferred Direct Boot init until user unlock, and auto-grants Shizuku `API_V23` to all companion apps (`smartremote`, `appstore`, `pkginstaller`, `screenrecorder`, `aurora`).
 - **`v2.84`:** Universal visual input clear (`InputHelper --clear-visual`) for WebGL/Canvas TV search bars — no hardcoded packages or coordinates.

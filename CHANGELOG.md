@@ -5,6 +5,11 @@ All notable updates to the **Jio STB 1-Click Complete Enhancement Suite** are do
 ---
 
 ## v2.87
+- **Self-Healing Shizuku Auto-Start & Watchdog (`SmartRemoteService v2.87`, build `78`):**
+  - Added a lightweight **90s + screen-wake Shizuku watchdog** (checks `Shizuku.pingBinder()` in-process with zero ADB overhead when healthy) that silently restarts `shizuku_server` if killed by Android `lowmemorykiller` during heavy cold boot or later.
+  - Extended cold-boot retry schedule (`{2s, 5s, 8s, 12s, 20s, 30s, 45s}`) and added a `15s` read timeout (`executeWithTimeout`) for `libshizuku.so` startup across all ABIs (`arm`, `arm64`, `x86`, `x86_64`).
+  - Safe for all JioSTBs: skips immediately if Shizuku isn't installed, avoids repeat pairing prompts on declined/unpaired boxes, and grants `API_V23` / `appops` only to installed companion apps.
+  - Staggered early-boot `LocalAdb` checks so `ShizukuBootStarter` gets clean priority.
 - **My Requests & Security Hardening (`Jio App Store v2.53`, build `55`):**
   - Added **My Requests** screen in the navigation drawer so users can track bug reports, suggestions, and app requests with status badges (`OPEN`, `REVIEWING`, `DONE`, `DECLINED`) and developer replies (persists across Clear Data / Reinstall).
   - Updated the admin panel **Submissions** tab with `Declined Only` filter, inline developer reply box, quick reply presets, and STB short-ID pill.

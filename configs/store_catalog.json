@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-30",
   "catalogName": "Jio App Store",
   "apps": [
     {
@@ -45,8 +45,8 @@
       "name": "Smart Remote (Key Mapper)",
       "category": "Essentials",
       "sourceType": "direct",
-      "versionName": "2.86",
-      "versionCode": 77,
+      "versionName": "2.87",
+      "versionCode": 78,
       "sizeText": "40.6 MB",
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/smartremote/SmartRemoteService.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/smartremote.png",
@@ -54,8 +54,8 @@
       "summary": "Smart Remote Key Mapper unlocks and remaps physical Jio STB remote buttons into useful custom TV actions.\n\nKey Features\n• Remap OTT, Record, Profile, Help & color shortcut keys\n• Built-in triggers for Screen Recorder, AdGuard DNS & any installed app\n• Integrates Jio Voice Assistant & voice search shortcuts cleanly",
       "accentHex": "#2563EB",
       "featured": false,
-      "whatsNew": "• Added native voice search inside TizenTube Cobalt (io.gh.reisxd.tizentube.cobalt) from any screen\n• Keeps \"play / search / dhundo\" voice queries inside TizenTube when it is actively open\n• Keeps SmartTube as default for Home/other apps with TizenTube Cobalt as automatic fallback\n• Works seamlessly with both the physical remote Mic button and TizenTube's on-screen mic icon",
-      "sha256": "1b7a835e0c64f2c884ae321e33b5429b6d38cd9bada448fa1c7f8d2a775f8a2e",
+      "whatsNew": "• Added self-healing Shizuku watchdog (checks every 90s + on wake) so Shizuku auto-recovers if killed by low memory after boot\n• Extended cold-boot retry schedule with 15s timeout for libshizuku.so across all ABIs (arm, arm64, x86, x86_64)\n• Safe for all STBs: skips if Shizuku is not installed, avoids repeat pairing prompts, and only grants permissions to installed companion apps\n• Staggered early-boot LocalADB tasks so Shizuku startup gets clean priority",
+      "sha256": "3147d8ba0992c3c6b4702aff9d5a309a06ec1a54c3559b68c3c3a3ab4c0c973a",
       "postCommands": [
         "pm grant com.stb.smartremote android.permission.RECORD_AUDIO",
         "pm grant com.stb.smartremote android.permission.READ_LOGS",
