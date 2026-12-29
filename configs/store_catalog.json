@@ -512,16 +512,17 @@
       "name": "NetMirror TV",
       "category": "Media & TV",
       "sourceType": "direct",
-      "versionName": "1.0",
-      "versionCode": 1,
-      "sizeText": "58.0 MB",
+      "versionName": "1.1",
+      "versionCode": 2,
+      "sizeText": "58.5 MB",
       "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/netmirrortv/NetMirrorTV.apk",
       "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/netmirrortv.png",
       "sourceLabel": "stb-enhance",
       "summary": "Multi-platform movies and series streaming client tailored for Android TV screens.\n\nKey Features\n• Organized TV interface across multiple curated streaming catalogs\n• Remote-friendly search, watch history & episode selector\n• Smooth Leanback player with subtitle support",
       "accentHex": "#B91C1C",
       "featured": false,
-      "sha256": "e99229ea8d49b217ef59b6e20c31cbe3de0d0e297c679a98445044ba20ad0dba"
+      "whatsNew": "• Fixed React Native scrollToIndex crash during D-pad navigation and list loading (Hermes bytecode patch)\n• Prevents fatal Invariant Violation errors on out-of-range or unmeasured offscreen rows while keeping smooth scrolling\n• Note: If upgrading from v1.0, uninstall the old NetMirror TV once before installing v1.1 due to the updated signing key",
+      "sha256": "50b0bf8d6e831e2ded7072beb205550833a89249f956c24474948e8e1be0d3b1"
     },
     {
       "id": "sonyliv",
