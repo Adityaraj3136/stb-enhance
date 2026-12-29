@@ -114,6 +114,30 @@
       ]
     },
     {
+      "id": "screenrecorder",
+      "packageName": "com.stb.screenrecorder",
+      "name": "Screen Recorder",
+      "category": "Utilities",
+      "sourceType": "direct",
+      "versionName": "1.4",
+      "versionCode": 5,
+      "sizeText": "134 KB",
+      "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/screenrecorder/ScreenRecorder.apk",
+      "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/screenrecorder.png",
+      "sourceLabel": "stb-enhance",
+      "summary": "Record TV screen and audio directly on your STB using the remote Record button.",
+      "accentHex": "#E11D48",
+      "featured": false,
+      "whatsNew": "v1.4: Removed legacy static RSA fallback key, disabled app backup & added strict 1 MB ADB payload bounds.",
+      "sha256": "6d115659db868862e8e6b0c0c3addcff62b0082a986f85461e49c5e8916d1376",
+      "postCommands": [
+        "pm grant com.stb.screenrecorder android.permission.RECORD_AUDIO",
+        "cmd appops set com.stb.screenrecorder MANAGE_EXTERNAL_STORAGE allow",
+        "cmd appops set com.stb.screenrecorder SYSTEM_ALERT_WINDOW allow",
+        "cmd appops set com.stb.screenrecorder PROJECT_MEDIA allow"
+      ]
+    },
+    {
       "id": "anexplorer",
       "packageName": "dev.dworks.apps.anexplorer.pro",
       "name": "AnExplorer Pro",
@@ -469,6 +493,25 @@
       "sha256": "ce73d191002a293c4587c6aaf54574f321b37728b6ce491bcee6bfaeb9f98dfe",
       "githubRepo": "tailscale/tailscale-android",
       "assetPattern": "universal"
+    },
+    {
+      "id": "microgcompanion",
+      "packageName": "com.android.vending",
+      "name": "microG Companion",
+      "category": "Utilities",
+      "sourceType": "direct",
+      "versionName": "0.3.19.52225",
+      "versionCode": 85222538,
+      "sizeText": "4.0 MB",
+      "downloadUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/apks/microgcompanion/microGCompanion.apk",
+      "iconUrl": "https://jio-store-backend.jiostoreworkersdev.workers.dev/files/icons/microgcompanion.png",
+      "sourceLabel": "microG Project",
+      "summary": "Official microG Companion (formerly FakeStore) package stub signed by the microG Project (O=NOGAPPS Project, C=DE).\n\nImportant Notes\n• Uses package name com.android.vending — do NOT install if real Google Play Store is already installed\n• Background companion service (no TV launcher icon); mainly used alongside microG Services or apps checking for Play Store presence\n• Stock Jio STB firmware does not support signature spoofing for Play Integrity or official Google Sign-In",
+      "accentHex": "#A8B820",
+      "featured": false,
+      "whatsNew": "• Unmodified official release signed by microG Project (NOGAPPS Project)\n• Provides com.android.vending licensing/billing companion stub\n• Note: Conflicts with real Google Play Store; no TV home-screen tile",
+      "sha256": "8d4cd000ea32321e6a26f5aa81781d38f9a245420a46061122564b7d284fc82e",
+      "githubRepo": "microg/GmsCore"
     },
     {
       "id": "aurorastore",
