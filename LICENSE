@@ -2,67 +2,114 @@
 
 **Copyright (c) 2026 Noncoder Tech (Aditya Raj). All Rights Reserved.**
 
----
-
-### Scope
-This Terms of Use & Copyright Notice applies **solely** to the original setup scripts, automation workflows, documentation, web showcase files, and custom-written source code authored by **Noncoder Tech (Aditya Raj)** within this repository.
-
-It does **not** claim ownership of, copyright over, or grant/restrict rights to any third-party software, libraries, binaries, trademarks, logos, or APKs referenced, linked, or distributed separately under their own respective licenses.
+Official Repository: https://github.com/Adityaraj3136/stb-enhance
+Official Showcase: https://adityaraj3136.github.io/stb-enhance/
+Official YouTube Channel: https://www.youtube.com/@NonCoderTech
 
 ---
 
-### Permitted Use
-- You are free to download, run, and use the original scripts authored by Noncoder Tech on your own personal devices for personal, private, and educational purposes.
-- You may use these tools to configure, optimize, and customize your own compatible set-top box where permitted by applicable law.
+## 1. Scope of This Notice
+
+This Terms of Use & Copyright Notice applies **solely** to the original setup scripts, automation workflows, documentation, web showcase files, graphics created by the author, and custom-written source code/utilities authored by **Noncoder Tech (Aditya Raj)** within this repository ("Original Work").
+
+It does **not** claim ownership of, copyright over, or grant/restrict rights to any third-party software, libraries, binaries, trademarks, logos, icons, media streams, or APKs referenced, linked, or distributed separately under their own respective licenses.
 
 ---
 
-### Prohibited Actions (Original Work Only)
-- **No Redistribution:** You may not re-upload, host, or distribute Noncoder Tech's original scripts, setup files, or web assets on third-party websites, public repositories, cloud storage links, or messaging channels without prior written permission from the author.
-- **No Commercial Use:** You may not sell, monetize, or charge fees for this setup suite or bundle it as a paid service or pre-installed package on hardware.
-- **No Re-branding:** You may not remove author credits, channel links, or branding (Noncoder Tech) to present this original work as your own.
-- **No Derivative Distribution:** You may not publish modified versions of Noncoder Tech's original scripts for public redistribution without explicit approval.
+## 2. Permitted Use
+
+Subject to compliance with these terms, you are granted a limited, personal, non-exclusive, non-transferable, revocable license to:
+
+- Download, execute, and use the Original Work on devices you own or are authorized to manage for personal, private, non-commercial, and educational purposes.
+- Use the Original Work to configure, organize, and customize compatible set-top box hardware where permitted by applicable law.
 
 ---
 
-### Attribution Requirement
-Any demonstration, video walkthrough, or public discussion referencing Noncoder Tech's original project must clearly credit **Noncoder Tech** and include links to:
-- Official Repository: https://github.com/Adityaraj3136/stb-enhance
-- Official YouTube Channel: https://www.youtube.com/@NonCoderTech
+## 3. Prohibited Actions (Original Work Only)
+
+Without prior written permission from Noncoder Tech (Aditya Raj), you may **not**:
+
+- **Redistribute or Mirror:** Re-upload, host, mirror, or redistribute the Original Work (scripts, setup bundles, web assets, or author-built APKs) on third-party websites, public repositories, cloud drives, or messaging channels.
+- **Commercial Exploitation:** Sell, lease, monetize, charge fees for, or bundle the Original Work as a paid service, subscription, or pre-installed commercial hardware package.
+- **Remove Attribution / Re-brand:** Remove, obscure, or alter author credits, copyright notices, or branding (`Noncoder Tech` / `adityaraj3136`) to present the Original Work as your own.
+- **Public Derivatives:** Publish modified copies or repackaged builds of the Original Work for public redistribution without explicit written approval.
 
 ---
 
-### Third-Party Software & Upstream Licenses
-This repository references, integrates with, or includes third-party open-source and proprietary software (including, without limitation, CleanYourTV, Monet Launcher, SmartTube, JioTV-AndroidTV / JTV, Shizuku, Aurora Store, AdGuard DNS, and official/vendor Android apps).
+## 4. Attribution Requirement
+
+Any public video, tutorial, blog post, or showcase featuring the Original Work must clearly credit **Noncoder Tech** and link back to the official repository (`https://github.com/Adityaraj3136/stb-enhance`) and YouTube channel (`https://www.youtube.com/@NonCoderTech`).
+
+---
+
+## 5. Official Distribution & Security Integrity
+
+Official signed builds of the author's custom utilities (including **Jio App Store**, **SmartRemoteService**, **Universal App Installer**, and related companion tools) are distributed solely through the official repository and its integrated store service. Unofficial, modified, or re-signed copies are neither supported nor authorized and may be rejected by integrity verification checks.
+
+---
+
+## 6. Third-Party Software & Upstream Licenses
+
+This repository references, integrates with, or includes third-party open-source and proprietary software (including, without limitation, **CleanYourTV**, **Monet Launcher**, **SmartTube**, **TizenTube Cobalt**, **JioTV-AndroidTV / JTV**, **Shizuku**, **Aurora Store**, **AdGuard DNS**, and vendor/official Android packages).
 
 - All third-party software remains the sole property of its respective authors and rights holders.
-- Each third-party open-source component is governed by its own upstream license (such as GPL, Apache-2.0, MIT, etc.). Nothing in this file restricts, replaces, or overrides the rights granted under any upstream open-source license.
-- No license or ownership is claimed by Noncoder Tech over any proprietary third-party application, API, or service.
+- Each third-party open-source component remains governed strictly by its own upstream license (such as GPL, Apache-2.0, MIT, BSD, etc.). Nothing in this document limits, replaces, or overrides rights granted by any upstream open-source license.
+- No ownership, license, or endorsement is claimed by Noncoder Tech over any proprietary third-party application, API, or service.
 
 ---
 
-### Trademark & Non-Affiliation Notice
+## 7. Trademark & Non-Affiliation Notice
+
 This is an **independent, community-driven project**. It is **not affiliated with, endorsed by, sponsored by, authorized by, or connected to**:
+
 - **Reliance Industries Limited / Reliance Jio Infocomm Limited** (*Jio*, *JioFiber*, *JioSTB*, *JioHotstar*, *JioSaavn*, *JioTV+*, *MyJio*)
 - **Google LLC** (*Android*, *Android TV*, *Google Cast*, *YouTube*)
 - **The Walt Disney Company / Disney+**
-- **AdGuard**, or any other trademark holder, broadcaster, or app developer referenced in this repository.
+- **AdGuard**, or any other trademark holder, broadcaster, platform, or app developer referenced in this repository.
 
-All product names, trademarks, registered trademarks, service marks, and logos are the property of their respective owners and are used strictly for descriptive, identification, and interoperability purposes (nominative reference).
+All product names, trademarks, registered trademarks, service marks, and logos belong exclusively to their respective owners and are used strictly for descriptive, identification, and interoperability purposes (nominative reference). **No license to any trademark, service mark, API, or patent is granted herein.**
 
 ---
 
-### Disclaimer, Limitation of Liability & User Responsibility
-This software and documentation are provided **"AS IS"**, without warranty of any kind, express or implied, including but not limited to merchantability, fitness for a particular purpose, non-infringement, accuracy, or uninterrupted operation.
+## 8. Voluntary Support / Tips Clarification
 
-- **No Liability:** In no event shall Noncoder Tech (Aditya Raj) or any contributors be liable for any direct, indirect, incidental, special, exemplary, or consequential damages — including device malfunction, bricking, data loss, software incompatibility, account suspension, or voided warranty — arising out of or in connection with the use or misuse of this repository.
+Any optional financial contribution (such as via the UPI ID or QR code listed in `README.md` or the web showcase) is strictly a **voluntary personal tip** to support Noncoder Tech's time, documentation, and original automation scripts. Tips do **not** constitute a purchase, software license fee, warranty, support contract, or payment/subscription for any third-party app, trademarked software, or streaming service.
+
+---
+
+## 9. No Content Hosting & User Responsibility
+
+- This project does **not** host, sell, guarantee, or provide access to paid subscriptions, copyrighted media streams, or commercial services. Any streaming or account login requires valid credentials and subscriptions maintained directly by the user with the official providers.
 - **User Responsibility:** You are solely responsible for ensuring that your use of these tools complies with your hardware ownership terms, device warranty, ISP/carrier Terms of Service, third-party app terms, and all applicable local laws.
-- **No Content Hosting / No Circumvention Service:** This project does not sell, provide, or guarantee access to paid subscriptions, copyrighted media streams, or commercial services. Any streaming or account login requires valid credentials and subscriptions maintained by the user with the respective official providers.
 
 ---
 
-### Rights Holders / DMCA Takedown Contact
-Noncoder Tech respects the intellectual property rights of all creators, developers, and rights holders. If you are a copyright owner, trademark holder, or authorized representative and believe any file, name, asset, or reference in this repository infringes your rights or should be removed, please notify us directly and we will review and promptly remove or update the item in good faith:
+## 10. Disclaimer of Warranties & Limitation of Liability
 
-- **GitHub Issues (Takedown / Rights Notice):** https://github.com/Adityaraj3136/stb-enhance/issues *(use the label/prefix `[Rights / Takedown]`)*
-- *(Optional direct contact email may be added here by the repository maintainer.)*
+THE ORIGINAL WORK AND DOCUMENTATION ARE PROVIDED **"AS IS"**, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, ACCURACY, COMPATIBILITY WITH FUTURE FIRMWARE OR CARRIER UPDATES, OR UNINTERRUPTED OPERATION.
+
+In no event shall **Noncoder Tech (Aditya Raj)** or any contributors be liable for any direct, indirect, incidental, special, exemplary, or consequential damages — including but not limited to device malfunction, soft-bricking, data loss, software incompatibility, firmware/carrier changes, account restrictions, or voided warranty — arising out of or in connection with the use or misuse of this repository.
+
+---
+
+## 11. Rights Holders / DMCA & Good-Faith Takedown Process
+
+Noncoder Tech respects the intellectual property rights of all creators, developers, and rights holders. If you are a copyright owner, trademark holder, or authorized representative and believe any file, binary, name, image, or reference in this repository infringes your rights or should be removed or updated, please submit a notice using our dedicated issue form:
+
+- **GitHub Issues (Primary Takedown Channel):** https://github.com/Adityaraj3136/stb-enhance/issues/new?template=rights_takedown.yml *(prefix `[Rights / Takedown]`)*
+
+To help us verify and act quickly, please include:
+1. Your name, organization, and contact information (and proof of authority to act on behalf of the rights holder, if applicable).
+2. The exact repository path, file name, or URL at issue.
+3. A brief description of the right claimed and the requested action (removal, attribution update, or link change).
+4. A good-faith statement that the notice is accurate.
+
+Verified requests are reviewed and addressed promptly in good faith.
+
+---
+
+## 12. Updates & Severability
+
+- Noncoder Tech reserves the right to update these terms for future releases; continued use of updated versions constitutes acceptance of the revised terms.
+- If any provision of this document is held unenforceable under applicable law, the remaining provisions shall continue in full force and effect.
+- Failure to enforce any provision shall not constitute a waiver of that provision.
