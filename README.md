@@ -106,6 +106,7 @@ bash UNLOCK_ADB_TERMUX.sh
 
 ```text
 ├── 1_CLICK_FULL_SETUP.*   # Primary automated setup (Windows / Linux)
+├── INSTALL_PC_DEPS.*      # Online dependency downloader for PC (Windows / Linux)
 ├── UNLOCK_ADB.*           # Initial ADB enablement helper for compatible boxes
 ├── TERMUX_INSTALL_DEPS.sh # Online dependency downloader for rooted Termux (run once)
 ├── UNLOCK_ADB_TERMUX.sh   # Offline ADB unlocker for rooted Termux (Android)
