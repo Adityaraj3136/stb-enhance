@@ -86,27 +86,20 @@ run_root_cmd() {
     fi
 }
 
-# 2. Check / install Termux dependencies (NEVER download x86_64 Linux platform-tools on Android)
-if [ "$IS_TERMUX" -eq 1 ] && [ "$(id -u)" -ne 0 ]; then
-    NEED_PKGS=()
-    command -v python3 >/dev/null 2>&1 || NEED_PKGS+=("python")
-    command -v adb >/dev/null 2>&1 || NEED_PKGS+=("android-tools")
-    if [ "${#NEED_PKGS[@]}" -gt 0 ]; then
-        echo -e "${YELLOW}[*] Missing Termux packages: ${NEED_PKGS[*]}${NC}"
-        read -r -p "Install them via 'pkg install' now? (Y/n): " INSTALL_PKGS
-        if [[ -z "${INSTALL_PKGS:-}" || "$INSTALL_PKGS" =~ ^[Yy]$ ]]; then
-            pkg update -y && pkg install -y "${NEED_PKGS[@]}"
-        fi
-    fi
-fi
-
+# 2. Verify pre-installed Termux dependencies (OFFLINE-SAFE: no pkg/pip network calls here)
+MISSING_DEPS=0
 if ! command -v python3 >/dev/null 2>&1; then
-    echo -e "${RED}[ERROR] 'python3' was not found! Run: pkg install python${NC}"
-    exit 1
+    echo -e "${RED}[ERROR] 'python3' is not installed.${NC}"
+    MISSING_DEPS=1
 fi
-
 if ! command -v adb >/dev/null 2>&1; then
-    echo -e "${RED}[ERROR] 'adb' was not found! Run: pkg install android-tools${NC}"
+    echo -e "${RED}[ERROR] 'adb' is not installed.${NC}"
+    MISSING_DEPS=1
+fi
+if [ "$MISSING_DEPS" -eq 1 ]; then
+    echo -e "${YELLOW}[*] This script runs offline and does not download packages.${NC}"
+    echo -e "${YELLOW}    Connect to the internet once and run:${NC}"
+    echo "      bash TERMUX_INSTALL_DEPS.sh"
     exit 1
 fi
 
@@ -115,21 +108,14 @@ ADB_BIN="$(command -v adb)"
 echo -e "${GREEN}[+] Python: $($PYTHON_BIN --version 2>&1) ($PYTHON_BIN)${NC}"
 echo -e "${GREEN}[+] ADB:    $($ADB_BIN version 2>&1 | head -n1) ($ADB_BIN)${NC}"
 
-# 3. Check pycryptodome (needed by pass_front.py for AES netcheck spoof)
+# 3. Verify pre-installed pycryptodome (needed by pass_front.py for AES netcheck spoof)
 if ! "$PYTHON_BIN" -c "from Crypto.Cipher import AES" >/dev/null 2>&1; then
-    if [ "$(id -u)" -ne 0 ]; then
-        echo -e "${YELLOW}[*] Missing 'pycryptodome' Python package (needed by pass_front.py).${NC}"
-        read -r -p "Install 'pycryptodome' via pip now? (Y/n): " INSTALL_CRYPTO
-        if [[ -z "${INSTALL_CRYPTO:-}" || "$INSTALL_CRYPTO" =~ ^[Yy]$ ]]; then
-            "$PYTHON_BIN" -m pip install pycryptodome
-        fi
-    fi
-    if ! "$PYTHON_BIN" -c "from Crypto.Cipher import AES" >/dev/null 2>&1; then
-        echo -e "${RED}[ERROR] 'pycryptodome' is required. Run (as normal Termux user): pip install pycryptodome${NC}"
-        exit 1
-    fi
+    echo -e "${RED}[ERROR] 'pycryptodome' is not installed.${NC}"
+    echo -e "${YELLOW}[*] Connect to the internet once and run:${NC}"
+    echo "      bash TERMUX_INSTALL_DEPS.sh"
+    exit 1
 fi
-echo -e "${GREEN}[+] pycryptodome: OK${NC}"
+echo -e "${GREEN}[+] pycryptodome: OK (offline-ready)${NC}"
 echo ""
 
 # 4. Detect candidate Android LAN / Hotspot IPv4 addresses

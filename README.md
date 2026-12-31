@@ -86,17 +86,19 @@ See [`CHANGELOG.md`](CHANGELOG.md) for the complete version history (`v2.69` →
 
 ## 📱 Termux (Rooted Android)
 
-On a **rooted** Android phone/tablet (Magisk / KernelSU / APatch), you can unlock ADB directly from Termux without a PC:
+On a **rooted** Android phone/tablet (Magisk / KernelSU / APatch), unlock ADB in two steps so the unlock step works completely **offline**:
 
 ```bash
-chmod +x UNLOCK_ADB_TERMUX.sh
+# Step 1 (Online, once) — downloads python, android-tools, iproute2, procps & pycryptodome
+bash TERMUX_INSTALL_DEPS.sh
+
+# Step 2 (Offline) — unlocks ADB via local TR-069 / Fake DNS
 bash UNLOCK_ADB_TERMUX.sh
 ```
 
-- Automatically checks/installs `python`, `android-tools`, and `pycryptodome` (skips x86_64 Linux `platform-tools`).
-- Elevates **only** the UDP `:53` Fake DNS server via `su` / `tsu` while preserving Termux's environment.
-- Detects Android Wi-Fi, hotspot, Ethernet, and USB tethering IPs and checks for `:53` conflicts.
-- After unlock, run `bash 1_CLICK_FULL_SETUP.sh` in Termux (uses the installed `android-tools` `adb`).
+- `TERMUX_INSTALL_DEPS.sh` installs all Termux dependencies (skipping x86_64 Linux `platform-tools`) and verifies `ADB_Unlock/` files before you go offline.
+- `UNLOCK_ADB_TERMUX.sh` makes **zero network downloads**, elevates **only** the UDP `:53` Fake DNS server via `su` / `tsu`, preserves Termux's environment, detects Wi-Fi/hotspot/Ethernet/USB tethering IPs, and checks for `:53` conflicts.
+- After ADB unlocks, reconnect to the internet and run `bash 1_CLICK_FULL_SETUP.sh` in Termux.
 
 ---
 
@@ -105,7 +107,8 @@ bash UNLOCK_ADB_TERMUX.sh
 ```text
 ├── 1_CLICK_FULL_SETUP.*   # Primary automated setup (Windows / Linux)
 ├── UNLOCK_ADB.*           # Initial ADB enablement helper for compatible boxes
-├── UNLOCK_ADB_TERMUX.sh   # Initial ADB enablement helper for rooted Termux (Android)
+├── TERMUX_INSTALL_DEPS.sh # Online dependency downloader for rooted Termux (run once)
+├── UNLOCK_ADB_TERMUX.sh   # Offline ADB unlocker for rooted Termux (Android)
 ├── scripts/               # Standalone installers (App Store, Voice & Mapper, Debloat, Cast)
 ├── configs/               # Launcher configs, catalog snapshot & input_helper.dex
 ├── apks/                  # Bundled APKs referenced by setup scripts
