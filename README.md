@@ -84,11 +84,28 @@ See [`CHANGELOG.md`](CHANGELOG.md) for the complete version history (`v2.69` →
 
 ---
 
+## 📱 Termux (Rooted Android)
+
+On a **rooted** Android phone/tablet (Magisk / KernelSU / APatch), you can unlock ADB directly from Termux without a PC:
+
+```bash
+chmod +x UNLOCK_ADB_TERMUX.sh
+bash UNLOCK_ADB_TERMUX.sh
+```
+
+- Automatically checks/installs `python`, `android-tools`, and `pycryptodome` (skips x86_64 Linux `platform-tools`).
+- Elevates **only** the UDP `:53` Fake DNS server via `su` / `tsu` while preserving Termux's environment.
+- Detects Android Wi-Fi, hotspot, Ethernet, and USB tethering IPs and checks for `:53` conflicts.
+- After unlock, run `bash 1_CLICK_FULL_SETUP.sh` in Termux (uses the installed `android-tools` `adb`).
+
+---
+
 ## 📁 Repository Layout
 
 ```text
 ├── 1_CLICK_FULL_SETUP.*   # Primary automated setup (Windows / Linux)
 ├── UNLOCK_ADB.*           # Initial ADB enablement helper for compatible boxes
+├── UNLOCK_ADB_TERMUX.sh   # Initial ADB enablement helper for rooted Termux (Android)
 ├── scripts/               # Standalone installers (App Store, Voice & Mapper, Debloat, Cast)
 ├── configs/               # Launcher configs, catalog snapshot & input_helper.dex
 ├── apks/                  # Bundled APKs referenced by setup scripts
